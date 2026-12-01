@@ -13,7 +13,7 @@ import { ensureDeviceKey } from './device-key'
 export type Identity = { userId: string; name: string; isStaff: boolean; savedAt: number }
 export type IdentityResult = { identity: Identity | null; signedOut: boolean; offline: boolean }
 
-const IDENTITY_KEY = 'identity'
+export const IDENTITY_KEY = 'identity'
 type Fetch = typeof fetch
 
 /** The signed-in person from the server, falling back to the last one this device knew (within 24 h). */

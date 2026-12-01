@@ -4,7 +4,7 @@ import { formRequest } from '@/lib/form-request'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { EXPERTISE_OPTIONS, SECTOR_OPTIONS } from '@/payload/fields/taxonomy'
 import { Field, Heading, Input, MultiSelect, SingleSelect, Textarea } from '@/components/ui'
 import type { JourneyStage, PlatformRole } from '@/server/auth/roles'
@@ -146,7 +146,6 @@ async function postStep(
  */
 export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Props) {
   const router = useRouter()
-  const shouldReduceMotion = useReducedMotion()
   const [answers, setAnswers] = useState<Answers>(initial)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -483,9 +482,9 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
   return (
     <div className="relative">
       <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: 'easeOut' }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
         className="mx-auto max-w-2xl text-center"
       >
         <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-signal-wash)] text-[var(--color-signal)]">

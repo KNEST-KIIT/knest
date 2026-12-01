@@ -1,28 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import { isLabAttendanceQrEnabled, isLabBookingEnabled } from './features'
 
-describe('isLabAttendanceQrEnabled', () => {
-  it('is off when unset', () => expect(isLabAttendanceQrEnabled({})).toBe(false))
-  it('is off for anything but the exact string "true"', () => {
-    for (const v of ['', 'false', '1', 'TRUE', 'yes', ' true']) {
-      expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'true', FEATURE_LAB_ATTENDANCE_QR: v })).toBe(false)
+describe('isLabBookingEnabled', () => {
+  it('is on when unset: every feature ships on', () => expect(isLabBookingEnabled({})).toBe(true))
+  it('is on for empty and for any value other than the exact string "false"', () => {
+    for (const v of ['', 'true', '1', 'FALSE', 'no', ' false', 'off']) {
+      expect(isLabBookingEnabled({ FEATURE_LAB_BOOKING: v }), JSON.stringify(v)).toBe(true)
     }
   })
-  it('also requires lab booking', () => {
-    expect(isLabAttendanceQrEnabled({ FEATURE_LAB_ATTENDANCE_QR: 'true' })).toBe(false)
-    expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'false', FEATURE_LAB_ATTENDANCE_QR: 'true' })).toBe(false)
-  })
-  it('is on only when both are "true"', () => {
-    expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'true', FEATURE_LAB_ATTENDANCE_QR: 'true' })).toBe(true)
-  })
+  it('is off only for exactly "false"', () => expect(isLabBookingEnabled({ FEATURE_LAB_BOOKING: 'false' })).toBe(false))
 })
 
-describe('isLabBookingEnabled', () => {
-  it('is off when unset', () => expect(isLabBookingEnabled({})).toBe(false))
-  it('is off for anything but the exact string "true"', () => {
-    for (const v of ['', 'false', '1', 'TRUE', 'yes', ' true']) {
-      expect(isLabBookingEnabled({ FEATURE_LAB_BOOKING: v })).toBe(false)
+describe('isLabAttendanceQrEnabled', () => {
+  it('is on when unset', () => expect(isLabAttendanceQrEnabled({})).toBe(true))
+  it('is on for empty and for any value other than the exact string "false"', () => {
+    for (const v of ['', 'true', '1', 'FALSE', 'no', ' false']) {
+      expect(isLabAttendanceQrEnabled({ FEATURE_LAB_ATTENDANCE_QR: v }), JSON.stringify(v)).toBe(true)
     }
   })
-  it('is on only for "true"', () => expect(isLabBookingEnabled({ FEATURE_LAB_BOOKING: 'true' })).toBe(true))
+  it('is off only for exactly "false"', () => expect(isLabAttendanceQrEnabled({ FEATURE_LAB_ATTENDANCE_QR: 'false' })).toBe(false))
+  it('also requires lab booking: switching booking off switches QR off too', () => {
+    expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'false' })).toBe(false)
+    expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'false', FEATURE_LAB_ATTENDANCE_QR: 'true' })).toBe(false)
+  })
 })

@@ -5,7 +5,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
-  'relative inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap ' +
+  'relative inline-flex max-w-full items-center justify-center gap-2 text-center font-medium ' +
   'transition-colors duration-200 motion-reduce:transition-none ring-offset-2 ring-offset-[var(--color-paper)] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] ' +
   'disabled:cursor-not-allowed disabled:opacity-50 ' +
@@ -23,9 +23,9 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'min-h-[44px] h-11 px-4 text-xs rounded-[var(--radius-sm)]',
-  md: 'min-h-[44px] h-11 px-6 text-sm rounded-[var(--radius-sm)]',
-  lg: 'min-h-[48px] h-12 px-8 text-base rounded-[var(--radius-sm)]',
+  sm: 'min-h-[44px] py-2 px-4 text-xs rounded-[var(--radius-sm)]',
+  md: 'min-h-[44px] py-2 px-6 text-sm rounded-[var(--radius-sm)]',
+  lg: 'min-h-[48px] py-2.5 px-8 text-base rounded-[var(--radius-sm)]',
 }
 
 type CommonProps = { variant?: Variant; size?: Size; fullWidth?: boolean }

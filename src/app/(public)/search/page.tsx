@@ -59,7 +59,7 @@ async function SearchResults({ query }: { query: string }) {
         {results.map((result) => (
           <LinkCard key={`${result.type}-${result.id}`} href={result.href} label={`${TYPE_LABELS[result.type]}: ${result.title}`}>
             <Tag tone="archive">{TYPE_LABELS[result.type]}</Tag>
-            <Heading as="h3" size="heading" className="mt-4">
+            <Heading as="h2" size="heading" className="mt-4">
               {result.title}
             </Heading>
             <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{result.summary}</p>

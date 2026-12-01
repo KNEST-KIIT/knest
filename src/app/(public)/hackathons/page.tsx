@@ -38,9 +38,9 @@ export default async function HackathonsPage() {
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-signal)]">01 / HARDWARE</span>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Campus Maker Labs Fast-Track
-          </h3>
+          </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
             Reserve electronics benches, 3D printers, and IoT test kits on Campus 15B directly with your hackathon badge.
           </p>
@@ -48,9 +48,9 @@ export default async function HackathonsPage() {
 
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-archive)]">02 / SQUAD ASSEMBLY</span>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Frictionless Team Assembly
-          </h3>
+          </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
             Instant 6-character team codes and cross-discipline squad assembly across KIIT schools.
           </p>
@@ -58,9 +58,9 @@ export default async function HackathonsPage() {
 
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-positive)]">03 / REAL EVALUATION</span>
-          <h3 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Transparent Rubric Judging
-          </h3>
+          </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
             Scored on technicality, usability, and execution by incubation committee chairs and EIR mentors.
           </p>

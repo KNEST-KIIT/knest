@@ -67,24 +67,45 @@ export function ScanInput({
   const [problem, setProblem] = useState<CameraProblem | null>(null)
   const [text, setText] = useState('')
 
-  useEffect(() => () => sessionRef.current?.stop(), [])
+  const mountedRef = useRef(true)
+  const startingRef = useRef(false)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      sessionRef.current?.stop()
+    }
+  }, [])
 
   async function start() {
+    // One start at a time, and none while a camera is already running: a second stream would never be released.
+    if (startingRef.current || sessionRef.current) return
+    startingRef.current = true
     setProblem(null)
-    if (!videoRef.current) return
-    const started = await startCamera(videoRef.current, (found) => {
-      const now = Date.now()
-      // the same code is seen on many frames; hand it over once every few seconds
-      if (found === lastRef.current.text && now - lastRef.current.at < 4000) return
-      lastRef.current = { text: found, at: now }
-      onCode(found, 'camera')
-    })
-    if (!started.ok) {
-      setProblem(started.problem)
-      return
+    try {
+      if (!videoRef.current) return
+      const started = await startCamera(videoRef.current, (found) => {
+        const now = Date.now()
+        // the same code is seen on many frames; hand it over once every few seconds
+        if (found === lastRef.current.text && now - lastRef.current.at < 4000) return
+        lastRef.current = { text: found, at: now }
+        onCode(found, 'camera')
+      })
+      if (!started.ok) {
+        if (mountedRef.current) setProblem(started.problem)
+        return
+      }
+      // The person may have left the page while the browser was asking for the camera.
+      if (!mountedRef.current) {
+        started.session.stop()
+        return
+      }
+      sessionRef.current = started.session
+      setRunning(true)
+    } finally {
+      startingRef.current = false
     }
-    sessionRef.current = started.session
-    setRunning(true)
   }
   function stop() {
     sessionRef.current?.stop()

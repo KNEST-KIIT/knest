@@ -1,6 +1,6 @@
 'use server'
 
-import { and, count, desc, eq, ne } from 'drizzle-orm'
+import { and, count, desc, eq, inArray, ne } from 'drizzle-orm'
 import { db } from '@/db/client'
 import {
   hackathonEvents,
@@ -23,6 +23,15 @@ export type ActionResult = { ok: true } | { ok: false; error: string }
 const clipText = (value: string | undefined, max: number) => (value ?? '').slice(0, max)
 const clipList = (value: string[] | undefined, count: number, itemMax: number) =>
   (Array.isArray(value) ? value : []).filter((item) => typeof item === 'string').slice(0, count).map((item) => item.slice(0, itemMax))
+
+/** Postgres unique-violation, however the driver wraps it. */
+const isUniqueViolation = (error: unknown) => {
+  const e = error as { code?: string; cause?: { code?: string } } | null
+  return e?.code === '23505' || e?.cause?.code === '23505'
+}
+
+/** Teams can be made, joined and changed only while the event is accepting people or building. */
+const TEAM_CHANGE_STATUSES = ['open', 'building']
 
 // Every export of a 'use server' file is a public endpoint, callable by anyone who can find its id, so the
 // reads below decide for themselves what the caller may see rather than relying on the page that uses them.
@@ -99,8 +108,19 @@ export async function getHackathonBySlug(slug: string) {
   return found
 }
 
+/**
+ * Every export of this file is a public endpoint, so each public read checks the event itself: a draft is the
+ * organiser's work in progress and must not leak through a direct call with its id.
+ */
+async function isVisibleToCaller(hackathonId: string): Promise<boolean> {
+  const event = await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { status: true } })
+  if (!event) return false
+  return event.status !== 'draft' || (await isHackathonStaff())
+}
+
 /** Count registered participants for a hackathon (public). */
 export async function countRegistrations(hackathonId: string) {
+  if (!(await isVisibleToCaller(hackathonId))) return 0
   const [row] = await db
     .select({ value: count() })
     .from(hackathonRegistrations)
@@ -169,6 +189,7 @@ export async function getMyRegistration(hackathonId: string) {
 
 /** List teams actively recruiting (lookingForMembers = true). */
 export async function listOpenTeams(hackathonId: string) {
+  if (!(await isVisibleToCaller(hackathonId))) return []
   return db.query.hackathonTeams.findMany({
     where: and(
       eq(hackathonTeams.hackathonId, hackathonId),
@@ -241,6 +262,10 @@ export async function createTeam(
   const user = await requireUserOrThrow()
   await enforceRateLimit(`hackathon:${user.id}`, RATE_LIMITS.applicationStart)
 
+  const hackathon = await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { status: true } })
+  if (!hackathon) return { ok: false, error: 'Hackathon not found.' }
+  if (!TEAM_CHANGE_STATUSES.includes(hackathon.status)) return { ok: false, error: 'Teams can only be created while the hackathon is open.' }
+
   // Must be registered.
   const reg = await db.query.hackathonRegistrations.findFirst({
     where: and(
@@ -261,36 +286,37 @@ export async function createTeam(
   })
   if (existingMembership) return { ok: false, error: 'You are already on a team for this hackathon.' }
 
-  const name = opts.name.trim()
+  const name = typeof opts.name === 'string' ? opts.name.trim() : ''
   if (!name || name.length < 2) return { ok: false, error: 'Team name must be at least 2 characters.' }
   if (name.length > 60) return { ok: false, error: 'Team name must be 60 characters or fewer.' }
 
   const joinCode = await generateJoinCode(hackathonId)
 
-  const [team] = await db
-    .insert(hackathonTeams)
-    .values({
-      hackathonId,
-      name,
-      joinCode,
-      leaderId: user.id,
-      selectedTracks: opts.selectedTracks ?? [],
-      techStack: opts.techStack ?? [],
-      recruitmentPitch: opts.recruitmentPitch,
+  // The team and its leader are one fact: both rows or neither.
+  try {
+    const teamId = await db.transaction(async (tx) => {
+      const [team] = await tx
+        .insert(hackathonTeams)
+        .values({
+          hackathonId,
+          name,
+          joinCode,
+          leaderId: user.id,
+          selectedTracks: clipList(opts.selectedTracks, 20, 80),
+          techStack: clipList(opts.techStack, 30, 40),
+          recruitmentPitch: clipText(typeof opts.recruitmentPitch === 'string' ? opts.recruitmentPitch : undefined, 1000),
+        })
+        .returning({ id: hackathonTeams.id })
+      if (!team) throw new Error('Failed to create team.')
+      await tx.insert(hackathonTeamMembers).values({ teamId: team.id, hackathonId, userId: user.id, role: 'leader' })
+      return team.id
     })
-    .returning({ id: hackathonTeams.id })
-
-  if (!team) return { ok: false, error: 'Failed to create team.' }
-
-  // Add the creator as leader member.
-  await db.insert(hackathonTeamMembers).values({
-    teamId: team.id,
-    hackathonId,
-    userId: user.id,
-    role: 'leader',
-  })
-
-  return { ok: true, teamId: team.id }
+    return { ok: true, teamId }
+  } catch (error) {
+    // Two clicks at once: the second hits the one-team-per-person index.
+    if (isUniqueViolation(error)) return { ok: false, error: 'You are already on a team for this hackathon.' }
+    throw error
+  }
 }
 
 export async function joinTeamByCode(
@@ -300,24 +326,23 @@ export async function joinTeamByCode(
   const user = await requireUserOrThrow()
   await enforceRateLimit(`hackathon:${user.id}`, RATE_LIMITS.applicationStart)
 
+  const code = typeof joinCode === 'string' ? joinCode.toUpperCase().trim().slice(0, 32) : ''
   const team = await db.query.hackathonTeams.findFirst({
     where: and(
       eq(hackathonTeams.hackathonId, hackathonId),
-      eq(hackathonTeams.joinCode, joinCode.toUpperCase().trim()),
+      eq(hackathonTeams.joinCode, code),
     ),
-    with: { members: { columns: { userId: true } } },
+    columns: { id: true },
   })
   if (!team) return { ok: false, error: 'Invalid join code. Check the code and try again.' }
 
   // Check hackathon max team size.
   const hackathon = await db.query.hackathonEvents.findFirst({
     where: eq(hackathonEvents.id, hackathonId),
-    columns: { maxTeamSize: true },
+    columns: { maxTeamSize: true, status: true },
   })
   if (!hackathon) return { ok: false, error: 'Hackathon not found.' }
-  if (team.members.length >= hackathon.maxTeamSize) {
-    return { ok: false, error: 'This team is already at the maximum size.' }
-  }
+  if (!TEAM_CHANGE_STATUSES.includes(hackathon.status)) return { ok: false, error: 'Teams can only be joined while the hackathon is open.' }
 
   // Must be registered.
   const reg = await db.query.hackathonRegistrations.findFirst({
@@ -339,14 +364,24 @@ export async function joinTeamByCode(
   })
   if (existingMembership) return { ok: false, error: 'You are already on a team for this hackathon.' }
 
-  await db.insert(hackathonTeamMembers).values({
-    teamId: team.id,
-    hackathonId,
-    userId: user.id,
-    role: 'member',
-  })
-
-  return { ok: true }
+  try {
+    // The size check and the insert happen under one lock on the team, so two people taking the last place
+    // cannot both succeed.
+    const outcome = await db.transaction(async (tx) => {
+      const locked = await tx.select({ id: hackathonTeams.id }).from(hackathonTeams).where(eq(hackathonTeams.id, team.id)).for('update')
+      if (locked.length === 0) return 'gone' as const
+      const [size] = await tx.select({ value: count() }).from(hackathonTeamMembers).where(eq(hackathonTeamMembers.teamId, team.id))
+      if ((size?.value ?? 0) >= hackathon.maxTeamSize) return 'full' as const
+      await tx.insert(hackathonTeamMembers).values({ teamId: team.id, hackathonId, userId: user.id, role: 'member' })
+      return 'joined' as const
+    })
+    if (outcome === 'gone') return { ok: false, error: 'Invalid join code. Check the code and try again.' }
+    if (outcome === 'full') return { ok: false, error: 'This team is already at the maximum size.' }
+    return { ok: true }
+  } catch (error) {
+    if (isUniqueViolation(error)) return { ok: false, error: 'You are already on a team for this hackathon.' }
+    throw error
+  }
 }
 
 export async function disbandTeam(hackathonId: string): Promise<ActionResult> {
@@ -364,30 +399,27 @@ export async function disbandTeam(hackathonId: string): Promise<ActionResult> {
     return { ok: false, error: 'Only the team leader can disband the team.' }
   }
 
-  // Check if team has already submitted a final submission
-  const sub = await db.query.hackathonSubmissions.findFirst({
-    where: and(
-      eq(hackathonSubmissions.hackathonId, hackathonId),
-      eq(hackathonSubmissions.teamId, membership.team.id),
-    ),
-    columns: { id: true, status: true },
+  // Under the team lock, so a leadership transfer or a submission cannot slip in between the checks and the deletes.
+  const outcome = await db.transaction(async (tx) => {
+    const locked = await tx.select({ id: hackathonTeams.id, leaderId: hackathonTeams.leaderId }).from(hackathonTeams).where(eq(hackathonTeams.id, membership.team.id)).for('update')
+    const current = locked[0]
+    if (!current) return 'gone' as const
+    if (current.leaderId !== user.id) return 'not-leader' as const
+
+    // Check if team has already submitted a final submission
+    const [sub] = await tx
+      .select({ id: hackathonSubmissions.id, status: hackathonSubmissions.status })
+      .from(hackathonSubmissions)
+      .where(and(eq(hackathonSubmissions.hackathonId, hackathonId), eq(hackathonSubmissions.teamId, membership.team.id)))
+    if (sub?.status === 'submitted') return 'submitted' as const
+
+    if (sub) await tx.delete(hackathonSubmissions).where(eq(hackathonSubmissions.id, sub.id))
+    await tx.delete(hackathonTeamMembers).where(eq(hackathonTeamMembers.teamId, membership.team.id))
+    await tx.delete(hackathonTeams).where(eq(hackathonTeams.id, membership.team.id))
+    return 'disbanded' as const
   })
-  if (sub?.status === 'submitted') {
-    return { ok: false, error: 'Cannot disband a team with a finalized submission.' }
-  }
-
-  if (sub) {
-    await db.delete(hackathonSubmissions).where(eq(hackathonSubmissions.id, sub.id))
-  }
-
-  await db
-    .delete(hackathonTeamMembers)
-    .where(eq(hackathonTeamMembers.teamId, membership.team.id))
-
-  await db
-    .delete(hackathonTeams)
-    .where(eq(hackathonTeams.id, membership.team.id))
-
+  if (outcome === 'submitted') return { ok: false, error: 'Cannot disband a team with a finalized submission.' }
+  if (outcome === 'not-leader') return { ok: false, error: 'Only the team leader can disband the team.' }
   return { ok: true }
 }
 
@@ -407,33 +439,26 @@ export async function transferLeadership(
   if (!currentMembership || currentMembership.role !== 'leader') {
     return { ok: false, error: 'Only the current team leader can transfer leadership.' }
   }
+  const teamId = currentMembership.team.id
 
-  const targetMembership = await db.query.hackathonTeamMembers.findFirst({
-    where: and(
-      eq(hackathonTeamMembers.teamId, currentMembership.team.id),
-      eq(hackathonTeamMembers.userId, newLeaderUserId),
-    ),
-    columns: { id: true },
+  // The roles are re-read under the team lock: the team must never end with no leader row, or two.
+  const outcome = await db.transaction(async (tx) => {
+    const locked = await tx.select({ leaderId: hackathonTeams.leaderId }).from(hackathonTeams).where(eq(hackathonTeams.id, teamId)).for('update')
+    if (locked[0]?.leaderId !== user.id) return 'not-leader' as const
+
+    const [target] = await tx
+      .select({ id: hackathonTeamMembers.id })
+      .from(hackathonTeamMembers)
+      .where(and(eq(hackathonTeamMembers.teamId, teamId), eq(hackathonTeamMembers.userId, String(newLeaderUserId))))
+    if (!target) return 'no-member' as const
+
+    await tx.update(hackathonTeamMembers).set({ role: 'leader' }).where(eq(hackathonTeamMembers.id, target.id))
+    await tx.update(hackathonTeamMembers).set({ role: 'member' }).where(eq(hackathonTeamMembers.id, currentMembership.id))
+    await tx.update(hackathonTeams).set({ leaderId: String(newLeaderUserId) }).where(eq(hackathonTeams.id, teamId))
+    return 'done' as const
   })
-  if (!targetMembership) {
-    return { ok: false, error: 'The new leader must be an existing member of your team.' }
-  }
-
-  await db
-    .update(hackathonTeamMembers)
-    .set({ role: 'leader' })
-    .where(eq(hackathonTeamMembers.id, targetMembership.id))
-
-  await db
-    .update(hackathonTeamMembers)
-    .set({ role: 'member' })
-    .where(eq(hackathonTeamMembers.id, currentMembership.id))
-
-  await db
-    .update(hackathonTeams)
-    .set({ leaderId: newLeaderUserId })
-    .where(eq(hackathonTeams.id, currentMembership.team.id))
-
+  if (outcome === 'not-leader') return { ok: false, error: 'Only the current team leader can transfer leadership.' }
+  if (outcome === 'no-member') return { ok: false, error: 'The new leader must be an existing member of your team.' }
   return { ok: true }
 }
 
@@ -468,14 +493,17 @@ export async function leaveTeam(hackathonId: string): Promise<ActionResult> {
     }
   }
 
-  await db
-    .delete(hackathonTeamMembers)
-    .where(
-      and(
-        eq(hackathonTeamMembers.hackathonId, hackathonId),
-        eq(hackathonTeamMembers.userId, user.id),
-      ),
-    )
+  // Only a plain member row is removed, under the team lock: if the leader has just handed this person the
+  // team, the row is now a leader row and is left alone.
+  const left = await db.transaction(async (tx) => {
+    await tx.select({ id: hackathonTeams.id }).from(hackathonTeams).where(eq(hackathonTeams.id, membership.team.id)).for('update')
+    const removed = await tx
+      .delete(hackathonTeamMembers)
+      .where(and(eq(hackathonTeamMembers.hackathonId, hackathonId), eq(hackathonTeamMembers.userId, user.id), eq(hackathonTeamMembers.role, 'member')))
+      .returning({ id: hackathonTeamMembers.id })
+    return removed.length > 0
+  })
+  if (!left) return { ok: false, error: 'Your role on this team just changed. Check the team and try again.' }
 
   return { ok: true }
 }
@@ -639,7 +667,7 @@ export async function listGallerySubmissions(hackathonId: string) {
   if (!hackathon) return []
   if (!(await isHackathonStaff()) && (!hackathon.galleryPublic || hackathon.status === 'draft')) return []
   // Only return submitted projects for public gallery.
-  return db.query.hackathonSubmissions.findMany({
+  const rows = await db.query.hackathonSubmissions.findMany({
     where: and(
       eq(hackathonSubmissions.hackathonId, hackathonId),
       eq(hackathonSubmissions.status, 'submitted'),
@@ -667,6 +695,17 @@ export async function listGallerySubmissions(hackathonId: string) {
       submittedAt: true,
     },
   })
+  // The viewer's own votes only, so the button can start in the right state without exposing who voted.
+  const viewer = await getSessionUser()
+  const mine = new Set<string>()
+  if (viewer && rows.length > 0) {
+    const votes = await db
+      .select({ submissionId: hackathonCommunityVotes.submissionId })
+      .from(hackathonCommunityVotes)
+      .where(and(eq(hackathonCommunityVotes.userId, viewer.id), inArray(hackathonCommunityVotes.submissionId, rows.map((r) => r.id))))
+    for (const v of votes) mine.add(v.submissionId)
+  }
+  return rows.map((r) => ({ ...r, viewerHasVoted: mine.has(r.id) }))
 }
 
 // ---------------------------------------------------------------------------
@@ -736,6 +775,7 @@ export async function toggleCommunityVote(
 // ---------------------------------------------------------------------------
 
 export async function listAnnouncements(hackathonId: string) {
+  if (!(await isVisibleToCaller(hackathonId))) return []
   return db.query.hackathonAnnouncements.findMany({
     where: eq(hackathonAnnouncements.hackathonId, hackathonId),
     with: { author: { columns: { id: true, name: true } } },

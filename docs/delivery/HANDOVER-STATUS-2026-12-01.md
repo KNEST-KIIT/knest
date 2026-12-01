@@ -72,6 +72,6 @@ In order. Commands: `docs/delivery/OPERATOR-COMMANDS.md` and `S-1-CREATE-RUNBOOK
 ## 6. Known open items in the code
 
 - Public pages render per request (the layout reads the session); database reads are cached.
-- The staff review queue is capped at 200 without pagination.
+- (Corrected 2026-12-01: the staff review queue is already paginated; the 2 November note was stale.)
 - Lab-device UI panels and the hackathon judge console UI were not reviewed in the edge-case audit.
 - Assistants see every approved booking in their lab, not only their own duties (decision pending).

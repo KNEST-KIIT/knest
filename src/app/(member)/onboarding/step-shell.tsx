@@ -34,8 +34,10 @@ export function StepShell({
   skip?: () => void
   children: React.ReactNode
 }) {
-  const headingRef = useRef<HTMLHeadingElement>(null)
+  // Used only for `transition`, which is not rendered into the HTML. Initial styles must not
+  // depend on it: the server cannot know the preference, and a mismatch breaks hydration.
   const reducedMotion = useReducedMotion()
+  const headingRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -61,7 +63,7 @@ export function StepShell({
         <p className="mb-3 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Your answers are saved when you continue. You can return to this step.</p>
         <div role="progressbar" aria-label="Account setup" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index} className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-paper-soft)] shadow-inner">
           <motion.div
-            initial={reducedMotion ? false : { width: `${((index - 1) / total) * 100}%` }}
+            initial={{ width: `${((index - 1) / total) * 100}%` }}
             animate={{ width: `${(index / total) * 100}%` }}
             transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 100, damping: 20 }}
             className="h-full rounded-full bg-[var(--color-signal)]"
@@ -71,7 +73,7 @@ export function StepShell({
 
         <motion.div
           key={index}
-          initial={reducedMotion ? false : { opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
         >

@@ -22,7 +22,8 @@ env:
   AUTH_TRUST_HOST: 'true'
   AUTH_SECRET: ci-only-auth-secret-0123456789abcdef0123456789
   PAYLOAD_SECRET: ci-only-payload-secret-0123456789abcdef012345
-  FEATURE_LAB_BOOKING: 'false'
+  FEATURE_LAB_BOOKING: 'true'
+  FEATURE_LAB_ATTENDANCE_QR: 'true'
 
 jobs:
   static:

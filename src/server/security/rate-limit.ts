@@ -31,6 +31,9 @@ export const RATE_LIMITS = {
   // Public contact form: a person sends a few, a bot sends hundreds.
   // Public site search fans out to five collections per request, so it is bounded per address.
   search: { capacity: 40, refillIntervalSeconds: 10 * 60 },
+  // Anonymous reads of the CMS REST API (S-08). The site itself reads the CMS in-process, so only outside callers land
+  // here; signed-in staff are never counted.
+  cmsRead: { capacity: 120, refillIntervalSeconds: 10 * 60 },
   enquirySubmit: { capacity: 3, refillIntervalSeconds: 60 * 60 },
   // Sends an e-mail: bounded per address as well as per connection.
   verifySend: { capacity: 5, refillIntervalSeconds: 60 * 60 },
