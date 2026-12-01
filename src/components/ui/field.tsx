@@ -73,7 +73,7 @@ export function Input({
   ref,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { ref?: React.Ref<HTMLInputElement> }) {
-  return <input ref={ref} className={cn(control, 'h-10', className)} {...props} />
+  return <input ref={ref} className={cn(control, 'h-[var(--control-height-lg)]', className)} {...props} />
 }
 
 export function Textarea({
@@ -81,7 +81,7 @@ export function Textarea({
   ref,
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: React.Ref<HTMLTextAreaElement> }) {
-  return <textarea ref={ref} className={cn(control, 'min-h-28 py-2.5 leading-relaxed', className)} {...props} />
+  return <textarea ref={ref} className={cn(control, 'min-h-14 py-2.5 leading-relaxed', className)} {...props} />
 }
 
 export function Select({
@@ -94,7 +94,7 @@ export function Select({
     <div className={cn("relative group", className)}>
       <select 
         ref={ref}
-        className={cn(control, 'appearance-none h-10 w-full pr-10 cursor-pointer')} 
+        className={cn(control, 'appearance-none h-[var(--control-height-lg)] w-full pr-10 cursor-pointer')} 
         {...props}
       >
         {children}

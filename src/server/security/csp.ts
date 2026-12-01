@@ -1,3 +1,5 @@
+import { VIDEO_EMBED_ORIGINS } from '@/lib/video-embed'
+
 /**
  * Content Security Policy for the KNEST site (SECURITY-REVIEW.md S-01).
  *
@@ -35,8 +37,9 @@ function baseDirectives(scriptSrc: string): string[] {
   return [
     `default-src 'self'`,
     scriptSrc,
-    // Cloudflare Turnstile renders its challenge in a frame.
-    `frame-src https://challenges.cloudflare.com`,
+    // Cloudflare Turnstile renders its challenge in a frame. The library embeds YouTube (privacy-enhanced domain)
+    // and Vimeo players, and nothing else (src/lib/video-embed.ts).
+    `frame-src https://challenges.cloudflare.com ${VIDEO_EMBED_ORIGINS.join(' ')}`,
     `style-src 'self' 'unsafe-inline'`,
     // gravatar.com: the Payload admin UI's own account-menu avatar.
     `img-src 'self' blob: data: https://www.gravatar.com`,

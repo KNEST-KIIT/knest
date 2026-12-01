@@ -127,7 +127,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                 <ButtonLink
                   href="/dashboard"
                   size="sm"
-                  className="min-h-0 h-9 py-0"
+                  className="min-h-0 h-[var(--control-height-md)] py-0"
                   aria-label={unreadCount > 0 ? `Dashboard — ${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}` : undefined}
                 >
                   Dashboard
@@ -142,7 +142,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                 )}
               </div>
               <Link href="/dashboard/account" className="px-2 text-sm font-medium text-[var(--color-ink-soft)] hover:underline">Account</Link>
-              <LogoutButton className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-black/[0.04] hover:text-[var(--color-ink)]" />
+              <LogoutButton className="inline-flex h-[var(--control-height-md)] items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-black/[0.04] hover:text-[var(--color-ink)]" />
             </>
           ) : (
             <>
@@ -152,7 +152,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
               >
                 Log in
               </Link>
-              <ButtonLink href="/signup" size="sm" className="min-h-0 h-9 py-0 whitespace-nowrap shrink-0">
+              <ButtonLink href="/signup" size="sm" className="min-h-0 h-[var(--control-height-md)] py-0 whitespace-nowrap shrink-0">
                 Start building
               </ButtonLink>
             </>
@@ -218,7 +218,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                   Dashboard{unreadCount > 0 && ` (${unreadCount > 9 ? '9+' : unreadCount})`}
                 </ButtonLink>
                 <Link href="/dashboard/account" className="py-2 text-center font-medium">Account</Link>
-                <LogoutButton className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-[var(--color-line-strong)] text-base font-medium text-[var(--color-ink)]" />
+                <LogoutButton className="inline-flex h-[var(--control-height-lg)] w-full items-center justify-center rounded-lg border border-[var(--color-line-strong)] text-base font-medium text-[var(--color-ink)]" />
               </>
             ) : (
               <>

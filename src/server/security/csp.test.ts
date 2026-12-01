@@ -43,6 +43,15 @@ describe('policies', () => {
   })
 })
 
+describe('frames', () => {
+  it('allow the Turnstile challenge and the two video players, and nothing else', () => {
+    for (const csp of [buildNonceCsp('n', false), buildStaticCsp(false)]) {
+      const frameSrc = csp.split('; ').find((d) => d.startsWith('frame-src')) ?? ''
+      expect(frameSrc).toBe('frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://player.vimeo.com')
+    }
+  })
+})
+
 describe('createNonce', () => {
   it('is unique per call and safe inside a header value', () => {
     const a = createNonce()

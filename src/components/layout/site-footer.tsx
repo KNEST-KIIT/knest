@@ -90,13 +90,13 @@ export function SiteFooter() {
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/45 font-light">
           <p>&copy; {new Date().getFullYear()} KNEST, KIIT University. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white transition-colors">
+            <Link href="/privacy" className="inline-flex min-h-[var(--control-height-lg)] items-center hover:text-white transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white transition-colors">
+            <Link href="/terms" className="inline-flex min-h-[var(--control-height-lg)] items-center hover:text-white transition-colors">
               Terms and Conditions
             </Link>
-            <Link href="/disclaimer" className="inline-flex min-h-11 items-center hover:text-white transition-colors">
+            <Link href="/disclaimer" className="inline-flex min-h-[var(--control-height-lg)] items-center hover:text-white transition-colors">
               Disclaimer
             </Link>
           </div>

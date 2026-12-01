@@ -217,7 +217,7 @@ export async function FounderDashboard({
               Curated frameworks for validation, equity splits, and venture building
             </p>
           </div>
-          <ButtonLink href="/resources" variant="secondary" size="sm" className="text-xs">
+          <ButtonLink href="/dashboard/library" variant="secondary" size="sm" className="text-xs">
             Browse All Resources
           </ButtonLink>
         </div>

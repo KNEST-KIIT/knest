@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ButtonLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
+import { toVideoEmbed } from '@/lib/video-embed'
 import { getResourceBySlug } from '@/server/content/resources'
 import { track } from '@/server/analytics/track'
 
@@ -30,6 +31,9 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
   const resource = await getResourceBySlug(slug)
   if (!resource) notFound()
   await track('resource_view', { resourceId: resource.id })
+  // A video link pasted by a content editor plays here when it is a YouTube or Vimeo address; any other link
+  // becomes a plain "Open" button, so a hosted resource is never a dead end.
+  const embed = resource.format === 'video' ? toVideoEmbed(resource.externalUrl) : null
 
   return (
     <div className="mx-auto w-full max-w-90 px-6 py-16 md:px-10">
@@ -44,7 +48,31 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
         </p>
       )}
 
-      <RichText data={resource.body} className="mt-10" />
+      {embed && (
+        <div className="mt-8 aspect-video w-full overflow-hidden border border-[var(--color-line-strong)] bg-[var(--color-ink)]">
+          <iframe
+            src={embed.src}
+            title={`Video: ${resource.title}`}
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+            className="size-full border-0"
+          />
+        </div>
+      )}
+
+      {resource.body && <RichText data={resource.body} className="mt-10" />}
+
+      {resource.externalUrl && !embed && (
+        <div className="mt-10">
+          <ButtonLink href={resource.externalUrl} target="_blank" rel="noopener noreferrer">
+            Open resource
+          </ButtonLink>
+          <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Opens another site in a new tab.</p>
+        </div>
+      )}
 
       {resource.file && typeof resource.file === 'object' && resource.file.url && (
         <div className="mt-10">

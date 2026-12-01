@@ -373,8 +373,8 @@ export async function StudentDashboard({
               Curated frameworks for user interviews, pitch decks, and legal foundations.
             </p>
           </div>
-          <ButtonLink href="/resources" variant="secondary" size="sm">
-            All resources
+          <ButtonLink href="/dashboard/library" variant="secondary" size="sm">
+            Open the library
           </ButtonLink>
         </div>
 

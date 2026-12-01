@@ -55,7 +55,7 @@ export function PolicyDocument({ kind }: { kind: PolicyKind }) {
 
       <nav aria-label="Related policies" className="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--color-line)] pt-6">
         {Object.entries(POLICIES).filter(([key]) => key !== kind).map(([key, related]) => (
-          <Link key={key} href={related.href} className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--color-signal)] underline underline-offset-4">
+          <Link key={key} href={related.href} className="inline-flex min-h-[var(--control-height-lg)] items-center text-sm font-medium text-[var(--color-signal)] underline underline-offset-4">
             {related.title}
           </Link>
         ))}

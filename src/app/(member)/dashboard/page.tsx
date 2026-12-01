@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
-import { Section, Heading } from '@/components/ui'
+import { Carousel, Heading, LibraryCard, Section } from '@/components/ui'
 import Link from 'next/link'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
 import { isLabBookingEnabled } from '@/server/features'
 import { isLabAdmin, labsRunBy } from '@/server/labs/access'
+import { buildLibrary } from '@/server/library/items'
+import { loadLibraryItems } from '@/server/library/load'
 import { listNotificationsForUser } from '@/server/notifications/actions'
 import { NotificationsList } from './notifications-list'
 import { StudentDashboard } from './student-view'
@@ -33,6 +35,9 @@ export default async function DashboardPage() {
         : `Welcome back${firstName ? `, ${firstName}` : ''}.`
 
   const notifications = await listNotificationsForUser(user.id)
+  // The slider shows what KNEST has featured, ordered for this person. It disappears when there is nothing.
+  const library = await loadLibraryItems()
+  const featured = buildLibrary({ ...library, stage: user.journeyStage ?? null }).featured
   // Lab heads, assistants and administrators get a link to their console while lab booking is on.
   const runsLabs = isLabBookingEnabled() && (isLabAdmin((user.staffRole ?? null) as StaffRole | null) || (await labsRunBy(user.id)).length > 0)
 
@@ -71,6 +76,27 @@ export default async function DashboardPage() {
           <StudentDashboard user={user} notificationsSlot={notificationsSlot} />
         )}
       </div>
+
+      {featured.length > 0 && (
+        <section aria-labelledby="dashboard-featured" className="mt-10">
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="font-mono text-[length:var(--text-micro)] uppercase tracking-widest text-[var(--color-ink-muted)]">From the school</p>
+              <Heading as="h2" size="heading" id="dashboard-featured">
+                Featured in the library
+              </Heading>
+            </div>
+            <Link href="/dashboard/library" className="inline-flex min-h-[var(--control-height-lg)] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
+              Open the library<span aria-hidden="true">&nbsp;→</span>
+            </Link>
+          </div>
+          <Carousel label="Featured in the library">
+            {featured.map((item) => (
+              <LibraryCard key={item.key} item={item} />
+            ))}
+          </Carousel>
+        </section>
+      )}
     </Section>
   )
 }
