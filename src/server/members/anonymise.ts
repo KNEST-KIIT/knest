@@ -16,7 +16,7 @@ import {
   verificationTokens,
 } from '@/db/schema'
 import { requireStaffOrThrow } from '@/server/auth/guards'
-import { deleteFile } from '@/server/storage'
+import { documentStorage } from '@/server/storage'
 import type { MemberResult } from './actions'
 
 /**
@@ -41,6 +41,8 @@ import type { MemberResult } from './actions'
  * anonymise themselves, so the last administrator can never be erased by accident.
  */
 
+type StoredDoc = { key: string; bucket: string | null; qKey: string | null; versionId: string | null }
+
 export const ANONYMISED_DOMAIN = 'anonymised.invalid'
 export const FORMER_MEMBER = 'Former member'
 
@@ -52,16 +54,16 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
   if (userId === actor.id) return { ok: false, error: 'You can’t anonymise your own account.' }
   const scrub = options.scrubApplicationContent === true
 
-  const outcome = await db.transaction(async (tx): Promise<{ error?: string; keys: string[] }> => {
+  const outcome = await db.transaction(async (tx): Promise<{ error?: string; docs: StoredDoc[] }> => {
     // The same lock as role changes and deactivation, so an administrator cannot be erased while another is demoted.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('knest:staff-membership'))`)
     const currentActor = await tx.query.users.findFirst({ where: eq(users.id, actor.id), columns: { isActive: true, staffRole: true } })
-    if (!currentActor?.isActive || currentActor.staffRole !== 'super_admin') return { error: 'Your staff access changed. Sign in again.', keys: [] }
+    if (!currentActor?.isActive || currentActor.staffRole !== 'super_admin') return { error: 'Your staff access changed. Sign in again.', docs: [] }
 
     const target = await tx.query.users.findFirst({ where: eq(users.id, userId), columns: { id: true, email: true, staffRole: true } })
-    if (!target) return { error: 'We couldn’t find that account.', keys: [] }
-    if (target.staffRole) return { error: 'Remove their staff role first. Staff accounts are not anonymised directly.', keys: [] }
-    if (isAnonymisedEmail(target.email)) return { keys: [] }
+    if (!target) return { error: 'We couldn’t find that account.', docs: [] }
+    if (target.staffRole) return { error: 'Remove their staff role first. Staff accounts are not anonymised directly.', docs: [] }
+    if (isAnonymisedEmail(target.email)) return { docs: [] }
 
     const now = new Date()
     await tx
@@ -103,14 +105,14 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
     // Contact-form messages they sent while signed in: who they are and what they wrote.
     await tx.update(enquiries).set({ name: FORMER_MEMBER, email: anonymisedEmail(userId), message: '[removed on request]' }).where(eq(enquiries.userId, userId))
 
-    let keys: string[] = []
+    let docs: StoredDoc[] = []
     if (scrub) {
       const owned = await tx.select({ id: applications.id }).from(applications).where(eq(applications.userId, userId))
       const applicationIds = owned.map((a) => a.id)
       if (applicationIds.length > 0) {
         await tx.update(applicationAnswers).set({ value: sql`to_jsonb('[removed on request]'::text)`, updatedAt: now }).where(inArray(applicationAnswers.applicationId, applicationIds))
-        const gone = await tx.delete(applicationDocuments).where(inArray(applicationDocuments.applicationId, applicationIds)).returning({ key: applicationDocuments.storageKey })
-        keys = gone.map((g) => g.key)
+        const gone = await tx.delete(applicationDocuments).where(inArray(applicationDocuments.applicationId, applicationIds)).returning({ key: applicationDocuments.storageKey, bucket: applicationDocuments.quarantineBucket, qKey: applicationDocuments.quarantineKey, versionId: applicationDocuments.quarantineVersionId })
+        docs = gone
       }
     }
 
@@ -123,14 +125,20 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
       before: null,
       after: { scrubApplicationContent: scrub },
     })
-    return { keys }
+    return { docs }
   })
 
   if (outcome.error !== undefined) return { ok: false, error: outcome.error }
   // Files are removed after the commit: a failed delete leaves an orphan the daily reconcile reports, never a
   // half-anonymised account.
-  for (const key of outcome.keys) {
-    await deleteFile(key).catch(() => console.error('[anonymise] could not delete a stored document; reconcile will report it'))
+  const storage = documentStorage()
+  if (!storage && outcome.docs.length > 0) console.error('[anonymise] document storage is not configured; stored documents were not deleted')
+  for (const doc of outcome.docs) {
+    if (!storage) break
+    await storage.deleteClean(doc.key).catch(() => console.error('[anonymise] could not delete a stored document; reconcile will report it'))
+    if (doc.bucket && doc.qKey && doc.versionId) {
+      await storage.deleteQuarantineVersion({ bucket: doc.bucket, key: doc.qKey, versionId: doc.versionId }).catch(() => console.error('[anonymise] could not delete a quarantined document; reconcile will report it'))
+    }
   }
   return { ok: true }
 }

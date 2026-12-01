@@ -13,6 +13,7 @@
         "cloudformation:UpdateStack",
         "cloudformation:DescribeStacks",
         "cloudformation:DescribeStackEvents",
+        "cloudformation:DescribeStackResource",
         "cloudformation:DescribeStackResources",
         "cloudformation:GetTemplate",
         "cloudformation:ListChangeSets"
@@ -104,9 +105,43 @@
         "s3:ListBucket",
         "s3:GetBucketVersioning",
         "rds:Describe*",
-        "rds:ListTagsForResource"
+        "rds:ListTagsForResource",
+        "sqs:GetQueueAttributes",
+        "sqs:ListQueues",
+        "guardduty:GetMalwareProtectionPlan",
+        "guardduty:ListMalwareProtectionPlans",
+        "kms:DescribeKey",
+        "kms:GetKeyRotationStatus",
+        "kms:GetKeyPolicy",
+        "kms:ListAliases",
+        "events:DescribeRule",
+        "events:ListRules",
+        "events:ListTargetsByRule",
+        "s3:GetBucketPolicy",
+        "s3:GetEncryptionConfiguration",
+        "s3:GetLifecycleConfiguration",
+        "s3:GetBucketNotification",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:GetBucketLocation",
+        "s3:ListBucketVersions",
+        "s3:GetObjectVersionTagging",
+        "s3:GetObjectTagging"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "TemplateBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": [
+        "arn:aws:s3:::knest-templates-166917387892",
+        "arn:aws:s3:::knest-templates-166917387892/*"
+      ]
     },
     {
       "Sid": "SnapshotsAndRestoreDrills",
