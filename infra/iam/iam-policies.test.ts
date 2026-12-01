@@ -371,8 +371,8 @@ describe('S-1 operator policy: AMI parameter and tagged GuardDuty plan reads, wi
     const amiDefault = /LatestAmiId:\n    Type: (\S+)\n    Default: (\S+)/.exec(app)
     // The template pins the running AMI id (to stop an AMI release replacing the live instance), so no parameter
     // is resolved at deploy time; the grant stays valid for the day it returns to the public parameter.
-    const name = amiDefault?.[1] === 'AWS::EC2::Image::Id' ? '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64' : amiDefault?.[2]
-    expect(amiDefault?.[1] === 'AWS::EC2::Image::Id' ? /^ami-[0-9a-f]+$/.test(amiDefault[2]) : true).toBe(true)
+    const name = amiDefault?.[1] === 'AWS::EC2::Image::Id' ? '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64' : (amiDefault?.[2] ?? '')
+    expect(amiDefault?.[1] === 'AWS::EC2::Image::Id' ? /^ami-[0-9a-f]+$/.test(amiDefault[2] ?? '') : true).toBe(true)
     expect(name).toBe('/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64')
     // Public parameters belong to AWS, so the ARN has no account id.
     expect(resourcesOf(statement)).toEqual([`arn:aws:ssm:ap-south-1::parameter${name}`])
@@ -506,8 +506,8 @@ describe('S-1 CloudFormation service role base policy: the public AMI parameter,
     const amiDefault = /LatestAmiId:\n    Type: (\S+)\n    Default: (\S+)/.exec(app)
     // The template pins the running AMI id (to stop an AMI release replacing the live instance), so no parameter
     // is resolved at deploy time; the grant stays valid for the day it returns to the public parameter.
-    const name = amiDefault?.[1] === 'AWS::EC2::Image::Id' ? '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64' : amiDefault?.[2]
-    expect(amiDefault?.[1] === 'AWS::EC2::Image::Id' ? /^ami-[0-9a-f]+$/.test(amiDefault[2]) : true).toBe(true)
+    const name = amiDefault?.[1] === 'AWS::EC2::Image::Id' ? '/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64' : (amiDefault?.[2] ?? '')
+    expect(amiDefault?.[1] === 'AWS::EC2::Image::Id' ? /^ami-[0-9a-f]+$/.test(amiDefault[2] ?? '') : true).toBe(true)
     expect(name).toBe('/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64')
     expect(ami.Effect).toBe('Allow')
     // CloudFormation resolves AWS::SSM::Parameter::Value<...> with ssm:GetParameters; nothing else is needed.

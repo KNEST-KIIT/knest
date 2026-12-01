@@ -75,7 +75,7 @@ describe('/terms publishes the Terms and Conditions', () => {
     const terms = await page('/terms')
     expect(terms).toContain('href="/terms/facilities"')
     const facilities = await page('/terms/facilities')
-    for (const heading of ['Mentorship and expert access', 'Lab and facility booking', 'QR attendance and access passes', 'Events and communications', 'Misuse and service restrictions']) {
+    for (const heading of ['Acceptance and scope', 'Bookings, attendance and facilities', 'Suspension and termination', 'Changes, governing law and disputes']) {
       expect(facilities).toContain(heading)
     }
     expect(facilities).toContain('href="/terms"')
