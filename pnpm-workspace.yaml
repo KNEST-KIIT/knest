@@ -10,6 +10,9 @@ overrides:
   'fast-uri@<3.1.9': '>=3.1.9 <4'
   'dompurify@<3.4.17': '>=3.4.17 <4'
   'happy-dom@<21.0.4': '>=21.0.4 <22'
+  # GHSA-37g9-w4hg-h9qr: ws 8.0 to 8.22 lets a peer force unbounded automatic pong replies. Reached only through
+  # Payload's rich-text editor (lexical headless, happy-dom); first patched release of the same major is 8.23.0.
+  'ws@>=8.0.0 <8.23.0': '>=8.23.0 <9'
   'source-map-js@<1.2.2': '>=1.2.2 <2'
   'fast-copy@<3.1.0': '>=3.1.0'
   # GHSA-x8rm-f576-gq67: @payloadcms/graphql pins 1.22.2 exactly and only imports DateTimeResolver/EmailAddressResolver;
