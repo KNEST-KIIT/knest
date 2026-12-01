@@ -82,17 +82,21 @@ Preview mode note: `pnpm dev:local --preview` cannot sign in. Cloudflare's dummy
 | 52 | Performance and search visibility | Partial | bundle budget passes, social card and metadata base exist; no Lighthouse score gate |
 | 53 | Documentation, training, handover | Partial | documents exist; role cheat sheets and a training session not done |
 
-## Deployed state found by read-only AWS inspection (account 166917387892, root profile)
+## Deployed state (production account 166917387892, ap-south-1), updated 1 December 2026 evening
 
-Stacks present: `knest-production-{dns,ses,origin,app,ci}` in ap-south-1, `knest-production-{edge,waf}` in us-east-1; app instance running (`t4g.small`), database available, SSM online, SES identity `kiitnest.com` with production access.
+**Released.** Commit `ce4b8c6` is running on the production host behind the existing preview address (`d1vipkpsr3l07w.cloudfront.net`): app digest `sha256:4c9fae53...3673`, migrate digest `sha256:16808235...754b`. CI was green on every run for that exact commit (the push-triggered integration job failed on 3 `36-journey-student` tests twice and passed on rerun both times; the pull-request run passed each time, so this is an open flakiness risk, not yet explained).
 
-The app stack is on the **old release**: parameters show `SiteUrl` as the CloudFront preview address, `SiteIndexing=off`, `TurnstileSiteKey` the always-pass test key, `FeatureLabBooking=false`, `EnquiryNotifyEmail` empty. It has no screening bucket or queue parameters, so this release cannot be applied without them. Nothing was changed in AWS.
+Steps taken, in order: private templates bucket created (`knest-templates-166917387892`, public access blocked, encrypted); change set `release-final-e5d0bb8` executed (46 additions, no replacements of database, instance or existing buckets); change set `labs-on-e5d0bb8` set `FeatureLabBooking=true`; image built by the `release-image` workflow; SSM deploy ran the migration (`0015`), took snapshot `pre-migrate-20261201172518` first, and the host reported healthy.
+
+Verified from outside after deploy: pages return 200 (home, mentors, programs, hackathons, invest, lab-device, login, sitemap); the CSP carries a different nonce on every request; `x-robots-tag: noindex` is still set; `/api/health` is 200. Not verified: signed-in flows and a document upload through GuardDuty on the live host (the hosted malware drill has not been run).
+
+**Still not live to the public.** `SiteUrl` is the CloudFront preview address, `SiteIndexing=off`, and Turnstile is on Cloudflare's always-pass test key. New cost: GuardDuty Malware Protection for S3 (per GB scanned), a KMS key and extra alarms; the Mumbai GuardDuty price is not confirmed.
 
 ## Invoice non-module commitments
 
 | Commitment | State |
 |---|---|
-| Production deployment on AWS, configured and live | Hosted: not live (preview behind a gate); design is EC2 plus CloudFront, not Amplify, a variation the owner must accept (HD-22) |
+| Production deployment on AWS, configured and live | Deployed to the preview address, not public; design is EC2 plus CloudFront, not Amplify, a variation the owner must accept (HD-22) |
 | AWS and Cloudflare resources in KNEST-owned accounts, credentials handed over | Hosted: not done; the account is operated through the root profile, which `IAM-OPERATOR-AND-SETTINGS.md` says to replace with a scoped role |
 | QR pass and scanning working end to end | Built, gated: see 30, 31, 36-38 |
 | 30 days of post-launch defect support | Not started: no launch |
