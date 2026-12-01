@@ -52,7 +52,7 @@ function buildDiscordEmbed(payload: WebhookPayload) {
           ...fields,
         ],
         footer: {
-          text: 'KNEST Innovation Ecosystem · Campus 15B',
+          text: 'KNEST Innovation Ecosystem',
           icon_url: `${appBaseUrl}/icon.png`,
         },
         timestamp: new Date().toISOString(),

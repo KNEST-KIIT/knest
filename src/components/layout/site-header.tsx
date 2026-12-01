@@ -127,6 +127,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                 <ButtonLink
                   href="/dashboard"
                   size="sm"
+                  className="min-h-0 h-9 py-0"
                   aria-label={unreadCount > 0 ? `Dashboard — ${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}` : undefined}
                 >
                   Dashboard
@@ -151,7 +152,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
               >
                 Log in
               </Link>
-              <ButtonLink href="/signup" size="sm" className="whitespace-nowrap shrink-0">
+              <ButtonLink href="/signup" size="sm" className="min-h-0 h-9 py-0 whitespace-nowrap shrink-0">
                 Start building
               </ButtonLink>
             </>

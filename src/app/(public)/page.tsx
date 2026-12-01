@@ -11,7 +11,7 @@ import { EcosystemSection } from './ecosystem-section'
 import { Hero } from './hero'
 import { JourneySelector } from './journey-selector'
 import { TheJourney } from './the-journey'
-import { KnestSection, PersonSection, ProblemSection } from './narrative'
+import { Narrative } from './narrative'
 
 export const metadata: Metadata = {
   title: 'KNEST — What if you actually built it?',
@@ -44,6 +44,10 @@ export default async function HomePage() {
     track('landing_view'),
   ])
   const sections = enabledSections(homepage)
+  const hasProblem = sections.includes('problem')
+  const hasPerson = sections.includes('person')
+  const hasKnest = sections.includes('knest')
+  const firstNarrativeKey = sections.find((k) => k === 'problem' || k === 'person' || k === 'knest')
 
   return (
     <>
@@ -53,17 +57,21 @@ export default async function HomePage() {
             return <Hero key={key} homepage={homepage} />
 
           case 'problem':
-            return <ProblemSection key={key} homepage={homepage} />
-
           case 'person':
-            return <PersonSection key={key} homepage={homepage} />
-
           case 'knest':
-            return <KnestSection key={key} homepage={homepage} />
+            return key === firstNarrativeKey ? (
+              <Narrative
+                key="narrative"
+                homepage={homepage}
+                showProblem={hasProblem}
+                showPerson={hasPerson}
+                showKnest={hasKnest}
+              />
+            ) : null
 
           case 'journey_selector':
             return (
-              <Section key={key} className="!py-6 md:!py-8">
+              <Section id="where-are-you" key={key} className="scroll-mt-24 !py-6 md:!py-8">
                 <JourneySelector signedIn={Boolean(user)} />
               </Section>
             )
