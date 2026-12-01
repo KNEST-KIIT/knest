@@ -85,6 +85,8 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
   const headingRef = useRef<HTMLHeadingElement>(null)
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const alertRef = useRef<HTMLDivElement>(null)
+  // True when the last save was refused as invalid input (HTTP 400), as opposed to a network or server failure.
+  const lastSaveInvalid = useRef(false)
   const dirty = JSON.stringify(answers) !== JSON.stringify(savedAnswers)
 
   useEffect(() => {
@@ -159,6 +161,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
       value: answers[question.id] ?? (question.fieldType === 'multiselect' ? [] : ''),
     })
     setPending(false)
+    lastSaveInvalid.current = result.status === 400
 
     if (result.status === 401) {
       window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`
@@ -279,13 +282,34 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
     setSubmitted(true)
   }
 
+  /**
+   * Saves the current answer before the person leaves it. An answer the server refuses as invalid (a cleared
+   * required field, a bad URL) must not trap them here: their last saved answer is still safe, so the bad
+   * edit is dropped and they may go. A network or server failure still keeps them on the page, because
+   * leaving would lose what they typed.
+   */
+  async function saveBeforeLeaving(): Promise<boolean> {
+    if (!dirty) return true
+    if (await saveCurrent()) return true
+    if (!lastSaveInvalid.current || !question) return false
+    setAnswers((previous) => {
+      const next = { ...previous }
+      if (question.id in savedAnswers) next[question.id] = savedAnswers[question.id]
+      else delete next[question.id]
+      return next
+    })
+    setFieldError(null)
+    setFormError(null)
+    return true
+  }
+
   async function saveAndLeave() {
-    if (dirty && !(await saveCurrent())) return
+    if (!(await saveBeforeLeaving())) return
     router.push('/dashboard/applications')
   }
 
   async function back() {
-    if (dirty && !(await saveCurrent())) return
+    if (!(await saveBeforeLeaving())) return
     setFieldError(null)
     setFormError(null)
     setIndex((previous) => previous - 1)

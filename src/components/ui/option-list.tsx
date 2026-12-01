@@ -48,13 +48,13 @@ function BentoCard({
         borderColor: selected ? 'var(--color-signal)' : 'var(--color-line)',
       }}
       transition={{ duration: shouldReduceMotion ? 0 : 0.18 }}
-      className={`group relative flex w-full flex-col items-start justify-between gap-3 rounded-[var(--radius-lg)] border-2 p-5 text-left text-[length:var(--text-body)] transition-all duration-200 ${
+      className={`group relative flex w-full flex-col items-start justify-between gap-2 rounded-[var(--radius-lg)] border-2 p-3 text-left text-[length:var(--text-body)] transition-all duration-200 ${
         selected
           ? 'shadow-[0_4px_16px_rgba(122,31,43,0.08)] ring-1 ring-[var(--color-signal)]/20'
           : 'shadow-sm hover:border-[var(--color-ink-soft)]/30 hover:bg-white hover:shadow-md'
       } focus:outline-none focus:ring-2 focus:ring-[var(--color-signal)] focus:ring-offset-2`}
     >
-      <div className="flex w-full items-start justify-between gap-3">
+      <div className="flex w-full items-start justify-between gap-2">
         <div className="flex flex-col gap-1 min-w-0">
           <span className="font-semibold tracking-tight text-[var(--color-ink)] group-hover:text-[var(--color-signal-deep)] transition-colors">
             {label}

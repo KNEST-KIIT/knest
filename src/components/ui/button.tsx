@@ -5,7 +5,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
-  'relative inline-flex max-w-full items-center justify-center gap-2 text-center font-medium ' +
+  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap text-center font-medium ' +
   'transition-colors duration-200 motion-reduce:transition-none ring-offset-2 ring-offset-[var(--color-paper)] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] ' +
   'disabled:cursor-not-allowed disabled:opacity-50 ' +

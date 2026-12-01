@@ -54,6 +54,7 @@ export default async function JudgeConsolePage({
         hackathonId={hackathon.id}
         criteria={hackathon.judgingCriteria}
         assignments={assignments}
+        judgingOpen={hackathon.status === 'judging'}
       />
     </Section>
   )

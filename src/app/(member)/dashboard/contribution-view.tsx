@@ -21,7 +21,7 @@ const journeys = {
   },
   partner: {
     heading: 'Build a partnership with KNEST.',
-    body: 'Sponsor maker space equipment, run corporate innovation challenges, or access top-tier engineering talent directly from Campus 15B.',
+    body: 'Sponsor maker space equipment, run corporate innovation challenges, or access top-tier engineering talent directly from KIIT.',
     actionLabel: 'Start a partnership conversation',
     actionHref: '/contact?topic=partnership',
     contact: 'Ask a general question',
@@ -146,7 +146,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
           <span className="text-xs text-[var(--color-ink-muted)]">
             Need direct assistance from the KNEST leadership desk?
           </span>
-          <ButtonLink href={`/contact?topic=${journey.topic}`} variant="primary" size="sm">
+          <ButtonLink href={`/contact?topic=${journey.topic}`} variant="primary" size="sm" className="max-w-full whitespace-normal">
             {journey.contact} →
           </ButtonLink>
         </div>

@@ -94,7 +94,7 @@ export default async function HackathonDetailPage({
 
               {hackathon.prizePoolSummary && (
                 <span className="rounded-full bg-[var(--color-signal-wash)] px-3 py-1 text-xs font-bold text-[var(--color-signal)]">
-                  🏆 {hackathon.prizePoolSummary}
+                  {hackathon.prizePoolSummary}
                 </span>
               )}
 
@@ -116,7 +116,7 @@ export default async function HackathonDetailPage({
             {/* Quick stats pills */}
             <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
               <div className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white px-3 py-1.5 font-medium text-[var(--color-ink)]">
-                <span>👥 Team Size:</span>
+                <span>Team Size:</span>
                 <span className="font-bold">
                   {hackathon.minTeamSize === hackathon.maxTeamSize
                     ? `${hackathon.minTeamSize} members`
@@ -125,8 +125,8 @@ export default async function HackathonDetailPage({
               </div>
 
               <div className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white px-3 py-1.5 font-medium text-[var(--color-ink)]">
-                <span>🏢 Campus Lab Access:</span>
-                <span className="font-bold text-[var(--color-signal)]">Campus 15B Maker Hub</span>
+                <span>Campus Lab Access:</span>
+                <span className="font-bold text-[var(--color-signal)]">KIIT Maker Hub</span>
               </div>
 
               {hackathon.galleryPublic && (
@@ -135,7 +135,7 @@ export default async function HackathonDetailPage({
                   variant="secondary"
                   size="sm"
                 >
-                  🎨 View Public Gallery
+                  View Public Gallery
                 </ButtonLink>
               )}
             </div>
@@ -153,7 +153,7 @@ export default async function HackathonDetailPage({
               size="sm"
               className="text-xs"
             >
-              ⚡ Fast-Track 3D Printer / Lab Booking →
+              Fast-Track 3D Printer / Lab Booking →
             </ButtonLink>
           </div>
         </div>
@@ -371,9 +371,16 @@ export default async function HackathonDetailPage({
                     <span className="text-[var(--color-ink-muted)]">
                       Lead: <strong>{team.leader?.name || 'Hacker'}</strong>
                     </span>
-                    <span className="font-mono text-[length:var(--text-micro)] text-[var(--color-signal)]">
-                      Code: {team.joinCode}
-                    </span>
+                    {/* The join code is an invitation: only the team sees it. Everyone else asks the lead. */}
+                    {myTeam?.id === team.id ? (
+                      <span className="font-mono text-[length:var(--text-micro)] text-[var(--color-signal)]">
+                        Code: {team.joinCode}
+                      </span>
+                    ) : (
+                      <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
+                        Ask the lead for the code
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}
@@ -480,7 +487,7 @@ export default async function HackathonDetailPage({
                     <span>Broadcast by {ann.author?.name || 'Organizing Committee'}</span>
                     {ann.webhookDispatched && (
                       <span className="text-[var(--color-positive)] font-medium">
-                        ✓ Dispatched to Discord &amp; Telegram
+                        Dispatched to Discord &amp; Telegram
                       </span>
                     )}
                   </div>

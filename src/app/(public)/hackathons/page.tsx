@@ -18,7 +18,7 @@ export default async function HackathonsPage() {
       <div className="flex flex-col gap-3">
         <div className="inline-flex items-center gap-2">
           <span className="rounded-full bg-[var(--color-signal-wash)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-signal)]">
-            Campus 15B Builder Arena
+            KIIT Builder Arena
           </span>
           <span className="text-xs text-[var(--color-ink-muted)]">· Innovation Competitions</span>
         </div>
@@ -42,7 +42,7 @@ export default async function HackathonsPage() {
             Campus Maker Labs Fast-Track
           </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
-            Reserve electronics benches, 3D printers, and IoT test kits on Campus 15B directly with your hackathon badge.
+            Reserve electronics benches, 3D printers, and IoT test kits on campus directly with your hackathon badge.
           </p>
         </div>
 
@@ -82,7 +82,6 @@ export default async function HackathonsPage() {
 
         {hackathons.length === 0 ? (
           <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-10 text-center">
-            <span className="text-2xl">⚡</span>
             <h3 className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
               Next Cohort Hackathon Opening Soon
             </h3>
@@ -117,7 +116,7 @@ export default async function HackathonsPage() {
                       </span>
                       {h.prizePoolSummary && (
                         <span className="font-mono text-xs font-bold text-[var(--color-signal)]">
-                          🏆 {h.prizePoolSummary}
+                          {h.prizePoolSummary}
                         </span>
                       )}
                     </div>

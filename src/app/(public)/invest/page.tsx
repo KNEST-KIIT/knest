@@ -104,7 +104,7 @@ export default async function InvestPage() {
               return (
                 <LinkCard
                   key={article.id}
-                  href={startup ? `/startups/${startup.slug}` : '#'}
+                  href={startup ? `/startups/${startup.slug}` : `/blog/${article.slug}`}
                   label={`Read ${startup?.name ?? article.title}'s story`}
                 >
                   <Heading as="h3" size="heading">

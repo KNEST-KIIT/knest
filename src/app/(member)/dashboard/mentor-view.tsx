@@ -23,7 +23,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--color-line)] bg-white p-4 shadow-sm sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-signal)]/10 text-[var(--color-signal)] font-bold text-lg">
-            🎓
+            <span aria-hidden="true">M</span>
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -40,13 +40,13 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href="/contact?topic=mentor" variant="secondary" size="sm" className="text-xs">
-            💬 Mentor Support
+            Mentor Support
           </ButtonLink>
           <ButtonLink href="/events" variant="secondary" size="sm" className="text-xs">
-            📅 Community Events
+            Community Events
           </ButtonLink>
           <ButtonLink href="/dashboard/account" variant="secondary" size="sm" className="text-xs">
-            ⚙️ Edit Profile
+            Edit Profile
           </ButtonLink>
         </div>
       </div>
@@ -189,7 +189,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
                   {event.title}
                 </p>
                 <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                  📅 {formatEventTime(event.startsAt)}
+                  {formatEventTime(event.startsAt)}
                 </p>
               </LinkCard>
             ))}

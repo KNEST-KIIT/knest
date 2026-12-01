@@ -149,7 +149,7 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
   const [answers, setAnswers] = useState<Answers>(initial)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [fieldErrors, setFieldErrors] = useState<{ linkedinUrl?: string; name?: string }>({})
+  const [fieldErrors, setFieldErrors] = useState<{ linkedinUrl?: string; name?: string; school?: string; organization?: string; bio?: string }>({})
   const [skippedStagePrefillNotice, setSkippedStagePrefillNotice] = useState(Boolean(stagePrefill))
   const linkedinRef = useRef<HTMLInputElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
@@ -217,7 +217,10 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
     if (!result.ok) {
       if (result.fieldErrors && Object.keys(result.fieldErrors).length > 0) {
         setFieldErrors(result.fieldErrors)
-        setError(null)
+        // An error for a field this step does not show must still reach the person, never fail silently.
+        const shown = ['name', 'linkedinUrl', 'school', 'organization', 'bio']
+        const hidden = Object.entries(result.fieldErrors).find(([key]) => !shown.includes(key))
+        setError(hidden ? hidden[1] : null)
       } else {
         setError(result.error ?? 'Something went wrong. Try again.')
         setFieldErrors({})
@@ -328,7 +331,7 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
         subhead="For recommending programs, events and people. Skip if you're not sure."
         onBack={back}
         onContinue={() => advance('interests', { interests: answers.interests })}
-        skip={() => advance('interests', { interests: [] })}
+        skip={() => advance('interests', { interests: initial.interests })}
         pending={pending}
       >
         <MultiSelect
@@ -377,8 +380,8 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
               />
             )}
           </Field>
-          <Field label="Organization" optional>
-            {(p) => <Input {...p} value={answers.organization} onChange={(e) => update('organization', e.target.value)} />}
+          <Field label="Organization" optional error={fieldErrors.organization}>
+            {(p) => <Input {...p} maxLength={160} value={answers.organization} onChange={(e) => update('organization', e.target.value)} />}
           </Field>
           <div>
             <p className="mb-2 text-[length:var(--text-small)] font-medium">What can founders come to you for?</p>
@@ -450,8 +453,8 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
               />
             )}
           </Field>
-          <Field label="School or department" optional>
-            {(p) => <Input {...p} value={answers.school} onChange={(e) => update('school', e.target.value)} />}
+          <Field label="School or department" optional error={fieldErrors.school}>
+            {(p) => <Input {...p} maxLength={160} value={answers.school} onChange={(e) => update('school', e.target.value)} />}
           </Field>
           <Field label="LinkedIn" optional error={fieldErrors.linkedinUrl}>
             {(p) => (
@@ -467,8 +470,8 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep }: Pro
               />
             )}
           </Field>
-          <Field label="A line about yourself" optional hint="What are you interested in building, or figuring out?">
-            {(p) => <Textarea {...p} value={answers.bio} onChange={(e) => update('bio', e.target.value)} />}
+          <Field label="A line about yourself" optional error={fieldErrors.bio} hint={`What are you interested in building, or figuring out? ${answers.bio.length} of 500 characters.`}>
+            {(p) => <Textarea {...p} maxLength={500} value={answers.bio} onChange={(e) => update('bio', e.target.value)} />}
           </Field>
         </div>
         {error && <p role="alert" className="mt-4 text-[length:var(--text-small)] text-[var(--color-critical)]">{error}</p>}

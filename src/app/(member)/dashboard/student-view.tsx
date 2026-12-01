@@ -121,16 +121,16 @@ export async function StudentDashboard({
 
           <div className="flex flex-wrap items-center gap-2">
             <ButtonLink href="/hackathons" size="sm" variant="secondary">
-              ⚡ Hackathons Arena
+              Hackathons Arena
             </ButtonLink>
             <ButtonLink href="/dashboard/lab-booking" size="sm" variant="secondary">
-              🏢 Book Maker Lab
+              Book Maker Lab
             </ButtonLink>
             <ButtonLink href="/programs" size="sm" variant="secondary">
-              🚀 Explore Cohorts
+              Explore Cohorts
             </ButtonLink>
             <ButtonLink href="/dashboard/account" size="sm" variant="secondary">
-              👤 Edit Profile
+              Edit Profile
             </ButtonLink>
           </div>
         </div>
@@ -255,7 +255,7 @@ export async function StudentDashboard({
           <div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-[var(--color-signal)]/10 px-2 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-                Campus 15B Infrastructure
+                Campus Infrastructure
               </span>
               <span className="text-xs text-[var(--color-ink-muted)]">· Open for Student Booking</span>
             </div>
@@ -309,7 +309,7 @@ export async function StudentDashboard({
               Workshops, pitch clinics, and founder firesides matching your journey stage.
             </p>
           </div>
-          <ButtonLink href="/events" variant="secondary" size="sm">
+          <ButtonLink href="/events" variant="secondary" size="sm" className="max-w-full whitespace-normal">
             Browse all events
           </ButtonLink>
         </div>

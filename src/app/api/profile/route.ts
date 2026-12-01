@@ -31,7 +31,9 @@ const profileUpdateSchema = z.object({
     .optional()
     .nullable(),
   skills: z.array(z.string().trim().min(1)).max(20, 'Maximum 20 skills.').default([]),
-  interests: z.array(z.string().trim()).default([]),
+  // Optional on purpose: the profile screen does not edit interests (onboarding does), so a request that
+  // omits them must leave the saved choices alone, not replace them with an empty list.
+  interests: z.array(z.string().trim()).optional(),
 })
 
 export async function PATCH(request: Request) {
@@ -64,7 +66,7 @@ export async function PATCH(request: Request) {
       linkedinUrl: linkedinUrl || null,
       websiteUrl: websiteUrl || null,
       skills,
-      interests,
+      ...(interests !== undefined ? { interests } : {}),
       updatedAt: new Date(),
     })
     .where(eq(users.id, session.id))

@@ -62,6 +62,11 @@ export async function listActiveLabs() {
   return db.select().from(labs).where(eq(labs.isActive, true)).orderBy(asc(labs.department), asc(labs.name))
 }
 
+/** Every lab, open or closed, for the people who run them: a lab just created is closed until its hours are set. */
+export async function listAllLabs() {
+  return db.select().from(labs).orderBy(asc(labs.department), asc(labs.name))
+}
+
 export async function getLabBySlug(slug: string) {
   const lab = await db.query.labs.findFirst({ where: and(eq(labs.slug, slug), eq(labs.isActive, true)) })
   if (!lab) return null
