@@ -26,3 +26,14 @@ export function isLabBookingEnabled(env: Env = process.env): boolean {
 export function isLabAttendanceQrEnabled(env: Env = process.env): boolean {
   return isLabBookingEnabled(env) && env.FEATURE_LAB_ATTENDANCE_QR !== 'false'
 }
+
+/**
+ * The members' Community (channels, threads, directory, moderation) is OFF unless `FEATURE_COMMUNITY` is exactly
+ * "true". This is the one flag that opens rather than closes: the community needs a named moderator rota, counsel
+ * sign-off on the 18+ policy and a privacy-notice update before it opens (docs/community/COMMUNITY-SPEC.md, the
+ * gate before opening), so a missing variable must leave it closed. Off means every community page and API route
+ * answers 404 and every navigation entry is hidden.
+ */
+export function isCommunityEnabled(env: Env = process.env): boolean {
+  return env.FEATURE_COMMUNITY === 'true'
+}

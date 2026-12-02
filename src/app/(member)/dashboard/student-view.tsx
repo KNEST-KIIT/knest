@@ -5,6 +5,7 @@ import { ButtonLink, EmptyState, Heading, LinkCard } from '@/components/ui'
 import { formatDate, formatEventTime, monthAndDay } from '@/lib/dates'
 import { RESOURCES_EMPTY } from '@/lib/empty-state-copy'
 import { resourceDestination } from '@/lib/resource-url'
+import { isLabBookingEnabled } from '@/server/features'
 import { pathHref } from '@/server/onboarding/destination'
 import { recommend } from '@/server/onboarding/recommend'
 import { listRecommendedEvents } from '@/server/content/events'
@@ -39,6 +40,7 @@ export async function StudentDashboard({
     }),
   ])
 
+  const labBookingOn = isLabBookingEnabled()
   const result = recommend(user.platformRole, user.journeyStage)
 
   // Derive the most actionable next step based on actual application status
@@ -96,98 +98,8 @@ export async function StudentDashboard({
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Student Command Bar */}
-      <section className="rounded-2xl border border-[var(--color-line)] bg-gradient-to-r from-white via-[var(--color-paper-soft)]/50 to-white p-6 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-positive-wash)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-positive)]">
-                <span className="size-2 rounded-full bg-[var(--color-positive)] animate-pulse" />
-                Active Student Builder
-              </span>
-              {profileRow?.school && (
-                <span className="text-xs font-medium text-[var(--color-ink-muted)]">
-                  · {profileRow.school}
-                </span>
-              )}
-            </div>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-[var(--color-ink)]">
-              Your Venture Command Center
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
-              Track incubation applications, reserve campus maker labs, and connect with mentors.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink href="/hackathons" size="sm" variant="secondary">
-              Hackathons Arena
-            </ButtonLink>
-            <ButtonLink href="/dashboard/lab-booking" size="sm" variant="secondary">
-              Book Maker Lab
-            </ButtonLink>
-            <ButtonLink href="/programs" size="sm" variant="secondary">
-              Explore Cohorts
-            </ButtonLink>
-            <ButtonLink href="/dashboard/account" size="sm" variant="secondary">
-              Edit Profile
-            </ButtonLink>
-          </div>
-        </div>
-
-        {/* 5-Stage Venture Progression Ribbon */}
-        <div className="mt-6 border-t border-[var(--color-line)]/70 pt-5">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-              Zero to Launch Runway
-            </span>
-            <span className="text-xs font-mono text-[var(--color-ink-muted)]">
-              Stage {activeIndex + 1} of 5
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-            {ROADMAP_STAGES.map((stage, idx) => {
-              const isPast = idx < activeIndex
-              const isCurrent = idx === activeIndex
-              return (
-                <div
-                  key={stage.id}
-                  className={`relative rounded-xl border p-3 transition-all ${
-                    isCurrent
-                      ? 'border-[var(--color-signal)] bg-white shadow-xs'
-                      : isPast
-                        ? 'border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] text-[var(--color-positive)]'
-                        : 'border-[var(--color-line)]/60 bg-[var(--color-paper-soft)]/40 text-[var(--color-ink-muted)]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[length:var(--text-micro)] font-bold">0{idx + 1}</span>
-                    {isPast ? (
-                      <span className="text-xs text-[var(--color-positive)] font-bold">✓</span>
-                    ) : isCurrent ? (
-                      <span className="size-2 rounded-full bg-[var(--color-signal)] animate-ping" />
-                    ) : null}
-                  </div>
-                  <p
-                    className={`mt-1 truncate text-xs font-bold ${
-                      isCurrent ? 'text-[var(--color-ink)]' : ''
-                    }`}
-                  >
-                    {stage.label}
-                  </p>
-                  <p className="truncate text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
-                    {stage.subtitle}
-                  </p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Hero Next Step Card */}
-      <section>
+      {/* One thing leads: the next step, with the journey as a thin line beneath it. */}
+      <section aria-labelledby="journey-progress">
         <NextStepCard
           eyebrow={nextStep.eyebrow}
           heading={nextStep.heading}
@@ -195,6 +107,36 @@ export async function StudentDashboard({
           actionLabel={nextStep.actionLabel}
           actionHref={nextStep.actionHref}
         />
+        {user.journeyStage && (
+          <div className="mt-4 flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
+            <p id="journey-progress" className="text-sm text-[var(--color-ink-soft)]">
+              Stage {activeIndex + 1} of {ROADMAP_STAGES.length}:{' '}
+              <span className="font-medium text-[var(--color-ink)]">{ROADMAP_STAGES[activeIndex]?.label}</span>
+              {profileRow?.school ? <span className="text-[var(--color-ink-muted)]"> &middot; {profileRow.school}</span> : null}
+            </p>
+            <ol className="flex items-center gap-1.5" aria-label="Journey stages">
+              {ROADMAP_STAGES.map((stage, idx) => (
+                <li
+                  key={stage.id}
+                  aria-current={idx === activeIndex ? 'step' : undefined}
+                  title={stage.label}
+                  className={`h-1.5 w-8 rounded-full ${
+                    idx < activeIndex
+                      ? 'bg-[var(--color-positive)]'
+                      : idx === activeIndex
+                        ? 'bg-[var(--color-signal)]'
+                        : 'bg-[var(--color-line)]'
+                  }`}
+                >
+                  <span className="sr-only">
+                    {stage.label}
+                    {idx < activeIndex ? ', done' : idx === activeIndex ? ', current' : ''}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </section>
 
       {/* Applications / Active Drafts */}
@@ -203,7 +145,7 @@ export async function StudentDashboard({
           <div className="flex items-center justify-between mb-4">
             <div>
               <Heading as="h2" size="heading" uppercase={false}>
-                Your Cohort &amp; Incubation Applications
+                Your applications
               </Heading>
               <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
                 Submitted applications are reviewed by the KNEST faculty and EIR committee.
@@ -226,7 +168,7 @@ export async function StudentDashboard({
                   </div>
                   <p className="text-xs text-[var(--color-ink-muted)] mt-1">
                     {application.status === 'draft'
-                      ? 'Draft in progress · Autosaved'
+                      ? 'Draft in progress'
                       : application.submittedAt
                         ? `Submitted ${formatDate(application.submittedAt)}`
                         : 'Not submitted'}
@@ -241,7 +183,7 @@ export async function StudentDashboard({
                   size="sm"
                   variant={application.status === 'accepted' ? 'primary' : 'secondary'}
                 >
-                  {application.status === 'draft' ? 'Continue application →' : 'View evaluation →'}
+                  {application.status === 'draft' ? 'Continue application' : 'View status'}
                 </ButtonLink>
               </div>
             ))}
@@ -249,50 +191,31 @@ export async function StudentDashboard({
         </section>
       )}
 
-      {/* Campus Maker Labs & Prototyping Facilities */}
-      <section className="rounded-2xl border border-[var(--color-line)] bg-gradient-to-br from-white to-[var(--color-paper-soft)] p-6 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[var(--color-signal)]/10 px-2 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-                Campus Infrastructure
-              </span>
-              <span className="text-xs text-[var(--color-ink-muted)]">· Open for Student Booking</span>
-            </div>
-            <h3 className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-              Maker Spaces, IoT Labs &amp; Founder Studios
-            </h3>
-            <p className="mt-0.5 text-xs text-[var(--color-ink-soft)] max-w-xl">
-              Reserve 3D printers, laser cutters, electronics testing benches, and sound-isolated cabins directly with your student ID.
-            </p>
-          </div>
-          <ButtonLink href="/dashboard/lab-booking" size="sm">
-            Book a Facility →
-          </ButtonLink>
-        </div>
-      </section>
-
-      {/* 48-Hour Founder Sprints & Hackathons */}
-      <section className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[var(--color-positive-wash)] px-2 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-positive)]">
-                Hackathon Tournaments
-              </span>
-              <span className="text-xs text-[var(--color-ink-muted)]">· Active Arena</span>
-            </div>
-            <h3 className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-              48-Hour Founder Sprints &amp; Bounties
-            </h3>
-            <p className="mt-0.5 text-xs text-[var(--color-ink-soft)] max-w-xl">
-              Form cross-school squads, join with 6-digit codes, prototype in campus labs, and compete for grants.
-            </p>
-          </div>
-          <ButtonLink href="/hackathons" size="sm" variant="secondary">
-            Enter Arena →
-          </ButtonLink>
-        </div>
+      {/* Quiet shortcuts. Labs only when booking is actually switched on. */}
+      <section aria-labelledby="explore-heading">
+        <Heading as="h2" size="heading" uppercase={false}>
+          <span id="explore-heading">Explore</span>
+        </Heading>
+        <ul className={`mt-4 grid gap-4 ${labBookingOn ? 'sm:grid-cols-2' : ''}`}>
+          {labBookingOn && (
+            <li>
+              <LinkCard href="/dashboard/lab-booking" label="Book a lab" className="!p-5">
+                <p className="font-semibold text-[var(--color-ink)]">Book a lab</p>
+                <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                  Reserve time in a maker space or lab. The lab head approves each request.
+                </p>
+              </LinkCard>
+            </li>
+          )}
+          <li>
+            <LinkCard href="/hackathons" label="Hackathons" className="!p-5">
+              <p className="font-semibold text-[var(--color-ink)]">Hackathons</p>
+              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                Form a squad, build over a weekend, and present to judges.
+              </p>
+            </LinkCard>
+          </li>
+        </ul>
       </section>
 
       {/* Notifications Slot */}
@@ -303,7 +226,7 @@ export async function StudentDashboard({
         <div className="flex items-center justify-between mb-6">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
-              Founder Sessions &amp; Masterclasses
+              Upcoming events
             </Heading>
             <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
               Workshops, pitch clinics, and founder firesides matching your journey stage.
@@ -367,7 +290,7 @@ export async function StudentDashboard({
         <div className="flex items-center justify-between mb-6">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
-              Venture Guides &amp; Frameworks
+              From the library
             </Heading>
             <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
               Curated frameworks for user interviews, pitch decks, and legal foundations.

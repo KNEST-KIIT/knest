@@ -1,0 +1,105 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button, Field, LiveRegion, Select, Textarea } from '@/components/ui'
+import { formRequest } from '@/lib/form-request'
+import { LIMITS, MODERATION_ACTION_LABELS, MODERATION_ACTIONS, type ModerationAction } from '@/lib/community/rules'
+
+const DURATIONS: Partial<Record<ModerationAction, { value: string; label: string }[]>> = {
+  mute: [
+    { value: '24h', label: '24 hours' },
+    { value: '7d', label: '7 days' },
+  ],
+  suspend: [
+    { value: '7d', label: '7 days' },
+    { value: '30d', label: '30 days' },
+  ],
+}
+
+/** One decision on one open report. The reason is required and goes into the audit trail with the action. */
+export function DecisionForm({ reportId, targetType }: { reportId: string; targetType: 'post' | 'user' }) {
+  const router = useRouter()
+  const [action, setAction] = useState<ModerationAction | ''>('')
+  const [duration, setDuration] = useState('')
+  const [reason, setReason] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | undefined>()
+  const [message, setMessage] = useState('')
+
+  const actions = MODERATION_ACTIONS.filter((a) => targetType === 'post' || (a !== 'hide' && a !== 'remove'))
+  const durations = action ? DURATIONS[action] : undefined
+  const heavy = action === 'remove' || action === 'suspend'
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault()
+    if (pending) return
+    if (!action) {
+      setError('Choose what to do with this report.')
+      return
+    }
+    setPending(true)
+    setError(undefined)
+    const res = await formRequest(`/api/admin/community/reports/${reportId}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action, reason, duration: durations ? duration : undefined }),
+    })
+    const data = (await res.json().catch(() => null)) as { error?: string } | null
+    setPending(false)
+    if (!res.ok) {
+      setError(data?.error ?? 'That did not save. Try again.')
+      return
+    }
+    setMessage('Decision saved.')
+    router.refresh()
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3">
+      <Field label="Decision">
+        {(field) => (
+          <Select
+            {...field}
+            value={action}
+            onChange={(e) => {
+              setAction(e.target.value as ModerationAction | '')
+              setDuration('')
+            }}
+            required
+          >
+            <option value="">Choose a decision</option>
+            {actions.map((a) => (
+              <option key={a} value={a}>
+                {MODERATION_ACTION_LABELS[a]}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      {durations && (
+        <Field label="How long">
+          {(field) => (
+            <Select {...field} value={duration} onChange={(e) => setDuration(e.target.value)} required>
+              <option value="">Choose a length</option>
+              {durations.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      )}
+      <Field label="Reason" hint="Written for the audit trail. For a warning, mute or suspension the member also sees it." error={error}>
+        {(field) => <Textarea {...field} value={reason} rows={4} maxLength={LIMITS.reasonMax} onChange={(e) => setReason(e.target.value)} required />}
+      </Field>
+      <div>
+        <Button type="submit" variant={heavy ? 'danger' : 'primary'} loading={pending}>
+          Save decision
+        </Button>
+      </div>
+      <LiveRegion message={message} />
+    </form>
+  )
+}

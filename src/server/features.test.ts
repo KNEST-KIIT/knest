@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isLabAttendanceQrEnabled, isLabBookingEnabled } from './features'
+import { isCommunityEnabled, isLabAttendanceQrEnabled, isLabBookingEnabled } from './features'
 
 describe('isLabBookingEnabled', () => {
   it('is on when unset: every feature ships on', () => expect(isLabBookingEnabled({})).toBe(true))
@@ -23,4 +23,14 @@ describe('isLabAttendanceQrEnabled', () => {
     expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'false' })).toBe(false)
     expect(isLabAttendanceQrEnabled({ FEATURE_LAB_BOOKING: 'false', FEATURE_LAB_ATTENDANCE_QR: 'true' })).toBe(false)
   })
+})
+
+describe('isCommunityEnabled', () => {
+  it('is off when unset: the community opens only on purpose', () => expect(isCommunityEnabled({})).toBe(false))
+  it('is off for empty and for any value other than the exact string "true"', () => {
+    for (const v of ['', 'false', '1', 'TRUE', 'yes', ' true', 'on']) {
+      expect(isCommunityEnabled({ FEATURE_COMMUNITY: v }), JSON.stringify(v)).toBe(false)
+    }
+  })
+  it('is on for exactly "true"', () => expect(isCommunityEnabled({ FEATURE_COMMUNITY: 'true' })).toBe(true))
 })

@@ -151,21 +151,21 @@ export default async function HomePage() {
               <div key={key} className="bg-[var(--color-ink)] py-10 md:py-14 border-t border-[var(--color-signal)] relative overflow-hidden">
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--color-signal)_0%,_transparent_70%)] mix-blend-screen pointer-events-none"></div>
                 <Section inverted className="text-center relative z-10 !py-0">
-                <Heading as="h2" size="display" className="text-white text-3xl lg:text-4xl">
+                <Heading as="h2" size="display" className="text-white text-[length:var(--text-display)] leading-[1.05]">
                   {homepage.closingHeading}
                 </Heading>
                 {homepage.closingBody && (
-                  <p className="mt-4 text-lg font-light text-[var(--color-paper)]/80 max-w-2xl mx-auto">
+                  <p className="mt-4 text-lg text-[var(--color-paper)]/85 max-w-2xl mx-auto">
                     {homepage.closingBody}
                   </p>
                 )}
                 <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-6">
-                  <ButtonLink href="/signup" size="lg" className="rounded-none uppercase tracking-widest text-sm px-8 border border-white hover:bg-white hover:text-[var(--color-ink)]">
+                  <ButtonLink href="/signup" size="lg" variant="secondary">
                     {homepage.closingCta ?? 'Start your journey'}
                   </ButtonLink>
                   <Link
                     href="/programs"
-                    className="text-sm uppercase tracking-widest font-bold text-[var(--color-paper)]/70 hover:text-white border-b border-[var(--color-paper)]/30 hover:border-white transition-colors"
+                    className="inline-flex min-h-[44px] items-center text-base font-medium text-[var(--color-paper)]/85 underline underline-offset-4 decoration-[var(--color-paper)]/40 hover:text-white hover:decoration-white transition-colors"
                   >
                     Browse programs
                   </Link>

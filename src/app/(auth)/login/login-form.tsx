@@ -75,14 +75,11 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
   return (
     <div>
       {searchParams.get('reset') === 'success' && <p role="status" className="mb-6 text-sm text-[var(--color-positive)]">Your password is updated. Log in to continue.</p>}
-      <div className="mb-8">
-        <span className="inline-block text-[length:var(--text-micro)] font-bold uppercase tracking-[0.2em] text-[var(--color-signal)] mb-2">
-          Your KNEST account
-        </span>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-ink)]">
+      <div className="mb-3">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[var(--color-ink)]">
           Welcome back.
         </h1>
-        <p className="mt-2 text-sm text-[var(--color-ink-soft)] leading-relaxed">
+        <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)] [@media(max-height:700px)]:hidden">
           Sign in to access your venture dashboard and resources.
         </p>
       </div>
@@ -92,15 +89,15 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
         <>
         <GoogleButton label="Continue with Google" next={next} />
       
-        <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-[var(--color-ink-muted)] font-medium">
+        <div className="my-3 flex items-center gap-3 text-xs text-[var(--color-ink-muted)]">
           <span className="h-px flex-1 bg-[var(--color-line)]" />
-          or with email
+          or continue with email
           <span className="h-px flex-1 bg-[var(--color-line)]" />
         </div>
         </>
       )}
 
-      <form method="post" action="/api/auth/password/login" onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+      <form method="post" action="/api/auth/password/login" onSubmit={onSubmit} className="mt-3 flex flex-col gap-3" noValidate>
         <Field label="Email address">
           {(fieldProps) => (
             <Input 
@@ -117,26 +114,28 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
         </Field>
 
         <div>
-          <Field label="Password">
+          <Field
+            label="Password"
+            labelAction={
+              <a
+                href={next ? `/reset?next=${encodeURIComponent(next)}` : '/reset'}
+                className="text-xs font-medium text-[var(--color-signal)] underline-offset-4 hover:underline"
+              >
+                Forgot password?
+              </a>
+            }
+          >
             {(fieldProps) => (
               <PasswordInput 
                 {...fieldProps} 
                 name="password" 
                 autoComplete="current-password" 
-                placeholder="••••••••••••" 
+                
                 required 
                 disabled={!ready}
               />
             )}
           </Field>
-          <div className="mt-1.5 flex justify-end">
-            <a 
-              href={next ? `/reset?next=${encodeURIComponent(next)}` : '/reset'}
-              className="text-[length:var(--text-micro)] font-medium text-[var(--color-signal)] hover:underline hover:text-[var(--color-signal-deep)] transition-colors"
-            >
-              Forgot password?
-            </a>
-          </div>
         </div>
 
         {error && (
@@ -158,7 +157,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
           fullWidth 
           disabled={!ready || pending || captchaPending}
           aria-busy={pending}
-          className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}mt-2 text-sm font-semibold tracking-wide uppercase`}
+          className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}h-[var(--control-height-lg)] min-h-0 py-0 text-sm font-semibold`}
         >
           {pending ? (
             <span className="inline-flex items-center gap-2">
@@ -169,19 +168,17 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
               Authenticating…
             </span>
           ) : (
-            ready ? 'Log In →' : 'Loading sign-in…'
+            ready ? 'Log in' : 'Loading sign-in…'
           )}
         </Button>
       </form>
 
-      <div className="mt-8 pt-6 border-t border-[var(--color-line)]/50 text-center">
-        <p className="text-sm text-[var(--color-ink-soft)]">
-          New to KNEST?{' '}
-          <a href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="font-semibold text-[var(--color-signal)] hover:underline hover:text-[var(--color-signal-deep)] transition-all">
-            Start your journey →
-          </a>
-        </p>
-      </div>
+      <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">
+        New to KNEST?{' '}
+        <a href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="font-semibold text-[var(--color-signal)] underline-offset-4 hover:underline">
+          Create an account
+        </a>
+      </p>
     </div>
   )
 }

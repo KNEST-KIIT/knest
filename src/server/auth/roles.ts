@@ -28,6 +28,8 @@ export const ADMIN_AREAS = {
   analytics: [],
   // The email outbox: undelivered mail and its resend. Super admin only; messages carry personal links.
   mail: [],
+  // The community report queue and its sanctions (hide, remove, warn, mute, suspend). Content admins and super admins.
+  moderation: ['content_admin'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type AdminArea = keyof typeof ADMIN_AREAS

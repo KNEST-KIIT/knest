@@ -109,6 +109,9 @@ export const notificationType = appSchema.enum('notification_type', [
   'hackathon_submission_received',
   'hackathon_result_announced',
   'document_screening_failed',
+  'community_reply',
+  'community_report_outcome',
+  'community_warning',
 ])
 
 /**

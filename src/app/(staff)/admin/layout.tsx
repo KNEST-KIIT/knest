@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { LogoutButton } from '@/components/layout/logout-button'
 import { SkipLink } from '@/components/layout/skip-link'
+import { AdminNav } from './admin-nav'
 import { requireStaff } from '@/server/auth/guards'
 import { canAccessArea, type AdminArea } from '@/server/auth/roles'
-import { isLabBookingEnabled } from '@/server/features'
+import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
 
 /**
  * A custom shell for operational views that don't fit inside Payload's own
@@ -18,6 +19,7 @@ const NAV: { href: string; label: string; area: AdminArea | null }[] = [
   { href: '/admin/overview', label: 'Overview', area: null },
   { href: '/admin/applications', label: 'Applications', area: 'applications' },
   { href: '/admin/enquiries', label: 'Enquiries', area: 'enquiries' },
+  { href: '/admin/moderation', label: 'Moderation', area: 'moderation' },
   { href: '/admin/members', label: 'Members', area: 'users' },
   { href: '/admin/labs', label: 'Labs', area: 'infrastructure' },
   { href: '/admin/audit', label: 'Audit trail', area: 'audit' },
@@ -28,7 +30,7 @@ const NAV: { href: string; label: string; area: AdminArea | null }[] = [
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff()
   const labs = isLabBookingEnabled()
-  const items = NAV.filter((item) => (item.area === null || canAccessArea(staff.staffRole, item.area)) && (item.href !== '/admin/labs' || labs))
+  const items = NAV.filter((item) => (item.area === null || canAccessArea(staff.staffRole, item.area)) && (item.href !== '/admin/labs' || labs) && (item.href !== '/admin/moderation' || isCommunityEnabled()))
   const managesContent = (['content', 'programs', 'startups', 'mentors', 'infrastructure'] as const).some((area) => canAccessArea(staff.staffRole, area))
 
   return (
@@ -40,13 +42,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <Link href="/admin/overview" className="inline-flex min-h-[44px] items-center font-[family-name:var(--font-display)] text-sm sm:text-base uppercase tracking-[0.12em] font-semibold">
               KNEST Admin
             </Link>
-            <nav aria-label="Admin" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[length:var(--text-small)] sm:gap-4">
-              {items.map((item) => (
-                <Link key={item.href} href={item.href} className="inline-flex min-h-[44px] items-center text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:underline">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
+            <AdminNav items={items.map(({ href, label }) => ({ href, label }))} />
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
             <Link href="/dashboard/account" className="inline-flex min-h-[44px] items-center text-xs sm:text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]">Account</Link>
@@ -56,7 +52,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <LogoutButton className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-xs sm:text-[length:var(--text-small)] font-medium" />
           </div>
         </header>
-        <main id="main" className="mx-auto w-full max-w-7xl px-6 py-10">
+        <main id="main" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
           {children}
         </main>
       </div>

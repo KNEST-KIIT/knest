@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, like, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import {
   accounts,
@@ -6,12 +6,18 @@ import {
   applicationDocuments,
   applications,
   auditLogs,
+  communityBlocks,
+  communityMemberState,
+  communityPosts,
+  communityReactions,
+  communityReports,
   enquiries,
   eventRegistrations,
   hackathonRegistrations,
   labDeviceKeys,
   notifications,
   sessions,
+  userPhotos,
   users,
   verificationTokens,
 } from '@/db/schema'
@@ -94,6 +100,7 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
 
     // Nothing that could sign them in, or reach them, survives.
     await tx.delete(sessions).where(eq(sessions.userId, userId))
+    await tx.delete(userPhotos).where(eq(userPhotos.userId, userId))
     await tx.delete(accounts).where(eq(accounts.userId, userId))
     await tx.delete(verificationTokens).where(like(verificationTokens.identifier, `%:${target.email}`))
     await tx.delete(notifications).where(eq(notifications.userId, userId))
@@ -101,6 +108,21 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
     await tx.update(hackathonRegistrations).set({ skills: [] }).where(eq(hackathonRegistrations.userId, userId))
     // Device keys are referenced by scan history and cannot be deleted; revoking them ends their use.
     await tx.update(labDeviceKeys).set({ revokedAt: now, revokedBy: actor.id, revokedReason: 'Account anonymised' }).where(and(eq(labDeviceKeys.userId, userId), isNull(labDeviceKeys.revokedAt)))
+
+    // Community content: the account leaves the card directory, reactions and blocks, and their posts become
+    // "Former member". A post nobody replied to loses its words; one with replies keeps them so the thread still
+    // reads, but is no longer tied to a person. Reports about them keep their frozen copy (a record the organisation
+    // must keep); the note a person wrote as a reporter is removed.
+    await tx.delete(communityMemberState).where(eq(communityMemberState.userId, userId))
+    await tx.delete(communityReactions).where(eq(communityReactions.userId, userId))
+    await tx.delete(communityBlocks).where(or(eq(communityBlocks.blockerId, userId), eq(communityBlocks.blockedId, userId)))
+    await tx
+      .update(communityPosts)
+      .set({ body: '[removed on request]', title: null, status: 'removed', deletedAt: now })
+      .where(and(eq(communityPosts.authorId, userId), sql`not exists (select 1 from ${communityPosts} r where r.root_id = ${communityPosts.id} and r.author_id is distinct from ${userId})`))
+    await tx.update(communityPosts).set({ authorId: null }).where(eq(communityPosts.authorId, userId))
+    await tx.update(communityReports).set({ reporterId: null, note: null }).where(eq(communityReports.reporterId, userId))
+    await tx.update(communityReports).set({ targetUserId: null }).where(and(eq(communityReports.targetUserId, userId), ne(communityReports.status, 'open')))
 
     // Contact-form messages they sent while signed in: who they are and what they wrote.
     await tx.update(enquiries).set({ name: FORMER_MEMBER, email: anonymisedEmail(userId), message: '[removed on request]' }).where(eq(enquiries.userId, userId))

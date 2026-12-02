@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { formRequest } from '@/lib/form-request'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Textarea } from '@/components/ui/field'
+import { BuilderCard } from '@/components/builder-card/builder-card'
 
 const COMMON_SKILLS = [
   'Full-stack Web',
@@ -33,8 +34,9 @@ type ProfileData = {
   journeyStage: string | null
 }
 
-export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData }) {
+export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initialProfile: ProfileData; initialPhotoVersion: number | null }) {
   const [profile, setProfile] = useState<ProfileData>(initialProfile)
+  const [photoVersion, setPhotoVersion] = useState<number | null>(initialPhotoVersion)
   const [newSkill, setNewSkill] = useState('')
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -90,105 +92,26 @@ export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData 
     }
   }
 
-  const initials = profile.name
-    ? profile.name
-        .split(' ')
-        .map((n) => n[0])
-        .slice(0, 2)
-        .join('')
-        .toUpperCase()
-    : 'KB'
-
   return (
     <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12">
-      {/* Live Builder Card Preview */}
+      {/* Builder Card: designed, downloadable and printable, with the member's own photo */}
       <div className="lg:col-span-5">
-        <div className="sticky top-6 rounded-2xl border border-[var(--color-line)] bg-gradient-to-b from-white to-[var(--color-paper-soft)]/60 p-6 shadow-sm">
-          <div className="flex items-center justify-between border-b border-[var(--color-line)]/60 pb-4">
-            <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-              Builder Card Preview
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-positive-wash)] px-2.5 py-0.5 text-[length:var(--text-micro)] font-medium text-[var(--color-positive)]">
-              <span className="size-1.5 rounded-full bg-[var(--color-positive)] animate-pulse" />
-              Active Builder
-            </span>
-          </div>
-
-          <div className="mt-5 flex items-start gap-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-ink)] text-base font-bold text-[var(--color-paper)] shadow-inner">
-              {initials}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-                {profile.name || 'Anonymous Builder'}
-              </p>
-              <p className="truncate text-xs font-medium text-[var(--color-ink-soft)]">
-                {profile.school || 'KIIT University'}
-                {profile.graduationYear ? ` · Class of '${String(profile.graduationYear).slice(-2)}` : ''}
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <span className="inline-block rounded-[var(--radius-sm)] bg-[var(--color-signal)]/10 px-2 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-                  {profile.platformRole}
-                </span>
-                {profile.journeyStage && (
-                  <span className="inline-block rounded-[var(--radius-sm)] bg-[var(--color-ink)]/5 px-2 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    {profile.journeyStage}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 text-xs leading-relaxed text-[var(--color-ink-soft)]">
-            {profile.bio || 'Add a bio describing what you are building, your domain interests, and what you want to achieve.'}
-          </div>
-
-          {/* Skills tags preview */}
-          <div className="mt-5 border-t border-[var(--color-line)]/60 pt-4">
-            <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-              Core Skills &amp; Stack
-            </span>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {profile.skills.length > 0 ? (
-                profile.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="inline-flex items-center rounded-md border border-[var(--color-line)] bg-white px-2 py-0.5 text-xs font-medium text-[var(--color-ink)] shadow-2xs"
-                  >
-                    {skill}
-                  </span>
-                ))
-              ) : (
-                <span className="text-xs italic text-[var(--color-ink-muted)]">No skills added yet</span>
-              )}
-            </div>
-          </div>
-
-          {/* Social links preview */}
-          {(profile.linkedinUrl || profile.websiteUrl) && (
-            <div className="mt-4 flex items-center gap-3 border-t border-[var(--color-line)]/60 pt-3 text-xs">
-              {profile.linkedinUrl && (
-                <a
-                  href={profile.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--color-signal)] hover:underline"
-                >
-                  LinkedIn ↗
-                </a>
-              )}
-              {profile.websiteUrl && (
-                <a
-                  href={profile.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--color-signal)] hover:underline"
-                >
-                  Portfolio / GitHub ↗
-                </a>
-              )}
-            </div>
-          )}
+        <div className="sticky top-6 rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-sm">
+          <BuilderCard
+            data={{
+              name: profile.name,
+              role: profile.platformRole,
+              stage: profile.journeyStage,
+              school: profile.school,
+              graduationYear: profile.graduationYear ? Number(profile.graduationYear) : null,
+              bio: profile.bio,
+              skills: profile.skills,
+              linkedinUrl: profile.linkedinUrl,
+              websiteUrl: profile.websiteUrl,
+            }}
+            photoVersion={photoVersion}
+            onPhotoVersion={setPhotoVersion}
+          />
         </div>
       </div>
 

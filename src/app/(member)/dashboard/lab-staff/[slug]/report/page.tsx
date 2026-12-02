@@ -27,7 +27,7 @@ export default async function LabReportPage({ params, searchParams }: { params: 
   const report = await labReport({ from, to: to < from ? from : to, labId: found.lab.id })
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 pb-12">
+    <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-16 space-y-6">
       <Link href={`/dashboard/lab-staff/${found.lab.slug}`} className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
         ← {found.lab.name}
       </Link>

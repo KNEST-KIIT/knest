@@ -15,12 +15,15 @@ export function Field({
   hint,
   error,
   optional,
+  labelAction,
   children,
 }: {
   label: string
   hint?: string
   error?: string
   optional?: boolean
+  /** A link or button at the right end of the label row, such as "Forgot password?". */
+  labelAction?: React.ReactNode
   children: (props: {
     id: string
     'aria-describedby': string | undefined
@@ -34,24 +37,27 @@ export function Field({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-soft)]">
-        {label}
-        {/* Optional fields are marked; required ones are not. Most fields are
-            required, so marking the exception is quieter than marking the rule. */}
-        {optional && (
-          <span className="ml-1 text-[length:var(--text-micro)] font-normal normal-case text-[var(--color-ink-muted)]">(optional)</span>
-        )}
-      </label>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-sm font-medium text-[var(--color-ink)]">
+          {label}
+          {/* Optional fields are marked; required ones are not. Most fields are
+              required, so marking the exception is quieter than marking the rule. */}
+          {optional && (
+            <span className="ml-1 text-[length:var(--text-micro)] font-normal normal-case text-[var(--color-ink-muted)]">(optional)</span>
+          )}
+        </label>
+        {labelAction}
+      </div>
 
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': Boolean(error) })}
 
       {hint && (
-        <p id={hintId} className="text-xs text-[var(--color-ink-muted)]">
+        <p id={hintId} className="text-sm text-[var(--color-ink-muted)]">
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-xs text-[var(--color-critical)] font-medium">
+        <p id={errorId} className="text-sm text-[var(--color-critical)] font-medium">
           {error}
         </p>
       )}
@@ -61,7 +67,7 @@ export function Field({
 
 const control =
   'w-full bg-white/80 backdrop-blur-md border border-[var(--color-line)]/70 rounded-lg ' +
-  'px-3.5 text-sm text-[var(--color-ink)] transition-all duration-200 ease-out shadow-[0_1px_2px_rgba(0,0,0,0.03)] ' +
+  'px-[0.875rem] text-sm text-[var(--color-ink)] transition-all duration-200 ease-out shadow-[0_1px_2px_rgba(0,0,0,0.03)] ' +
   'hover:border-[var(--color-archive)]/60 hover:bg-white ' +
   'focus:border-[var(--color-signal)] focus:ring-2 focus:ring-[var(--color-signal)]/15 focus:outline-none focus:bg-white ' +
   'placeholder:text-[var(--color-ink-muted)] ' +

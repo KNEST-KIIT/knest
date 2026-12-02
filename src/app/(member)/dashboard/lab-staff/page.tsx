@@ -26,7 +26,7 @@ export default async function LabStaffHome() {
   const roster = await listRoster(user.id)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 pb-12">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-10">
       <Heading as="h1" size="title">
         Your labs
       </Heading>

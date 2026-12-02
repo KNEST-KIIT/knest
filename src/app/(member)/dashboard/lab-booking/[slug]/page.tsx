@@ -21,7 +21,7 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
   const { lab, hours, blackouts } = found
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10 pb-12">
+    <div className="mx-auto max-w-3xl px-6 py-10 md:px-10 md:py-16 space-y-10">
       <div>
         <Link href="/dashboard/lab-booking" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
           ← All labs

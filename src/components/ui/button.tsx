@@ -6,42 +6,63 @@ type Size = 'sm' | 'md' | 'lg'
 
 const base =
   'relative inline-flex items-center justify-center gap-2 whitespace-nowrap text-center font-medium ' +
-  'transition-colors duration-200 motion-reduce:transition-none ring-offset-2 ring-offset-[var(--color-paper)] ' +
+  'transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out motion-reduce:transition-none ring-offset-2 ring-offset-[var(--color-paper)] ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] ' +
-  'disabled:cursor-not-allowed disabled:opacity-50 ' +
-  'group'
+  'active:scale-[0.98] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ' +
+  'aria-busy:cursor-progress aria-busy:active:scale-100'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-[var(--color-signal)] text-white hover:bg-[var(--color-signal-deep)] ' +
-    'border border-[var(--color-signal-deep)] shadow-sm',
+    'border border-[var(--color-signal-deep)] bg-[var(--color-signal)] text-white ' +
+    'shadow-[var(--shadow-raised)] hover:bg-[var(--color-signal-deep)] hover:shadow-[var(--shadow-floating)]',
   secondary:
-    'border border-[var(--color-line-strong)] bg-white text-[var(--color-ink)] ' +
-    'hover:bg-[var(--color-paper-soft)] shadow-sm',
-  ghost: 'text-[var(--color-ink)] hover:bg-black/5 hover:text-[var(--color-signal)]',
-  danger: 'bg-[var(--color-critical)] text-white hover:brightness-90 shadow-sm',
+    'border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] ' +
+    'hover:border-[var(--color-ink)] hover:bg-[var(--color-paper-soft)]',
+  ghost: 'text-[var(--color-ink)] hover:bg-black/5 hover:text-[var(--color-signal)] active:bg-black/10',
+  danger:
+    'border border-[var(--color-critical)] bg-[var(--color-critical)] text-white ' +
+    'shadow-[var(--shadow-raised)] hover:brightness-90 hover:shadow-[var(--shadow-floating)]',
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'min-h-[44px] py-2 px-4 text-xs rounded-[var(--radius-sm)]',
-  md: 'min-h-[44px] py-2 px-6 text-sm rounded-[var(--radius-sm)]',
-  lg: 'min-h-[48px] py-2.5 px-8 text-base rounded-[var(--radius-sm)]',
+  sm: 'min-h-[44px] py-2 px-4 text-sm rounded-[var(--radius-md)]',
+  md: 'min-h-[44px] py-2 px-6 text-sm rounded-[var(--radius-md)]',
+  lg: 'min-h-[48px] py-2.5 px-8 text-base rounded-[var(--radius-md)]',
 }
 
 type CommonProps = { variant?: Variant; size?: Size; fullWidth?: boolean }
+
+/** Keeps the control at full strength: loading is not the same as disabled. */
+function Spinner() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 animate-spin motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="3">
+      <circle cx="12" cy="12" r="9" opacity="0.25" />
+      <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 export function Button({
   variant = 'primary',
   size = 'md',
   fullWidth,
+  loading,
   className,
+  children,
+  onClick,
   ...props
-}: CommonProps & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: CommonProps & { loading?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       className={cn(base, variants[variant], sizes[size], fullWidth && 'w-full', className)}
+      aria-busy={loading || undefined}
+      // aria-busy, not disabled: a disabled button drops keyboard focus to <body>.
+      onClick={loading ? (e) => e.preventDefault() : onClick}
       {...props}
-    />
+    >
+      {loading && <Spinner />}
+      {children}
+    </button>
   )
 }
 

@@ -59,7 +59,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
   const who = (name: string | null, email: string) => (name ? `${name} (${email})` : email)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 pb-12">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-8">
       <div>
         <Link href="/dashboard/lab-staff" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
           ← Your labs

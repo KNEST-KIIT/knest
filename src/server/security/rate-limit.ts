@@ -55,6 +55,18 @@ export const RATE_LIMITS = {
   labAvailability: { capacity: 240, refillIntervalSeconds: 60 * 60 },
   // QR attendance: scan batches, key registration, roster and state reads from one signed-in person.
   labScan: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Community (docs/community/COMMUNITY-SPEC.md section 5). A new member gets half the posts of an established one.
+  communityPost: { capacity: 6, refillIntervalSeconds: 60 * 60 },
+  communityPostNewMember: { capacity: 3, refillIntervalSeconds: 60 * 60 },
+  communityReply: { capacity: 30, refillIntervalSeconds: 60 * 60 },
+  communityReaction: { capacity: 120, refillIntervalSeconds: 60 * 60 },
+  communityReport: { capacity: 10, refillIntervalSeconds: 24 * 60 * 60 },
+  communityDirectory: { capacity: 120, refillIntervalSeconds: 10 * 60 },
+  // Reads of channels and threads, and the small writes (join, block, card setting): far above human use.
+  communityRead: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  communityManage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
+  // One bucket for the whole site bounds what many accounts posting at once can cost.
+  communityPostAll: { capacity: 600, refillIntervalSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitConfig>
 
 /**

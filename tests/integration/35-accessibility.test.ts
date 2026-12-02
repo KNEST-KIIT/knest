@@ -245,10 +245,10 @@ describe('things a scanner cannot see', () => {
       await page.goto(`${BASE()}/login`, { waitUntil: 'networkidle' })
       await page.getByLabel('Email address', { exact: true }).fill('offline@example.test')
       await page.getByLabel('Password', { exact: true }).fill('Offline-example-password-123')
-      await page.getByRole('button', { name: /Log In/ }).click()
+      await page.getByRole('button', { name: /Log in/ }).click()
       await page.getByRole('alert').filter({ hasText: 'couldn’t confirm' }).waitFor()
       await page.waitForFunction(() => {
-        const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.includes('Log In'))
+        const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.includes('Log in'))
         return button && !button.disabled
       })
       expect(await page.getByLabel('Email address', { exact: true }).inputValue()).toBe('offline@example.test')
@@ -347,7 +347,7 @@ describe('states a resting-page scan does not reach', () => {
       await page.goto(`${BASE()}/login`, { waitUntil: 'networkidle' })
       await page.getByLabel('Email address', { exact: true }).fill('offline@example.test')
       await page.getByLabel('Password', { exact: true }).fill('Offline-example-password-123')
-      await page.getByRole('button', { name: /Log In/ }).click()
+      await page.getByRole('button', { name: /Log in/ }).click()
       await page.getByRole('alert').filter({ hasText: 'couldn’t confirm' }).waitFor()
       expect(await axeOn(page, 'login with error')).toEqual([])
     } finally {
