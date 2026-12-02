@@ -34,7 +34,7 @@ export async function FounderDashboard({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--color-line)] bg-white p-4 shadow-sm sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-signal)]/10 text-[var(--color-signal)] font-bold text-lg">
-            🚀
+            <span aria-hidden="true">F</span>
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -44,25 +44,25 @@ export async function FounderDashboard({
               </span>
             </div>
             <p className="text-xs text-[var(--color-ink-muted)]">
-              Campus 15B Incubation Wing · KIIT Technology Business Incubator
+              Incubation Wing · KIIT Technology Business Incubator
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href="/hackathons" variant="secondary" size="sm" className="text-xs">
-            ⚡ Hackathons Arena
+            Hackathons Arena
           </ButtonLink>
           {isLabBookingEnabled() && (
             <ButtonLink href="/dashboard/lab-booking" variant="secondary" size="sm" className="text-xs">
-              🏢 Book Maker Lab
+              Book Maker Lab
             </ButtonLink>
           )}
           <ButtonLink href="/programs" variant="secondary" size="sm" className="text-xs">
-            🧭 Explore Grants & Cohorts
+            Explore Grants & Cohorts
           </ButtonLink>
           <ButtonLink href="/dashboard/account" variant="secondary" size="sm" className="text-xs">
-            ⚙️ Founder Profile
+            Founder Profile
           </ButtonLink>
         </div>
       </div>
@@ -117,7 +117,7 @@ export async function FounderDashboard({
           <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-dashed border-[var(--color-line)] bg-stone-50/60 p-6">
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Campus 15B Venture Registry
+                Venture Registry
               </span>
               <h3 className="mt-2 text-lg font-bold text-[var(--color-ink)]">
                 Register Your Startup Entity
@@ -217,7 +217,7 @@ export async function FounderDashboard({
               Curated frameworks for validation, equity splits, and venture building
             </p>
           </div>
-          <ButtonLink href="/resources" variant="secondary" size="sm" className="text-xs">
+          <ButtonLink href="/dashboard/library" variant="secondary" size="sm" className="text-xs">
             Browse All Resources
           </ButtonLink>
         </div>

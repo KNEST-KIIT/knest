@@ -7,7 +7,9 @@ import { ButtonLink, Logo } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { LogoutButton } from './logout-button'
 
-const NAV = [
+export type NavItem = { href: string; label: string; exact?: boolean }
+
+const NAV: NavItem[] = [
   { href: '/programs', label: 'Programs' },
   { href: '/startups', label: 'Startups' },
   { href: '/ecosystem', label: 'Ecosystem' },
@@ -16,7 +18,21 @@ const NAV = [
   { href: '/about', label: 'About' },
 ]
 
-export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: boolean; unreadCount?: number }) {
+/** Segment-aware, so /events matches /events/x but never /events-archive. */
+function isActive(pathname: string, item: NavItem) {
+  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
+}
+
+export function SiteHeader({
+  signedIn = false,
+  unreadCount = 0,
+  nav = NAV,
+}: {
+  signedIn?: boolean
+  unreadCount?: number
+  /** Signed-in members get their own destinations instead of the marketing links. */
+  nav?: NavItem[]
+}) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
@@ -98,8 +114,8 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-3 2xl:gap-5 xl:flex">
-            {NAV.map((item) => {
-              const active = pathname.startsWith(item.href)
+            {nav.map((item) => {
+              const active = isActive(pathname, item)
               return (
                 <Link
                   key={item.href}
@@ -127,6 +143,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                 <ButtonLink
                   href="/dashboard"
                   size="sm"
+                  className="min-h-0 h-9 py-0"
                   aria-label={unreadCount > 0 ? `Dashboard — ${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}` : undefined}
                 >
                   Dashboard
@@ -151,7 +168,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
               >
                 Log in
               </Link>
-              <ButtonLink href="/signup" size="sm" className="whitespace-nowrap shrink-0">
+              <ButtonLink href="/signup" size="sm" className="min-h-0 h-9 py-0 whitespace-nowrap shrink-0">
                 Start building
               </ButtonLink>
             </>
@@ -194,10 +211,11 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
           className="absolute inset-x-0 top-full z-50 flex h-[calc(100dvh-4.5rem)] flex-col bg-[var(--color-paper)] xl:hidden"
         >
           <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto px-6 py-6">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive(pathname, item) ? 'page' : undefined}
                 className="border-b border-[var(--color-line)] py-4 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold"
               >
                 {item.label}

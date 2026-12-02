@@ -3,6 +3,8 @@ import { db } from '@/db/client'
 import { applications, auditLogs, enquiries, users } from '@/db/schema'
 import { canAccessArea, type StaffRole } from '@/server/auth/roles'
 import { IN_PROGRESS_STATUSES } from '@/server/applications/review-constants'
+import { countOpenReports } from '@/server/community/moderation'
+import { isCommunityEnabled } from '@/server/features'
 
 export type Overview = {
   /** Present only for the areas this role may see; the rest are left out, not zeroed. */
@@ -11,6 +13,8 @@ export type Overview = {
   newEnquiries?: number
   activeMembers?: number
   inactiveMembers?: number
+  /** Present only while the community is on and the role may moderate it. */
+  openCommunityReports?: number
   recentActions?: { id: string; action: string; entityType: string; createdAt: Date; actorEmail: string }[]
 }
 
@@ -38,6 +42,10 @@ export async function getOverview(role: StaffRole): Promise<Overview> {
     const [inactive] = await db.select({ value: count() }).from(users).where(eq(users.isActive, false))
     out.activeMembers = active?.value ?? 0
     out.inactiveMembers = inactive?.value ?? 0
+  }
+
+  if (isCommunityEnabled() && canAccessArea(role, 'moderation')) {
+    out.openCommunityReports = await countOpenReports()
   }
 
   if (canAccessArea(role, 'audit')) {

@@ -31,6 +31,7 @@
     "@auth/drizzle-adapter": "^1.11.3",
     "@aws-sdk/client-s3": "^3.1148.0",
     "@aws-sdk/client-sesv2": "^3.1148.0",
+    "@aws-sdk/client-sqs": "^3.1157.0",
     "@payloadcms/db-postgres": "3.90.2",
     "@payloadcms/next": "3.90.2",
     "@payloadcms/richtext-lexical": "3.90.2",
@@ -64,6 +65,7 @@
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.10",
     "embedded-postgres": "16.14.0-beta.17",
+    "esbuild": "^0.28.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.0",
     "fake-indexeddb": "^6.2.5",
@@ -73,6 +75,7 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.12",
     "typescript": "^5.9.3",
+    "vite": "^8.2.4",
     "vitest": "^4.1.11",
     "yaml": "^2.9.1"
   }

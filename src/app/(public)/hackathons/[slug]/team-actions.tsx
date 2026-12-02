@@ -214,15 +214,15 @@ export function HackathonTeamActions({
         <div className="flex flex-wrap items-center gap-3">
           {!isRegistered ? (
             <Button onClick={() => setModal('register')} size="sm">
-              ✨ Register for Hackathon
+              Register for Hackathon
             </Button>
           ) : canCreateTeam ? (
             <>
               <Button onClick={() => setModal('create')} size="sm">
-                🚀 Create a Team
+                Create a Team
               </Button>
               <Button onClick={() => setModal('join')} variant="secondary" size="sm">
-                🔑 Join with 6-Digit Code
+                Join with 6-Digit Code
               </Button>
             </>
           ) : null}
@@ -235,7 +235,7 @@ export function HackathonTeamActions({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)]/60 pb-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--color-signal-wash)] text-lg">
-                🛡️
+                <span aria-hidden="true" className="font-bold">T</span>
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -272,7 +272,7 @@ export function HackathonTeamActions({
                 className="rounded-lg border border-[var(--color-line)] bg-white px-2 py-1 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
                 title="Copy Join Code"
               >
-                {copiedCode ? '✓ Copied' : 'Copy'}
+                {copiedCode ? 'Copied' : 'Copy'}
               </button>
             </div>
           </div>
@@ -543,7 +543,7 @@ export function HackathonTeamActions({
       {modal === 'disband' && (
         <div className="rounded-2xl border border-[var(--color-critical)]/40 bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <div className="flex items-center gap-2 text-[var(--color-critical)]">
-            <span className="text-lg">⚠️</span>
+            <span aria-hidden="true" className="text-lg font-bold">!</span>
             <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">
               Disband Squad &quot;{myTeam?.name}&quot;?
             </h3>

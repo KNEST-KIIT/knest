@@ -95,14 +95,11 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
 
   return (
     <div>
-      <div className="mb-8">
-        <span className="inline-block text-[length:var(--text-micro)] font-bold uppercase tracking-[0.2em] text-[var(--color-signal)] mb-2">
-          Create your account
-        </span>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-ink)]">
+      <div className="mb-3">
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[var(--color-ink)]">
           Start your journey.
         </h1>
-        <p className="mt-2 text-sm text-[var(--color-ink-soft)] leading-relaxed">
+        <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)] [@media(max-height:760px)]:hidden">
           One institutional account. It follows you from first prototype to funded venture.
         </p>
       </div>
@@ -112,16 +109,16 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
         <>
         <GoogleButton label="Sign up with Google" next={returnTo} />
       
-        <div className="my-6 flex items-center gap-4 text-xs uppercase tracking-widest text-[var(--color-ink-muted)] font-medium">
+        <div className="my-3 flex items-center gap-3 text-xs text-[var(--color-ink-muted)]">
           <span className="h-px flex-1 bg-[var(--color-line)]" />
-          or with email
+          or continue with email
           <span className="h-px flex-1 bg-[var(--color-line)]" />
         </div>
         </>
       )}
 
-      <form method="post" onSubmit={onSubmit} className="mt-6" noValidate aria-busy={pending}>
-        <fieldset disabled={!ready || pending} className="flex min-w-0 flex-col gap-5 sm:gap-6">
+      <form method="post" onSubmit={onSubmit} className="mt-3" noValidate aria-busy={pending}>
+        <fieldset disabled={!ready || pending} className="flex min-w-0 flex-col gap-2.5">
         <Field label="Full name" error={fieldErrors.name}>
           {(fieldProps) => (
             <Input 
@@ -141,7 +138,6 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
 
         <Field
           label="Email address"
-          hint="We’ll send an activation link to your inbox to establish your password."
           error={fieldErrors.email}
         >
           {(fieldProps) => (
@@ -173,11 +169,11 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
 
         <TurnstileWidget siteKey={turnstileSiteKey} action="signup" onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-        <p className="text-sm leading-relaxed text-[var(--color-ink-soft)]">
-          Before creating an account, read our{' '}
+        <p className="text-xs leading-snug text-[var(--color-ink-soft)]">
+          We email you a link to set your password. By continuing you accept our{' '}
           <Link href="/privacy" className="font-medium text-[var(--color-signal)] underline underline-offset-4">privacy policy</Link>{' '}
           and{' '}
-          <Link href="/terms" className="font-medium text-[var(--color-signal)] underline underline-offset-4">service terms</Link>.
+          <Link href="/terms" className="font-medium text-[var(--color-signal)] underline underline-offset-4">Terms and Conditions</Link>.
         </p>
 
         <Button 
@@ -186,7 +182,7 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
           fullWidth 
           disabled={!ready || pending || captchaPending}
           aria-busy={pending}
-          className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}mt-4 text-sm font-semibold tracking-wide uppercase`}
+          className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}h-[var(--control-height-lg)] min-h-0 py-0 text-sm font-semibold`}
         >
           {pending ? (
             <span className="inline-flex items-center gap-2">
@@ -197,20 +193,18 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
               Sending activation link…
             </span>
           ) : (
-            'Continue with email →'
+            'Continue with email'
           )}
         </Button>
         </fieldset>
       </form>
 
-      <div className="mt-8 pt-6 border-t border-[var(--color-line)]/50 text-center">
-        <p className="text-sm text-[var(--color-ink-soft)]">
-          Already have an account?{' '}
-          <a href={returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : '/login'} className="font-semibold text-[var(--color-signal)] hover:underline hover:text-[var(--color-signal-deep)] transition-all">
-            Log in →
-          </a>
-        </p>
-      </div>
+      <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">
+        Already have an account?{' '}
+        <a href={returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : '/login'} className="font-semibold text-[var(--color-signal)] underline-offset-4 hover:underline">
+          Log in
+        </a>
+      </p>
     </div>
   )
 }

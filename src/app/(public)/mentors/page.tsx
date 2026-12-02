@@ -90,7 +90,7 @@ export default async function MentorsPage({
         You already know what you&rsquo;re stuck on. Start there, not with a directory of photos.
       </p>
 
-      <div className="mt-6 max-w-52.5">
+      <div className="mt-6 max-w-120">
         <Suspense>
           <NeedSelect />
         </Suspense>
@@ -110,7 +110,7 @@ export default async function MentorsPage({
         <p className="mt-3 max-w-[52ch] text-[var(--color-ink-soft)]">
           Mentor profiles are added by KNEST, not self-serve — every mentor here is someone the
           team has vouched for. If you&rsquo;d like to be one,{' '}
-          <Link href="/contact" className="underline underline-offset-2">
+          <Link href="/contact?topic=mentor" className="underline underline-offset-2">
             get in touch
           </Link>
           .

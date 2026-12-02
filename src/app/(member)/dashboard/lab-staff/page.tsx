@@ -9,7 +9,7 @@ import { requireOnboardedUser } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
 import { isLabAttendanceQrEnabled, isLabBookingEnabled } from '@/server/features'
 import { isLabAdmin, labsRunBy } from '@/server/labs/access'
-import { listActiveLabs, listRoster } from '@/server/labs/service'
+import { listAllLabs, listRoster } from '@/server/labs/service'
 
 export const metadata = { title: 'Your labs' }
 export const dynamic = 'force-dynamic'
@@ -22,11 +22,11 @@ export default async function LabStaffHome() {
   if (!admin && mine.length === 0) notFound()
 
   const roles = new Map(mine.map((m) => [m.labId, m.role]))
-  const rows = admin ? await listActiveLabs() : await db.select().from(labs).where(inArray(labs.id, mine.map((m) => m.labId)))
+  const rows = admin ? await listAllLabs() : await db.select().from(labs).where(inArray(labs.id, mine.map((m) => m.labId)))
   const roster = await listRoster(user.id)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 pb-12">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-10">
       <Heading as="h1" size="title">
         Your labs
       </Heading>

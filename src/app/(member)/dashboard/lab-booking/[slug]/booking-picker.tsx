@@ -153,7 +153,7 @@ export function BookingPicker({
                       aria-pressed={on}
                       disabled={pending || !slot.free}
                       onClick={() => toggle(i)}
-                      className={`min-h-11 rounded-[var(--radius-sm)] border px-3 py-2 text-[length:var(--text-small)] font-medium ${on ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white' : 'border-[var(--color-line-strong)] bg-white'} ${!slot.free ? 'cursor-not-allowed opacity-60 line-through' : ''}`}
+                      className={`min-h-[var(--control-height-lg)] rounded-[var(--radius-sm)] border px-3 py-2 text-[length:var(--text-small)] font-medium ${on ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white' : 'border-[var(--color-line-strong)] bg-white'} ${!slot.free ? 'cursor-not-allowed opacity-60 line-through' : ''}`}
                     >
                       {timeLabel(slot.startsAt)}–{timeLabel(slot.endsAt)}
                       {!slot.free && <span className="sr-only"> (taken)</span>}
@@ -200,7 +200,7 @@ export function BookingPicker({
             {message.text}
           </p>
           {message.kind === 'ok' && (
-            <Link href="/dashboard/lab-booking#mine" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            <Link href="/dashboard/lab-booking#mine" className="inline-flex min-h-[var(--control-height-lg)] items-center text-sm font-semibold underline underline-offset-4">
               View your bookings
             </Link>
           )}

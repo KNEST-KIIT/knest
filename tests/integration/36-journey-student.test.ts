@@ -86,7 +86,7 @@ describe('a student first visit', () => {
     await page.getByLabel(/choose password|password/i).fill(PASSWORD)
     await page.getByRole('button', { name: /activate account/i }).click()
     await page.getByText(/you’re signed in|you're signed in/i).waitFor({ timeout: 30_000 })
-    await Promise.all([page.waitForURL((u) => u.pathname === '/onboarding', { timeout: 60_000 }), page.getByRole('link', { name: 'Continue.' }).click()])
+    await Promise.all([page.waitForURL((u) => u.pathname === '/onboarding', { timeout: 60_000 }), page.getByRole('link', { name: 'Continue to set up' }).click()])
 
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Who are you?')
     const user = await one<{ id: string; name: string; platform_role: string; email_verified: Date | null; onboarding_completed_at: Date | null; password_hash: string }>(
@@ -204,7 +204,7 @@ describe('a student first visit', () => {
     await page.goto(link)
     await page.getByLabel(/choose password|password/i).fill(PASSWORD)
     await page.getByRole('button', { name: /activate account/i }).click()
-    await page.getByRole('heading', { level: 1, name: 'Account activated.' }).waitFor({ timeout: 30_000 })
+    await page.getByRole('heading', { level: 1, name: 'You’re in.' }).waitFor({ timeout: 30_000 })
     expect((await one<{ email_verified: Date | null }>('select email_verified from app.users where id = $1', [userId])).email_verified).not.toBeNull()
 
     // the link is single-use

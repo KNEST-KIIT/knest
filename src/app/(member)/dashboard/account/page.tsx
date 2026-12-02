@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { and, eq } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { accounts, users } from '@/db/schema'
+import { accounts, userPhotos, users } from '@/db/schema'
 import { requireUser } from '@/server/auth/guards'
 import { googleConfigured } from '@/server/auth/providers'
 import { ButtonLink, Heading, Section } from '@/components/ui'
@@ -33,7 +33,7 @@ const STAGE_LABELS: Record<string, string> = {
 
 export default async function AccountPage() {
   const user = await requireUser('/dashboard/account')
-  const [userRow, google] = await Promise.all([
+  const [userRow, google, photoRow] = await Promise.all([
     db.query.users.findFirst({
       where: eq(users.id, user.id),
       columns: {
@@ -56,6 +56,7 @@ export default async function AccountPage() {
       where: and(eq(accounts.userId, user.id), eq(accounts.provider, 'google')),
       columns: { provider: true },
     }),
+    db.query.userPhotos.findFirst({ where: eq(userPhotos.userId, user.id), columns: { updatedAt: true } }),
   ])
 
   const hasPassword = Boolean(userRow?.passwordHash)
@@ -100,7 +101,7 @@ export default async function AccountPage() {
         </div>
 
         {/* Builder Profile Studio */}
-        <ProfileEditor initialProfile={initialProfile} />
+        <ProfileEditor initialProfile={initialProfile} initialPhotoVersion={photoRow ? photoRow.updatedAt.getTime() : null} />
 
         {/* Sign-in & Authentication Methods */}
         <div className="mt-14 border-t border-[var(--color-line)] pt-10">

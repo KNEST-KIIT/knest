@@ -77,7 +77,7 @@ export default function AdmissionsPage() {
                 Awaiting Confirmation · TBD
               </span>
               <p className="mt-2 text-xs text-[var(--color-ink-soft)]">
-                The prior tentative deadline (16 February 2027) is outdated. The finalized deadline schedule will be published here upon institutional confirmation.
+                The application deadline will be published here once SIEL confirms it.
               </p>
             </div>
           </div>

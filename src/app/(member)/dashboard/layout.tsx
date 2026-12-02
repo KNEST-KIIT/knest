@@ -1,8 +1,21 @@
 import { SiteFooter } from '@/components/layout/site-footer'
-import { SiteHeader } from '@/components/layout/site-header'
+import { SiteHeader, type NavItem } from '@/components/layout/site-header'
 import { SkipLink } from '@/components/layout/skip-link'
 import { requireUser } from '@/server/auth/guards'
+import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
 import { countUnread } from '@/server/notifications/actions'
+
+/** The member's own destinations. Public pages stay one click away in the footer. */
+function memberNav(): NavItem[] {
+  return [
+    { href: '/dashboard', label: 'Home', exact: true },
+    { href: '/dashboard/applications', label: 'Applications' },
+    { href: '/dashboard/library', label: 'Library' },
+    { href: '/events', label: 'Events' },
+    ...(isLabBookingEnabled() ? [{ href: '/dashboard/lab-booking', label: 'Labs' }] : []),
+    ...(isCommunityEnabled() ? [{ href: '/dashboard/community', label: 'Community' }] : []),
+  ]
+}
 
 /**
  * Only requireUser() here, not requireOnboardedUser(): applying (/apply)
@@ -20,7 +33,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <>
       <SkipLink />
-      <SiteHeader signedIn unreadCount={unreadCount} />
+      <SiteHeader signedIn unreadCount={unreadCount} nav={memberNav()} />
       <main id="main">{children}</main>
       <SiteFooter />
     </>

@@ -1,9 +1,11 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { formRequest } from '@/lib/form-request'
 import { Heading, Field, PasswordInput } from '@/components/ui'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonLink } from '@/components/ui/button'
+import { ResendButton } from '../resend-button'
 
 export function VerifyConfirm({
   email,
@@ -26,6 +28,14 @@ export function VerifyConfirm({
     : next
       ? `/onboarding?next=${encodeURIComponent(next)}`
       : '/onboarding'
+
+  const router = useRouter()
+  useEffect(() => {
+    if (status !== 'ok') return
+    // Keep the arrival readable, then carry the momentum into onboarding.
+    const timer = setTimeout(() => router.replace(continueHref), 1600)
+    return () => clearTimeout(timer)
+  }, [status, continueHref, router])
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -70,16 +80,16 @@ export function VerifyConfirm({
 
   if (status === 'ok') {
     return (
-      <div>
+      <div role="status">
         <Heading as="h1" size="title">
-          Account activated.
+          You&rsquo;re in.
         </Heading>
         <p className="mt-3 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
-          You&rsquo;re signed in.{' '}
-          <a href={continueHref} className="font-medium text-[var(--color-signal)]">
-            Continue.
-          </a>
+          Your account is active and you&rsquo;re signed in. Taking you to set up your profile, which takes about two minutes.
         </p>
+        <ButtonLink href={continueHref} className="mt-6">
+          Continue to set up
+        </ButtonLink>
       </div>
     )
   }
@@ -91,10 +101,12 @@ export function VerifyConfirm({
           That link has expired.
         </Heading>
         <p className="mt-3 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
-          <a href="/verify" className="font-medium text-[var(--color-signal)]">
-            Request a new one.
-          </a>
+          Activation links last 24 hours and work once. We can send a fresh one to{' '}
+          <strong className="text-[var(--color-ink)]">{email}</strong>.
         </p>
+        <div className="mt-6">
+          <ResendButton email={email} next={next} />
+        </div>
       </div>
     )
   }
@@ -145,7 +157,7 @@ export function VerifyConfirm({
               ref={passwordRef}
               name="password"
               autoComplete="new-password"
-              placeholder="••••••••••••"
+              
               minLength={12}
               required
               value={password}

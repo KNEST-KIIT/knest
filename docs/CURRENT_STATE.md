@@ -1,3 +1,5 @@
+> **Superseded 2026-12-01 by `docs/delivery/HANDOVER-STATUS-2026-12-01.md`.** The text below is the 8 October snapshot.
+
 # KNEST current state (2026-10-08, evening)
 
 Facts with their evidence. Sources: `docs/delivery/` (tracker, findings, evidence), GitHub deployment records, read-only HTTP probes.

@@ -103,7 +103,6 @@ export function AccountMethods({
       <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-lg">🔑</span>
             <h3 className="font-semibold text-[var(--color-ink)]">Email &amp; Password</h3>
           </div>
           <span

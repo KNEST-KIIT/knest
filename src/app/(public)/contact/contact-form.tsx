@@ -4,7 +4,7 @@ import { formRequest } from '@/lib/form-request'
 import { useClientReady } from '@/lib/use-client-ready'
 
 import { useState } from 'react'
-import { Field, Input, Textarea } from '@/components/ui'
+import { Field, Input, Select, Textarea } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE } from '@/server/enquiries/validation'
@@ -67,19 +67,13 @@ export function ContactForm({ turnstileSiteKey, initialTopic = 'general' }: { tu
       </Field>
       <Field label="What is this about?">
         {(props) => (
-          <select
-            {...props}
-            name="topic"
-            required
-            defaultValue={initialTopic}
-            className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-base"
-          >
+          <Select {...props} name="topic" required defaultValue={initialTopic}>
             {ENQUIRY_TOPICS.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Your message" hint={`Up to ${MAX_ENQUIRY_MESSAGE} characters.`}>

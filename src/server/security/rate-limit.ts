@@ -20,12 +20,20 @@ export const RATE_LIMITS = {
   passwordResetRequest: { capacity: 5, refillIntervalSeconds: 60 * 60 },
   applicationStart: { capacity: 10, refillIntervalSeconds: 60 * 60 },
   fileUpload: { capacity: 20, refillIntervalSeconds: 60 * 60 },
+  // Every accepted upload is scanned at a per-GB and per-object price. One bucket for the whole site bounds the cost of
+  // many accounts uploading at once; it is far above a deadline rush, so ordinary use never meets it.
+  fileUploadAll: { capacity: 1200, refillIntervalSeconds: 60 * 60 },
   fileDownload: { capacity: 120, refillIntervalSeconds: 60 * 60 },
+  // The upload form asks "is it checked yet?" every few seconds while a file is waiting for its verdict.
+  documentStatus: { capacity: 900, refillIntervalSeconds: 60 * 60 },
   // Fire-and-forget selector clicks: far above what a person produces, far below flooding.
   analyticsTrack: { capacity: 60, refillIntervalSeconds: 10 * 60 },
   // Public contact form: a person sends a few, a bot sends hundreds.
   // Public site search fans out to five collections per request, so it is bounded per address.
   search: { capacity: 40, refillIntervalSeconds: 10 * 60 },
+  // Anonymous reads of the CMS REST API (S-08). The site itself reads the CMS in-process, so only outside callers land
+  // here; signed-in staff are never counted.
+  cmsRead: { capacity: 120, refillIntervalSeconds: 10 * 60 },
   enquirySubmit: { capacity: 3, refillIntervalSeconds: 60 * 60 },
   // Sends an e-mail: bounded per address as well as per connection.
   verifySend: { capacity: 5, refillIntervalSeconds: 60 * 60 },
@@ -47,6 +55,18 @@ export const RATE_LIMITS = {
   labAvailability: { capacity: 240, refillIntervalSeconds: 60 * 60 },
   // QR attendance: scan batches, key registration, roster and state reads from one signed-in person.
   labScan: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Community (docs/community/COMMUNITY-SPEC.md section 5). A new member gets half the posts of an established one.
+  communityPost: { capacity: 6, refillIntervalSeconds: 60 * 60 },
+  communityPostNewMember: { capacity: 3, refillIntervalSeconds: 60 * 60 },
+  communityReply: { capacity: 30, refillIntervalSeconds: 60 * 60 },
+  communityReaction: { capacity: 120, refillIntervalSeconds: 60 * 60 },
+  communityReport: { capacity: 10, refillIntervalSeconds: 24 * 60 * 60 },
+  communityDirectory: { capacity: 120, refillIntervalSeconds: 10 * 60 },
+  // Reads of channels and threads, and the small writes (join, block, card setting): far above human use.
+  communityRead: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  communityManage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
+  // One bucket for the whole site bounds what many accounts posting at once can cost.
+  communityPostAll: { capacity: 600, refillIntervalSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitConfig>
 
 /**

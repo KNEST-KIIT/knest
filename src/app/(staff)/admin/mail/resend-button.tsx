@@ -29,7 +29,7 @@ export function ResendButton({ id }: { id: string }) {
         onClick={resend}
         disabled={pending}
         aria-busy={pending}
-        className="h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium"
+        className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium"
       >
         {pending ? 'Resending…' : 'Resend'}
       </button>

@@ -73,8 +73,6 @@ export default async function HackathonGalleryPage({
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {submissions.map((sub) => {
-            const hasVoted = false // Will be hydrated or checked via vote button
-
             return (
               <div
                 key={sub.id}
@@ -90,7 +88,7 @@ export default async function HackathonGalleryPage({
                       hackathonId={hackathon.id}
                       submissionId={sub.id}
                       initialCount={sub.communityVotes.length}
-                      initialVoted={hasVoted}
+                      initialVoted={sub.viewerHasVoted}
                       enabled={hackathon.communityVotingEnabled}
                     />
                   </div>

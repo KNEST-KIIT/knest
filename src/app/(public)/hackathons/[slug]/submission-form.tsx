@@ -197,7 +197,7 @@ export function HackathonSubmissionForm({
             onClick={handleSaveDraft}
             disabled={saving || !isSubmissionsOpen}
           >
-            {saving ? 'Autosaving...' : '💾 Save Draft'}
+            {saving ? 'Autosaving...' : 'Save Draft'}
           </Button>
         </div>
       </div>
@@ -367,7 +367,7 @@ export function HackathonSubmissionForm({
           </p>
 
           <Button type="submit" disabled={submitting || !isSubmissionsOpen} size="sm">
-            {submitting ? 'Submitting...' : '🚀 Final Submit Project'}
+            {submitting ? 'Submitting...' : 'Final Submit Project'}
           </Button>
         </div>
       </form>

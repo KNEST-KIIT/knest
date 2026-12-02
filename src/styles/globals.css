@@ -4,6 +4,8 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* The sticky header is 4.5rem; anchors and focused fields must clear it (WCAG 2.4.11). */
+    scroll-padding-top: 6rem;
   }
 
   body {
@@ -16,6 +18,9 @@
     position: relative;
   }
 
+  /* Paper grain. Small screens skip it: a fixed full-viewport layer costs
+     scroll performance there and 3.5% of texture is not worth it. */
+  @media (min-width: 1024px) {
   body::before {
     content: "";
     position: fixed;
@@ -24,7 +29,7 @@
     z-index: 9999;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     opacity: 0.035;
-    mix-blend-mode: multiply;
+  }
   }
 
   /*
@@ -34,7 +39,6 @@
   :focus-visible {
     outline: var(--focus-width) solid var(--color-signal);
     outline-offset: var(--focus-offset);
-    border-radius: var(--radius-sm);
   }
 
   /* Spec §43/§44 — motion is an enhancement, never load-bearing. */

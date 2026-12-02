@@ -18,7 +18,7 @@ export default async function LabBookingPage() {
   const now = nowMs()
 
   return (
-    <div className="mx-auto max-w-4xl space-y-12 pb-12">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-12">
       <div>
         <Heading as="h1" size="title">
           Lab booking

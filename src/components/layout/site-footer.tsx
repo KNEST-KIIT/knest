@@ -20,15 +20,18 @@ const COLUMNS = [
       { href: '/ecosystem#infrastructure', label: 'Infrastructure' },
       { href: '/ecosystem#partners', label: 'Partners' },
       { href: '/mentors', label: 'Mentors' },
+      { href: '/hackathons', label: 'Hackathons' },
+      { href: '/search', label: 'Search' },
       { href: '/contact', label: 'Contact' },
     ],
   },
   {
     heading: 'Get involved',
     links: [
+      { href: '/get-involved', label: 'Ways to get involved' },
       { href: '/programs', label: 'Apply' },
-      { href: '/contact', label: 'Become a mentor' },
-      { href: '/contact', label: 'Partner with us' },
+      { href: '/contact?topic=mentor', label: 'Become a mentor' },
+      { href: '/contact?topic=partnership', label: 'Partner with us' },
       { href: '/invest', label: 'Invest' },
     ],
   },
@@ -40,19 +43,12 @@ export function SiteFooter() {
       {/* Subtle top brand glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-[var(--color-signal)]/50 to-transparent pointer-events-none" />
 
-      {/* Massive Integrated Architectural Watermark (Kept in same place, but much more subtle and faint) */}
-      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center overflow-hidden pointer-events-none select-none z-0">
-        <span className="text-[15vw] font-black font-[family-name:var(--font-display)] tracking-tighter leading-none text-white/[0.016] whitespace-nowrap">
-          KIIT KNEST
-        </span>
-      </div>
-
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-10">
         {/* Main Footer Grid - Ultra-clear high-contrast typography */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 pb-12">
           {/* Brand Column (Spans 5 cols on lg) */}
           <div className="lg:col-span-5 flex flex-col items-start">
-            <Link href="/" className="inline-block transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-[var(--color-signal)]">
+            <Link href="/" className="inline-block transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-[var(--color-signal-on-ink)]">
               <Logo inverted size="md" />
             </Link>
 
@@ -76,7 +72,7 @@ export function SiteFooter() {
                         className="text-sm text-[var(--color-paper)]/90 hover:text-white font-medium transition-colors relative group inline-block"
                       >
                         {link.label}
-                        <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-[var(--color-signal)] transition-all duration-300 group-hover:w-full" />
+                        <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-[var(--color-signal-on-ink)] transition-all duration-200 motion-reduce:transition-none group-hover:w-full" />
                       </Link>
                     </li>
                   ))}
@@ -87,16 +83,16 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/45 font-light">
+        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white/70">
           <p>&copy; {new Date().getFullYear()} KNEST, KIIT University. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white transition-colors">
+            <Link href="/privacy" className="inline-flex min-h-[var(--control-height-lg)] items-center hover:text-white transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white transition-colors">
-              Service terms
+            <Link href="/terms" className="inline-flex min-h-[var(--control-height-lg)] items-center hover:text-white transition-colors">
+              Terms and Conditions
             </Link>
-            <Link href="/disclaimer" className="inline-flex min-h-11 items-center hover:text-white transition-colors">
+            <Link href="/disclaimer" className="inline-flex min-h-[var(--control-height-lg)] items-center hover:text-white transition-colors">
               Disclaimer
             </Link>
           </div>

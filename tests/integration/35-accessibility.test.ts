@@ -25,7 +25,7 @@ let articleSlug = ''
 let labSlug = ''
 const sessions: Record<string, Session> = {}
 
-const PUBLIC = ['/', '/about', '/programs', '/events', '/mentors', '/startups', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/disclaimer', '/search', '/search?q=lab', '/login', '/signup', '/reset']
+const PUBLIC = ['/', '/about', '/programs', '/events', '/mentors', '/startups', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/terms/facilities', '/disclaimer', '/search', '/search?q=lab', '/login', '/signup', '/reset']
 
 async function contextFor(role: string | null, viewport: { width: number; height: number }): Promise<BrowserContext> {
   const context = await browser.newContext({ viewport, extraHTTPHeaders: { 'x-forwarded-for': uniqueIp() }, reducedMotion: 'reduce' })
@@ -245,10 +245,10 @@ describe('things a scanner cannot see', () => {
       await page.goto(`${BASE()}/login`, { waitUntil: 'networkidle' })
       await page.getByLabel('Email address', { exact: true }).fill('offline@example.test')
       await page.getByLabel('Password', { exact: true }).fill('Offline-example-password-123')
-      await page.getByRole('button', { name: /Log In/ }).click()
+      await page.getByRole('button', { name: /Log in/ }).click()
       await page.getByRole('alert').filter({ hasText: 'couldn’t confirm' }).waitFor()
       await page.waitForFunction(() => {
-        const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.includes('Log In'))
+        const button = Array.from(document.querySelectorAll('button')).find((node) => node.textContent?.includes('Log in'))
         return button && !button.disabled
       })
       expect(await page.getByLabel('Email address', { exact: true }).inputValue()).toBe('offline@example.test')
@@ -347,7 +347,7 @@ describe('states a resting-page scan does not reach', () => {
       await page.goto(`${BASE()}/login`, { waitUntil: 'networkidle' })
       await page.getByLabel('Email address', { exact: true }).fill('offline@example.test')
       await page.getByLabel('Password', { exact: true }).fill('Offline-example-password-123')
-      await page.getByRole('button', { name: /Log In/ }).click()
+      await page.getByRole('button', { name: /Log in/ }).click()
       await page.getByRole('alert').filter({ hasText: 'couldn’t confirm' }).waitFor()
       expect(await axeOn(page, 'login with error')).toEqual([])
     } finally {

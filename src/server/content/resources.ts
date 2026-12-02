@@ -1,6 +1,7 @@
 import type { Where } from 'payload'
 import { getContentClient } from './payload-client'
 import type { Resource } from '@/payload/payload-types'
+import { toVideoEmbed } from '@/lib/video-embed'
 import { cachedRead, cachedReadOr } from './cache'
 
 export type ResourceFilters = {
@@ -50,8 +51,10 @@ async function getResourceBySlugUncached(slug: string): Promise<Resource | null>
     const resource = result?.docs?.[0] ?? null
     if (!resource) return null
 
-    // Purely external resources (no body and no file) do not have a dedicated detail route
-    if (!resource.body && !resource.file) {
+    // Purely external resources (no body and no file) do not have a dedicated detail route, except a video
+    // KNEST can play itself (a YouTube or Vimeo link): that one lives on its own page, with the player.
+    const playsHere = resource.format === 'video' && toVideoEmbed(resource.externalUrl) !== null
+    if (!resource.body && !resource.file && !playsHere) {
       return null
     }
 

@@ -28,14 +28,21 @@ type Assignment = {
   }
 }
 
+// A criterion nobody has moved yet reads, totals and submits as this value. Display, total and submission
+// must all use it, or the page shows one score and records another.
+const DEFAULT_SCORE = 5
+
 export function JudgeScorecard({
   hackathonId,
   criteria,
   assignments,
+  judgingOpen,
 }: {
   hackathonId: string
   criteria: Criterion[]
   assignments: Assignment[]
+  /** The server only accepts scores while the hackathon is in its judging phase. */
+  judgingOpen: boolean
 }) {
   const router = useRouter()
   const [selectedSubId, setSelectedSubId] = useState<string>(
@@ -89,7 +96,7 @@ export function JudgeScorecard({
   // Calculate live weighted score (normalized out of 100)
   let weightedTotal = 0
   for (const c of criteria) {
-    const scoreVal = scores[c.id] ?? 0
+    const scoreVal = scores[c.id] ?? DEFAULT_SCORE
     weightedTotal += (scoreVal * c.weight) / 10
   }
   const roundedTotal = Math.round(weightedTotal * 10) / 10
@@ -100,7 +107,7 @@ export function JudgeScorecard({
 
     const payload = criteria.map((c) => ({
       criterionId: c.id,
-      score: scores[c.id] ?? 5,
+      score: scores[c.id] ?? DEFAULT_SCORE,
       notes: notes[c.id] || undefined,
     }))
 
@@ -246,7 +253,7 @@ export function JudgeScorecard({
               </h3>
 
               {criteria.map((crit) => {
-                const currentScore = scores[crit.id] ?? 5
+                const currentScore = scores[crit.id] ?? DEFAULT_SCORE
 
                 return (
                   <div
@@ -275,6 +282,8 @@ export function JudgeScorecard({
                       <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">1</span>
                       <input
                         type="range"
+                        aria-label={`${crit.name} score, 1 to 10`}
+                        disabled={!judgingOpen}
                         min="1"
                         max="10"
                         step="1"
@@ -289,7 +298,10 @@ export function JudgeScorecard({
 
                     <div className="mt-3">
                       <input
+                        aria-label={`Notes for ${crit.name}`}
                         placeholder="Optional feedback or notes for this criterion..."
+                        maxLength={2000}
+                        disabled={!judgingOpen}
                         value={notes[crit.id] ?? ''}
                         onChange={(e) =>
                           setNotes({ ...notes, [crit.id]: e.target.value })
@@ -314,11 +326,13 @@ export function JudgeScorecard({
 
               <div className="mt-2 flex items-center justify-between border-t border-[var(--color-line)]/70 pt-4">
                 <span className="text-xs text-[var(--color-ink-muted)]">
-                  Weights calculate total contribution automatically.
+                  {judgingOpen
+                    ? 'Weights calculate total contribution automatically.'
+                    : 'Scoring is closed: this hackathon is not in its judging phase.'}
                 </span>
 
-                <Button onClick={handleSaveScores} disabled={saving} size="sm">
-                  {saving ? 'Recording...' : '💾 Submit Scorecard'}
+                <Button onClick={handleSaveScores} disabled={saving || !judgingOpen} size="sm">
+                  {saving ? 'Recording...' : 'Submit scorecard'}
                 </Button>
               </div>
             </div>

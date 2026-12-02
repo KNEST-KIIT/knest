@@ -37,6 +37,9 @@ export default async function AdminOverviewPage() {
           <Figure label="Applications in progress" value={overview.applicationsInProgress} href="/admin/applications?status=in_progress" />
         )}
         {overview.newEnquiries !== undefined && <Figure label="New enquiries" value={overview.newEnquiries} href="/admin/enquiries?status=new" />}
+        {overview.openCommunityReports !== undefined && (
+          <Figure label="Open community reports" value={overview.openCommunityReports} href="/admin/moderation?status=open" />
+        )}
         {overview.activeMembers !== undefined && <Figure label="Active accounts" value={overview.activeMembers} href="/admin/members" />}
         {overview.inactiveMembers !== undefined && <Figure label="Deactivated accounts" value={overview.inactiveMembers} href="/admin/members?inactive=1" />}
       </div>
