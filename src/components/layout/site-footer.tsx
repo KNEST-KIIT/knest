@@ -21,7 +21,6 @@ const COLUMNS = [
       { href: '/ecosystem#partners', label: 'Partners' },
       { href: '/mentors', label: 'Mentors' },
       { href: '/hackathons', label: 'Hackathons' },
-      { href: '/blog', label: 'Blog' },
       { href: '/search', label: 'Search' },
       { href: '/contact', label: 'Contact' },
     ],

@@ -1,6 +1,6 @@
+/** Sits below this area's permission layout, so a forbidden role still gets a true 404 status. */
 import { Skeleton } from '@/components/ui'
 
-/** Every admin page is dynamic; without this, navigating between them shows nothing while data loads. */
 export default function Loading() {
   return (
     <div className="overflow-hidden" role="status" aria-label="Loading">
