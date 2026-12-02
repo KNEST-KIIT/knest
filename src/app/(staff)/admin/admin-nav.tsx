@@ -17,7 +17,7 @@ export function AdminNav({ items }: { items: { href: string; label: string }[] }
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'relative inline-flex min-h-[44px] items-center',
+              'relative inline-flex min-h-[var(--control-height-lg)] items-center',
               active
                 ? 'font-semibold text-[var(--color-ink)] after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:bg-[var(--color-signal)]'
                 : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:underline',

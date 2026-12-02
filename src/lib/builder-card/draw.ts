@@ -172,7 +172,7 @@ function drawFront(ctx: CanvasRenderingContext2D, data: CardData, photo: CanvasI
   const pillY = baseline + (nameLines.length - 1) * size * 1.04 + 44
   ctx.font = font(600, 19, p.text)
   const roleText = data.role.toUpperCase()
-  ctx.letterSpacing = '3px'
+  ctx.letterSpacing = '3px' // ds-allow-hardcode: canvas API takes a literal length
   const roleWidth = ctx.measureText(roleText).width + 44
   ctx.letterSpacing = '0px'
   ctx.fillStyle = p.signal

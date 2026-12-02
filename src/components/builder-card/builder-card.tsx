@@ -253,7 +253,7 @@ export function BuilderCard({
               aria-pressed={side === which}
               onClick={() => setSide(which)}
               className={cn(
-                'min-h-[44px] rounded-full px-4 text-sm font-medium capitalize transition-colors duration-200 motion-reduce:transition-none',
+                'min-h-[var(--control-height-lg)] rounded-full px-4 text-sm font-medium capitalize transition-colors duration-200 motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]',
                 side === which
                   ? 'bg-[var(--color-ink)] text-[var(--color-paper)]'

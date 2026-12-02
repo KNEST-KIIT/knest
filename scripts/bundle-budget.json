@@ -1,6 +1,6 @@
 {
-  "_note": "Gzip level 9 bytes of .next/static after `pnpm build`. Measured 2026-10-12 on agent/content: js 1162749, css 103478, largest chunk 365155. Limits are about 15% above that. Raise only with a reason in the commit message.",
-  "jsGzipBytes": 1350000,
+  "_note": "Gzip level 9 bytes of .next/static after `pnpm build`. Measured 2026-10-12 on agent/content: js 1162749, css 103478, largest chunk 365155. Limits are about 15% above that. Raise only with a reason in the commit message. 2026-12-02: jsGzipBytes raised 1350000 to 1450000 after Community and the builder-card photo added route-specific client code (measured 1358112 in CI on e1d76f7, up from 1298508); the largest single chunk is unchanged at 358670.",
+  "jsGzipBytes": 1450000,
   "cssGzipBytes": 120000,
   "largestJsChunkGzipBytes": 420000
 }

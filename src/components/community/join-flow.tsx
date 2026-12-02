@@ -94,7 +94,7 @@ export function JoinFlow() {
             Two quick confirmations
           </Heading>
           <div className="mt-4 flex flex-col gap-4">
-            <label className="flex min-h-[44px] items-start gap-2">
+            <label className="flex min-h-[var(--control-height-lg)] items-start gap-2">
               <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--color-signal)]" aria-describedby="adult-hint" aria-invalid={Boolean(error) && !adult} />
               <span>
                 <span className="font-medium">I am 18 or older</span>
@@ -103,7 +103,7 @@ export function JoinFlow() {
                 </span>
               </span>
             </label>
-            <label className="flex min-h-[44px] items-start gap-2">
+            <label className="flex min-h-[var(--control-height-lg)] items-start gap-2">
               <input type="checkbox" checked={card} onChange={(e) => setCard(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--color-signal)]" aria-describedby="card-hint" />
               <span>
                 <span className="font-medium">Let other KNEST members see my card</span>
