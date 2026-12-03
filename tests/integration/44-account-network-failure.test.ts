@@ -61,7 +61,8 @@ describe('log in', () => {
     expect(await page.locator('input[name="password"]').inputValue()).toBe(PASSWORD)
     const button = page.getByRole('button', { name: /log in/i })
     expect(await button.isEnabled()).toBe(true)
-    expect(await button.getAttribute('aria-busy')).toBe('false')
+    // Not busy any more: the attribute is simply absent (it is only set while a request is in flight).
+    expect(await button.getAttribute('aria-busy')).not.toBe('true')
 
     await dropped.restore()
     await Promise.all([page.waitForURL((u) => u.pathname === '/dashboard', { timeout: 60_000 }), button.click()])
@@ -78,11 +79,12 @@ describe('log in', () => {
       await route.continue()
     })
     await page.getByRole('button', { name: /log in/i }).click()
-    // while it waits: busy, labelled, not clickable twice
-    const busy = page.getByRole('button', { name: /authenticating/i })
+    // while it waits: busy and labelled, at full strength rather than disabled (a disabled button drops
+    // keyboard focus); a second submit is ignored by the form, so the request is sent only once
+    const busy = page.getByRole('button', { name: /signing in/i })
     await busy.waitFor({ timeout: 5_000 })
     expect(await busy.getAttribute('aria-busy')).toBe('true')
-    expect(await busy.isDisabled()).toBe(true)
+    expect(await busy.isDisabled()).toBe(false)
     await page.waitForURL((u) => u.pathname === '/dashboard', { timeout: 60_000 })
     await page.context().close()
   })
