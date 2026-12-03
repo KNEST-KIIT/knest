@@ -62,7 +62,7 @@ async function EventsList({ filters }: { filters: Filters }) {
               <Tag tone="archive">{TYPE_LABELS[event.eventType ?? 'workshop']}</Tag>
               {event.format && (
                 <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  {event.format}
+                  {EVENT_FORMAT_LABELS[event.format] ?? event.format.replace(/_/g, ' ').toLowerCase()}
                 </span>
               )}
             </div>
@@ -89,6 +89,8 @@ async function EventsList({ filters }: { filters: Filters }) {
     </>
   )
 }
+
+const EVENT_FORMAT_LABELS: Record<string, string> = { IN_PERSON: 'In person', ONLINE: 'Online', HYBRID: 'Hybrid', in_person: 'In person', online: 'Online', hybrid: 'Hybrid' }
 
 export default async function EventsPage({
   searchParams,

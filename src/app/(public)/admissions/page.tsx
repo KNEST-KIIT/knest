@@ -4,7 +4,7 @@ import { Heading, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 
 export const metadata: Metadata = {
-  title: 'Admissions — KNEST',
+  title: 'Admissions',
   description: 'Admissions at a Glance for KNEST venture cohorts. Cohort start: 13 July 2027. Download the official brochure.',
 }
 

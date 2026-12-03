@@ -9,7 +9,7 @@ import { ButtonLink, Heading, Section } from '@/components/ui'
 import { AccountMethods } from './account-methods'
 import { ProfileEditor } from './profile-editor'
 
-export const metadata: Metadata = { title: 'Your profile & account — KNEST' }
+export const metadata: Metadata = { title: 'Your profile and account' }
 
 const ROLE_LABELS: Record<string, string> = {
   student: 'Student Builder',

@@ -241,7 +241,7 @@ export function BuilderCard({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="whitespace-nowrap text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
           Builder Card
         </span>
@@ -253,7 +253,7 @@ export function BuilderCard({
               aria-pressed={side === which}
               onClick={() => setSide(which)}
               className={cn(
-                'min-h-[var(--control-height-lg)] rounded-full px-4 text-sm font-medium capitalize transition-colors duration-200 motion-reduce:transition-none',
+                'min-h-[var(--control-height-lg)] rounded-full px-3 text-sm font-medium capitalize transition-colors duration-200 motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]',
                 side === which
                   ? 'bg-[var(--color-ink)] text-[var(--color-paper)]'
