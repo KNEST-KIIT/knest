@@ -112,6 +112,9 @@ export const notificationType = appSchema.enum('notification_type', [
   'community_reply',
   'community_report_outcome',
   'community_warning',
+  'community_intro',
+  'community_intro_accepted',
+  'community_message',
 ])
 
 /**

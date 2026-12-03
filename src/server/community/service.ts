@@ -3,7 +3,9 @@ import { db } from '@/db/client'
 import {
   communityBlocks,
   communityChannels,
+  communityConnections,
   communityMemberState,
+  communityMessages,
   communityPosts,
   communityReactions,
   communityReports,
@@ -46,13 +48,13 @@ const NOT_FOUND_POST = 'That post doesn’t exist, or you can’t see it.'
 
 // ----------------------------------------------------------------------------------------------- access
 
-type MemberState = typeof communityMemberState.$inferSelect
+export type MemberState = typeof communityMemberState.$inferSelect
 
 /**
  * The signed-in member and their community standing. `write` also refuses a muted member. A suspended member
  * is refused for reading as well. Anyone who has not joined (and confirmed 18+) gets `not-joined`.
  */
-async function member(access: 'read' | 'write', now = new Date()): Promise<Result<{ userId: string; state: MemberState }>> {
+export async function member(access: 'read' | 'write', now = new Date()): Promise<Result<{ userId: string; state: MemberState }>> {
   const user = await requireUserOrThrow()
   const state = await db.query.communityMemberState.findFirst({ where: eq(communityMemberState.userId, user.id) })
   if (!state) return fail('Join the community first. It takes a minute.', 'not-joined')
@@ -62,7 +64,7 @@ async function member(access: 'read' | 'write', now = new Date()): Promise<Resul
 }
 
 /** True when either member has blocked the other. */
-async function blockedEitherWay(a: string, b: string): Promise<boolean> {
+export async function blockedEitherWay(a: string, b: string): Promise<boolean> {
   const rows = await db
     .select({ one: sql<number>`1` })
     .from(communityBlocks)
@@ -72,17 +74,17 @@ async function blockedEitherWay(a: string, b: string): Promise<boolean> {
 }
 
 /** SQL: the author column is not in a block with the viewer, in either direction. A null author (a former member) passes. */
-function notBlocked(viewerId: string, authorColumn: SQL | AnyColumn): SQL {
+export function notBlocked(viewerId: string, authorColumn: SQL | AnyColumn): SQL {
   return sql`not exists (select 1 from ${communityBlocks} b where (b.blocker_id = ${viewerId} and b.blocked_id = ${authorColumn}) or (b.blocked_id = ${viewerId} and b.blocker_id = ${authorColumn}))`
 }
 
 const visible = and(eq(communityPosts.status, 'visible'), isNull(communityPosts.deletedAt))
 
-async function tooMany(key: string, name: keyof typeof RATE_LIMITS): Promise<boolean> {
+export async function tooMany(key: string, name: keyof typeof RATE_LIMITS): Promise<boolean> {
   return !(await checkRateLimit(key, RATE_LIMITS[name]))
 }
 
-const SLOW_DOWN = 'You are posting quickly. Wait a few minutes and try again.'
+export const SLOW_DOWN = 'You are posting quickly. Wait a few minutes and try again.'
 
 // ------------------------------------------------------------------------------------------------ joining
 
@@ -483,9 +485,10 @@ export async function createReport(input: unknown, now = new Date()): Promise<Re
   }
   if (await tooMany(`communityReport:${m.userId}`, 'communityReport')) return fail('You have sent many reports today. We are reading them. Try again tomorrow.', 'rate-limited')
 
-  let targetType: 'post' | 'user'
+  let targetType: 'post' | 'user' | 'message'
   let targetUserId: string | null
   let snapshot: Record<string, unknown>
+  let closeConnectionId: string | null = null
 
   if (body.targetType === 'post') {
     targetType = 'post'
@@ -520,15 +523,65 @@ export async function createReport(input: unknown, now = new Date()): Promise<Re
     if (!person) return fail('That member doesn’t exist, or you can’t see them.', 'not-found')
     targetUserId = person.id
     snapshot = { kind: 'user', userId: person.id, name: person.name, school: person.school, graduationYear: person.graduationYear, bio: person.bio, skills: person.skills }
+  } else if (body.targetType === 'message') {
+    targetType = 'message'
+    const [msg] = await db
+      .select({
+        id: communityMessages.id,
+        body: communityMessages.body,
+        createdAt: communityMessages.createdAt,
+        senderId: communityMessages.senderId,
+        senderName: users.name,
+        connectionId: communityMessages.connectionId,
+        requesterId: communityConnections.requesterId,
+        recipientId: communityConnections.recipientId,
+      })
+      .from(communityMessages)
+      .innerJoin(communityConnections, eq(communityConnections.id, communityMessages.connectionId))
+      .leftJoin(users, eq(users.id, communityMessages.senderId))
+      .where(eq(communityMessages.id, body.targetId))
+      .limit(1)
+    if (!msg || (msg.requesterId !== m.userId && msg.recipientId !== m.userId)) return fail('That message doesn’t exist, or you can’t see it.', 'not-found')
+    if (msg.senderId === m.userId) return fail('You can’t report your own message.', 'invalid')
+    // The few messages before it, so a moderator can judge it in context. Both sides' words are copied: the thread may be deleted later.
+    const context = await db
+      .select({ senderId: communityMessages.senderId, senderName: users.name, body: communityMessages.body, createdAt: communityMessages.createdAt })
+      .from(communityMessages)
+      .leftJoin(users, eq(users.id, communityMessages.senderId))
+      .where(and(eq(communityMessages.connectionId, msg.connectionId), sql`(${communityMessages.createdAt}, ${communityMessages.id}) < (${msg.createdAt.toISOString()}::timestamptz, ${msg.id})`))
+      .orderBy(desc(communityMessages.createdAt), desc(communityMessages.id))
+      .limit(5)
+    targetUserId = msg.senderId
+    closeConnectionId = msg.connectionId
+    snapshot = {
+      kind: 'message',
+      messageId: msg.id,
+      connectionId: msg.connectionId,
+      body: msg.body,
+      senderId: msg.senderId,
+      senderName: msg.senderName,
+      sentAt: msg.createdAt.toISOString(),
+      context: context.reverse().map((c) => ({ senderId: c.senderId, senderName: c.senderName, body: c.body, sentAt: c.createdAt.toISOString() })),
+    }
   } else {
     return fail('Choose what to report.', 'invalid')
   }
 
-  const inserted = await db
-    .insert(communityReports)
-    .values({ reporterId: m.userId, targetType, targetId: body.targetId, targetUserId, reason, note, snapshot, createdAt: now })
-    .onConflictDoNothing()
-    .returning({ id: communityReports.id })
+  const inserted = await db.transaction(async (tx) => {
+    const rows = await tx
+      .insert(communityReports)
+      .values({ reporterId: m.userId, targetType, targetId: body.targetId as string, targetUserId, reason, note, snapshot, createdAt: now })
+      .onConflictDoNothing()
+      .returning({ id: communityReports.id })
+    // Reporting a message closes the thread for both sides, whether or not this was the first report of it.
+    if (closeConnectionId) {
+      await tx
+        .update(communityConnections)
+        .set({ closedAt: now, closedReason: 'reported' })
+        .where(and(eq(communityConnections.id, closeConnectionId), isNull(communityConnections.closedAt)))
+    }
+    return rows
+  })
   return { ok: true, duplicate: inserted.length === 0 }
 }
 
@@ -542,7 +595,16 @@ export async function blockMember(targetId: string, now = new Date()): Promise<R
   const target = await db.query.users.findFirst({ where: eq(users.id, targetId), columns: { id: true } })
   if (!target) return fail('That member doesn’t exist.', 'not-found')
   if (await tooMany(`communityAction:${m.userId}`, 'communityManage')) return fail('Too many attempts. Wait a moment and try again.', 'rate-limited')
-  await db.insert(communityBlocks).values({ blockerId: m.userId, blockedId: targetId, createdAt: now }).onConflictDoNothing()
+  await db.transaction(async (tx) => {
+    await tx.insert(communityBlocks).values({ blockerId: m.userId, blockedId: targetId, createdAt: now }).onConflictDoNothing()
+    // A block ends the conversation: an accepted thread is closed (read only), a pending intro is withdrawn.
+    const pair = sql`((${communityConnections.requesterId} = ${m.userId} and ${communityConnections.recipientId} = ${targetId}) or (${communityConnections.requesterId} = ${targetId} and ${communityConnections.recipientId} = ${m.userId}))`
+    await tx
+      .update(communityConnections)
+      .set({ closedAt: now, closedReason: 'blocked' })
+      .where(and(pair, eq(communityConnections.status, 'accepted'), isNull(communityConnections.closedAt)))
+    await tx.update(communityConnections).set({ status: 'withdrawn', respondedAt: now }).where(and(pair, eq(communityConnections.status, 'requested')))
+  })
   return { ok: true, blocked: true }
 }
 
@@ -564,77 +626,6 @@ export async function listBlocked(): Promise<Result<{ blocked: { id: string; nam
     .where(eq(communityBlocks.blockerId, m.userId))
     .orderBy(asc(users.name))
   return { ok: true, blocked: rows.map((r) => ({ id: r.id, name: r.name ?? 'Member' })) }
-}
-
-// --------------------------------------------------------------------------------------------------- directory
-
-export type MemberCard = {
-  id: string
-  name: string
-  school: string | null
-  graduationYear: number | null
-  role: string
-  building: string
-  skills: string[]
-  openTo: string[]
-  newHere: boolean
-}
-
-/**
- * Members who chose to be listed. Someone appears only if they joined, switched their card on, are active, are not
- * suspended, and their profile is not private. Email and contact details are never selected.
- */
-export async function listMembers(before: string | null, now = new Date()): Promise<Result<{ members: MemberCard[]; nextCursor: string | null }>> {
-  const m = await member('read', now)
-  if (!m.ok) return m
-  if (await tooMany(`communityDirectory:${m.userId}`, 'communityDirectory')) return fail('You are browsing quickly. Wait a moment and try again.', 'rate-limited')
-  const cursor = decodeCursor(before)
-  if (before && !cursor) return fail('That page link is not valid. Go back to the first page.', 'invalid')
-
-  const rows = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      school: users.school,
-      graduationYear: users.graduationYear,
-      role: users.platformRole,
-      bio: users.bio,
-      skills: users.skills,
-      goals: users.goals,
-      joinedAt: communityMemberState.joinedAt,
-    })
-    .from(communityMemberState)
-    .innerJoin(users, eq(users.id, communityMemberState.userId))
-    .where(
-      and(
-        eq(users.isActive, true),
-        ne(users.profileVisibility, 'private'),
-        ne(users.id, m.userId),
-        sql`${communityMemberState.consentAt} is not null`,
-        sql`(${communityMemberState.suspendedUntil} is null or ${communityMemberState.suspendedUntil} <= ${now.toISOString()}::timestamptz)`,
-        notBlocked(m.userId, users.id),
-        cursor ? sql`(${communityMemberState.joinedAt}, ${users.id}) < (${cursor.at.toISOString()}::timestamptz, ${cursor.id})` : undefined,
-      ),
-    )
-    .orderBy(desc(communityMemberState.joinedAt), desc(users.id))
-    .limit(LIMITS.directoryPageSize + 1)
-  const page = rows.slice(0, LIMITS.directoryPageSize)
-  const last = page[page.length - 1]
-  return {
-    ok: true,
-    members: page.map((r) => ({
-      id: r.id,
-      name: r.name ?? 'Member',
-      school: r.school,
-      graduationYear: r.graduationYear,
-      role: r.role,
-      building: oneLine(r.bio),
-      skills: r.skills.slice(0, 6),
-      openTo: r.goals.slice(0, 4),
-      newHere: showsNewBadge(r.joinedAt, now),
-    })),
-    nextCursor: rows.length > LIMITS.directoryPageSize && last ? encodeCursor(last.joinedAt, last.id) : null,
-  }
 }
 
 // ------------------------------------------------------------------------------------------------------ home

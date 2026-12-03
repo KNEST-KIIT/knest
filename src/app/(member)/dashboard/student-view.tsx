@@ -3,7 +3,7 @@ import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { ButtonLink, EmptyState, Heading, LinkCard } from '@/components/ui'
 import { formatDate, formatEventTime, monthAndDay } from '@/lib/dates'
-import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
+import { isLabBookingEnabled } from '@/server/features'
 import { pathHref } from '@/server/onboarding/destination'
 import { recommend } from '@/server/onboarding/recommend'
 import { listRecommendedEvents } from '@/server/content/events'
@@ -37,7 +37,6 @@ export async function StudentDashboard({
   ])
 
   const labBookingOn = isLabBookingEnabled()
-  const communityOn = isCommunityEnabled()
   const result = recommend(user.platformRole, user.journeyStage)
 
   // Derive the most actionable next step based on actual application status
@@ -203,16 +202,6 @@ export async function StudentDashboard({
                 <p className="font-semibold text-[var(--color-ink)]">Book a lab</p>
                 <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
                   Reserve time in a maker space or lab. The lab head approves each request.
-                </p>
-              </LinkCard>
-            </li>
-          )}
-          {communityOn && (
-            <li>
-              <LinkCard href="/dashboard/community" label="Community" className="!p-5">
-                <p className="font-semibold text-[var(--color-ink)]">Community</p>
-                <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-                  Meet other builders, find a co-founder and talk to people at your stage.
                 </p>
               </LinkCard>
             </li>

@@ -127,6 +127,13 @@
       "when": 1796198416932,
       "tag": "0017_community",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796317811458,
+      "tag": "0018_community_cofounder",
+      "breakpoints": true
     }
   ]
 }

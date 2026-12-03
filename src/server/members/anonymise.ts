@@ -7,6 +7,7 @@ import {
   applications,
   auditLogs,
   communityBlocks,
+  communityConnections,
   communityMemberState,
   communityPosts,
   communityReactions,
@@ -114,6 +115,9 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
     // reads, but is no longer tied to a person. Reports about them keep their frozen copy (a record the organisation
     // must keep); the note a person wrote as a reporter is removed.
     await tx.delete(communityMemberState).where(eq(communityMemberState.userId, userId))
+    // Intros and the messages in them are personal data too: both go (messages cascade). A report already made about a
+    // message keeps its own frozen copy.
+    await tx.delete(communityConnections).where(or(eq(communityConnections.requesterId, userId), eq(communityConnections.recipientId, userId)))
     await tx.delete(communityReactions).where(eq(communityReactions.userId, userId))
     await tx.delete(communityBlocks).where(or(eq(communityBlocks.blockerId, userId), eq(communityBlocks.blockedId, userId)))
     await tx

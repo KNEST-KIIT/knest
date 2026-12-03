@@ -10,7 +10,7 @@ import { DecisionForm } from './decision-form'
 export const metadata: Metadata = { title: 'Report — Moderation — Admin' }
 export const dynamic = 'force-dynamic'
 
-type Snapshot = { kind?: string; title?: string | null; body?: string; channel?: string; authorName?: string | null; postedAt?: string; name?: string | null; school?: string | null; graduationYear?: number | null; bio?: string | null; skills?: string[] }
+type Snapshot = { kind?: string; title?: string | null; body?: string; channel?: string; authorName?: string | null; postedAt?: string; name?: string | null; school?: string | null; graduationYear?: number | null; bio?: string | null; skills?: string[]; senderName?: string | null; sentAt?: string; context?: { senderName?: string | null; body: string; sentAt?: string }[] }
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -27,7 +27,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
           Back to the queue
         </Link>
         <Heading as="h1" size="title" className="mt-1">
-          {report.targetType === 'post' ? 'Reported post' : 'Reported profile'}
+          {report.targetType === 'post' ? 'Reported post' : report.targetType === 'message' ? 'Reported private message' : 'Reported profile'}
         </Heading>
         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--color-ink-soft)]">
           <Tag>{REPORT_REASON_LABELS[report.reason as ReportReason] ?? report.reason}</Tag>
@@ -52,6 +52,30 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
             <dt className="font-medium">Skills</dt>
             <dd>{snap.skills?.join(', ') || 'None'}</dd>
           </dl>
+        ) : snap.kind === 'message' ? (
+          <div className="mt-3 space-y-2">
+            <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+              A private message between two members who accepted an intro. Only the reported message and the few before it were copied; the thread was closed for both when it was reported.
+            </p>
+            {(snap.context ?? []).length > 0 && (
+              <ol className="space-y-1 border-l-2 border-[var(--color-line)] pl-3" aria-label="Messages before the reported one">
+                {(snap.context ?? []).map((c, i) => (
+                  <li key={i} className="text-[var(--color-ink-soft)]">
+                    <span className="font-medium">{c.senderName ?? 'Former member'}</span>
+                    {c.sentAt ? <span className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">, {formatEventTime(c.sentAt)}</span> : null}
+                    <span className="block whitespace-pre-wrap [overflow-wrap:anywhere]">{c.body}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div className="rounded-[var(--radius-md)] border border-[var(--color-line-strong)] p-2">
+              <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+                Reported message from {snap.senderName ?? 'a former member'}
+                {snap.sentAt ? `, ${formatEventTime(snap.sentAt)}` : ''}
+              </p>
+              <p className="mt-1 whitespace-pre-wrap [overflow-wrap:anywhere]">{snap.body}</p>
+            </div>
+          </div>
         ) : (
           <div className="mt-3">
             <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">

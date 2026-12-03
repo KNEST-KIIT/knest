@@ -14,6 +14,7 @@ type Row = Awaited<ReturnType<typeof listReports>>['rows'][number]
 function describe(row: Row): string {
   const s = row.snapshot as { kind?: string; body?: string; title?: string | null; name?: string | null; authorName?: string | null }
   if (s.kind === 'user') return `Profile of ${s.name ?? 'a member'}`
+  if (s.kind === 'message') return `Private message from ${(s as { senderName?: string | null }).senderName ?? 'a former member'}`
   const text = (s.title ?? s.body ?? '').replace(/\s+/g, ' ').trim()
   return `${s.authorName ?? 'Former member'}: ${text.length > 90 ? `${text.slice(0, 89)}…` : text}`
 }

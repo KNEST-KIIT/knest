@@ -196,7 +196,7 @@ export const AUTO_RESTRICT_DAYS = 7
 
 export type ModerationCheck = { ok: true; action: ModerationAction; reason: string; duration: SanctionDuration | null } | { ok: false; error: string }
 
-export function checkModeration(input: { action?: unknown; reason?: unknown; duration?: unknown }, targetType: 'post' | 'user'): ModerationCheck {
+export function checkModeration(input: { action?: unknown; reason?: unknown; duration?: unknown }, targetType: 'post' | 'user' | 'message'): ModerationCheck {
   const action = MODERATION_ACTIONS.find((a) => a === input.action)
   if (!action) return { ok: false, error: 'Choose what to do with this report.' }
   if (typeof input.reason !== 'string') return { ok: false, error: 'Write the reason for this decision. It is kept in the audit trail.' }

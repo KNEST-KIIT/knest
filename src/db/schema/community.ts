@@ -10,7 +10,10 @@ import { users } from './users'
 
 export const communityPostStatus = appSchema.enum('community_post_status', ['visible', 'hidden', 'removed'])
 export const communityReactionKind = appSchema.enum('community_reaction_kind', ['helpful', 'inspiring', 'same', 'congrats'])
-export const communityReportTarget = appSchema.enum('community_report_target', ['post', 'user'])
+export const communityReportTarget = appSchema.enum('community_report_target', ['post', 'user', 'message'])
+export const communityCommitment = appSchema.enum('community_commitment', ['full_time', 'part_time', 'exploring'])
+export const communityConnectionStatus = appSchema.enum('community_connection_status', ['requested', 'accepted', 'declined', 'withdrawn'])
+export const communityConnectionClosedReason = appSchema.enum('community_connection_closed_reason', ['blocked', 'reported'])
 export const communityReportReason = appSchema.enum('community_report_reason', ['spam', 'harassment', 'unsafe', 'impersonation', 'other'])
 export const communityReportStatus = appSchema.enum('community_report_status', ['open', 'actioned', 'dismissed'])
 
@@ -135,4 +138,62 @@ export const communityMemberState = appSchema.table('community_member_state', {
   suspendedUntil: timestamp('suspended_until', { mode: 'date', withTimezone: true }),
   strikeCount: integer('strike_count').notNull().default(0),
   lastSeenAt: timestamp('last_seen_at', { mode: 'date', withTimezone: true }),
+  /** Co-founder card: what the member is building, who they want beside them, how much time, and their focus tags. */
+  building: text('building').notNull().default(''),
+  lookingFor: text('looking_for').notNull().default(''),
+  commitment: communityCommitment('commitment'),
+  areas: text('areas').array().notNull().default([]),
 })
+
+/**
+ * One introduction between two members, and the message thread that follows once it is accepted. A pair has at most
+ * one row (the unique index on the unordered pair), whoever asked first. `requested` -> `accepted` or `declined`
+ * (the recipient's decision), or `withdrawn` (the requester took it back, and may ask again). A thread is closed
+ * when either member blocks the other or reports a message; a closed thread is read only.
+ */
+export const communityConnections = appSchema.table(
+  'community_connections',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    requesterId: text('requester_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    recipientId: text('recipient_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: communityConnectionStatus('status').notNull().default('requested'),
+    note: text('note').notNull(),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),
+    respondedAt: timestamp('responded_at', { mode: 'date', withTimezone: true }),
+    closedAt: timestamp('closed_at', { mode: 'date', withTimezone: true }),
+    closedReason: communityConnectionClosedReason('closed_reason'),
+    lastMessageAt: timestamp('last_message_at', { mode: 'date', withTimezone: true }),
+    /** When each side last opened the thread: messages from the other side after this are unread. */
+    requesterReadAt: timestamp('requester_read_at', { mode: 'date', withTimezone: true }),
+    recipientReadAt: timestamp('recipient_read_at', { mode: 'date', withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('community_connections_pair_idx').on(sql`least(${table.requesterId}, ${table.recipientId})`, sql`greatest(${table.requesterId}, ${table.recipientId})`),
+    index('community_connections_recipient_idx').on(table.recipientId, table.status),
+    index('community_connections_requester_idx').on(table.requesterId, table.status),
+  ],
+)
+
+/** A message in an accepted pair's thread. `senderId` is null once that member is anonymised. */
+export const communityMessages = appSchema.table(
+  'community_messages',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    connectionId: text('connection_id')
+      .notNull()
+      .references(() => communityConnections.id, { onDelete: 'cascade' }),
+    senderId: text('sender_id').references(() => users.id, { onDelete: 'set null' }),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('community_messages_thread_idx').on(table.connectionId, table.createdAt, table.id)],
+)

@@ -62,6 +62,11 @@ export const RATE_LIMITS = {
   communityReaction: { capacity: 120, refillIntervalSeconds: 60 * 60 },
   communityReport: { capacity: 10, refillIntervalSeconds: 24 * 60 * 60 },
   communityDirectory: { capacity: 120, refillIntervalSeconds: 10 * 60 },
+  // Co-founder intros and messages. An intro is a request on someone else's attention, so it is scarce; messages are
+  // generous for a real conversation but cannot be a flood. Polling a thread or the inbox has its own, larger bucket.
+  communityIntro: { capacity: 5, refillIntervalSeconds: 24 * 60 * 60 },
+  communityMessage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
+  communityPoll: { capacity: 900, refillIntervalSeconds: 60 * 60 },
   // Reads of channels and threads, and the small writes (join, block, card setting): far above human use.
   communityRead: { capacity: 600, refillIntervalSeconds: 60 * 60 },
   communityManage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
