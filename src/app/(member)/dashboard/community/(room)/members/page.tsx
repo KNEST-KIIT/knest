@@ -3,9 +3,10 @@ import { CardSwitch, UnblockButton } from '@/components/community/card-switch'
 import { ArrowLeftIcon } from '@/components/community/icons'
 import { IntroAction } from '@/components/community/intro-button'
 import { MemberCard, type CardData } from '@/components/community/member-card'
+import { MembersFilterForm } from '@/components/community/members-filter-form'
 import { SafetyMenu } from '@/components/community/safety-menu'
-import { Button, ButtonLink, EmptyState, Field, Heading, Input, Select } from '@/components/ui'
-import { COMMITMENT_LABELS, COMMITMENTS, parseDirectoryFilters, type DirectoryFilters } from '@/lib/community/cofounder'
+import { ButtonLink, EmptyState, Heading } from '@/components/ui'
+import { parseDirectoryFilters, type DirectoryFilters } from '@/lib/community/cofounder'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import { listMembers, type MemberCard as MemberCardData } from '@/server/community/directory'
 import { unwrap } from '@/server/community/page'
@@ -114,45 +115,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         <Heading as="h2" size="heading">
           <span id="directory">{filtered ? 'Matching members' : 'All members'}</span>
         </Heading>
-        <form method="get" className="mt-3 grid gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Filter members">
-          <Field label="Skill or focus area" optional>
-            {(field) => <Input {...field} name="skill" defaultValue={filters.skill ?? ''} maxLength={60} className="min-w-0" />}
-          </Field>
-          <Field label="School" optional>
-            {(field) => <Input {...field} name="school" defaultValue={filters.school ?? ''} maxLength={60} className="min-w-0" />}
-          </Field>
-          <Field label="Commitment" optional>
-            {(field) => (
-              <Select {...field} name="commitment" defaultValue={filters.commitment ?? ''}>
-                <option value="">Any</option>
-                {COMMITMENTS.map((c) => (
-                  <option key={c} value={c}>
-                    {COMMITMENT_LABELS[c]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label="Looking for" optional hint="Words in what they want in a co-founder.">
-            {(field) => <Input {...field} name="lookingFor" defaultValue={filters.lookingFor ?? ''} maxLength={60} className="min-w-0" />}
-          </Field>
-          <Field label="Order by">
-            {(field) => (
-              <Select {...field} name="sort" defaultValue={filters.sort}>
-                <option value="relevance">Best match, then newest</option>
-                <option value="newest">Newest</option>
-              </Select>
-            )}
-          </Field>
-          <div className="flex flex-wrap items-end gap-2">
-            <Button type="submit">Apply filters</Button>
-            {(filtered || filters.sort !== 'relevance') && (
-              <ButtonLink href="/dashboard/community/members" variant="ghost">
-                Clear
-              </ButtonLink>
-            )}
-          </div>
-        </form>
+        <MembersFilterForm filters={filters} filtered={filtered} />
 
         {data.members.length === 0 ? (
           <div className="mt-6">

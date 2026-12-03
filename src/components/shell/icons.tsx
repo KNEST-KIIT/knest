@@ -25,7 +25,7 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS
 
-export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
+export function Icon({ name, className = 'size-[1.25rem]' }: { name: IconName; className?: string }) {
   return (
     <svg
       aria-hidden="true"

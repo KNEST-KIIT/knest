@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import { AppShell } from '@/components/shell/app-shell'
 import { SkipLink } from '@/components/layout/skip-link'
 import { requireUser } from '@/server/auth/guards'
@@ -16,7 +17,9 @@ import { memberShellProps } from '@/server/shell/member-shell'
  * member is inside the platform, and the public site is one account-menu link away.
  */
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser('/dashboard')
+  // Send a signed-out visitor back to the page they asked for, not always to /dashboard.
+  const path = (await headers()).get('x-pathname')
+  const user = await requireUser(path?.startsWith('/dashboard') ? path : '/dashboard')
   const shell = await memberShellProps(user)
 
   return (

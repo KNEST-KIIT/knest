@@ -23,6 +23,16 @@ const STAGE_LABELS: Record<string, string> = {
   established: 'Established',
 }
 
+const STAFF_LABELS: Record<string, string> = {
+  reviewer: 'Reviewer',
+  content_admin: 'Content admin',
+  program_manager: 'Program manager',
+  startup_manager: 'Startup manager',
+  mentor_manager: 'Mentor manager',
+  lab_admin: 'Lab admin',
+  super_admin: 'Super admin',
+}
+
 const ROLE_LABELS: Record<string, string> = {
   student: 'Student',
   founder: 'Founder',
@@ -34,7 +44,9 @@ const ROLE_LABELS: Record<string, string> = {
 }
 
 /** "Founder · Building an MVP": the line under the name. Only states what the account actually holds. */
-export function identityLine(platformRole: string, journeyStage: string | null): string {
+export function identityLine(platformRole: string, journeyStage: string | null, staffRole?: string | null): string {
+  // Staff are named by their staff role first: that, not "Member", is what they are here.
+  if (staffRole) return `Staff · ${STAFF_LABELS[staffRole] ?? 'Team'}`
   const role = ROLE_LABELS[platformRole] ?? 'Member'
   const stage = journeyStage ? STAGE_LABELS[journeyStage] : null
   return stage ? `${role} · ${stage}` : role
@@ -45,7 +57,7 @@ export function identityLine(platformRole: string, journeyStage: string | null):
  * module never shows as a dead link. "Explore" points at the public catalogue, which is still one click away
  * but no longer the chrome around everything the member does.
  */
-export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?: boolean }): ShellNavSection[] {
+export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?: boolean; staff?: boolean }): ShellNavSection[] {
   const workspace: ShellNavItem[] = [
     { href: '/dashboard', label: 'Home', icon: 'home', exact: true, tab: true },
     { href: '/dashboard/applications', label: 'Applications', icon: 'file', tab: true },
@@ -63,8 +75,11 @@ export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?:
     { href: '/hackathons', label: 'Hackathons', icon: 'flask' },
   ]
 
-  return [
+  const sections: ShellNavSection[] = [
     { label: 'Workspace', items: workspace },
     { label: 'Explore', items: explore },
   ]
+  // Staff reach the console from the rail, not only from the account menu.
+  if (flags.staff) sections.push({ label: 'Staff', items: [{ href: '/admin/overview', label: 'Staff console', icon: 'shield' }] })
+  return sections
 }

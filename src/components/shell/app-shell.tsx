@@ -25,7 +25,7 @@ export function AppShell({
         name,
         email,
         image: user.image ?? null,
-        identity: identityLine(user.platformRole, user.journeyStage),
+        identity: identityLine(user.platformRole, user.journeyStage, user.staffRole),
         isStaff: Boolean(user.staffRole),
       }}
       sections={sections}

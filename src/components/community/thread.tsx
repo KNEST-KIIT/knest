@@ -119,6 +119,7 @@ export function Thread({ id, otherId, otherName, introNote, introFromMe, initial
           This conversation is closed. Neither of you can send more messages.
         </p>
       ) : (
+        <>
         <form onSubmit={send} className="flex flex-col gap-2" aria-label="Write a message">
           <Field label="Message" hint={`${text.length}/${MESSAGE_LIMITS.bodyMax}`} error={error}>
             {(f) => <Textarea {...f} value={text} rows={3} onChange={(e) => setText(e.target.value)} />}
@@ -127,9 +128,11 @@ export function Thread({ id, otherId, otherName, introNote, introFromMe, initial
             <Button type="submit" loading={pending}>
               Send message
             </Button>
-            <SafetyMenu targetType="user" targetId={otherId} memberId={otherId} memberName={otherName} />
           </div>
         </form>
+        {/* Outside the form on purpose: its required "reason" field would otherwise block sending a message. */}
+        <SafetyMenu targetType="user" targetId={otherId} memberId={otherId} memberName={otherName} />
+        </>
       )}
       <LiveRegion message={announce} />
     </div>

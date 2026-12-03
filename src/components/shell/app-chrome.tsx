@@ -73,7 +73,7 @@ function Identity({ user }: { user: ShellUser }) {
       href="/dashboard/account"
       className="mx-2 flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]"
     >
-      <Avatar name={user.name} src={user.image} size="sm" />
+      <Avatar name={user.name} src={user.image} size="xs" />
       <span className="min-w-0">
         <span className="block truncate font-[family-name:var(--font-display)] text-[length:var(--text-small)] text-[var(--color-paper)]">{user.name}</span>
         <span className="block truncate text-[length:var(--text-micro)] text-[var(--color-paper)]/70">{user.identity}</span>
@@ -119,9 +119,9 @@ function AccountMenu({ user }: { user: ShellUser }) {
         onClick={() => setOpen((v) => !v)}
         className="flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] px-1 hover:bg-[var(--color-paper-soft)]"
       >
-        <Avatar name={user.name} src={user.image} size="sm" />
+        <Avatar name={user.name} src={user.image} size="xs" />
         <span className="hidden max-w-[10rem] truncate text-[length:var(--text-small)] font-medium md:block">{user.name}</span>
-        <Icon name="chevron" className="size-4 text-[var(--color-ink-muted)]" />
+        <Icon name="chevron" className="size-[1rem] text-[var(--color-ink-muted)]" />
         <span className="sr-only">Account menu</span>
       </button>
       {open && (
@@ -292,7 +292,7 @@ export function AppChrome({
               {unreadCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-1 top-1 flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-[length:var(--text-micro)] font-semibold leading-5 text-white"
+                  className="absolute right-1 top-1 flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-[length:var(--text-micro)] font-semibold leading-[1.25rem] text-white"
                 >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
@@ -332,7 +332,7 @@ export function AppChrome({
               )}
             >
               <Icon name={item.icon} />
-              <span className="max-w-full truncate px-1">{item.label}</span>
+              <span className="max-w-full truncate">{item.label}</span>
             </Link>
           )
         })}

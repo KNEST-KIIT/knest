@@ -22,5 +22,5 @@ export async function memberShellProps(user: SessionUser) {
     countUnread(user.id),
     labs ? labsRunBy(user.id).then((rows) => isLabAdmin((user.staffRole ?? null) as StaffRole | null) || rows.length > 0) : Promise.resolve(false),
   ])
-  return { unreadCount, sections: memberNav({ labs, community: isCommunityEnabled(), runsLabs }) }
+  return { unreadCount, sections: memberNav({ labs, community: isCommunityEnabled(), runsLabs, staff: Boolean(user.staffRole) }) }
 }
