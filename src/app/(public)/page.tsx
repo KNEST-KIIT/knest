@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { ButtonLink, Heading, Section, Reveal, RevealHeading } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { enabledSections, getHomepage } from '@/server/content/homepage'
@@ -28,10 +29,14 @@ const OFFER_ITEMS = [
   { label: 'Community', body: 'Other people building things. This turns out to matter more than anyone expects.', href: '/about' },
 ]
 
-export default async function HomePage() {
-  const [homepage, user, programsResult, counts] = await Promise.all([
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ public?: string }> }) {
+  // A signed-in member belongs in the product, not on the front door. `?public=1` (the account menu's
+  // "View public site") is the way to see the landing page while signed in.
+  const [{ public: viewPublic }, user] = await Promise.all([searchParams, getSessionUser()])
+  if (user && viewPublic !== '1') redirect('/dashboard')
+
+  const [homepage, programsResult, counts] = await Promise.all([
     getHomepage(),
-    getSessionUser(),
     // The front door must survive a CMS outage, and say so honestly: the journey
     // section shows "unavailable", never an empty or invented programs list.
     listPrograms({}).then(

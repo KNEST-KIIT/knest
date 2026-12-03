@@ -1,0 +1,353 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { Avatar } from '@/components/ui/avatar'
+import { Logo } from '@/components/ui/logo'
+import { LogoutButton } from '@/components/layout/logout-button'
+import { cn } from '@/lib/cn'
+import { Icon } from './icons'
+import type { ShellNavItem, ShellNavSection } from './nav-config'
+
+export type ShellUser = {
+  name: string
+  email: string
+  image: string | null
+  /** "Founder · Building an MVP". */
+  identity: string
+  isStaff: boolean
+}
+
+function useIsActive() {
+  const pathname = usePathname()
+  return (item: ShellNavItem) =>
+    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
+}
+
+/** The rail and the drawer share one list, so a destination can never exist in one and not the other. */
+function NavList({ sections, onNavigate }: { sections: ShellNavSection[]; onNavigate?: () => void }) {
+  const isActive = useIsActive()
+  return (
+    <div className="flex flex-col gap-4">
+      {sections.map((section) => (
+        <div key={section.label}>
+          <p className="px-3 pb-1 text-[length:var(--text-micro)] font-semibold uppercase tracking-[0.12em] text-[var(--color-paper)]/70">
+            {section.label}
+          </p>
+          <ul className="flex flex-col gap-0.5">
+            {section.items.map((item) => {
+              const active = isActive(item)
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onNavigate}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'relative mx-2 flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] font-medium',
+                      'text-[var(--color-paper)]/80 transition-colors duration-200 motion-reduce:transition-none',
+                      'hover:bg-white/10 hover:text-[var(--color-paper)]',
+                      'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
+                      // The active marker is a bar and a heavier weight as well as a lighter fill, so it never rests on colour alone.
+                      active &&
+                        'bg-white/15 font-semibold text-[var(--color-paper)] before:absolute before:inset-y-2 before:-left-2 before:w-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]',
+                    )}
+                  >
+                    <Icon name={item.icon} />
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Identity({ user }: { user: ShellUser }) {
+  return (
+    <Link
+      href="/dashboard/account"
+      className="mx-2 flex items-center gap-2 rounded-[var(--radius-md)] px-2 py-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]"
+    >
+      <Avatar name={user.name} src={user.image} size="sm" />
+      <span className="min-w-0">
+        <span className="block truncate font-[family-name:var(--font-display)] text-[length:var(--text-small)] text-[var(--color-paper)]">{user.name}</span>
+        <span className="block truncate text-[length:var(--text-micro)] text-[var(--color-paper)]/70">{user.identity}</span>
+      </span>
+    </Link>
+  )
+}
+
+function AccountMenu({ user }: { user: ShellUser }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function onPointerDown(event: PointerEvent) {
+      if (root.current && !root.current.contains(event.target as Node)) setOpen(false)
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const link =
+    'flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] text-[var(--color-ink)] hover:bg-[var(--color-paper-soft)]'
+
+  return (
+    <div ref={root} className="relative">
+      <button
+        ref={trigger}
+        type="button"
+        aria-expanded={open}
+        aria-controls="account-menu"
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] px-1 hover:bg-[var(--color-paper-soft)]"
+      >
+        <Avatar name={user.name} src={user.image} size="sm" />
+        <span className="hidden max-w-[10rem] truncate text-[length:var(--text-small)] font-medium md:block">{user.name}</span>
+        <Icon name="chevron" className="size-4 text-[var(--color-ink-muted)]" />
+        <span className="sr-only">Account menu</span>
+      </button>
+      {open && (
+        <div
+          id="account-menu"
+          className="absolute right-0 z-50 mt-1 w-[18rem] max-w-[calc(100vw-1.5rem)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-1 shadow-[var(--shadow-floating)]"
+        >
+          <div className="px-2 py-2">
+            <p className="font-[family-name:var(--font-display)] text-[length:var(--text-body)]">{user.name}</p>
+            <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)] [overflow-wrap:anywhere]">{user.email}</p>
+            <p className="mt-1 text-[length:var(--text-micro)] text-[var(--color-ink-soft)]">{user.identity}</p>
+          </div>
+          <ul className="border-t border-[var(--color-line)] pt-1">
+            <li>
+              <Link href="/dashboard/account" className={link} onClick={() => setOpen(false)}>
+                <Icon name="user" /> Profile and account
+              </Link>
+            </li>
+            {user.isStaff && (
+              <li>
+                <Link href="/admin/overview" className={link} onClick={() => setOpen(false)}>
+                  <Icon name="shield" /> Staff console
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link href="/contact" className={link} onClick={() => setOpen(false)}>
+                <Icon name="help" /> Help and contact
+              </Link>
+            </li>
+            <li>
+              <a href="/?public=1" target="_blank" rel="noreferrer" className={link}>
+                <Icon name="external" /> View public site
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          </ul>
+          <div className="border-t border-[var(--color-line)] px-2 py-2 text-[length:var(--text-small)]">
+            <LogoutButton className="min-h-[2.5rem] font-medium text-[var(--color-ink)] hover:underline" />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Drawer({ user, sections, onClose }: { user: ShellUser; sections: ShellNavSection[]; onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    closeButton.current?.focus()
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [])
+
+  function onKeyDown(event: React.KeyboardEvent) {
+    if (event.key === 'Escape') {
+      onClose()
+      return
+    }
+    if (event.key !== 'Tab' || !panel.current) return
+    // Keep focus inside the open drawer: wrap from the last focusable element to the first and back.
+    const focusable = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+    const first = focusable[0]
+    const last = focusable[focusable.length - 1]
+    if (!first || !last) return
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 lg:hidden" onKeyDown={onKeyDown}>
+      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/60" />
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        className="absolute inset-y-0 left-0 flex w-[min(20rem,calc(100vw-3rem))] flex-col overflow-y-auto bg-[var(--color-paper-invert)] pb-[max(1rem,env(safe-area-inset-bottom))] text-[var(--color-paper)]"
+      >
+        <div className="flex h-[3.5rem] items-center justify-between px-3">
+          <Logo inverted size="sm" />
+          <button
+            ref={closeButton}
+            type="button"
+            onClick={onClose}
+            className="flex size-[2.75rem] items-center justify-center rounded-[var(--radius-md)] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]"
+          >
+            <Icon name="close" />
+            <span className="sr-only">Close menu</span>
+          </button>
+        </div>
+        <Identity user={user} />
+        <nav aria-label="Primary" className="mt-4 flex-1">
+          <NavList sections={sections} onNavigate={onClose} />
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+export function AppChrome({
+  user,
+  sections,
+  unreadCount,
+  children,
+}: {
+  user: ShellUser
+  sections: ShellNavSection[]
+  unreadCount: number
+  children: React.ReactNode
+}) {
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const isActive = useIsActive()
+  const tabs = sections.flatMap((s) => s.items).filter((item) => item.tab)
+  const unreadLabel = unreadCount > 0 ? `, ${unreadCount} unread` : ''
+
+  return (
+    <div className="min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      {/* Rail: desktop only. Ink surface with a brass hairline marks this as the product, not the marketing site. */}
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-[var(--color-paper-invert)] text-[var(--color-paper)] shadow-[inset_-1px_0_0_var(--color-archive)] lg:flex">
+        <div className="flex h-[3.5rem] shrink-0 items-center px-3">
+          <Link href="/dashboard" aria-label="KNEST home" className="focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]">
+            <Logo inverted size="sm" />
+          </Link>
+        </div>
+        <Identity user={user} />
+        <nav id="app-nav" aria-label="Primary" className="mt-4 flex-1 pb-4">
+          <NavList sections={sections} />
+        </nav>
+        <p className="px-3 pb-3 text-[length:var(--text-micro)] text-[var(--color-paper)]/70">
+          <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link>
+          {' · '}
+          <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
+        </p>
+      </aside>
+
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <header className="sticky top-0 z-30 flex h-[3.5rem] items-center gap-2 border-b border-[var(--color-line)] bg-[var(--color-paper)] px-3 lg:px-6">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-haspopup="dialog"
+            className="flex size-[2.75rem] items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)] lg:hidden"
+          >
+            <Icon name="menu" />
+            <span className="sr-only">Open menu</span>
+          </button>
+          <Link href="/dashboard" aria-label="KNEST home" className="lg:hidden">
+            <Logo size="sm" />
+          </Link>
+          <div className="ml-auto flex items-center gap-1">
+            <Link
+              href="/dashboard"
+              className="relative flex size-[2.75rem] items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)]"
+            >
+              <Icon name="bell" />
+              <span className="sr-only">Notifications{unreadLabel}</span>
+              {unreadCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1 top-1 flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-[length:var(--text-micro)] font-semibold leading-5 text-white"
+                >
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </Link>
+            <AccountMenu user={user} />
+          </div>
+        </header>
+
+        <main id="main" tabIndex={-1} className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none lg:pb-0">
+          {children}
+        </main>
+
+        {/* A short, quiet end to the page: not the marketing footer. */}
+        <footer className="border-t border-[var(--color-line)] px-3 py-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)] lg:px-6">
+          KNEST, KIIT University.{' '}
+          <Link href="/contact" className="underline underline-offset-4 hover:text-[var(--color-ink)]">Need help?</Link>
+        </footer>
+      </div>
+
+      {/* Tab bar: phones and tablets. Four everyday destinations; the rest sit behind More. */}
+      <nav
+        aria-label="Quick links"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[var(--color-line-invert)] bg-[var(--color-paper-invert)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {tabs.map((item) => {
+          const active = isActive(item)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'relative flex min-h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[length:var(--text-micro)] text-[var(--color-paper)]/80',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
+                active && 'font-semibold text-[var(--color-paper)] before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]',
+              )}
+            >
+              <Icon name={item.icon} />
+              <span className="max-w-full truncate px-1">{item.label}</span>
+            </Link>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-haspopup="dialog"
+          className="flex min-h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[length:var(--text-micro)] text-[var(--color-paper)]/80 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]"
+        >
+          <Icon name="more" />
+          More
+        </button>
+      </nav>
+
+      {drawerOpen && <Drawer user={user} sections={sections} onClose={() => setDrawerOpen(false)} />}
+    </div>
+  )
+}

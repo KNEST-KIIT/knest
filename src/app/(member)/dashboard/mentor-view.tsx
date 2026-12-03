@@ -27,13 +27,10 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-[var(--color-ink)]">Mentor Network Hub</span>
-              <span className="rounded-full bg-[var(--color-paper-soft)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold tracking-wide uppercase text-[var(--color-signal)] border border-[var(--color-signal)]/30">
-                Advisory Board
-              </span>
+              <span className="font-semibold text-[var(--color-ink)]">Mentor hub</span>
             </div>
             <p className="text-xs text-[var(--color-ink-muted)]">
-              KNEST Ecosystem · Supporting Student Founders & KIIT Ventures
+              Support for student founders and KIIT ventures
             </p>
           </div>
         </div>
@@ -59,7 +56,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
           </Heading>
           {mentor && (
             <span className="rounded-full bg-[var(--color-positive-wash)] px-2.5 py-0.5 text-[length:var(--text-micro)] font-medium text-[var(--color-positive)] border border-[var(--color-positive)]/30">
-              Verified Mentor
+              Published profile
             </span>
           )}
         </div>
@@ -86,8 +83,6 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
             <div className="w-full min-w-0 flex-1 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-2">
                 <p className="text-base font-semibold text-[var(--color-ink)]">{mentor.name}</p>
-                <span className="text-xs text-[var(--color-ink-muted)]">·</span>
-                <span className="text-xs font-medium text-[var(--color-signal)]">Advisory Fellow</span>
               </div>
               <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
                 {[mentor.title, mentor.organization].filter(Boolean).join(' · ')}

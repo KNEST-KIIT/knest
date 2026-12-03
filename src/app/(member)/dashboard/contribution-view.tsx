@@ -5,7 +5,7 @@ import { NextStepCard } from './next-step-card'
 const journeys = {
   investor: {
     heading: 'Meet the ventures taking shape.',
-    body: 'Explore vetted campus startups, founder traction metrics, and upcoming demo days. Request warm introductions directly through the KNEST incubation desk.',
+    body: 'Browse the startups KNEST has published and see upcoming events. Ask the incubation desk for an introduction.',
     actionLabel: 'Explore the ecosystem',
     actionHref: '/invest',
     contact: 'Request Founder Introduction',
@@ -37,7 +37,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
     <div className="flex flex-col gap-10">
       {/* Hero Command Next Step */}
       <NextStepCard
-        eyebrow={role === 'investor' ? 'Deal Room Active' : 'Community Pathway'}
+        eyebrow={role === 'investor' ? 'Investor access' : 'Community Pathway'}
         heading={journey.heading}
         body={journey.body}
         actionLabel={journey.actionLabel}
@@ -51,9 +51,8 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
             <div>
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-[var(--color-signal)]/10 px-2 py-0.5 text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-                  Active Dealflow
+                  Published startups
                 </span>
-                <span className="text-xs text-[var(--color-ink-muted)]">· Verified KNEST Cohort Startups</span>
               </div>
               <Heading as="h2" size="heading" uppercase={false} className="mt-1">
                 Incubated Campus Ventures

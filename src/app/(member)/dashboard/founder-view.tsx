@@ -38,13 +38,16 @@ export async function FounderDashboard({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-[var(--color-ink)]">Founder Venture Hub</span>
-              <span className="rounded-full bg-[var(--color-positive-wash)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold tracking-wide uppercase text-[var(--color-positive)] border border-[var(--color-positive)]/30">
-                Active Cohort
-              </span>
+              <span className="font-semibold text-[var(--color-ink)]">Founder hub</span>
+              {/* Only a founder with an accepted application is in a cohort; the badge must not claim it for everyone. */}
+              {accepted && (
+                <span className="rounded-full bg-[var(--color-positive-wash)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold tracking-wide uppercase text-[var(--color-positive)] border border-[var(--color-positive)]/30">
+                  Accepted
+                </span>
+              )}
             </div>
             <p className="text-xs text-[var(--color-ink-muted)]">
-              Incubation Wing · KIIT Technology Business Incubator
+              {program ? program.title : 'Apply to a program to join a cohort'}
             </p>
           </div>
         </div>
@@ -89,7 +92,7 @@ export async function FounderDashboard({
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
-                  Registered Venture
+                  Your venture
                 </span>
                 {startup.stage && (
                   <span className="rounded-md bg-[var(--color-paper-soft)] px-2.5 py-1 font-mono text-xs uppercase tracking-wider text-[var(--color-ink-muted)] font-semibold border border-[var(--color-line)]">

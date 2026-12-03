@@ -2,9 +2,6 @@ import type { Metadata } from 'next'
 import { Carousel, Heading, LibraryCard, Section } from '@/components/ui'
 import Link from 'next/link'
 import { requireOnboardedUser } from '@/server/auth/guards'
-import type { StaffRole } from '@/server/auth/roles'
-import { isLabBookingEnabled } from '@/server/features'
-import { isLabAdmin, labsRunBy } from '@/server/labs/access'
 import { buildLibrary } from '@/server/library/items'
 import { loadLibraryItems } from '@/server/library/load'
 import { listNotificationsForUser } from '@/server/notifications/actions'
@@ -38,8 +35,6 @@ export default async function DashboardPage() {
   // The slider shows what KNEST has featured, ordered for this person. It disappears when there is nothing.
   const library = await loadLibraryItems()
   const featured = buildLibrary({ ...library, stage: user.journeyStage ?? null }).featured
-  // Lab heads, assistants and administrators get a link to their console while lab booking is on.
-  const runsLabs = isLabBookingEnabled() && (isLabAdmin((user.staffRole ?? null) as StaffRole | null) || (await labsRunBy(user.id)).length > 0)
 
   const notificationsSlot = notifications.length > 0 ? (
     <NotificationsList notifications={notifications} />
@@ -50,14 +45,6 @@ export default async function DashboardPage() {
       <Heading as="h1" size="display">
         {greeting}
       </Heading>
-
-      {runsLabs && (
-        <p className="mt-6">
-          <Link href="/dashboard/lab-staff" className="font-semibold text-[var(--color-signal)] underline underline-offset-4">
-            Your labs: requests, schedule and reports
-          </Link>
-        </p>
-      )}
 
       <div className="mt-8">
         {user.platformRole === 'founder' ? (
