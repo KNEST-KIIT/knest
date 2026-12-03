@@ -374,7 +374,7 @@ export default async function HackathonDetailPage({
                     {/* The join code is an invitation: only the team sees it. Everyone else asks the lead. */}
                     {myTeam?.id === team.id ? (
                       <span className="font-mono text-[length:var(--text-micro)] text-[var(--color-signal)]">
-                        Code: {team.joinCode}
+                        Code: {myTeam.joinCode}
                       </span>
                     ) : (
                       <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">

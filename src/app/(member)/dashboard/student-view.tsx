@@ -88,9 +88,11 @@ export async function StudentDashboard({
   }
 
   // Determine current stage index for roadmap
-  const currentStageIndex = ROADMAP_STAGES.findIndex(
-    (s) => s.id === (user.journeyStage || 'exploring'),
-  )
+  // The enum has seven stages and the roadmap shows five, so the two in between fold into their neighbour
+  // instead of falling through to "Stage 1".
+  const ROADMAP_ALIAS: Record<string, string> = { validation: 'idea', established: 'scaling' }
+  const stageId = user.journeyStage || 'exploring'
+  const currentStageIndex = ROADMAP_STAGES.findIndex((s) => s.id === (ROADMAP_ALIAS[stageId] ?? stageId))
   const activeIndex = currentStageIndex >= 0 ? currentStageIndex : 0
 
   return (

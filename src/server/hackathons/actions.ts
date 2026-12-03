@@ -195,6 +195,8 @@ export async function listOpenTeams(hackathonId: string) {
       eq(hackathonTeams.hackathonId, hackathonId),
       eq(hackathonTeams.lookingForMembers, true),
     ),
+    // The join code is an invitation. This action is callable from outside the page, so it never returns it.
+    columns: { joinCode: false },
     with: {
       leader: { columns: { id: true, name: true, image: true } },
       members: {
