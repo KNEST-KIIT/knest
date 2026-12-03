@@ -10,11 +10,17 @@ export function AppShell({
   user,
   sections,
   unreadCount,
+  homeHref,
+  areaLabel,
+  navLabel,
   children,
 }: {
   user: SessionUser
   sections: ShellNavSection[]
   unreadCount: number
+  homeHref?: string
+  areaLabel?: string
+  navLabel?: string
   children: React.ReactNode
 }) {
   const email = user.email ?? ''
@@ -30,6 +36,9 @@ export function AppShell({
       }}
       sections={sections}
       unreadCount={unreadCount}
+      homeHref={homeHref}
+      areaLabel={areaLabel}
+      navLabel={navLabel}
     >
       {children}
     </AppChrome>

@@ -52,6 +52,38 @@ export function identityLine(platformRole: string, journeyStage: string | null, 
   return stage ? `${role} · ${stage}` : role
 }
 
+/** What the staff console links to, already filtered to what this role may open. */
+export type StaffLink = { href: string; label: string }
+
+const STAFF_ICONS: Record<string, IconName> = {
+  '/admin/overview': 'home',
+  '/admin/applications': 'file',
+  '/admin/enquiries': 'help',
+  '/admin/moderation': 'shield',
+  '/admin/members': 'users',
+  '/admin/labs': 'flask',
+  '/admin/audit': 'book',
+  '/admin/analytics': 'compass',
+  '/admin/mail': 'bell',
+}
+
+/** The staff console as a shell nav. The first four items double as the phone tab bar. */
+export function staffNav(links: StaffLink[], managesContent: boolean): ShellNavSection[] {
+  const items: ShellNavItem[] = links.map((link, index) => ({
+    href: link.href,
+    label: link.label,
+    icon: STAFF_ICONS[link.href] ?? 'file',
+    exact: link.href === '/admin/overview',
+    tab: index < 4,
+  }))
+  const elsewhere: ShellNavItem[] = [{ href: '/dashboard', label: 'My dashboard', icon: 'user' }]
+  if (managesContent) elsewhere.unshift({ href: '/admin', label: 'Content management', icon: 'external' })
+  return [
+    { label: 'Console', items },
+    { label: 'Elsewhere', items: elsewhere },
+  ]
+}
+
 /**
  * The member's destinations. Feature flags decide whether Labs and Community exist at all, so a switched-off
  * module never shows as a dead link. "Explore" points at the public catalogue, which is still one click away

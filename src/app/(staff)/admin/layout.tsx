@@ -1,17 +1,17 @@
-import Link from 'next/link'
-import { LogoutButton } from '@/components/layout/logout-button'
 import { SkipLink } from '@/components/layout/skip-link'
-import { AdminNav } from './admin-nav'
+import { AppShell } from '@/components/shell/app-shell'
+import { staffNav } from '@/components/shell/nav-config'
 import { requireStaff } from '@/server/auth/guards'
 import { canAccessArea, type AdminArea } from '@/server/auth/roles'
 import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
+import { countUnread } from '@/server/notifications/actions'
 
 /**
- * A custom shell for operational views that don't fit inside Payload's own
- * admin app (applications live in the app schema, not cms — spec §32).
- * Deliberately not styled to look identical to Payload's admin: pretending to
- * be seamlessly integrated would be more misleading than an honest "you're in
- * a different part of the admin area" with a link back to the CMS.
+ * The staff console for operational views that don't fit inside Payload's own admin app
+ * (applications live in the app schema, not cms — spec §32). It is the same product shell the
+ * members use, tagged "Staff console", so there is one set of navigation habits. Payload keeps
+ * its own chrome: pretending to be seamlessly integrated would be more misleading than an
+ * honest link out to it.
  *
  * The navigation lists only what this role may open; a screen it cannot open is not shown.
  */
@@ -32,30 +32,21 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const labs = isLabBookingEnabled()
   const items = NAV.filter((item) => (item.area === null || canAccessArea(staff.staffRole, item.area)) && (item.href !== '/admin/labs' || labs) && (item.href !== '/admin/moderation' || isCommunityEnabled()))
   const managesContent = (['content', 'programs', 'startups', 'mentors', 'infrastructure'] as const).some((area) => canAccessArea(staff.staffRole, area))
+  const unreadCount = await countUnread(staff.id)
 
   return (
     <>
       <SkipLink />
-      <div className="min-h-dvh bg-[var(--color-paper-soft)]">
-        <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--color-line)] bg-[var(--color-paper)] px-4 py-1.5 sm:px-6 sm:py-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-6">
-            <Link href="/admin/overview" className="inline-flex min-h-[44px] items-center font-[family-name:var(--font-display)] text-sm sm:text-base uppercase tracking-[0.12em] font-semibold">
-              KNEST Admin
-            </Link>
-            <AdminNav items={items.map(({ href, label }) => ({ href, label }))} />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
-            <Link href="/dashboard/account" className="inline-flex min-h-[44px] items-center text-xs sm:text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]">Account</Link>
-            {managesContent && <Link href="/admin" className="inline-flex min-h-[44px] items-center text-xs sm:text-[length:var(--text-small)] text-[var(--color-ink-muted)] hover:underline">
-              Content management →
-            </Link>}
-            <LogoutButton className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-xs sm:text-[length:var(--text-small)] font-medium" />
-          </div>
-        </header>
-        <main id="main" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-          {children}
-        </main>
-      </div>
+      <AppShell
+        user={staff}
+        unreadCount={unreadCount}
+        sections={staffNav(items.map(({ href, label }) => ({ href, label })), managesContent)}
+        homeHref="/admin/overview"
+        areaLabel="Staff console"
+        navLabel="Admin"
+      >
+        <div className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-5 lg:py-8">{children}</div>
+      </AppShell>
     </>
   )
 }

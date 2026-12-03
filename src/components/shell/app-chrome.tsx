@@ -168,7 +168,7 @@ function AccountMenu({ user }: { user: ShellUser }) {
   )
 }
 
-function Drawer({ user, sections, onClose }: { user: ShellUser; sections: ShellNavSection[]; onClose: () => void }) {
+function Drawer({ user, sections, navLabel, onClose }: { user: ShellUser; sections: ShellNavSection[]; navLabel: string; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -224,7 +224,7 @@ function Drawer({ user, sections, onClose }: { user: ShellUser; sections: ShellN
           </button>
         </div>
         <Identity user={user} />
-        <nav aria-label="Primary" className="mt-4 flex-1">
+        <nav aria-label={navLabel} className="mt-4 flex-1">
           <NavList sections={sections} onNavigate={onClose} />
         </nav>
       </div>
@@ -236,11 +236,20 @@ export function AppChrome({
   user,
   sections,
   unreadCount,
+  homeHref = '/dashboard',
+  areaLabel,
+  navLabel = 'Primary',
   children,
 }: {
   user: ShellUser
   sections: ShellNavSection[]
   unreadCount: number
+  /** Where the logo goes: the member's home, or the staff console's. */
+  homeHref?: string
+  /** A visible tag (for example "Staff console") so a different area is never mistaken for the member's own. */
+  areaLabel?: string
+  /** The accessible name of the main navigation: "Primary" for members, "Admin" for the staff console. */
+  navLabel?: string
   children: React.ReactNode
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -253,12 +262,12 @@ export function AppChrome({
       {/* Rail: desktop only. Ink surface with a brass hairline marks this as the product, not the marketing site. */}
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-[var(--color-paper-invert)] text-[var(--color-paper)] shadow-[inset_-1px_0_0_var(--color-archive)] lg:flex">
         <div className="flex h-[3.5rem] shrink-0 items-center px-3">
-          <Link href="/dashboard" aria-label="KNEST home" className="focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]">
+          <Link href={homeHref} aria-label="KNEST home" className="focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]">
             <Logo inverted size="sm" />
           </Link>
         </div>
         <Identity user={user} />
-        <nav id="app-nav" aria-label="Primary" className="mt-4 flex-1 pb-4">
+        <nav id="app-nav" aria-label={navLabel} className="mt-4 flex-1 pb-4">
           <NavList sections={sections} />
         </nav>
         <p className="px-3 pb-3 text-[length:var(--text-micro)] text-[var(--color-paper)]/70">
@@ -279,9 +288,14 @@ export function AppChrome({
             <Icon name="menu" />
             <span className="sr-only">Open menu</span>
           </button>
-          <Link href="/dashboard" aria-label="KNEST home" className="lg:hidden">
+          <Link href={homeHref} aria-label="KNEST home" className="lg:hidden">
             <Logo size="sm" />
           </Link>
+          {areaLabel && (
+            <span className="ml-1 rounded-full border border-[var(--color-archive)] bg-[var(--color-archive-soft)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-archive)]">
+              {areaLabel}
+            </span>
+          )}
           <div className="ml-auto flex items-center gap-1">
             <Link
               href="/dashboard"
@@ -347,7 +361,7 @@ export function AppChrome({
         </button>
       </nav>
 
-      {drawerOpen && <Drawer user={user} sections={sections} onClose={() => setDrawerOpen(false)} />}
+      {drawerOpen && <Drawer user={user} sections={sections} navLabel={navLabel} onClose={() => setDrawerOpen(false)} />}
     </div>
   )
 }

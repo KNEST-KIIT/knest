@@ -309,6 +309,7 @@ describe('a narrower role is shown only what it can use', () => {
     // the reviewer can still open the queue
     expect((await page.goto(`${BASE()}/admin/applications`))?.status()).toBe(200)
 
+    await page.getByRole('button', { name: 'Account menu' }).click()
     await Promise.all([page.waitForURL((u) => u.pathname === '/'), page.getByRole('button', { name: 'Log out' }).click()])
     expect((await page.goto(`${BASE()}/admin/applications`))?.status()).toBe(404)
     await page.context().close()
