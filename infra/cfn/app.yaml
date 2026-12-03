@@ -88,6 +88,14 @@ Parameters:
     Default: 'true'
     AllowedValues: ['true', 'false']
     Description: QR attendance, PWA and offline scanning (FEATURE_LAB_ATTENDANCE_QR). On by default; needs lab booking on. 'false' is an emergency switch.
+  FeatureCommunity:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      Members' Community, co-founder matching and messages (FEATURE_COMMUNITY). The ONLY flag that opens rather than closes:
+      'false' (the default) keeps every community page and route at 404. Do not set 'true' before the launch checklist in
+      docs/community/LAUNCH-CHECKLIST.md is signed off (moderator rota, 18+ and retention counsel, strike policy).
   ZeroDowntimeDeploy:
     Type: String
     Default: 'off'
@@ -865,6 +873,9 @@ Resources:
   ConfigFeatureLabAttendanceQr:
     Type: AWS::SSM::Parameter
     Properties: { Name: !Sub '/knest-${Environment}/config/feature-lab-attendance-qr', Type: String, Value: !Ref FeatureLabAttendanceQr }
+  ConfigFeatureCommunity:
+    Type: AWS::SSM::Parameter
+    Properties: { Name: !Sub '/knest-${Environment}/config/feature-community', Type: String, Value: !Ref FeatureCommunity }
   ConfigZeroDowntimeDeploy:
     Type: AWS::SSM::Parameter
     Properties: { Name: !Sub '/knest-${Environment}/config/zero-downtime-deploy', Type: String, Value: !Ref ZeroDowntimeDeploy }
@@ -1027,6 +1038,7 @@ Resources:
                     echo "EMAIL_FROM=$(param email-from)"
                     echo "FEATURE_LAB_BOOKING=$(param feature-lab-booking)"
                     echo "FEATURE_LAB_ATTENDANCE_QR=$(param feature-lab-attendance-qr)"
+                    echo "FEATURE_COMMUNITY=$(param feature-community)"
                     echo "SITE_INDEXING=$(param site-indexing)"
                     GOOGLE_ID=$(param auth-google-id 2>/dev/null || true)
                     [ -n "$GOOGLE_ID" ] && echo "AUTH_GOOGLE_ID=$GOOGLE_ID"

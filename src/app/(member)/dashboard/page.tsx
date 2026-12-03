@@ -3,7 +3,8 @@ import { Carousel, Heading, LibraryCard, Section } from '@/components/ui'
 import Link from 'next/link'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
-import { isLabBookingEnabled } from '@/server/features'
+import { getCommunityBadges } from '@/server/community/connections'
+import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
 import { isLabAdmin, labsRunBy } from '@/server/labs/access'
 import { buildLibrary } from '@/server/library/items'
 import { loadLibraryItems } from '@/server/library/load'
@@ -41,6 +42,10 @@ export default async function DashboardPage() {
   // Lab heads, assistants and administrators get a link to their console while lab booking is on.
   const runsLabs = isLabBookingEnabled() && (isLabAdmin((user.staffRole ?? null) as StaffRole | null) || (await labsRunBy(user.id)).length > 0)
 
+  // The Community card exists only while the feature is on. Not joined: a join prompt; joined: what needs attention.
+  const communityEnabled = isCommunityEnabled()
+  const communityBadges = communityEnabled ? await getCommunityBadges(user.id) : null
+
   const notificationsSlot = notifications.length > 0 ? (
     <NotificationsList notifications={notifications} />
   ) : null
@@ -76,6 +81,47 @@ export default async function DashboardPage() {
           <StudentDashboard user={user} notificationsSlot={notificationsSlot} />
         )}
       </div>
+
+      {communityEnabled && (
+        <section aria-labelledby="dashboard-community" className="mt-10 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6">
+          <Heading as="h2" size="heading" id="dashboard-community">
+            Community
+          </Heading>
+          {communityBadges ? (
+            <>
+              <p className="mt-2 text-[var(--color-ink-soft)]">
+                {communityBadges.newIntros + communityBadges.unreadMessages === 0
+                  ? 'You are up to date. Browse members to find a co-founder.'
+                  : [
+                      communityBadges.newIntros > 0 ? `${communityBadges.newIntros} new ${communityBadges.newIntros === 1 ? 'intro' : 'intros'}` : null,
+                      communityBadges.unreadMessages > 0 ? `${communityBadges.unreadMessages} unread ${communityBadges.unreadMessages === 1 ? 'message' : 'messages'}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' and ')}
+              </p>
+              <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+                <Link href={communityBadges.newIntros > 0 ? '/dashboard/community/intros' : '/dashboard/community'} className="inline-flex min-h-[44px] items-center font-semibold text-[var(--color-signal)] underline underline-offset-4">
+                  {communityBadges.newIntros > 0 ? 'Answer your intros' : 'Open the community'}
+                </Link>
+                {communityBadges.unreadMessages > 0 && (
+                  <Link href="/dashboard/community/messages" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--color-signal)] underline underline-offset-4">
+                    Read your messages
+                  </Link>
+                )}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 max-w-[56ch] text-[var(--color-ink-soft)]">Meet other KIIT builders, ask questions and find a co-founder. Joining takes a minute and is for members aged 18 and over.</p>
+              <p className="mt-3">
+                <Link href="/dashboard/community/join" className="inline-flex min-h-[44px] items-center font-semibold text-[var(--color-signal)] underline underline-offset-4">
+                  Join the community
+                </Link>
+              </p>
+            </>
+          )}
+        </section>
+      )}
 
       {featured.length > 0 && (
         <section aria-labelledby="dashboard-featured" className="mt-10">

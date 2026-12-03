@@ -2,7 +2,9 @@ import { redirect } from 'next/navigation'
 import { EmptyState } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
 import { isSuspended } from '@/lib/community/rules'
+import { CommunityNav } from '@/components/community/community-nav'
 import { requireOnboardedUser } from '@/server/auth/guards'
+import { getCommunityBadges } from '@/server/community/connections'
 import { COMMUNITY_JOIN } from '@/server/community/page'
 import { getMyState } from '@/server/community/service'
 
@@ -24,5 +26,11 @@ export default async function RoomLayout({ children }: { children: React.ReactNo
       </div>
     )
   }
-  return children
+  const badges = await getCommunityBadges(user.id)
+  return (
+    <>
+      <CommunityNav newIntros={badges?.newIntros ?? 0} unreadMessages={badges?.unreadMessages ?? 0} />
+      {children}
+    </>
+  )
 }

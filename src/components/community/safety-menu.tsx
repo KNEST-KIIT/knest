@@ -8,7 +8,7 @@ import { LIMITS, REPORT_REASONS, REPORT_REASON_LABELS } from '@/lib/community/ru
 import { EllipsisIcon } from './icons'
 
 type Props = {
-  targetType: 'post' | 'user'
+  targetType: 'post' | 'user' | 'message'
   targetId: string
   /** The member behind the post or card. Null for a former member. */
   memberId: string | null
@@ -52,11 +52,11 @@ export function SafetyMenu({ targetType, targetId, memberId, memberName, mine }:
       setError(data?.error ?? 'That did not go through. Try again.')
       return
     }
-    setDone(kind === 'report' ? 'Report sent. Thank you. A moderator will look at it.' : kind === 'block' ? `${memberName} is blocked. You will not see each other's posts.` : 'Post deleted.')
+    setDone(kind === 'report' ? `Report sent. Thank you. A moderator will look at it.${targetType === 'message' ? ' This conversation is now closed.' : ''}` : kind === 'block' ? `${memberName} is blocked. You will not see each other’s posts, and any shared conversation is closed.` : 'Post deleted.')
     setReason('')
     setNote('')
     setConfirmDelete(false)
-    if (kind !== 'report') router.refresh()
+    if (kind !== 'report' || targetType === 'message') router.refresh()
   }
 
   return (
@@ -72,7 +72,7 @@ export function SafetyMenu({ targetType, targetId, memberId, memberName, mine }:
     >
       <summary
         ref={summary}
-        aria-label={`More actions for ${targetType === 'post' ? 'this post' : memberName}`}
+        aria-label={`More actions for ${targetType === 'post' ? 'this post' : targetType === 'message' ? 'this message' : memberName}`}
         className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] [&::-webkit-details-marker]:hidden"
       >
         <EllipsisIcon className="size-5" />
@@ -103,7 +103,7 @@ export function SafetyMenu({ targetType, targetId, memberId, memberName, mine }:
         ) : (
           <>
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-medium">Report {targetType === 'post' ? 'this post' : memberName}</legend>
+              <legend className="text-sm font-medium">Report {targetType === 'post' ? 'this post' : targetType === 'message' ? 'this message' : memberName}</legend>
               <Field label="Reason" error={error}>
                 {(field) => (
                   <Select {...field} value={reason} onChange={(e) => setReason(e.target.value)} required>
