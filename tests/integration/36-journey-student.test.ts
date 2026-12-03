@@ -115,11 +115,13 @@ describe('a student first visit', () => {
     expect(user.onboarding_completed_at).not.toBeNull()
 
     await page.goto(`${BASE()}/dashboard`)
-    expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Welcome back, Asha.')
+    expect(await page.getByRole('heading', { level: 1 }).textContent()).toMatch(/^(Good morning|Good afternoon|Good evening|Working late), Asha\.$/)
     await page.getByText('Your next step').waitFor()
   })
 
   it('signs out, is shut out of the dashboard, then signs back in (a wrong password first)', async () => {
+    // Log out lives in the account menu of the signed-in shell, so open it first.
+    await page.getByRole('button', { name: 'Account menu' }).click()
     await Promise.all([page.waitForURL((u) => u.pathname === '/', { timeout: 30_000 }), page.getByRole('button', { name: 'Log out' }).click()])
     expect((await one('select count(*)::int c from app.sessions where user_id = $1', [userId])).c).toBe(0)
     await page.getByRole('link', { name: 'Log in' }).first().waitFor()
@@ -136,7 +138,7 @@ describe('a student first visit', () => {
 
     await page.getByLabel('Password').fill(PASSWORD)
     await Promise.all([page.waitForURL((u) => u.pathname === '/dashboard', { timeout: 60_000 }), page.getByRole('button', { name: /log in/i }).click()])
-    expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Welcome back, Asha.')
+    expect(await page.getByRole('heading', { level: 1 }).textContent()).toMatch(/^(Good morning|Good afternoon|Good evening|Working late), Asha\.$/)
     expect((await one('select count(*)::int c from app.sessions where user_id = $1', [userId])).c).toBe(1)
   })
 
@@ -278,7 +280,8 @@ describe('a student first visit', () => {
     await page.getByText(`We've got your application to ${PROGRAM}`).waitFor()
     await page.getByText(`You’re registered: ${EVENT}`).waitFor()
     await page.getByText('2 unread', { exact: true }).waitFor()
-    await page.getByRole('link', { name: 'Dashboard — 2 unread notifications' }).first().waitFor()
+    // The bell in the signed-in shell's top bar carries the count.
+    await page.getByRole('link', { name: 'Notifications, 2 unread' }).first().waitFor()
 
     await Promise.all([page.waitForResponse((r) => /\/api\/notifications\/.+\/read/.test(r.url()) && r.ok()), page.getByRole('button', { name: 'Mark read' }).first().click()])
     await page.getByText('1 unread', { exact: true }).waitFor()
