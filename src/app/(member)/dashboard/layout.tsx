@@ -1,11 +1,7 @@
 import { AppShell } from '@/components/shell/app-shell'
-import { memberNav } from '@/components/shell/nav-config'
 import { SkipLink } from '@/components/layout/skip-link'
 import { requireUser } from '@/server/auth/guards'
-import type { StaffRole } from '@/server/auth/roles'
-import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
-import { isLabAdmin, labsRunBy } from '@/server/labs/access'
-import { countUnread } from '@/server/notifications/actions'
+import { memberShellProps } from '@/server/shell/member-shell'
 
 /**
  * Only requireUser() here, not requireOnboardedUser(): applying (/apply)
@@ -21,16 +17,12 @@ import { countUnread } from '@/server/notifications/actions'
  */
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser('/dashboard')
-  const labs = isLabBookingEnabled()
-  const [unreadCount, runsLabs] = await Promise.all([
-    countUnread(user.id),
-    labs ? labsRunBy(user.id).then((rows) => isLabAdmin((user.staffRole ?? null) as StaffRole | null) || rows.length > 0) : Promise.resolve(false),
-  ])
+  const shell = await memberShellProps(user)
 
   return (
     <>
       <SkipLink />
-      <AppShell user={user} unreadCount={unreadCount} sections={memberNav({ labs, community: isCommunityEnabled(), runsLabs })}>
+      <AppShell user={user} {...shell}>
         {children}
       </AppShell>
     </>

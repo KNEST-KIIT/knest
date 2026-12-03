@@ -25,6 +25,8 @@ export function proxy(request: NextRequest) {
     csp = buildNonceCsp(nonce, isDev)
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-nonce', nonce)
+    // Lets a layout choose its chrome by path (signed-in members get the product shell on member-useful public pages).
+    requestHeaders.set('x-pathname', request.nextUrl.pathname)
     requestHeaders.set('Content-Security-Policy', csp)
     response = NextResponse.next({ request: { headers: requestHeaders } })
   } else {
