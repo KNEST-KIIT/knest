@@ -30,7 +30,7 @@ export function respond<T extends object>(result: Result<T>, successStatus = 200
  */
 export async function communityRoute(
   handler: () => Promise<NextResponse>,
-  limit: 'communityRead' | 'communityManage' | 'staffAction' = 'communityRead',
+  limit: 'communityRead' | 'communityManage' | 'communityPoll' | 'staffAction' = 'communityRead',
 ): Promise<NextResponse> {
   if (!isCommunityEnabled()) return NextResponse.json({ error: 'Not found.' }, { status: 404 })
   try {

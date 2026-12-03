@@ -18,7 +18,7 @@ const DURATIONS: Partial<Record<ModerationAction, { value: string; label: string
 }
 
 /** One decision on one open report. The reason is required and goes into the audit trail with the action. */
-export function DecisionForm({ reportId, targetType }: { reportId: string; targetType: 'post' | 'user' }) {
+export function DecisionForm({ reportId, targetType }: { reportId: string; targetType: 'post' | 'user' | 'message' }) {
   const router = useRouter()
   const [action, setAction] = useState<ModerationAction | ''>('')
   const [duration, setDuration] = useState('')
