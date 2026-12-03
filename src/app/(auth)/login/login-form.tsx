@@ -45,6 +45,8 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // The button stays enabled while signing in (loading is not disabled), so Enter could submit twice.
+    if (pending) return
     setPending(true)
     setError(null)
 
@@ -155,22 +157,15 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
           type="submit" 
           size="lg" 
           fullWidth 
-          disabled={!ready || pending || captchaPending}
-          aria-busy={pending}
-          className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}h-[var(--control-height-lg)] min-h-0 py-0 text-sm font-semibold`}
+          loading={pending}
+          disabled={!ready || captchaPending}
+          className="text-sm font-semibold"
         >
-          {pending ? (
-            <span className="inline-flex items-center gap-2">
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Authenticating…
-            </span>
-          ) : (
-            ready ? 'Log in' : 'Loading sign-in…'
-          )}
+          {pending ? 'Signing in…' : ready ? 'Log in' : 'Loading sign-in…'}
         </Button>
+        {captchaPending && !pending && (
+          <p role="status" className="text-center text-sm text-[var(--color-ink-muted)]">Checking you are human…</p>
+        )}
       </form>
 
       <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">

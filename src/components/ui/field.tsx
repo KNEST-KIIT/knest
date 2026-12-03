@@ -57,7 +57,12 @@ export function Field({
         </p>
       )}
       {error && (
-        <p id={errorId} className="text-sm text-[var(--color-critical)] font-medium">
+        <p id={errorId} className="flex items-start gap-1.5 text-sm text-[var(--color-critical)] font-medium">
+          {/* An icon beside the colour, so the error does not rest on red alone. */}
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v6M12 16.5v.01" />
+          </svg>
           {error}
         </p>
       )}
@@ -66,12 +71,13 @@ export function Field({
 }
 
 const control =
-  'w-full bg-white/80 backdrop-blur-md border border-[var(--color-line)]/70 rounded-lg ' +
-  'px-[0.875rem] text-sm text-[var(--color-ink)] transition-all duration-200 ease-out shadow-[0_1px_2px_rgba(0,0,0,0.03)] ' +
-  'hover:border-[var(--color-archive)]/60 hover:bg-white ' +
-  'focus:border-[var(--color-signal)] focus:ring-2 focus:ring-[var(--color-signal)]/15 focus:outline-none focus:bg-white ' +
+  // The edge uses line-strong: an essential control boundary needs 3:1 (WCAG 1.4.11), which the decorative line token does not give.
+  'w-full bg-[var(--color-paper-raised)] border border-[var(--color-line-strong)] rounded-[var(--radius-md)] ' +
+  'px-[0.875rem] text-sm text-[var(--color-ink)] transition-[border-color,box-shadow] duration-200 ease-out ' +
+  'hover:border-[var(--color-ink)] ' +
+  'focus:border-[var(--color-signal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] ' +
   'placeholder:text-[var(--color-ink-muted)] ' +
-  'aria-[invalid=true]:border-[var(--color-critical)] aria-[invalid=true]:ring-[var(--color-critical)]/20 ' +
+  'aria-[invalid=true]:border-[var(--color-critical)] aria-[invalid=true]:outline-[var(--color-critical)] ' +
   'disabled:bg-[var(--color-paper-soft)] disabled:cursor-not-allowed'
 
 export function Input({
@@ -106,7 +112,7 @@ export function Select({
         {children}
       </select>
       <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)] transition-colors duration-300">
-        <svg className="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden="true" className="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
         </svg>
       </div>

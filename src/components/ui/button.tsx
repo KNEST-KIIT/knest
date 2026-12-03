@@ -52,15 +52,18 @@ export function Button({
   onClick,
   ...props
 }: CommonProps & { loading?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  // Many forms already pass aria-busy={pending} alongside disabled. Treat that as loading too, so an
+  // in-flight action keeps full strength and a spinner instead of the dimmed "you cannot do this" look.
+  const busy = Boolean(loading) || props['aria-busy'] === true || props['aria-busy'] === 'true'
   return (
     <button
-      className={cn(base, variants[variant], sizes[size], fullWidth && 'w-full', className)}
-      aria-busy={loading || undefined}
+      className={cn(base, variants[variant], sizes[size], fullWidth && 'w-full', busy && 'disabled:opacity-100', className)}
       // aria-busy, not disabled: a disabled button drops keyboard focus to <body>.
       onClick={loading ? (e) => e.preventDefault() : onClick}
       {...props}
+      aria-busy={busy || undefined}
     >
-      {loading && <Spinner />}
+      {busy && <Spinner />}
       {children}
     </button>
   )

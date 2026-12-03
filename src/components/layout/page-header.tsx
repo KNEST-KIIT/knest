@@ -35,7 +35,7 @@ export function PageHeader({
     >
       <div className="mx-auto flex flex-col lg:flex-row w-full max-w-160">
         {/* Left Editorial Text */}
-        <div className="flex-1 px-6 md:px-10 py-10 md:py-14 flex flex-col justify-center">
+        <div className="flex-1 px-3 sm:px-5 md:px-10 py-10 md:py-14 flex flex-col justify-center">
           <div className="border-l-4 border-[var(--color-signal)] pl-6 md:pl-8">
             {kicker && (
               <p className="text-[length:var(--text-micro)] uppercase tracking-[0.25em] font-bold text-[var(--color-signal)]">
