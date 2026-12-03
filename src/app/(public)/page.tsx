@@ -5,6 +5,7 @@ import { getSessionUser } from '@/server/auth/guards'
 import { enabledSections, getHomepage } from '@/server/content/homepage'
 import { listPrograms } from '@/server/content/programs'
 import { track } from '@/server/analytics/track'
+import { isCommunityEnabled } from '@/server/features'
 import { getEcosystemCounts } from '@/server/content/ecosystem-counts'
 import { buildEcosystemGroups } from '@/server/content/ecosystem-groups'
 import { EcosystemSection } from './ecosystem-section'
@@ -99,7 +100,7 @@ export default async function HomePage() {
                   {OFFER_ITEMS.map((item, i) => (
                     <Reveal key={item.label} delay={i * 0.05}>
                       <Link
-                        href={item.href}
+                        href={item.label === 'Community' && isCommunityEnabled() ? '/dashboard/community' : item.href}
                         className="group relative flex flex-col md:flex-row md:items-center py-5 sm:py-7 px-6 sm:px-8 overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[var(--color-paper)]/50"
                       >
                         <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-signal)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]" />

@@ -3,13 +3,10 @@ import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { ButtonLink, EmptyState, Heading, LinkCard } from '@/components/ui'
 import { formatDate, formatEventTime, monthAndDay } from '@/lib/dates'
-import { RESOURCES_EMPTY } from '@/lib/empty-state-copy'
-import { resourceDestination } from '@/lib/resource-url'
-import { isLabBookingEnabled } from '@/server/features'
+import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
 import { pathHref } from '@/server/onboarding/destination'
 import { recommend } from '@/server/onboarding/recommend'
 import { listRecommendedEvents } from '@/server/content/events'
-import { listRecommendedResources } from '@/server/content/resources'
 import { listApplicationsForUser } from '@/server/applications/actions'
 import type { SessionUser } from '@/server/auth/guards'
 import { ApplicationStatusBadge } from './applications/status-badge'
@@ -30,9 +27,8 @@ export async function StudentDashboard({
   user: SessionUser
   notificationsSlot?: React.ReactNode
 }) {
-  const [events, resources, applications, profileRow] = await Promise.all([
+  const [events, applications, profileRow] = await Promise.all([
     listRecommendedEvents(user.journeyStage),
-    listRecommendedResources(user.journeyStage),
     listApplicationsForUser(user.id),
     db.query.users.findFirst({
       where: eq(users.id, user.id),
@@ -41,6 +37,7 @@ export async function StudentDashboard({
   ])
 
   const labBookingOn = isLabBookingEnabled()
+  const communityOn = isCommunityEnabled()
   const result = recommend(user.platformRole, user.journeyStage)
 
   // Derive the most actionable next step based on actual application status
@@ -139,6 +136,9 @@ export async function StudentDashboard({
         )}
       </section>
 
+      {/* Replies and decisions are more urgent than anything to explore, so they sit directly under the next step. */}
+      {notificationsSlot}
+
       {/* Applications / Active Drafts */}
       {applications.length > 0 && (
         <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
@@ -196,13 +196,23 @@ export async function StudentDashboard({
         <Heading as="h2" size="heading" uppercase={false}>
           <span id="explore-heading">Explore</span>
         </Heading>
-        <ul className={`mt-4 grid gap-4 ${labBookingOn ? 'sm:grid-cols-2' : ''}`}>
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {labBookingOn && (
             <li>
               <LinkCard href="/dashboard/lab-booking" label="Book a lab" className="!p-5">
                 <p className="font-semibold text-[var(--color-ink)]">Book a lab</p>
                 <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
                   Reserve time in a maker space or lab. The lab head approves each request.
+                </p>
+              </LinkCard>
+            </li>
+          )}
+          {communityOn && (
+            <li>
+              <LinkCard href="/dashboard/community" label="Community" className="!p-5">
+                <p className="font-semibold text-[var(--color-ink)]">Community</p>
+                <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                  Meet other builders, find a co-founder and talk to people at your stage.
                 </p>
               </LinkCard>
             </li>
@@ -217,9 +227,6 @@ export async function StudentDashboard({
           </li>
         </ul>
       </section>
-
-      {/* Notifications Slot */}
-      {notificationsSlot}
 
       {/* Events & Masterclasses */}
       <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
@@ -278,48 +285,6 @@ export async function StudentDashboard({
                       </p>
                     </div>
                   </div>
-                </LinkCard>
-              )
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Venture Guides & Knowledge Base */}
-      <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <Heading as="h2" size="heading" uppercase={false}>
-              From the library
-            </Heading>
-            <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
-              Curated frameworks for user interviews, pitch decks, and legal foundations.
-            </p>
-          </div>
-          <ButtonLink href="/dashboard/library" variant="secondary" size="sm">
-            Open the library
-          </ButtonLink>
-        </div>
-
-        {resources.length === 0 ? (
-          <EmptyState headingLevel="h3" className="border-none shadow-none" {...RESOURCES_EMPTY} />
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {resources.slice(0, 3).map((resource) => {
-              const dest = resourceDestination(resource)
-              return (
-                <LinkCard
-                  key={resource.id}
-                  href={dest.href}
-                  label={dest.label}
-                  className="group !p-5 hover:border-[var(--color-signal)]/60 hover:shadow-xs transition-all"
-                >
-                  <p className="font-semibold text-sm text-[var(--color-ink)] group-hover:text-[var(--color-signal)] transition-colors">
-                    {resource.title}
-                  </p>
-                  <p className="mt-2 text-xs text-[var(--color-ink-soft)] line-clamp-2 leading-relaxed">
-                    {resource.summary}
-                  </p>
                 </LinkCard>
               )
             })}
