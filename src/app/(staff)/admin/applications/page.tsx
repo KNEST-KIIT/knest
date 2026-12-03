@@ -38,7 +38,18 @@ const COLUMNS: Column<Row>[] = [
   { header: 'Program', cell: (row) => row.programTitle },
   { header: 'Submitted', cell: (row) => (row.application.submittedAt ? formatDate(row.application.submittedAt) : '—') },
   { header: 'Status', cell: (row) => STATUS_LABELS[row.application.status] ?? row.application.status },
+  { header: 'Waiting', cell: (row) => waitingFor(row) },
 ]
+
+const WAITING_STATUSES = new Set(['submitted', 'under_review'])
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** How long a submission has been waiting on a decision. Empty once a decision is made. */
+function waitingFor(row: Row): string {
+  if (!WAITING_STATUSES.has(row.application.status) || !row.application.submittedAt) return '—'
+  const days = Math.max(0, Math.floor((Date.now() - new Date(row.application.submittedAt).getTime()) / DAY_MS))
+  return days === 0 ? 'Today' : days === 1 ? '1 day' : `${days} days`
+}
 
 function Card({ row }: { row: Row }) {
   return (
@@ -50,6 +61,7 @@ function Card({ row }: { row: Row }) {
       <p className="mt-2 text-[length:var(--text-small)]">
         {STATUS_LABELS[row.application.status] ?? row.application.status}
         {row.application.submittedAt && ` · ${formatDate(row.application.submittedAt)}`}
+        {waitingFor(row) !== '—' && ` · waiting ${waitingFor(row)}`}
       </p>
     </div>
   )
@@ -58,7 +70,7 @@ function Card({ row }: { row: Row }) {
 export default async function AdminApplicationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ program?: string; status?: string; q?: string; page?: string }>
+  searchParams: Promise<{ program?: string; status?: string; q?: string; page?: string; sort?: string }>
 }) {
   const params = await searchParams
   const payload = await getContentClient()
@@ -71,6 +83,7 @@ export default async function AdminApplicationsPage({
     status,
     q: params.q,
     page: parsePage(params.page),
+    sort: params.sort === 'oldest' || params.sort === 'newest' ? params.sort : undefined,
   })
   const info = pageInfo(result.total, result.page, REVIEW_PAGE_SIZE)
 
@@ -79,6 +92,7 @@ export default async function AdminApplicationsPage({
     if (params.program) next.set('program', params.program)
     if (params.status) next.set('status', params.status)
     if (params.q) next.set('q', params.q)
+    if (params.sort) next.set('sort', params.sort)
     if (page > 1) next.set('page', String(page))
     const qs = next.toString()
     return `/admin/applications${qs ? `?${qs}` : ''}`
@@ -92,7 +106,7 @@ export default async function AdminApplicationsPage({
       <p className="mt-2 text-sm text-[var(--color-ink-soft)]">{result.total} {result.total === 1 ? 'application' : 'applications'}{params.q || params.program || params.status ? ' match these filters' : ' in the review queue'}. Student drafts stay private until submission.</p>
 
       <form
-        key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}`}
+        key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}-${params.sort ?? ''}`}
         className="mt-6 flex flex-wrap gap-4 max-w-full"
         method="get"
         role="search"
@@ -144,6 +158,20 @@ export default async function AdminApplicationsPage({
               {label}
             </option>
           ))}
+        </select>
+        <label className="sr-only" htmlFor="sort">
+          Sort order
+        </label>
+        <select
+          id="sort"
+          name="sort"
+          key={`sort-${params.sort ?? ''}`}
+          defaultValue={params.sort ?? ''}
+          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3"
+        >
+          <option value="">Default order</option>
+          <option value="oldest">Oldest first</option>
+          <option value="newest">Newest first</option>
         </select>
         <button
           type="submit"

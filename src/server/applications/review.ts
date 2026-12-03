@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { and, count, desc, eq, ilike, inArray, ne, or } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, inArray, ne, or } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { applicationAnswers, applicationDocuments, applications, auditLogs, users } from '@/db/schema'
 import { likePattern } from '@/lib/pagination'
@@ -21,10 +21,10 @@ const MAX_DECISION_NOTE = 2000
 
 /**
  * The reviewer queue: submitted applications only (a draft is the applicant's own work in progress
- * and is not for staff to read), newest submission first, filterable by program and status and
+ * and is not for staff to read), newest submission first (oldest first when filtered to work awaiting review), filterable by program and status and
  * searchable by applicant name or e-mail, one page at a time.
  */
-export async function listApplicationsForReview(filters: { programId?: number; status?: ReviewFilterStatus; q?: string; page?: number }) {
+export async function listApplicationsForReview(filters: { programId?: number; status?: ReviewFilterStatus; q?: string; page?: number; sort?: 'oldest' | 'newest' }) {
   await requireAdminArea('applications')
 
   const conditions = [ne(applications.status, 'draft')]
@@ -40,11 +40,14 @@ export async function listApplicationsForReview(filters: { programId?: number; s
   }
   const where = and(...conditions)
   const page = Math.max(1, filters.page ?? 1)
+  // A queue of work waiting on a reviewer is read oldest first, so the longest wait is never buried on the last page.
+  const waiting = filters.status === 'submitted' || filters.status === 'under_review' || filters.status === 'in_progress'
+  const oldestFirst = (filters.sort ?? (waiting ? 'oldest' : 'newest')) === 'oldest'
 
   const [total] = await db.select({ value: count() }).from(applications).where(where)
   const found = await db.query.applications.findMany({
     where,
-    orderBy: [desc(applications.submittedAt), desc(applications.id)],
+    orderBy: oldestFirst ? [asc(applications.submittedAt), asc(applications.id)] : [desc(applications.submittedAt), desc(applications.id)],
     limit: REVIEW_PAGE_SIZE,
     offset: (page - 1) * REVIEW_PAGE_SIZE,
     with: { user: { columns: { id: true, name: true, email: true } } },
