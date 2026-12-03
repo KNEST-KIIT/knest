@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Input, Textarea } from '@/components/ui'
+import { Button, Field, Input, Textarea } from '@/components/ui'
 import {
   createTeam,
   disbandTeam,
@@ -199,12 +199,12 @@ export function HackathonTeamActions({
   return (
     <div className="flex flex-col gap-4">
       {error && (
-        <div className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
+        <div role="alert" className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
           {error}
         </div>
       )}
       {success && (
-        <div className="rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
+        <div role="status" className="rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
           {success}
         </div>
       )}
@@ -359,15 +359,15 @@ export function HackathonTeamActions({
 
           <form onSubmit={handleRegister} className="mt-4 flex flex-col gap-4">
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Skills / Expertise (comma separated)
-              </label>
-              <Input
+              <Field label="Skills / Expertise (comma separated)">
+{(f) => (
+<Input {...f}
                 placeholder="e.g. Next.js, Rust, IoT, Product Design"
                 value={regSkills}
                 onChange={(e) => setRegSkills(e.target.value)}
-                className="mt-1"
               />
+)}
+</Field>
             </div>
 
             <label className="flex items-center gap-2 text-xs text-[var(--color-ink)] cursor-pointer">
@@ -409,36 +409,36 @@ export function HackathonTeamActions({
 
           <form onSubmit={handleCreateTeam} className="mt-4 flex flex-col gap-4">
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Team Name *
-              </label>
-              <Input
+              <Field label="Team Name *">
+{(f) => (
+<Input {...f}
                 placeholder="e.g. NeuralVoyagers"
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
                 required
-                className="mt-1"
               />
+)}
+</Field>
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Tech Stack (comma separated)
-              </label>
-              <Input
+              <Field label="Tech Stack (comma separated)">
+{(f) => (
+<Input {...f}
                 placeholder="e.g. Python, PyTorch, React, WebSockets"
                 value={teamStack}
                 onChange={(e) => setTeamStack(e.target.value)}
-                className="mt-1"
               />
+)}
+</Field>
             </div>
 
             {availableTracks.length > 0 && (
               <div>
-                <label className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
+                <span id="team-tracks" className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
                   Target Tracks
-                </label>
-                <div className="flex flex-wrap gap-2">
+                </span>
+                <div role="group" aria-labelledby="team-tracks" className="flex flex-wrap gap-2">
                   {availableTracks.map((track) => (
                     <label
                       key={track.id}
@@ -468,16 +468,16 @@ export function HackathonTeamActions({
             )}
 
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Recruitment Pitch (What roles are you looking for?)
-              </label>
-              <Textarea
+              <Field label="Recruitment Pitch (What roles are you looking for?)">
+{(f) => (
+<Textarea {...f}
                 placeholder="Looking for a frontend designer who loves Framer or Tailwind..."
                 value={recruitmentPitch}
                 onChange={(e) => setRecruitmentPitch(e.target.value)}
                 rows={2}
-                className="mt-1"
               />
+)}
+</Field>
             </div>
 
             <div className="flex items-center gap-2 justify-end">
@@ -509,17 +509,18 @@ export function HackathonTeamActions({
 
           <form onSubmit={handleJoinTeam} className="mt-4 flex flex-col gap-4">
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Join Code
-              </label>
-              <Input
+              <Field label="Join Code">
+{(f) => (
+<Input {...f}
                 placeholder="e.g. 7X8K2M"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 required
                 maxLength={6}
-                className="mt-1 font-mono tracking-widest uppercase text-base"
+                className="font-mono tracking-widest uppercase text-base"
               />
+)}
+</Field>
             </div>
 
             <div className="flex items-center gap-2 justify-end">
@@ -587,10 +588,11 @@ export function HackathonTeamActions({
 
           <form onSubmit={handleTransferLeadership} className="mt-4 flex flex-col gap-4">
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
+              <label htmlFor="transfer-captain" className="text-xs font-semibold text-[var(--color-ink)]">
                 Select New Captain
               </label>
               <select
+                id="transfer-captain"
                 value={targetLeaderId}
                 onChange={(e) => setTargetLeaderId(e.target.value)}
                 className="mt-1 block w-full rounded-xl border border-[var(--color-line)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-signal)]"

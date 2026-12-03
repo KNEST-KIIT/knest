@@ -1,5 +1,6 @@
 'use server'
 
+import { randomInt } from 'node:crypto'
 import { and, count, desc, eq, inArray, ne } from 'drizzle-orm'
 import { db } from '@/db/client'
 import {
@@ -238,7 +239,7 @@ async function generateJoinCode(hackathonId: string): Promise<string> {
   for (let attempt = 0; attempt < 10; attempt++) {
     const code = Array.from(
       { length: 6 },
-      () => CHARS[Math.floor(Math.random() * CHARS.length)],
+      () => CHARS[randomInt(CHARS.length)],
     ).join('')
     const existing = await db.query.hackathonTeams.findFirst({
       where: and(

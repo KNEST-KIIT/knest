@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Input, Textarea } from '@/components/ui'
+import { Button, Field, Input, Textarea } from '@/components/ui'
 import { saveSubmissionDraft, submitProject } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
 
@@ -203,133 +203,133 @@ export function HackathonSubmissionForm({
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
+        <div role="alert" className="mt-4 rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
           {error}
         </div>
       )}
       {success && (
-        <div className="mt-4 rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
+        <div role="status" className="mt-4 rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
           {success}
         </div>
       )}
 
       <form onSubmit={handleSubmitFinal} className="mt-6 flex flex-col gap-5">
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            Project Title *
-          </label>
-          <Input
+          <Field label="Project Title *">
+{(f) => (
+<Input {...f}
             placeholder="e.g. MedVision AI"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            One-line Pitch / Tagline *
-          </label>
-          <Input
+          <Field label="One-line Pitch / Tagline *">
+{(f) => (
+<Input {...f}
             placeholder="e.g. Autonomous diagnostics for rural clinics with offline LLMs"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
             required
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            Problem &amp; Solution Overview
-          </label>
-          <Textarea
+          <Field label="Problem &amp; Solution Overview">
+{(f) => (
+<Textarea {...f}
             placeholder="Describe what you built, how it works, challenges overcome, and future roadmap..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Source Code Repository (GitHub / GitLab) *
-            </label>
-            <Input
+            <Field label="Source Code Repository (GitHub / GitLab) *">
+{(f) => (
+<Input {...f}
               placeholder="https://github.com/..."
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               required
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Live Demo / Deployed URL
-            </label>
-            <Input
+            <Field label="Live Demo / Deployed URL">
+{(f) => (
+<Input {...f}
               placeholder="https://my-project.vercel.app"
               value={demoUrl}
               onChange={(e) => setDemoUrl(e.target.value)}
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Video Demonstration (YouTube / Loom)
-            </label>
-            <Input
+            <Field label="Video Demonstration (YouTube / Loom)">
+{(f) => (
+<Input {...f}
               placeholder="https://youtube.com/watch?v=..."
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Design Prototype (Figma)
-            </label>
-            <Input
+            <Field label="Design Prototype (Figma)">
+{(f) => (
+<Input {...f}
               placeholder="https://figma.com/file/..."
               value={figmaUrl}
               onChange={(e) => setFigmaUrl(e.target.value)}
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            Technologies Used (comma separated)
-          </label>
-          <Input
+          <Field label="Technologies Used (comma separated)">
+{(f) => (
+<Input {...f}
             placeholder="e.g. Next.js, PostgreSQL, TailwindCSS, PyTorch, ESP32"
             value={techStack}
             onChange={(e) => setTechStack(e.target.value)}
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         {availableTracks.length > 0 && (
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
+            <span id="submission-tracks" className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
               Participating Prize Tracks &amp; Bounties
-            </label>
-            <div className="flex flex-wrap gap-2">
+            </span>
+            <div role="group" aria-labelledby="submission-tracks" className="flex flex-wrap gap-2">
               {availableTracks.map((track) => (
                 <label
                   key={track.id}
