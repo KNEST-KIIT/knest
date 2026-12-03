@@ -13,7 +13,8 @@ export type ProfileFacts = {
 }
 
 export function profileProgress(p: ProfileFacts): { done: number; total: number } {
-  const checks = [Boolean(p.school), Boolean(p.graduationYear), Boolean(p.bio?.trim()), p.skills.length > 0, p.interests.length > 0, p.goals.length > 0]
+  // Only fields the member can edit on /dashboard/account, so the "finish it" link can always reach the end.
+  const checks = [Boolean(p.school), Boolean(p.graduationYear), Boolean(p.bio?.trim()), p.skills.length > 0]
   return { done: checks.filter(Boolean).length, total: checks.length }
 }
 

@@ -1,3 +1,4 @@
+import { headers } from 'next/headers'
 import { HomeLink } from '@/components/layout/home-link'
 import { SkipLink } from '@/components/layout/skip-link'
 import { requireUser } from '@/server/auth/guards'
@@ -8,7 +9,9 @@ import { requireUser } from '@/server/auth/guards'
  * a dozen ways to wander off before finishing it.
  */
 export default async function ApplyLayout({ children }: { children: React.ReactNode }) {
-  await requireUser()
+  // The layout runs before the page, so it must carry the destination too or sign-in forgets it.
+  const path = (await headers()).get('x-pathname')
+  await requireUser(path?.startsWith('/apply/') ? path : undefined)
 
   return (
     <>

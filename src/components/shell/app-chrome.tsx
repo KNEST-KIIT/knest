@@ -253,6 +253,16 @@ export function AppChrome({
   children: React.ReactNode
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const opener = useRef<HTMLElement | null>(null)
+  const openDrawer = (event: React.MouseEvent<HTMLElement>) => {
+    opener.current = event.currentTarget
+    setDrawerOpen(true)
+  }
+  const closeDrawer = () => {
+    setDrawerOpen(false)
+    // Hand focus back to whatever opened the drawer so keyboard users keep their place.
+    opener.current?.focus()
+  }
   const isActive = useIsActive()
   const tabs = sections.flatMap((s) => s.items).filter((item) => item.tab)
   const unreadLabel = unreadCount > 0 ? `, ${unreadCount} unread` : ''
@@ -281,18 +291,18 @@ export function AppChrome({
         <header className="sticky top-0 z-30 flex h-[3.5rem] items-center gap-2 border-b border-[var(--color-line)] bg-[var(--color-paper)] px-3 lg:px-6">
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onClick={openDrawer}
             aria-haspopup="dialog"
-            className="flex size-[2.75rem] items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)] lg:hidden"
+            className="flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)] lg:hidden"
           >
             <Icon name="menu" />
             <span className="sr-only">Open menu</span>
           </button>
-          <Link href={homeHref} aria-label="KNEST home" className="lg:hidden">
+          <Link href={homeHref} aria-label="KNEST home" className="shrink-0 lg:hidden">
             <Logo size="sm" />
           </Link>
           {areaLabel && (
-            <span className="ml-1 rounded-full border border-[var(--color-archive)] bg-[var(--color-archive-soft)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-archive)]">
+            <span className="ml-1 shrink-0 whitespace-nowrap rounded-full border border-[var(--color-archive)] bg-[var(--color-archive-soft)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-archive)]">
               {areaLabel}
             </span>
           )}
@@ -306,7 +316,7 @@ export function AppChrome({
               {unreadCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-1 top-1 flex min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-[length:var(--text-micro)] font-semibold leading-[1.25rem] text-white"
+                  className="absolute right-0 top-0 flex h-[1rem] min-w-[1rem] items-center justify-center rounded-full bg-[var(--color-signal)] px-[0.25rem] text-[length:var(--text-micro)] font-semibold leading-none text-white"
                 >
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
@@ -352,7 +362,7 @@ export function AppChrome({
         })}
         <button
           type="button"
-          onClick={() => setDrawerOpen(true)}
+          onClick={openDrawer}
           aria-haspopup="dialog"
           className="flex min-h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[length:var(--text-micro)] text-[var(--color-paper)]/80 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]"
         >
@@ -361,7 +371,7 @@ export function AppChrome({
         </button>
       </nav>
 
-      {drawerOpen && <Drawer user={user} sections={sections} navLabel={navLabel} onClose={() => setDrawerOpen(false)} />}
+      {drawerOpen && <Drawer user={user} sections={sections} navLabel={navLabel} onClose={closeDrawer} />}
     </div>
   )
 }

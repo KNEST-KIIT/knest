@@ -82,7 +82,7 @@ export function staffNav(links: StaffLink[], managesContent: boolean): ShellNavS
     tab: index < 4,
   }))
   const elsewhere: ShellNavItem[] = [{ href: '/dashboard', label: 'My dashboard', icon: 'user' }]
-  if (managesContent) elsewhere.unshift({ href: '/admin', label: 'Content management', icon: 'external' })
+  if (managesContent) elsewhere.unshift({ href: '/admin', label: 'Content management', icon: 'external', exact: true })
   return [
     { label: 'Console', items },
     { label: 'Elsewhere', items: elsewhere },

@@ -68,7 +68,7 @@ export default async function DashboardPage() {
       <Heading as="h1" size="display">
         {greeting}
       </Heading>
-      {profile && (
+      {profile && !user.staffRole && (
         <IdentityStrip
           name={user.name?.trim() || user.email?.split('@')[0] || 'Member'}
           image={user.image ?? null}
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
           profile={{ school: profile.school, graduationYear: profile.graduationYear, bio: profile.bio, skills: profile.skills, interests: profile.interests, goals: profile.goals }}
         />
       )}
-      {justOnboarded && <WelcomeNote firstName={firstName ?? null} />}
+      {justOnboarded && !user.staffRole && <WelcomeNote firstName={firstName ?? null} />}
 
       <div className="mt-8">
         {user.platformRole === 'founder' ? (
