@@ -43,6 +43,11 @@ const ROLE_LABELS: Record<string, string> = {
   other: 'Member',
 }
 
+/** A stage in words, or null when the account has none. */
+export function stageLabel(stage: string | null | undefined): string | null {
+  return stage ? (STAGE_LABELS[stage] ?? null) : null
+}
+
 /** "Founder · Building an MVP": the line under the name. Only states what the account actually holds. */
 export function identityLine(platformRole: string, journeyStage: string | null, staffRole?: string | null): string {
   // Staff are named by their staff role first: that, not "Member", is what they are here.

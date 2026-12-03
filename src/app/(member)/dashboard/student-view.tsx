@@ -10,6 +10,7 @@ import { listRecommendedEvents } from '@/server/content/events'
 import { listApplicationsForUser } from '@/server/applications/actions'
 import type { SessionUser } from '@/server/auth/guards'
 import { ApplicationStatusBadge } from './applications/status-badge'
+import { stageLabel } from '@/components/shell/nav-config'
 import { NextStepCard } from './next-step-card'
 
 const ROADMAP_STAGES = [
@@ -271,6 +272,12 @@ export async function StudentDashboard({
                       </p>
                       <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
                         {formatEventTime(event.startsAt)}
+                      </p>
+                      {/* A recommendation says why: claim the stage only when the event is actually tagged for it. */}
+                      <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+                        {user.journeyStage && event.relevantStages?.includes(user.journeyStage)
+                          ? `Because you are at this stage: ${stageLabel(user.journeyStage)?.toLowerCase() ?? ''}`
+                          : 'Coming up on campus'}
                       </p>
                     </div>
                   </div>

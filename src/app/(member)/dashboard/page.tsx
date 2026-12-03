@@ -7,6 +7,11 @@ import { isCommunityEnabled } from '@/server/features'
 import { buildLibrary } from '@/server/library/items'
 import { loadLibraryItems } from '@/server/library/load'
 import { listNotificationsForUser } from '@/server/notifications/actions'
+import { db } from '@/db/client'
+import { users } from '@/db/schema'
+import { eq } from 'drizzle-orm'
+import { IdentityStrip } from './identity-strip'
+import { WelcomeNote } from './welcome-note'
 import { NotificationsList } from './notifications-list'
 import { StudentDashboard } from './student-view'
 import { FounderDashboard } from './founder-view'
@@ -40,6 +45,12 @@ export default async function DashboardPage() {
         : `${timeOfDay()}${firstName ? `, ${firstName}` : ''}.`
 
   const notifications = await listNotificationsForUser(user.id)
+  const profile = await db.query.users.findFirst({
+    where: eq(users.id, user.id),
+    columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true },
+  })
+  // Within three days of finishing onboarding, a one-time welcome. After that it never renders.
+  const justOnboarded = Boolean(profile?.onboardingCompletedAt && new Date().getTime() - profile.onboardingCompletedAt.getTime() < 3 * 24 * 60 * 60 * 1000)
   // The slider shows what KNEST has featured, ordered for this person. It disappears when there is nothing.
   const library = await loadLibraryItems()
   const featured = buildLibrary({ ...library, stage: user.journeyStage ?? null }).featured
@@ -57,6 +68,16 @@ export default async function DashboardPage() {
       <Heading as="h1" size="display">
         {greeting}
       </Heading>
+      {profile && (
+        <IdentityStrip
+          name={user.name?.trim() || user.email?.split('@')[0] || 'Member'}
+          image={user.image ?? null}
+          platformRole={user.platformRole}
+          journeyStage={user.journeyStage ?? null}
+          profile={{ school: profile.school, graduationYear: profile.graduationYear, bio: profile.bio, skills: profile.skills, interests: profile.interests, goals: profile.goals }}
+        />
+      )}
+      {justOnboarded && <WelcomeNote firstName={firstName ?? null} />}
 
       <div className="mt-8">
         {user.platformRole === 'founder' ? (
