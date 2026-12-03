@@ -20,6 +20,12 @@ export const metadata: Metadata = { title: 'Dashboard' }
  * and who they support. Investors, alumni and partners get contribution
  * paths supported by the public ecosystem pages and staff enquiry queue.
  */
+/** "Good morning" by the hour in India, where every member is: a greeting that is true when it is read. */
+function timeOfDay(): string {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }).format(new Date()))
+  return hour < 5 ? 'Working late' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+}
+
 export default async function DashboardPage() {
   const user = await requireOnboardedUser('/dashboard')
   const firstName = user.name?.split(' ')[0]
@@ -29,7 +35,7 @@ export default async function DashboardPage() {
       ? `${firstName ? `${firstName}, h` : 'H'}ere's where things stand.`
       : user.platformRole === 'mentor'
         ? `Thanks for being here${firstName ? `, ${firstName}` : ''}.`
-        : `Welcome back${firstName ? `, ${firstName}` : ''}.`
+        : `${timeOfDay()}${firstName ? `, ${firstName}` : ''}.`
 
   const notifications = await listNotificationsForUser(user.id)
   // The slider shows what KNEST has featured, ordered for this person. It disappears when there is nothing.
