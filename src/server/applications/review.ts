@@ -158,7 +158,8 @@ export async function changeApplicationStatus(
     userId: application.userId,
     type: 'application_status_changed' as const,
     title: subject,
-    body: text,
+    // The in-app item links through `href`; the bare address belongs in the email only.
+    body: text.split('\n\nSee the full update at')[0] ?? text,
     href: `/dashboard/applications/${applicationId}`,
     applicationId,
     email: { subject, text },

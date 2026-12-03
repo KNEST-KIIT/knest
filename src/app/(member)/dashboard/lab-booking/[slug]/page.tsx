@@ -41,7 +41,11 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
         </Heading>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-[var(--color-ink-soft)]">
           <li>Times are in blocks of {lab.slotMinutes} minutes, up to {lab.maxConsecutiveSlots} in a row.</li>
-          <li>Book at least {describeMinutes(lab.minLeadMinutes)} ahead, and no more than {lab.maxHorizonDays} days ahead.</li>
+          <li>
+            {lab.minLeadMinutes > 0
+              ? `Book at least ${describeMinutes(lab.minLeadMinutes)} ahead, and no more than ${lab.maxHorizonDays} days ahead.`
+              : `You can book up to ${lab.maxHorizonDays} days ahead.`}
+          </li>
           <li>You can have {lab.maxOpenRequests} requests waiting at once, and up to {lab.maxHoursPerWeek} hours a week.</li>
           <li>A lab head approves each request. You can cancel up to {describeMinutes(lab.cancelCutoffMinutes)} before an approved booking.</li>
         </ul>
