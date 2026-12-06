@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { DownloadLink } from '@/components/staff/download-link'
 import { EmptyState, Heading } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
@@ -98,9 +99,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           Apply filters
         </button>
         {hasFilters && (
-          <a href="/admin/audit" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
+          <Link href="/admin/audit" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
             Clear filters
-          </a>
+          </Link>
         )}
       </form>
       {rangeProblem && (

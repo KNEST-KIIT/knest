@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { ButtonLink, EmptyState, Heading, Table, Tag } from '@/components/ui'
 import { DownloadLink } from '@/components/staff/download-link'
 import { Pagination } from '@/components/ui/pagination'
@@ -110,9 +111,9 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           Apply filters
         </button>
         {hasFilters && (
-          <a href="/admin/members" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
+          <Link href="/admin/members" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
             Clear filters
-          </a>
+          </Link>
         )}
       </form>
 
