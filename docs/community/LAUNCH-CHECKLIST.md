@@ -20,12 +20,20 @@ who turns it on. Build detail is in `COMMUNITY-SPEC.md`.
   or dismiss (hide and remove apply to posts only).
 - Dashboard Community card and a section menu inside the room show new intros and unread messages.
 - Anonymising a member deletes their intros and messages. A report already made keeps its own frozen copy.
+- Withdrawing the card consent ("Hide my card") closes every accepted conversation the member is in (read only for both sides,
+  reason `consent_withdrawn`) and withdraws their waiting intros. Showing the card again does not reopen them.
+- A retention job removes old data: `pnpm community:retention` (dry run) and `pnpm community:retention --apply`. The periods
+  are configuration, not code: `COMMUNITY_MESSAGE_RETENTION_MONTHS` (default 12, from a conversation's last message) and
+  `COMMUNITY_REPORT_RETENTION_MONTHS` (default 24, from when a moderator handled a report). Open reports are never deleted.
+- A privacy notice DRAFT at `/dashboard/community/privacy`, linked from the join step, with a visible banner that it is pending
+  counsel approval (`COMMUNITY_PRIVACY_NOTICE_APPROVED` in `src/components/community/privacy-notice.tsx`).
 
 ## Operator steps
 
-1. Apply migration `0018_community_cofounder` (the normal migration job runs it). It adds three enum types, the card
-   columns on `community_member_state`, `community_connections`, `community_messages`, new notification types and a new
-   report target `message`.
+1. Apply migrations `0018_community_cofounder` and `0019_member_journeys` (the normal migration job runs them). 0018 adds
+   three enum types, the card columns on `community_member_state`, `community_connections`, `community_messages`, new
+   notification types and a new report target `message`. 0019 adds the connection close reason `consent_withdrawn`, among
+   other member-journey changes.
 2. Confirm the stack parameter `FeatureCommunity` exists and is `false` (CloudFormation `app.yaml`, default `false`). It is
    written to SSM `/knest-<env>/config/feature-community` and exported as `FEATURE_COMMUNITY` in the instance env file.
 3. Complete the owner decisions below and record who signed each.
@@ -42,10 +50,10 @@ who turns it on. Build detail is in `COMMUNITY-SPEC.md`.
 |---|----------|---------------|
 | 1 | Named moderator rota (who, hours, backup, response target such as 24 hours for a first report) | Spec launch requirement. Reports about private messages need a person who will read them. |
 | 2 | Counsel sign-off on the 18+ policy (self-confirmation at join is the only check) | Under-18 handling under the DPDP Act and Rules. |
-| 3 | Counsel sign-off on message retention. The spec proposes deleting message bodies 12 months after last activity, reports and audit rows after 24 months | No retention job is built yet. Until one exists messages are kept until the account is anonymised. |
+| 3 | Counsel sign-off on message retention. The spec proposes deleting message bodies 12 months after last activity, reports and audit rows after 24 months | The job is built (`pnpm community:retention`) and the periods are environment values. It is not scheduled: someone must run it (or schedule it) after the numbers are recorded. Until then messages are kept until the account is anonymised. |
 | 4 | Strike policy. Today: warn, hide and remove each add a strike; every third strike pauses the member for 7 days; a reported message counts when a moderator warns | Confirm the numbers and whether a message report should count as a strike. |
-| 5 | Privacy notice update (HD-06): private messages exist, staff can read a message only through a report, no tracking or ads from message content | Must be live before opening. |
-| 6 | Whether withdrawing the card consent should also close existing conversations (spec section 8 says it ends DMs) | Not built: withdrawing hides the card only. Accepted pairs can still message. Decide, then close threads on withdrawal. |
+| 5 | Privacy notice update (HD-06): private messages exist, staff can read a message only through a report, no tracking or ads from message content | A labelled draft exists in the product. Counsel must approve or replace the wording, then set `COMMUNITY_PRIVACY_NOTICE_APPROVED` to true and update the site privacy page. |
+| 6 | Whether withdrawing the card consent should also close existing conversations (spec section 8 says it ends DMs) | Built as the spec says: withdrawing closes conversations and withdraws waiting intros. Confirm this is the intended policy. |
 | 7 | Email for intros and messages | Not built. Notifications are in-app only. The spec allows batched email (at most one per 6 hours, not 22:00 to 08:00 IST). |
 
 ## Known limits
