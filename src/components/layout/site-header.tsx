@@ -158,13 +158,13 @@ export function SiteHeader({
                 )}
               </div>
               <Link href="/dashboard/account" className="px-2 text-sm font-medium text-[var(--color-ink-soft)] hover:underline">Account</Link>
-              <LogoutButton className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-black/[0.04] hover:text-[var(--color-ink)]" />
+              <LogoutButton className="inline-flex h-9 items-center whitespace-nowrap rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-black/[0.04] hover:text-[var(--color-ink)]" />
             </>
           ) : (
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-lg hover:bg-black/[0.04] whitespace-nowrap shrink-0"
+                className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-black/[0.04] whitespace-nowrap shrink-0"
               >
                 Log in
               </Link>
@@ -178,7 +178,7 @@ export function SiteHeader({
         <button
           ref={toggleRef}
           type="button"
-          className="-mr-1 flex min-h-[44px] min-w-[44px] size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-ink)] hover:bg-black/[0.04] transition-colors xl:hidden"
+          className="-mr-1 flex min-h-[44px] min-w-[44px] size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-black/[0.04] transition-colors xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
@@ -235,7 +235,7 @@ export function SiteHeader({
                   Dashboard{unreadCount > 0 && ` (${unreadCount > 9 ? '9+' : unreadCount})`}
                 </ButtonLink>
                 <Link href="/dashboard/account" className="py-2 text-center font-medium">Account</Link>
-                <LogoutButton className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-[var(--color-line-strong)] text-base font-medium text-[var(--color-ink)]" />
+                <LogoutButton className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] text-base font-medium text-[var(--color-ink)]" />
               </>
             ) : (
               <>

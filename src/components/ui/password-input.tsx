@@ -27,7 +27,7 @@ export function PasswordInput({
         id={id}
         type={visible ? 'text' : 'password'}
         className={cn(
-          'w-full bg-white/80 backdrop-blur-md border border-[var(--color-line)]/70 rounded-lg',
+          'w-full bg-white/80 backdrop-blur-md border border-[var(--color-line)]/70 rounded-[var(--radius-md)]',
           'h-[var(--control-height-lg)] px-[0.875rem] pr-14 text-sm text-[var(--color-ink)] transition-all duration-200 ease-out shadow-[0_1px_2px_rgba(0,0,0,0.03)]',
           'hover:border-[var(--color-archive)]/60 hover:bg-white',
           'focus:border-[var(--color-signal)] focus:ring-2 focus:ring-[var(--color-signal)]/15 focus:outline-none focus:bg-white',

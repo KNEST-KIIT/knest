@@ -129,7 +129,7 @@ export function HackathonSubmissionForm({
 
   if (isSubmitted) {
     return (
-      <div className="rounded-2xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-[var(--color-positive)]" />
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-positive)]">
@@ -180,7 +180,7 @@ export function HackathonSubmissionForm({
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
       <div className="flex items-center justify-between border-b border-[var(--color-line)]/60 pb-4">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
@@ -326,7 +326,7 @@ export function HackathonSubmissionForm({
               {availableTracks.map((track) => (
                 <label
                   key={track.id}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-xs cursor-pointer ${
                     tracks.includes(track.id)
                       ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal)] font-medium'
                       : 'border-[var(--color-line)] bg-white text-[var(--color-ink-soft)]'

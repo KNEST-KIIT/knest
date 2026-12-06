@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon'
 export async function TheEcosystem() {
   return (
     <section className="relative pt-10 md:pt-14 pb-8 md:pb-10 px-6 md:px-10 mx-auto max-w-7xl">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--color-paper-soft)] to-transparent opacity-50 pointer-events-none -z-10 rounded-[var(--radius-xl)]"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--color-paper-soft)] to-transparent opacity-50 pointer-events-none -z-10 rounded-[var(--radius-lg)]"></div>
       
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-8">

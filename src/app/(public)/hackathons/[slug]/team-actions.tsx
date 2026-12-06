@@ -224,10 +224,10 @@ export function HackathonTeamActions({
 
       {/* Institutional Squad Card when member is in a team */}
       {myTeam && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-xs">
+        <div className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)]/60 pb-4">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--color-signal-wash)] text-lg">
+              <div className="flex size-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-signal-wash)] text-lg">
                 <Icon name="users" className="size-5 text-[var(--color-signal)]" />
               </div>
               <div>
@@ -252,7 +252,7 @@ export function HackathonTeamActions({
             </div>
 
             {/* Join Code Badge with 1-click Copy */}
-            <div className="flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-1.5 pl-3">
+            <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-1.5 pl-3">
               <span className="text-[length:var(--text-micro)] font-medium text-[var(--color-ink-muted)]">
                 Invite Code:
               </span>
@@ -262,7 +262,7 @@ export function HackathonTeamActions({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="rounded-lg border border-[var(--color-line)] bg-white px-2 py-1 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
+                className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-2 py-1 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
                 aria-label={`Copy join code ${myTeam.joinCode}`}
               >
                 {copiedCode ? 'Copied' : 'Copy'}
@@ -280,7 +280,7 @@ export function HackathonTeamActions({
               {myTeam.members.map((m) => (
                 <span
                   key={m.user.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-1 text-xs text-[var(--color-ink)]"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-1 text-xs text-[var(--color-ink)]"
                 >
                   <span>{m.user.name || 'Member'}</span>
                   {m.role === 'leader' && (
@@ -343,7 +343,7 @@ export function HackathonTeamActions({
 
       {/* Register Modal */}
       {modal === 'register' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
             Register for Hackathon
           </h3>
@@ -393,7 +393,7 @@ export function HackathonTeamActions({
 
       {/* Create Team Modal */}
       {modal === 'create' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
             Create Your Hackathon Team
           </h3>
@@ -436,7 +436,7 @@ export function HackathonTeamActions({
                   {availableTracks.map((track) => (
                     <label
                       key={track.id}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-2.5 py-1 text-xs cursor-pointer ${
                         teamTracks.includes(track.id)
                           ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal)] font-medium'
                           : 'border-[var(--color-line)] bg-white text-[var(--color-ink-soft)]'
@@ -493,7 +493,7 @@ export function HackathonTeamActions({
 
       {/* Join Team Modal */}
       {modal === 'join' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
             Join Team with Join Code
           </h3>
@@ -536,7 +536,7 @@ export function HackathonTeamActions({
 
       {/* Disband Team Modal */}
       {modal === 'disband' && (
-        <div className="rounded-2xl border border-[var(--color-critical)]/40 bg-[var(--color-paper-raised)] p-6 shadow-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-critical)]/40 bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <div className="flex items-center gap-2 text-[var(--color-critical)]">
             <span aria-hidden="true" className="text-lg font-bold">!</span>
             <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">
@@ -572,7 +572,7 @@ export function HackathonTeamActions({
 
       {/* Transfer Leadership Modal */}
       {modal === 'transfer' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
             Delegate Squad Captain Role
           </h3>
@@ -589,7 +589,7 @@ export function HackathonTeamActions({
                 id="transfer-captain"
                 value={targetLeaderId}
                 onChange={(e) => setTargetLeaderId(e.target.value)}
-                className="mt-1 block w-full rounded-xl border border-[var(--color-line)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-signal)]"
+                className="mt-1 block w-full rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-signal)]"
                 required
               >
                 {otherMembers.map((m) => (

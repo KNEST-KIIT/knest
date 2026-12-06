@@ -37,7 +37,7 @@ export default async function HackathonsPage() {
 
       {/* Differentiator Highlights Banner */}
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-signal)]">01 / HARDWARE</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Campus Maker Labs Fast-Track
@@ -47,7 +47,7 @@ export default async function HackathonsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-archive)]">02 / SQUAD ASSEMBLY</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Frictionless Team Assembly
@@ -57,7 +57,7 @@ export default async function HackathonsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-positive)]">03 / REAL EVALUATION</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Transparent Rubric Judging
@@ -82,7 +82,7 @@ export default async function HackathonsPage() {
         </div>
 
         {hackathons.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-10 text-center">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-10 text-center">
             <h3 className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
               Next Cohort Hackathon Opening Soon
             </h3>
@@ -107,7 +107,7 @@ export default async function HackathonsPage() {
               return (
                 <div
                   key={h.id}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-signal)]/60 hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-signal)]/60 hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

@@ -101,7 +101,7 @@ export function AccountMethods({
       )}
 
       {/* Email & Password Card */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-[var(--color-ink)]">Email &amp; Password</h3>
@@ -133,7 +133,7 @@ export function AccountMethods({
       </section>
 
       {/* Google SSO Card */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <GoogleIcon />

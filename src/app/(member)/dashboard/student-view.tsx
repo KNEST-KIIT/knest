@@ -143,7 +143,7 @@ export async function StudentDashboard({
 
       {/* Applications / Active Drafts */}
       {applications.length > 0 && (
-        <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
               <Heading as="h2" size="heading" uppercase={false}>
@@ -161,7 +161,7 @@ export async function StudentDashboard({
             {applications.slice(0, 4).map(({ application, programTitle, programSlug }) => (
               <div
                 key={application.id}
-                className="group flex flex-col gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-white hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
+                className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-white hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <div className="flex items-center gap-3">
@@ -221,7 +221,7 @@ export async function StudentDashboard({
       </section>
 
       {/* Events & Masterclasses */}
-      <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
@@ -239,7 +239,7 @@ export async function StudentDashboard({
         {events.length === 0 ? (
           <EmptyState
             headingLevel="h3"
-            className="border-none shadow-none"
+            size="inline"
             heading="No events match your stage yet."
             body="Browse all campus events to see what is coming up next."
             action={
@@ -260,7 +260,7 @@ export async function StudentDashboard({
                   className="group !p-4 hover:border-[var(--color-signal)]/60 hover:shadow-xs transition-all"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="flex min-w-[3.25rem] flex-col items-center justify-center rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-2 text-center">
+                    <div className="flex min-w-[3.25rem] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-2 text-center">
                       <span className="text-[length:var(--text-micro)] font-bold uppercase text-[var(--color-signal)] leading-none">
                         {month}
                       </span>

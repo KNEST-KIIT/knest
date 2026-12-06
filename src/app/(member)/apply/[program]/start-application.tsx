@@ -45,7 +45,7 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
       </p>
       <p className="mt-4 text-[var(--color-ink-soft)]">{questions.length} questions · {questions.filter((question) => question.required !== false).length} required. Your progress is saved when you continue.</p>
       {questions.some((question) => question.fieldType === 'file') && (
-        <div className="mt-5 rounded-lg border border-[var(--color-line)] p-4">
+        <div className="mt-5 rounded-[var(--radius-md)] border border-[var(--color-line)] p-4">
           <p className="font-semibold">Have these documents ready</p>
           <ul className="mt-2 list-disc pl-5">{questions.filter((question) => question.fieldType === 'file').map((question) => <li key={question.id}>{question.label}{question.required === false ? ' (optional)' : ' (required)'}</li>)}</ul>
           <p className="mt-2 text-sm">PDF, DOCX or PPTX · up to 10 MB per file. Each file is checked for malware before it can be submitted.</p>
