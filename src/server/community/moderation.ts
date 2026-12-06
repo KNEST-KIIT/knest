@@ -134,6 +134,9 @@ export async function moderateReport(reportId: string, input: unknown, now = new
       const target = await tx.query.users.findFirst({ where: eq(users.id, report.targetUserId), columns: { id: true, staffRole: true } })
       if (needsMember && target?.staffRole) return fail('That is a staff account. Staff are managed under Members.', 'forbidden')
       if (needsMember && target?.id === actor.id) return fail('You can’t sanction yourself.', 'forbidden')
+      // Lock the member's row first, so two moderators acting on two reports about one member each see the other's
+      // strike instead of both writing count + 1 (BE-12).
+      await tx.execute(sql`select 1 from ${communityMemberState} where ${communityMemberState.userId} = ${report.targetUserId} for update`)
       targetState = await tx.query.communityMemberState.findFirst({ where: eq(communityMemberState.userId, report.targetUserId) })
     }
     if (needsMember && !targetState) return fail('That member is no longer in the community, so there is no one to act on.', 'state')

@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { requireUserOrThrow } from '@/server/auth/guards'
@@ -143,12 +143,15 @@ export async function saveMentorProfileStep(input: unknown): Promise<StepResult>
  */
 export async function completeOnboarding(): Promise<StepResult> {
   const user = await requireUserOrThrow()
-  await db
+  // Idempotent (BE-21): the first completion stamps the time and counts in the funnel; pressing it again, or
+  // replaying the action, changes nothing and is not counted a second time.
+  const stamped = await db
     .update(users)
     .set({ onboardingCompletedAt: new Date(), updatedAt: new Date() })
-    .where(eq(users.id, user.id))
+    .where(and(eq(users.id, user.id), isNull(users.onboardingCompletedAt)))
+    .returning({ id: users.id })
 
-  await track('onboarding_completed')
+  if (stamped.length > 0) await track('onboarding_completed')
 
   return { ok: true }
 }

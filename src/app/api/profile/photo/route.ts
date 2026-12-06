@@ -3,6 +3,8 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { userPhotos } from '@/db/schema'
 import { getSessionUser } from '@/server/auth/guards'
+import { unexpectedError } from '@/server/http/errors'
+import { refuseUnboundedBody } from '@/server/http/request-guards'
 import { limitByUser } from '@/server/security/route-limits'
 import { MAX_PHOTO_UPLOAD_BYTES, preparePhoto } from '@/server/profile/photo'
 
@@ -27,17 +29,24 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await savePhoto(request)
+  } catch (error) {
+    return unexpectedError(error)
+  }
+}
+
+async function savePhoto(request: Request) {
   const limited = await limitByUser('profileUpdate')
   if (limited) return limited
 
   const session = await getSessionUser()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // Nothing is buffered until the size is known to be one we accept.
-  const declared = Number(request.headers.get('content-length'))
-  if (Number.isFinite(declared) && declared > MAX_PHOTO_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES) {
-    return NextResponse.json({ error: 'That photo is over 8 MB. Try a smaller one.' }, { status: 413 })
-  }
+  // Nothing is buffered until the size is known to be one we accept. A request with no declared length
+  // (chunked) is refused too, because formData() would buffer all of it first (BE-02).
+  const refused = refuseUnboundedBody(request, MAX_PHOTO_UPLOAD_BYTES + MULTIPART_OVERHEAD_BYTES, 'That photo is over 8 MB. Try a smaller one.')
+  if (refused) return refused
   const form = await request.formData().catch(() => null)
   const file = form?.get('photo')
   if (!(file instanceof File)) return NextResponse.json({ error: 'Choose a photo to upload.' }, { status: 400 })
@@ -61,12 +70,16 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
-  const limited = await limitByUser('profileUpdate')
-  if (limited) return limited
+  try {
+    const limited = await limitByUser('profileUpdate')
+    if (limited) return limited
 
-  const session = await getSessionUser()
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const session = await getSessionUser()
+    if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  await db.delete(userPhotos).where(eq(userPhotos.userId, session.id))
-  return NextResponse.json({ ok: true })
+    await db.delete(userPhotos).where(eq(userPhotos.userId, session.id))
+    return NextResponse.json({ ok: true })
+  } catch (error) {
+    return unexpectedError(error)
+  }
 }
