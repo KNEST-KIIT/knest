@@ -6,11 +6,12 @@ import { applicationAnswers, applicationDocuments, applications, auditLogs, user
 import { likePattern } from '@/lib/pagination'
 import { IN_PROGRESS_STATUSES, REVIEW_PAGE_SIZE, type ReviewFilterStatus } from './review-constants'
 import type { applicationStatus } from '@/db/schema'
-import { requireAdminArea, requireStaffOrThrow } from '@/server/auth/guards'
+import { requireAdminArea, requireStaffOrThrow, UnauthorizedError } from '@/server/auth/guards'
 import { sendNotificationEmail, writeNotification } from '@/server/notifications/send'
 import { applicationStatusChangedTemplate } from '@/server/notifications/templates'
 import { track } from '@/server/analytics/track'
 import { getApplicationProgram, getProgramTitlesByIds } from './program-questions'
+import { cleanApplicantMessage } from './decision-copy'
 import { isLegalStaffTransition } from './transitions'
 import type { ActionResult } from './actions'
 
@@ -24,9 +25,10 @@ const MAX_DECISION_NOTE = 2000
  * and is not for staff to read), newest submission first (oldest first when filtered to work awaiting review), filterable by program and status and
  * searchable by applicant name or e-mail, one page at a time.
  */
-export async function listApplicationsForReview(filters: { programId?: number; status?: ReviewFilterStatus; q?: string; page?: number; sort?: 'oldest' | 'newest' }) {
-  await requireAdminArea('applications')
+type ReviewFilters = { programId?: number; status?: ReviewFilterStatus; q?: string; page?: number; sort?: 'oldest' | 'newest' }
 
+/** The filter shared by the queue and its export, so the file always holds exactly what the screen lists. */
+function reviewConditions(filters: ReviewFilters) {
   const conditions = [ne(applications.status, 'draft')]
   if (filters.programId) conditions.push(eq(applications.programId, filters.programId))
   if (filters.status === 'in_progress') conditions.push(inArray(applications.status, [...IN_PROGRESS_STATUSES]))
@@ -38,7 +40,13 @@ export async function listApplicationsForReview(filters: { programId?: number; s
       inArray(applications.userId, db.select({ id: users.id }).from(users).where(or(ilike(users.name, pattern), ilike(users.email, pattern)))),
     )
   }
-  const where = and(...conditions)
+  return conditions
+}
+
+export async function listApplicationsForReview(filters: ReviewFilters) {
+  await requireAdminArea('applications')
+
+  const where = and(...reviewConditions(filters))
   const page = Math.max(1, filters.page ?? 1)
   // A queue of work waiting on a reviewer is read oldest first, so the longest wait is never buried on the last page.
   const waiting = filters.status === 'submitted' || filters.status === 'under_review' || filters.status === 'in_progress'
@@ -73,9 +81,13 @@ export async function getApplicationForReview(applicationId: string) {
 
   const application = await db.query.applications.findFirst({
     where: and(eq(applications.id, applicationId), ne(applications.status, 'draft')),
-    with: { user: { columns: { id: true, name: true, email: true } } },
+    with: { user: { columns: { id: true, name: true, email: true, school: true, graduationYear: true, journeyStage: true, platformRole: true, bio: true, linkedinUrl: true, websiteUrl: true, emailVerified: true, createdAt: true } } },
   })
   if (!application) return null
+  const [earlier] = await db
+    .select({ value: count() })
+    .from(applications)
+    .where(and(eq(applications.userId, application.userId), ne(applications.id, application.id), ne(applications.status, 'draft')))
 
   const program = await getApplicationProgram(application.programId, { includeUnpublished: true })
   const [answers, documents, history] = await Promise.all([
@@ -103,6 +115,7 @@ export async function getApplicationForReview(applicationId: string) {
   return {
     application: { id: application.id, status: application.status, submittedAt: application.submittedAt },
     applicant: application.user,
+    earlierApplications: earlier?.value ?? 0,
     program: asSubmitted,
     answers,
     documents,
@@ -110,7 +123,8 @@ export async function getApplicationForReview(applicationId: string) {
       const after = entry.after && typeof entry.after === 'object' ? entry.after as Record<string, unknown> : {}
       return { id: entry.id, action: entry.action, createdAt: entry.createdAt, actorName: entry.actorName,
         status: typeof after.status === 'string' ? after.status : '',
-        note: typeof after.note === 'string' ? after.note : null }
+        note: typeof after.note === 'string' ? after.note : null,
+        applicantMessage: typeof after.applicantMessage === 'string' ? after.applicantMessage : null }
     }),
   }
 }
@@ -127,8 +141,10 @@ export async function changeApplicationStatus(
   applicationId: string,
   newStatus: Status,
   note?: string,
+  applicantMessage?: string,
 ): Promise<ActionResult> {
   const staff = await requireStaffOrThrow('applications')
+  const messageToApplicant = cleanApplicantMessage(applicantMessage)
 
   if (note !== undefined && note !== null && (typeof note !== 'string' || note.length > MAX_DECISION_NOTE)) {
     return { ok: false, error: `The note must be text of at most ${MAX_DECISION_NOTE} characters.` }
@@ -153,7 +169,7 @@ export async function changeApplicationStatus(
   }
 
   const program = await getApplicationProgram(application.programId, { includeUnpublished: true })
-  const { subject, text } = applicationStatusChangedTemplate(program?.title ?? 'your program', newStatus, applicationId)
+  const { subject, text } = applicationStatusChangedTemplate(program?.title ?? 'your program', newStatus, applicationId, messageToApplicant)
   const notifyInput = {
     userId: application.userId,
     type: 'application_status_changed' as const,
@@ -195,7 +211,7 @@ export async function changeApplicationStatus(
       entityType: 'application',
       entityId: applicationId,
       before: { status: application.status },
-      after: { status: newStatus, note: note ?? null },
+      after: { status: newStatus, note: note ?? null, applicantMessage: messageToApplicant },
     })
 
     await writeNotification(tx, notifyInput)
@@ -211,4 +227,67 @@ export async function changeApplicationStatus(
   }
 
   return { ok: true }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const EXPORT_LIMIT = 5000
+
+/** Only these roles may take applicant data out of the console as a file. A reviewer reads applications on screen. */
+const EXPORT_ROLES = ['super_admin', 'program_manager'] as const
+
+export function mayExportApplications(staffRole: string | null | undefined): boolean {
+  return (EXPORT_ROLES as readonly (string | null | undefined)[]).includes(staffRole)
+}
+
+/**
+ * The applications queue, under the screen's filters, as rows for a spreadsheet. Restricted to program managers and
+ * super admins, and every export is written to the audit trail with its filters and row count: the file carries names,
+ * e-mail addresses and schools, and it leaves the system.
+ */
+export async function exportApplications(filters: Omit<ReviewFilters, 'page'>) {
+  const staff = await requireStaffOrThrow('applications')
+  if (!mayExportApplications(staff.staffRole)) throw new UnauthorizedError(403)
+
+  const rows = await db.query.applications.findMany({
+    where: and(...reviewConditions(filters)),
+    orderBy: [desc(applications.submittedAt), desc(applications.id)],
+    limit: EXPORT_LIMIT,
+    with: { user: { columns: { name: true, email: true, school: true, graduationYear: true, journeyStage: true } } },
+  })
+  const programs = await getProgramTitlesByIds([...new Set(rows.map((row) => row.programId))])
+  const now = Date.now()
+  const out = rows.map((row) => ({
+    name: row.user.name,
+    email: row.user.email,
+    school: row.user.school,
+    graduationYear: row.user.graduationYear,
+    stage: row.user.journeyStage,
+    program: programs.get(row.programId)?.title ?? 'Unknown program',
+    status: row.status,
+    submittedAt: row.submittedAt,
+    waitingDays: (row.status === 'submitted' || row.status === 'under_review') && row.submittedAt ? Math.max(0, Math.floor((now - row.submittedAt.getTime()) / DAY_MS)) : null,
+  }))
+
+  await db.insert(auditLogs).values({
+    actorUserId: staff.id,
+    action: 'applications_exported',
+    entityType: 'application',
+    entityId: 'queue',
+    before: null,
+    after: { rows: out.length, programId: filters.programId ?? null, status: filters.status ?? null, q: filters.q ?? null },
+  })
+  return out
+}
+
+/**
+ * Two applications for the same program, side by side. Both must be submitted (a draft is the applicant's own work) and
+ * both must answer the same questions, so the columns line up by question.
+ */
+export async function compareApplications(idA: string, idB: string) {
+  await requireAdminArea('applications')
+  if (idA === idB) return { ok: false as const, error: 'Choose two different applications to compare.' }
+  const [a, b] = await Promise.all([getApplicationForReview(idA), getApplicationForReview(idB)])
+  if (!a || !b) return { ok: false as const, error: 'One of those applications could not be found.' }
+  if (a.program?.id !== b.program?.id) return { ok: false as const, error: 'Only applications to the same program can be compared, because they answer different questions.' }
+  return { ok: true as const, a, b }
 }

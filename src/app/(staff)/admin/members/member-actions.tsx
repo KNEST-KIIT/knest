@@ -1,11 +1,12 @@
 'use client'
 
+import { useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-
-const STAFF_ROLES = [
+export const STAFF_ROLES = [
   { value: '', label: 'Not staff' },
   { value: 'reviewer', label: 'Reviewer' },
   { value: 'content_admin', label: 'Content admin' },
@@ -16,50 +17,64 @@ const STAFF_ROLES = [
   { value: 'super_admin', label: 'Super admin' },
 ]
 
+type Pending = 'role' | 'active' | 'erase' | null
+
 /**
- * Deactivate or reactivate an account, and set its staff role. Both end the person's sessions, and
- * both are recorded in the audit trail by the server. A super admin cannot change their own row
- * (the server refuses; the controls are disabled here so it is not offered).
+ * Role change, deactivate or reactivate, and erase for one account. Each opens the shared confirmation
+ * dialog; a deactivation or role change asks for a reason, which the server records in the audit trail
+ * with the change. A super admin cannot act on their own row (the server refuses; the controls are not
+ * offered here either), and a staff account cannot be erased until its staff role is removed.
  */
-export function MemberActions({ id, isActive, staffRole, isSelf }: { id: string; isActive: boolean; staffRole: string | null; isSelf: boolean }) {
+export function MemberActions({ id, email, isActive, staffRole, isSelf }: { id: string; email: string; isActive: boolean; staffRole: string | null; isSelf: boolean }) {
   const router = useRouter()
-  const [pending, setPending] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedRole, setSelectedRole] = useState(staffRole ?? '')
-  const [confirmingAction, setConfirmingAction] = useState<'role' | 'active' | null>(null)
+  const [open, setOpen] = useState<Pending>(null)
+  const [scrub, setScrub] = useState(false)
+  const selectRef = useRef<HTMLSelectElement>(null)
 
   const selectedRoleLabel = STAFF_ROLES.find((r) => r.value === selectedRole)?.label ?? selectedRole
 
+  function close() {
+    setOpen(null)
+    setError(null)
+    // Cancelling a role change puts the select back to the role the account really has.
+    setSelectedRole(staffRole ?? '')
+    setScrub(false)
+  }
+
   async function call(path: string, body: unknown) {
-    setPending(true)
+    setBusy(true)
     setError(null)
     const res = await formRequest(`/api/admin/members/${id}/${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-    }).catch(() => null)
-    const data = await res?.json().catch(() => ({}))
-    setPending(false)
-    setConfirmingAction(null)
-    if (!res?.ok) {
+    })
+    const data = await res.json().catch(() => ({}))
+    setBusy(false)
+    if (!res.ok) {
       setError(data?.error ?? 'That did not save.')
       return
     }
+    setOpen(null)
     router.refresh()
   }
 
   return (
-    <div className="flex flex-col items-start gap-2.5">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <select
-          aria-label="Staff role"
+          ref={selectRef}
+          aria-label={`Staff role for ${email}`}
           value={selectedRole}
-          disabled={pending || isSelf}
-          onChange={(e) => {
-            setSelectedRole(e.target.value)
-            setConfirmingAction(null)
+          disabled={busy || isSelf}
+          onChange={(event) => {
+            setSelectedRole(event.target.value)
+            if (event.target.value !== (staffRole ?? '')) setOpen('role')
           }}
-          className="h-11 min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)]"
+          className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
         >
           {STAFF_ROLES.map((r) => (
             <option key={r.value} value={r.value}>
@@ -67,90 +82,76 @@ export function MemberActions({ id, isActive, staffRole, isSelf }: { id: string;
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          disabled={pending || isSelf || selectedRole === (staffRole ?? '')}
-          onClick={() => setConfirmingAction('role')}
-          className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-4 text-[length:var(--text-small)] font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-soft)] disabled:opacity-50 transition-colors"
-        >
-          Apply role
-        </button>
-        <button
-          type="button"
-          disabled={pending || isSelf}
-          onClick={() => setConfirmingAction('active')}
-          className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-4 text-[length:var(--text-small)] font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-soft)] disabled:opacity-50 transition-colors"
-        >
+        <Button type="button" size="sm" variant={isActive ? 'danger' : 'secondary'} disabled={busy || isSelf} onClick={() => setOpen('active')}>
           {isActive ? 'Deactivate' : 'Reactivate'}
-        </button>
+        </Button>
+        {!staffRole && !isSelf && (
+          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setOpen('erase')}>
+            Erase data
+          </Button>
+        )}
       </div>
-
-      {confirmingAction === 'active' && (
-        <div role="alertdialog" aria-modal="false" aria-labelledby={`account-action-title-${id}`} aria-describedby={`account-action-description-${id}`} className="flex w-full max-w-md flex-col gap-2 rounded-[var(--radius-sm)] border border-[var(--color-critical)] bg-[var(--color-paper-soft)] p-3 text-xs text-[var(--color-critical)]">
-          <p id={`account-action-title-${id}`} className="font-semibold">
-            Confirm {isActive ? 'account deactivation' : 'account reactivation'}
-          </p>
-          <p id={`account-action-description-${id}`} className="text-[var(--color-ink)]">
-            {isActive
-              ? 'This will immediately terminate all active sessions and block sign-in for this user.'
-              : 'This will restore sign-in access for this user.'}
-          </p>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => call('active', { isActive: !isActive })}
-              className={`inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] px-4 font-semibold text-white ${isActive ? 'bg-[var(--color-critical)] hover:brightness-90' : 'bg-[var(--color-signal)] hover:bg-[var(--color-signal-deep)]'} transition-colors`}
-            >
-              {pending ? 'Saving…' : `Yes, ${isActive ? 'deactivate' : 'reactivate'}`}
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setConfirmingAction(null)}
-              className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-4 font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-soft)] transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {confirmingAction === 'role' && (
-        <div role="alertdialog" aria-modal="false" aria-labelledby={`role-action-title-${id}`} aria-describedby={`role-action-description-${id}`} className="flex w-full max-w-md flex-col gap-2 rounded-[var(--radius-sm)] border border-[var(--color-signal)] bg-[var(--color-paper-soft)] p-3 text-xs text-[var(--color-signal)]">
-          <p id={`role-action-title-${id}`} className="font-semibold">
-            Confirm privileged role change
-          </p>
-          <p id={`role-action-description-${id}`} className="text-[var(--color-ink)]">
-            Change staff role to <strong className="text-[var(--color-signal)]">{selectedRoleLabel}</strong>? This modifies permissions and terminates active sessions.
-          </p>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => call('staff-role', { staffRole: selectedRole || null })}
-              className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] hover:bg-[var(--color-signal-deep)] px-4 font-semibold text-white transition-colors"
-            >
-              {pending ? 'Applying…' : 'Yes, apply role'}
-            </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setConfirmingAction(null)}
-              className="inline-flex h-11 min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-4 font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper-soft)] transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
       {isSelf && <span className="text-xs text-[var(--color-ink-muted)]">This is your own account.</span>}
-      {error && (
+      {error && open === null && (
         <span role="alert" className="text-xs text-[var(--color-critical)]">
           {error}
         </span>
       )}
+
+      <ConfirmDialog
+        open={open === 'active'}
+        title={isActive ? 'Deactivate this account?' : 'Reactivate this account?'}
+        description={
+          isActive
+            ? `${email} will be signed out everywhere and blocked from signing in. Nothing is deleted, and you can reactivate the account later.`
+            : `${email} will be able to sign in again.`
+        }
+        confirmLabel={isActive ? 'Deactivate account' : 'Reactivate account'}
+        tone={isActive ? 'danger' : 'primary'}
+        reason={{ label: 'Reason', required: isActive, hint: 'Recorded in the audit trail with this change. Do not include passwords or private details.', maxLength: 500 }}
+        pending={busy}
+        error={open === 'active' ? error : null}
+        onConfirm={({ reason }) => call('active', { isActive: !isActive, reason })}
+        onCancel={close}
+      />
+
+      <ConfirmDialog
+        open={open === 'role'}
+        title="Change staff role?"
+        description={
+          <>
+            Set the staff role of {email} to <strong>{selectedRoleLabel}</strong>. This changes which screens they can open, and signs them out so the change applies at once.
+          </>
+        }
+        confirmLabel="Change role"
+        reason={{ label: 'Reason', required: true, hint: 'Recorded in the audit trail with this change.', maxLength: 500 }}
+        pending={busy}
+        error={open === 'role' ? error : null}
+        onConfirm={({ reason }) => call('staff-role', { staffRole: selectedRole || null, reason })}
+        onCancel={close}
+      />
+
+      <ConfirmDialog
+        open={open === 'erase'}
+        title="Erase this person’s data?"
+        description={
+          <>
+            This anonymises the account for good. Their name, e-mail, profile, sign-in methods, notifications and event registrations are removed, and they can never sign in again. Applications and the audit trail are kept as organisation records. <strong>This cannot be undone.</strong>
+          </>
+        }
+        confirmLabel="Erase data"
+        tone="danger"
+        typedConfirmation={{ phrase: email, label: `Type ${email} to confirm` }}
+        pending={busy}
+        error={open === 'erase' ? error : null}
+        onConfirm={() => call('anonymise', { confirmEmail: email, scrubApplicationContent: scrub })}
+        onCancel={close}
+      >
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" checked={scrub} onChange={(event) => setScrub(event.target.checked)} className="mt-1 size-5" />
+          <span>Also remove their typed application answers and uploaded documents. Leave this off to keep them for the retention period.</span>
+        </label>
+      </ConfirmDialog>
     </div>
   )
 }
