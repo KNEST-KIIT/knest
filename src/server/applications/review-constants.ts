@@ -2,3 +2,10 @@
 export const REVIEW_PAGE_SIZE = 25
 export const IN_PROGRESS_STATUSES = ['under_review', 'shortlisted', 'interview', 'waitlisted'] as const
 export type ReviewFilterStatus = 'submitted' | 'accepted' | 'rejected' | (typeof IN_PROGRESS_STATUSES)[number] | 'in_progress'
+
+/** Only these roles may take applicant data out of the console as a file. A reviewer reads applications on screen. */
+const EXPORT_ROLES = ['super_admin', 'program_manager'] as const
+
+export function mayExportApplications(staffRole: string | null | undefined): boolean {
+  return (EXPORT_ROLES as readonly (string | null | undefined)[]).includes(staffRole)
+}

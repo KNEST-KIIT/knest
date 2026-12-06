@@ -9,14 +9,8 @@ export type MemberResult = { ok: true } | { ok: false; error: string }
 
 export const ASSIGNABLE_STAFF_ROLES = staffRoleEnum.enumValues
 
-export const MAX_REASON = 500
-
-/** A reason typed by the actor, trimmed and bounded; null when none was given. Recorded in the audit trail with the change. */
-export function cleanReason(value: unknown): string | null {
-  if (typeof value !== 'string') return null
-  const text = value.trim().slice(0, MAX_REASON)
-  return text === '' ? null : text
-}
+export { cleanReason, MAX_REASON } from './reason'
+import { cleanReason } from './reason'
 
 /** True if `value` is a staff role the database accepts, or null (which clears staff access). */
 export function isStaffRoleOrNull(value: unknown): value is StaffRole | null {

@@ -4,7 +4,9 @@ import { and, asc, count, desc, eq, ilike, inArray, ne, or } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { applicationAnswers, applicationDocuments, applications, auditLogs, users } from '@/db/schema'
 import { likePattern } from '@/lib/pagination'
-import { IN_PROGRESS_STATUSES, REVIEW_PAGE_SIZE, type ReviewFilterStatus } from './review-constants'
+import { IN_PROGRESS_STATUSES, mayExportApplications, REVIEW_PAGE_SIZE, type ReviewFilterStatus } from './review-constants'
+
+export { mayExportApplications }
 import type { applicationStatus } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow, UnauthorizedError } from '@/server/auth/guards'
 import { sendNotificationEmail, writeNotification } from '@/server/notifications/send'
@@ -231,13 +233,6 @@ export async function changeApplicationStatus(
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const EXPORT_LIMIT = 5000
-
-/** Only these roles may take applicant data out of the console as a file. A reviewer reads applications on screen. */
-const EXPORT_ROLES = ['super_admin', 'program_manager'] as const
-
-export function mayExportApplications(staffRole: string | null | undefined): boolean {
-  return (EXPORT_ROLES as readonly (string | null | undefined)[]).includes(staffRole)
-}
 
 /**
  * The applications queue, under the screen's filters, as rows for a spreadsheet. Restricted to program managers and

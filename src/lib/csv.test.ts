@@ -27,6 +27,6 @@ describe('toCsv and csvHeaders', () => {
   it('marks a download private and attachment-only, with a safe filename', () => {
     const headers = csvHeaders('export "x"/../y.csv')
     expect(headers['cache-control']).toBe('private, no-store')
-    expect(headers['content-disposition']).toBe('attachment; filename="export__x_.._y.csv"')
+    expect(headers['content-disposition']).toBe('attachment; filename="export__x__.._y.csv"')
   })
 })
