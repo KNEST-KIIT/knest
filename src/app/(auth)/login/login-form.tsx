@@ -5,7 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { safeNext } from '@/lib/safe-next'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Field, Input, PasswordInput } from '@/components/ui'
+import { Alert, Field, Input, PasswordInput } from '@/components/ui'
 import { GoogleButton } from '@/components/auth/google-button'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
@@ -22,6 +22,9 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
   const [pending, setPending] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [captchaReset, setCaptchaReset] = useState(0)
+  // Staff with a second factor answer a challenge after the password step (S-03).
+  const [challenge, setChallenge] = useState<string | null>(null)
+  const codeRef = useRef<HTMLInputElement>(null)
   const captchaPending = Boolean(turnstileSiteKey) && !captchaToken
   // Auth.js sends a failed Google sign-in back here as ?error=<code>. Say what happened and what to do.
   const providerError = searchParams.get('error')
@@ -70,8 +73,63 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
       return
     }
 
+    if (data.mfaRequired && typeof data.challenge === 'string') {
+      setChallenge(data.challenge)
+      setPending(false)
+      return
+    }
+
     router.push(next ?? '/auth/complete')
     router.refresh()
+  }
+
+  async function onCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending || !challenge) return
+    setPending(true)
+    setError(null)
+    const form = new FormData(event.currentTarget)
+    const res = await formRequest('/api/auth/password/login/mfa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ challenge, code: form.get('code') }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      setError(data.error ?? 'Something went wrong. Try again.')
+      setPending(false)
+      codeRef.current?.focus()
+      return
+    }
+    router.push(next ?? '/auth/complete')
+    router.refresh()
+  }
+
+  if (challenge) {
+    return (
+      <div>
+        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[var(--color-ink)]">
+          Enter your code.
+        </h1>
+        <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)]">
+          Open your authenticator app and enter the six-digit code for KNEST. Lost your phone? Use one of your recovery codes instead.
+        </p>
+        <form onSubmit={onCode} className="mt-4 flex flex-col gap-3" noValidate>
+          <Field label="Code">
+            {(fieldProps) => (
+              <Input {...fieldProps} ref={codeRef} name="code" inputMode="text" autoComplete="one-time-code" autoFocus required maxLength={32} />
+            )}
+          </Field>
+          {error && <Alert tone="error">{error}</Alert>}
+          <Button type="submit" size="lg" fullWidth loading={pending} className="text-sm font-semibold">
+            {pending ? 'Checking…' : 'Verify and sign in'}
+          </Button>
+          <Button type="button" variant="link" onClick={() => { setChallenge(null); setError(null) }}>
+            Start again
+          </Button>
+        </form>
+      </div>
+    )
   }
 
   return (
@@ -108,7 +166,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
               name="email" 
               type="email" 
               autoComplete="email" 
-              placeholder="you@kiit.ac.in" 
+              placeholder="you@example.com" 
               required 
               disabled={!ready}
             />
@@ -121,7 +179,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
             labelAction={
               <a
                 href={next ? `/reset?next=${encodeURIComponent(next)}` : '/reset'}
-                className="text-xs font-medium text-[var(--color-signal)] underline-offset-4 hover:underline"
+                className="text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
               >
                 Forgot password?
               </a>
@@ -140,16 +198,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
           </Field>
         </div>
 
-        {error && (
-          <div role="alert" className="p-3 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] flex items-start gap-2">
-            <svg className="size-4 shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <Alert tone="error">{error}</Alert>}
 
         <TurnstileWidget siteKey={turnstileSiteKey} action="login" onToken={setCaptchaToken} resetSignal={captchaReset} />
 

@@ -127,6 +127,8 @@ export const sessions = appSchema.table(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     expires: timestamp('expires', { mode: 'date', withTimezone: true }).notNull(),
+    /** When this session passed the staff second factor (S-03). Null for sessions that have not. */
+    mfaVerifiedAt: timestamp('mfa_verified_at', { mode: 'date', withTimezone: true }),
   },
   (table) => [index('sessions_user_id_idx').on(table.userId)],
 )

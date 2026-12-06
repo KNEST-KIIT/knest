@@ -37,6 +37,9 @@ export async function POST(request: Request) {
 
   const result = await loginWithPassword(body)
 
+  // Right password, second factor still owed (S-03): not a failure, so nobody is charged for it.
+  if (!result.ok && result.mfaChallenge) return NextResponse.json({ mfaRequired: true, challenge: result.mfaChallenge })
+
   if (!result.ok) {
     // "Busy" is the server's problem, not a wrong password: tell the browser to retry and charge nobody.
     if (result.serverError) return NextResponse.json({ error: result.error }, { status: 503, headers: { 'retry-after': '5' } })

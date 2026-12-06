@@ -10,6 +10,7 @@ import { listDepartments } from '@/server/labs/department-admin'
 import { orderTree } from '@/server/labs/departments'
 import { getLabForStaffBySlug, listDecisionHistory, listLabBookings, listLabStaff } from '@/server/labs/service'
 import { AttendanceControls, BlackoutManager, CancelControls, DecisionControls, HoursEditor, SettingsForm, StaffManager } from './controls'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata = { title: 'Lab console' }
 export const dynamic = 'force-dynamic'
@@ -62,7 +63,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
     <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-8">
       <div>
         <Link href="/dashboard/lab-staff" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-          ← Your labs
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Your labs
         </Link>
         <Heading as="h1" size="title" className="mt-4">
           {lab.name}

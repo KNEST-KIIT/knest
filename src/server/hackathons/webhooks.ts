@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { hackathonAnnouncements, hackathonEvents } from '@/db/schema'
 import { escapeHtml, isDiscordWebhookUrl, isTelegramBotToken, isTelegramChatId, LIMITS, truncate } from './webhook-safety'
+import { readStoredSecret } from '@/server/security/secret-box'
 
 export type WebhookPayload = {
   title: string
@@ -114,6 +115,14 @@ export async function dispatchHackathonWebhook(
 
   if (!hackathon) {
     return { error: 'Hackathon not found.' }
+  }
+  // Stored encrypted since S-09; rows saved before that hold plaintext and still read.
+  try {
+    hackathon.discordWebhookUrl = readStoredSecret(hackathon.discordWebhookUrl, 'hackathon-discord')
+    hackathon.telegramBotToken = readStoredSecret(hackathon.telegramBotToken, 'hackathon-telegram')
+  } catch {
+    console.error('[Hackathon Webhook] a stored webhook secret could not be decrypted; paste it again in the hackathon settings')
+    return { error: 'Webhook settings need to be saved again.' }
   }
 
   const results: { discordOk?: boolean; telegramOk?: boolean } = {}

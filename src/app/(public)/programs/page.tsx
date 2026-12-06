@@ -8,6 +8,7 @@ import { PROGRAMS_EMPTY } from '@/lib/empty-state-copy'
 import { listPrograms, type ProgramFilters as Filters } from '@/server/content/programs'
 import { ProgramFilters } from './filters'
 import { ProgramStatusBadge } from './program-status-badge'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Programs',
@@ -58,7 +59,7 @@ async function ProgramsList({ filters }: { filters: Filters }) {
               )}
             </div>
 
-            <Heading as="h2" size="heading" className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
+            <Heading as="h2" size="subtitle" className="mt-4 text-[var(--color-ink)]">
               {program.title}
             </Heading>
             
@@ -72,7 +73,7 @@ async function ProgramsList({ filters }: { filters: Filters }) {
             </div>
 
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              View Program Details →
+              View Program Details <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}

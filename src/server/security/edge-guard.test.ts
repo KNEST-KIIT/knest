@@ -84,4 +84,28 @@ describe('same-origin writes', () => {
     expect(read('0', 'a=b; __Secure-authjs.session-token=abc').allow).toBe(true)
     expect(guardRequest({ method: 'GET', pathname: '/programs', header: headers({}), query: () => '0' }, sameSite).allow).toBe(true)
   })
+
+  it('also refuses anonymous pagination=false, deep depth and wide where clauses (S-07)', () => {
+    const read = (params: Record<string, string>, cookie?: string) =>
+      guardRequest(
+        {
+          method: 'GET',
+          pathname: '/api/startups',
+          header: headers(cookie ? { cookie } : {}),
+          query: (name) => params[name] ?? null,
+          queryNames: () => Object.keys(params),
+        },
+        sameSite,
+      )
+    expect(read({ pagination: 'false' })).toEqual({ allow: false, status: 400, reason: 'query-too-large' })
+    expect(read({ pagination: 'true', limit: '20' }).allow).toBe(true)
+    expect(read({ depth: '2' }).allow).toBe(true)
+    expect(read({ depth: '3' }).allow).toBe(false)
+    expect(read({ depth: 'x' }).allow).toBe(false)
+    const wide = Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`where[and][${n}][title][equals]`, 'a']))
+    expect(read(wide).allow).toBe(false)
+    expect(read({ 'where[title][equals]': 'a' }).allow).toBe(true)
+    // Signed-in staff are not capped.
+    expect(read({ pagination: 'false', depth: '5' }, 'authjs.session-token=abc').allow).toBe(true)
+  })
 })

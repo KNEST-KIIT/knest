@@ -260,8 +260,10 @@ export function AppChrome({
   }
   const closeDrawer = () => {
     setDrawerOpen(false)
-    // Hand focus back to whatever opened the drawer so keyboard users keep their place.
-    opener.current?.focus()
+    // Hand focus back to whatever opened the drawer so keyboard users keep their place. The drawer is still
+    // mounted and holds focus at this moment, so the move happens after React has removed it (N7).
+    const target = opener.current
+    requestAnimationFrame(() => target?.isConnected && target.focus())
   }
   const isActive = useIsActive()
   const tabs = sections.flatMap((s) => s.items).filter((item) => item.tab)

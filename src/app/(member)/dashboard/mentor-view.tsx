@@ -9,6 +9,7 @@ import { getMentorStanding } from '@/server/mentors/standing'
 import { countOpenReceived, listReceivedRequests } from '@/server/mentors/requests'
 import { MentorPending } from './mentor-pending'
 import { MentorRequestStatusBadge } from './mentor-requests/status-badge'
+import { Icon } from '@/components/ui/icon'
 
 function expertiseLabel(value: string): string {
   return EXPERTISE_OPTIONS.find((o) => o.value === value)?.label ?? value
@@ -28,9 +29,9 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
   return (
     <div className="flex flex-col gap-8">
       {/* Mentor Quick Command Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--color-line)] bg-white p-4 shadow-sm sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-4 shadow-sm sm:px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-signal)]/10 text-[var(--color-signal)] font-bold text-lg">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal)]/10 text-[var(--color-signal)] font-bold text-lg">
             <span aria-hidden="true">M</span>
           </div>
           <div>
@@ -92,7 +93,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </section>
 
       {/* Mentor Profile Overview */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <Heading as="h2" size="heading" uppercase={false}>
             Advisory Profile
@@ -117,7 +118,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
             }
           />
         ) : (
-          <div className="flex flex-col items-start gap-5 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-start gap-5 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-5 sm:flex-row sm:items-center">
             <Avatar
               name={mentor.name}
               src={typeof mentor.photo === 'object' ? mentor.photo?.url : null}
@@ -139,7 +140,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--color-line)]/50">
                 <ButtonLink href={`/mentors/${mentor.slug}`} variant="secondary" size="sm" className="text-xs">
-                  View Public Profile Page →
+                  View Public Profile Page <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </ButtonLink>
               </div>
             </div>
@@ -148,7 +149,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </section>
 
       {/* Cohorts & Programs Supported */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
@@ -192,7 +193,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </section>
 
       {/* Upcoming Events */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>

@@ -15,6 +15,7 @@ import {
 import { HackathonCountdown } from '../countdown'
 import { HackathonTeamActions } from './team-actions'
 import { HackathonSubmissionForm } from './submission-form'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({
   params,
@@ -80,14 +81,14 @@ export default async function HackathonDetailPage({
       {/* Breadcrumb Header */}
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href="/hackathons" variant="secondary" size="sm">
-          ← Back to Hackathons
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathons
         </ButtonLink>
         <span>/</span>
         <span className="font-semibold text-[var(--color-ink)]">{hackathon.title}</span>
       </div>
 
       {/* Hero Banner Card */}
-      <div className="rounded-3xl border border-[var(--color-line)] bg-gradient-to-br from-white via-[var(--color-paper-soft)]/40 to-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-gradient-to-br from-white via-[var(--color-paper-soft)]/40 to-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -119,7 +120,7 @@ export default async function HackathonDetailPage({
 
             {/* Quick stats pills */}
             <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
-              <div className="flex items-center gap-1.5 rounded-xl border border-[var(--color-line)] bg-white px-3 py-1.5 font-medium text-[var(--color-ink)]">
+              <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white px-3 py-1.5 font-medium text-[var(--color-ink)]">
                 <span>Team Size:</span>
                 <span className="font-bold">
                   {hackathon.minTeamSize === hackathon.maxTeamSize
@@ -291,7 +292,7 @@ export default async function HackathonDetailPage({
             </section>
           )}
           {hackathon.description && (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-xs">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-xs">
               <Heading as="h2" size="heading" uppercase={false}>
                 About this Sprint
               </Heading>
@@ -314,7 +315,7 @@ export default async function HackathonDetailPage({
               {hackathon.tracks.map((track) => (
                 <div
                   key={track.id}
-                  className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs"
+                  className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-bold text-[var(--color-signal)]">
@@ -339,7 +340,7 @@ export default async function HackathonDetailPage({
 
           {/* Judging Criteria Rubric */}
           {hackathon.judgingCriteria.length > 0 && (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-xs">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-xs">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <Heading as="h2" size="heading" uppercase={false}>
@@ -358,7 +359,7 @@ export default async function HackathonDetailPage({
                 {hackathon.judgingCriteria.map((crit) => (
                   <div
                     key={crit.id}
-                    className="flex flex-col justify-between rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-4"
+                    className="flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-4"
                   >
                     <div>
                       <div className="flex items-center justify-between">
@@ -396,7 +397,7 @@ export default async function HackathonDetailPage({
           </div>
 
           {openTeams.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
               <p className="text-xs text-[var(--color-ink-muted)]">
                 No squads currently recruiting. Create a squad or join using a join code above!
               </p>
@@ -406,7 +407,7 @@ export default async function HackathonDetailPage({
               {openTeams.map((team) => (
                 <div
                   key={team.id}
-                  className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs"
+                  className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs"
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
@@ -462,7 +463,7 @@ export default async function HackathonDetailPage({
       {tab === 'workspace' && (
         <div className="mt-8 flex flex-col gap-6">
           {!user ? (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
               <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
                 Sign In to Access Your Team Workspace
               </h3>
@@ -471,12 +472,12 @@ export default async function HackathonDetailPage({
               </p>
               <div className="mt-4">
                 <ButtonLink href={`/login?next=/hackathons/${hackathon.slug}?tab=workspace`} size="sm">
-                  Sign In →
+                  Sign In <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </ButtonLink>
               </div>
             </div>
           ) : !myTeam ? (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
               <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
                 No Team Found
               </h3>
@@ -511,7 +512,7 @@ export default async function HackathonDetailPage({
           </div>
 
           {announcements.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--color-line)] bg-white p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
               <p className="text-xs text-[var(--color-ink-muted)]">
                 No broadcasts published yet. Organizers will post key updates, checkpoints, and deadlines here.
               </p>
@@ -521,7 +522,7 @@ export default async function HackathonDetailPage({
               {announcements.map((ann) => (
                 <div
                   key={ann.id}
-                  className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs"
+                  className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

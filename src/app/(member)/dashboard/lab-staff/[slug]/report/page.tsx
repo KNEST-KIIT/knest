@@ -9,6 +9,7 @@ import { actorFor, canManage } from '@/server/labs/access'
 import { isValidDateString } from '@/server/labs/rules'
 import { labReport } from '@/server/labs/reports'
 import { getLabForStaffBySlug } from '@/server/labs/service'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata = { title: 'Lab utilisation' }
 export const dynamic = 'force-dynamic'
@@ -29,7 +30,7 @@ export default async function LabReportPage({ params, searchParams }: { params: 
   return (
     <div className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-16 space-y-6">
       <Link href={`/dashboard/lab-staff/${found.lab.slug}`} className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-        ← {found.lab.name}
+        <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> {found.lab.name}
       </Link>
       <Heading as="h1" size="title">
         Utilisation: {found.lab.name}

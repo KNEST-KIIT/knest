@@ -8,6 +8,7 @@ import { isLabBookingEnabled } from '@/server/features'
 import { getLabBySlug } from '@/server/labs/service'
 import { turnstileSiteKey } from '@/server/security/turnstile'
 import { BookingPicker } from './booking-picker'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata = { title: 'Book a lab' }
 export const dynamic = 'force-dynamic'
@@ -24,7 +25,7 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
     <div className="mx-auto max-w-3xl px-6 py-10 md:px-10 md:py-16 space-y-10">
       <div>
         <Link href="/dashboard/lab-booking" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-          ← All labs
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> All labs
         </Link>
         <Heading as="h1" size="title" className="mt-4">
           {lab.name}

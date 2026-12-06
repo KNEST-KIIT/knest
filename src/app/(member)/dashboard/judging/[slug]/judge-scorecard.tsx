@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui'
 import { submitJudgeScores } from '@/server/hackathons/actions'
+import { Icon } from '@/components/ui/icon'
 
 type Criterion = {
   id: string
@@ -133,7 +134,7 @@ export function JudgeScorecard({
 
   if (assignments.length === 0) {
     return (
-      <div className="rounded-2xl border border-[var(--color-line)] bg-white p-8 text-center">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
         <p className="text-xs text-[var(--color-ink-muted)]">
           You currently have no submissions assigned in your judging queue.
         </p>
@@ -158,7 +159,7 @@ export function JudgeScorecard({
               <button
                 key={a.submissionId}
                 onClick={() => handleSelectSubmission(a.submissionId)}
-                className={`flex flex-col rounded-xl border p-4 text-left transition-all ${
+                className={`flex flex-col rounded-[var(--radius-lg)] border p-4 text-left transition-all ${
                   isSelected
                     ? 'border-[var(--color-signal)] bg-white shadow-xs'
                     : 'border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 hover:bg-white'
@@ -169,7 +170,7 @@ export function JudgeScorecard({
                     {a.submission.projectTitle || 'Untitled Project'}
                   </span>
                   {isScored ? (
-                    <span className="text-[length:var(--text-micro)] font-bold text-[var(--color-positive)]">✓ Scored</span>
+                    <span className="text-[length:var(--text-micro)] inline-flex items-center gap-1 font-bold text-[var(--color-positive)]"><Icon name="check" className="size-3" /> Scored</span>
                   ) : (
                     <span className="text-[length:var(--text-micro)] font-medium text-[var(--color-ink-muted)]">Pending</span>
                   )}
@@ -186,7 +187,7 @@ export function JudgeScorecard({
       {/* Right Column: Active Scorecard & Project Details */}
       <div className="lg:col-span-8 flex flex-col gap-6">
         {activeAssignment && (
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
             {/* Project Overview */}
             <div className="border-b border-[var(--color-line)]/70 pb-5">
               <div className="flex items-center justify-between">
@@ -220,7 +221,7 @@ export function JudgeScorecard({
                     rel="noreferrer"
                     className="font-semibold text-[var(--color-signal)] hover:underline"
                   >
-                    GitHub Repository ↗
+                    GitHub Repository<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
                 {activeAssignment.submission.demoUrl && (
@@ -230,7 +231,7 @@ export function JudgeScorecard({
                     rel="noreferrer"
                     className="font-semibold text-[var(--color-signal)] hover:underline"
                   >
-                    Live Demo ↗
+                    Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
                 {activeAssignment.submission.videoUrl && (
@@ -240,7 +241,7 @@ export function JudgeScorecard({
                     rel="noreferrer"
                     className="font-semibold text-[var(--color-signal)] hover:underline"
                   >
-                    Demo Video ↗
+                    Demo Video<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
               </div>
@@ -258,7 +259,7 @@ export function JudgeScorecard({
                 return (
                   <div
                     key={crit.id}
-                    className="rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/30 p-4"
+                    className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/30 p-4"
                   >
                     <div className="flex items-center justify-between">
                       <div>
@@ -314,12 +315,12 @@ export function JudgeScorecard({
               })}
 
               {error && (
-                <div className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
+                <div className="rounded-[var(--radius-lg)] border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
                   {error}
                 </div>
               )}
               {success && (
-                <div className="rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
+                <div className="rounded-[var(--radius-lg)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
                   {success}
                 </div>
               )}

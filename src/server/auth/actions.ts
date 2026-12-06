@@ -9,12 +9,14 @@ import { sendEmail } from '@/server/email/send'
 import { consumeToken, issueToken } from './tokens'
 import { DUMMY_HASH } from './dummy-hash'
 import { createDatabaseSession, destroyDatabaseSession } from './session'
+import { hasConfirmedFactor, readChallenge, signChallenge, verifySecondFactor } from './mfa/service'
 import { credentialsSchema, emailSchema, passwordSchema, signupSchema } from './validation'
 import { track } from '@/server/analytics/track'
 import { siteUrl } from '@/lib/site-url'
 import { safeNext } from '@/lib/safe-next'
 
-export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean }
+/** `mfaChallenge` is set when the password was right but a staff second factor is still owed (S-03). */
+export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean; mfaChallenge?: string }
 
 export class ActivationError extends Error {
   constructor(message: string) {
@@ -55,8 +57,26 @@ export async function loginWithPassword(input: unknown): Promise<AuthResult> {
     return { ok: false, error: 'Verify your email before signing in.' }
   }
 
+  // Staff with a second factor do not get a session from the password alone (S-03). The challenge proves the
+  // password step passed; it is worthless without a valid code.
+  if (user.staffRole && (await hasConfirmedFactor(user.id))) {
+    return { ok: false, error: 'Enter the code from your authenticator app.', mfaChallenge: signChallenge(user.id) }
+  }
+
   await createDatabaseSession(user.id)
   return { ok: true }
+}
+
+/** Second step of a staff sign-in: the challenge from the password step plus a code or recovery code. */
+export async function completeMfaLogin(challenge: unknown, code: unknown): Promise<AuthResult & { userId?: string }> {
+  const userId = readChallenge(challenge)
+  const invalid = { ok: false as const, error: 'That code is not right, or the sign-in timed out. Check the code and try again, or start sign-in again.' }
+  if (!userId || typeof code !== 'string' || code.length > 32) return invalid
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { id: true, isActive: true, staffRole: true } })
+  if (!user || !user.isActive || !user.staffRole) return invalid
+  if (!(await verifySecondFactor(user.id, code))) return { ...invalid, userId: user.id }
+  await createDatabaseSession(user.id, { mfaVerified: true })
+  return { ok: true, userId: user.id }
 }
 
 /**

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Heading, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Admissions',
@@ -36,7 +37,7 @@ export default function AdmissionsPage() {
             download="KNEST-Official-Brochure.pdf"
             className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-3 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors shrink-0"
           >
-            Download Brochure (PDF) ↓
+            Download Brochure (PDF) <Icon name="arrow-down" className="inline size-4 align-[-0.2em]" />
           </a>
         </div>
       </Section>
@@ -109,13 +110,13 @@ export default function AdmissionsPage() {
                   href="/programs"
                   className="inline-flex items-center gap-1.5 border border-[var(--color-line)] bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
                 >
-                  Browse Programs →
+                  Browse Programs <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </Link>
                 <Link
                   href="/contact"
                   className="inline-flex items-center gap-1.5 border border-[var(--color-line)] bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
                 >
-                  Contact Admissions →
+                  Contact Admissions <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </Link>
               </div>
             </div>

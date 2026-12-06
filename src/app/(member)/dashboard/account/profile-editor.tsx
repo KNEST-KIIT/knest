@@ -5,6 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Textarea } from '@/components/ui/field'
 import { BuilderCard } from '@/components/builder-card/builder-card'
+import { Icon } from '@/components/ui/icon'
 
 const COMMON_SKILLS = [
   'Full-stack Web',
@@ -96,7 +97,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
     <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12">
       {/* Builder Card: designed, downloadable and printable, with the member's own photo */}
       <div className="lg:col-span-5">
-        <div className="sticky top-6 rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-sm">
+        <div className="sticky top-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-5 shadow-sm">
           <BuilderCard
             data={{
               name: profile.name,
@@ -119,7 +120,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
       <div className="lg:col-span-7">
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm"
+          className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm"
         >
           <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
             <div>
@@ -133,13 +134,13 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
           </div>
 
           {message && (
-            <div role="status" className="mt-4 rounded-lg bg-[var(--color-positive-wash)] border border-[var(--color-positive)]/30 p-3 text-xs font-semibold text-[var(--color-positive)]">
+            <div role="status" className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-positive-wash)] border border-[var(--color-positive)]/30 p-3 text-xs font-semibold text-[var(--color-positive)]">
               {message}
             </div>
           )}
 
           {error && (
-            <div role="alert" className="mt-4 rounded-lg bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 p-3 text-xs font-semibold text-[var(--color-critical)]">
+            <div role="alert" className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 p-3 text-xs font-semibold text-[var(--color-critical)]">
               {error}
             </div>
           )}
@@ -253,7 +254,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
                 {profile.skills.map((skill) => (
                   <li
                     key={skill}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)]/60 py-1 pl-2.5 pr-1 text-xs font-medium text-[var(--color-ink)]"
+                    className="inline-flex items-center gap-1 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/60 py-1 pl-2.5 pr-1 text-xs font-medium text-[var(--color-ink)]"
                   >
                     {skill}
                     <button
@@ -262,7 +263,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
                       className="inline-flex size-6 items-center justify-center rounded text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-critical)]"
                       aria-label={`Remove ${skill}`}
                     >
-                      <span aria-hidden="true">×</span>
+                      <Icon name="x" className="size-4" />
                     </button>
                   </li>
                 ))}

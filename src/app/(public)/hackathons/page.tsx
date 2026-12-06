@@ -3,6 +3,7 @@ import { ButtonLink, Heading, Section } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { listPublicHackathons } from '@/server/hackathons/actions'
 import { HackathonCountdown } from './countdown'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Hackathons · KNEST Innovation Ecosystem',
@@ -23,7 +24,7 @@ export default async function HackathonsPage() {
           <span className="text-xs text-[var(--color-ink-muted)]">· Innovation Competitions</span>
         </div>
 
-        <Heading as="h1" size="display">
+        <Heading as="h1" size="page">
           Hackathons &amp; Innovation Sprints
         </Heading>
 
@@ -36,7 +37,7 @@ export default async function HackathonsPage() {
 
       {/* Differentiator Highlights Banner */}
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-signal)]">01 / REGISTER</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Sign in and register
@@ -46,7 +47,7 @@ export default async function HackathonsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-archive)]">02 / TEAMS</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Create or join a team
@@ -56,7 +57,7 @@ export default async function HackathonsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
           <span className="font-mono text-xs font-bold text-[var(--color-positive)]">03 / JUDGING</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             A published rubric
@@ -81,7 +82,7 @@ export default async function HackathonsPage() {
         </div>
 
         {hackathons.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-10 text-center">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-10 text-center">
             <h3 className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
               No hackathon is open right now
             </h3>
@@ -110,7 +111,7 @@ export default async function HackathonsPage() {
               return (
                 <div
                   key={h.id}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-signal)]/60 hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-signal)]/60 hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -165,7 +166,7 @@ export default async function HackathonsPage() {
                         Teams: {h.minTeamSize === h.maxTeamSize ? `${h.minTeamSize} members` : `${h.minTeamSize}–${h.maxTeamSize} hackers`}
                       </span>
                       <ButtonLink href={`/hackathons/${h.slug}`} size="sm">
-                        Open hackathon →
+                        Open hackathon <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                       </ButtonLink>
                     </div>
                   </div>

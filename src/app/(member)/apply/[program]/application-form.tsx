@@ -11,6 +11,7 @@ import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { applicationResumeIndex, formatApplicationAnswer as formatAnswer } from '@/lib/application-progress'
 import { attachedNames, isRejected, pollDelayMs, PENDING_MESSAGE, submissionBlockers, type ClientDocument } from '@/lib/document-scan'
 import { MAX_UPLOAD_BYTES } from '@/lib/upload-limits'
+import { Icon } from '@/components/ui/icon'
 
 type Props = {
   applicationId: string
@@ -441,7 +442,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
               }}
               className="text-[length:var(--text-small)] font-medium"
             >
-              ← Back
+              <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back
             </button>
           )}
           <Button onClick={submit} disabled={pending || captchaPending || blockers.waiting.length > 0 || blockers.rejected.length > 0}>
@@ -530,6 +531,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
             {question.fieldType === 'select' && (
               <SingleSelect
+                label={question.label}
                 options={(question.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
                 value={(answers[question.id] as string) ?? null}
                 onChange={(v) => updateAnswer(question.id, v)}
@@ -538,6 +540,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
             {question.fieldType === 'multiselect' && (
               <MultiSelect
+                label={question.label}
                 options={(question.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
                 value={(answers[question.id] as string[]) ?? []}
                 onChange={(v) => updateAnswer(question.id, v)}
@@ -546,7 +549,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
             {question.fieldType === 'file' && (
               <div>
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border-2 border-dashed border-[var(--color-line)] px-6 py-10 text-center hover:border-[var(--color-signal)]">
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border-2 border-dashed border-[var(--color-line-strong)] px-6 py-10 text-center hover:border-[var(--color-signal)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-signal)]">
                   <span className="text-[length:var(--text-small)]">
                     {pending ? 'Uploading…' : documents[question.id] ? `${documents[question.id]!.fileName} — choose a replacement` : 'Choose a file'}
                   </span>
@@ -602,7 +605,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
           <div className="mt-10 flex items-center justify-between">
             {index > 0 ? (
               <button type="button" disabled={pending} onClick={back} className="text-[length:var(--text-small)] font-medium">
-                ← Back
+                <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back
               </button>
             ) : (
               <span />

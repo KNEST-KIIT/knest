@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Field, PasswordInput } from '@/components/ui'
 import { formRequest } from '@/lib/form-request'
 import { useClientReady } from '@/lib/use-client-ready'
+import { Icon } from '@/components/ui/icon'
 
 function GoogleIcon() {
   return (
@@ -100,7 +101,7 @@ export function AccountMethods({
       )}
 
       {/* Email & Password Card */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-[var(--color-ink)]">Email &amp; Password</h3>
@@ -132,7 +133,7 @@ export function AccountMethods({
       </section>
 
       {/* Google SSO Card */}
-      <section className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <GoogleIcon />
@@ -169,7 +170,7 @@ export function AccountMethods({
 
         {googleLinked && params.get('google') === 'connected' && (
           <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs font-medium text-[var(--color-positive)]">
-            ✓ Google has been successfully linked to your profile.
+            <Icon name="check" className="inline size-4 align-[-0.2em]" /> Google is now linked to your profile.
           </div>
         )}
 

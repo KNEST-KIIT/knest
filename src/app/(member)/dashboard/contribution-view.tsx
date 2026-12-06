@@ -1,6 +1,7 @@
 import { ButtonLink, Heading, LinkCard } from '@/components/ui'
 import { listFeaturedStartups } from '@/server/content/startups'
 import { NextStepCard } from './next-step-card'
+import { Icon } from '@/components/ui/icon'
 
 const journeys = {
   investor: {
@@ -46,7 +47,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
 
       {/* Investor Deal Room Section */}
       {role === 'investor' && (
-        <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-6">
             <div>
               <div className="flex items-center gap-2">
@@ -62,7 +63,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
               </p>
             </div>
             <ButtonLink href="/startups" variant="secondary" size="sm">
-              View all startups →
+              View all startups <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </ButtonLink>
           </div>
 
@@ -71,7 +72,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
               {featuredStartups.map((startup) => (
                 <div
                   key={startup.id}
-                  className="group flex flex-col justify-between rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-white hover:shadow-sm"
+                  className="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-white hover:shadow-sm"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -94,14 +95,14 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
 
                   <div className="mt-5 flex items-center justify-between border-t border-[var(--color-line)]/60 pt-3">
                     <ButtonLink href={`/startups/${startup.slug}`} size="sm" variant="secondary" className="w-full text-center">
-                      View Venture Profile →
+                      View Venture Profile <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                     </ButtonLink>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-[var(--color-line)] p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-line)] p-8 text-center">
               <p className="text-sm font-semibold text-[var(--color-ink)]">
                 Startups are currently in evaluation
               </p>
@@ -117,7 +118,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
       )}
 
       {/* Community & Ecosystem Links */}
-      <section className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <Heading as="h2" size="heading" uppercase={false} className="mb-4">
           Ecosystem Access &amp; Engagement
         </Heading>
@@ -146,7 +147,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
             Need direct assistance from the KNEST leadership desk?
           </span>
           <ButtonLink href={`/contact?topic=${journey.topic}`} variant="primary" size="sm" className="max-w-full whitespace-normal">
-            {journey.contact} →
+            {journey.contact} <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
           </ButtonLink>
         </div>
       </section>

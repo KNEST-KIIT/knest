@@ -6,6 +6,7 @@ import { RichText } from '@/components/content/rich-text'
 import { formatDate } from '@/lib/dates'
 import { getArticleBySlug } from '@/server/content/articles'
 import { breadcrumbs, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
@@ -56,7 +57,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <article className="mx-auto w-full max-w-90 px-6 py-16 md:px-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <Link href="/blog" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-        ← All articles
+        <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> All articles
       </Link>
       <div className="mt-6">
         <Tag tone="signal">Article</Tag>

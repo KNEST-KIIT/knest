@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
+import { Icon, type IconName } from './icon'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link'
 type Size = 'sm' | 'md' | 'lg'
 
 const base =
@@ -22,6 +23,8 @@ const variants: Record<Variant, string> = {
   danger:
     'border border-[var(--color-critical)] bg-[var(--color-critical)] text-white ' +
     'shadow-[var(--shadow-raised)] hover:brightness-90 hover:shadow-[var(--shadow-floating)]',
+  // A text action inside running copy or a form ("Edit", "Forgot password?"). Still 44px tall to touch.
+  link: 'font-medium text-[var(--color-signal)] underline underline-offset-4 hover:text-[var(--color-signal-deep)] !px-1 !shadow-none',
 }
 
 const sizes: Record<Size, string> = {
@@ -30,7 +33,7 @@ const sizes: Record<Size, string> = {
   lg: 'min-h-[48px] py-2.5 px-8 text-base rounded-[var(--radius-md)]',
 }
 
-type CommonProps = { variant?: Variant; size?: Size; fullWidth?: boolean }
+type CommonProps = { variant?: Variant; size?: Size; fullWidth?: boolean; iconAfter?: IconName }
 
 /** Keeps the control at full strength: loading is not the same as disabled. */
 function Spinner() {
@@ -46,6 +49,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   fullWidth,
+  iconAfter,
   loading,
   className,
   children,
@@ -65,6 +69,7 @@ export function Button({
     >
       {busy && <Spinner />}
       {children}
+      {iconAfter && !busy && <Icon name={iconAfter} className="size-4" />}
     </button>
   )
 }
@@ -74,13 +79,50 @@ export function ButtonLink({
   variant = 'primary',
   size = 'md',
   fullWidth,
+  iconAfter,
   className,
+  children,
   ...props
 }: CommonProps & React.ComponentProps<typeof Link>) {
   return (
     <Link
       className={cn(base, variants[variant], sizes[size], fullWidth && 'w-full', className)}
       {...props}
-    />
+    >
+      {children}
+      {iconAfter && <Icon name={iconAfter} className="size-4" />}
+    </Link>
+  )
+}
+
+/** The one way to go back a level. Replaces the hand-typed left-arrow links. */
+export function BackLink({ className, children, ...props }: React.ComponentProps<typeof Link>) {
+  return (
+    <Link
+      className={cn(
+        'inline-flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)] font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-signal)]',
+        className,
+      )}
+      {...props}
+    >
+      <Icon name="arrow-left" className="size-4" />
+      {children}
+    </Link>
+  )
+}
+
+/** A link that opens a new tab: says so to screen readers, shows it to everyone, and blocks window.opener. */
+export function ExternalLink({ className, children, ...props }: Omit<React.ComponentPropsWithoutRef<'a'>, 'target' | 'rel'>) {
+  return (
+    <a
+      className={cn('inline-flex items-center gap-1 underline underline-offset-4 hover:text-[var(--color-signal)]', className)}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...props}
+    >
+      {children}
+      <Icon name="arrow-up-right" className="size-4" />
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   )
 }

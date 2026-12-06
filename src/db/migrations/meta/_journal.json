@@ -141,6 +141,13 @@
       "when": 1796560919092,
       "tag": "0019_member_journeys",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796572010529,
+      "tag": "0020_staff_mfa",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/cn'
+import { Icon } from '@/components/ui/icon'
 
 const PILLARS = {
   university: {
@@ -263,7 +264,7 @@ export function TripleHelix() {
                   </p>
                   <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
                     <span>REINFORCING NODE</span>
-                    <span>→</span>
+                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </div>
                 </motion.div>
               )}
@@ -302,7 +303,7 @@ export function TripleHelix() {
                   </p>
                   <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
                     <span>REINFORCING NODE</span>
-                    <span>→</span>
+                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </div>
                 </motion.div>
               )}
@@ -358,7 +359,7 @@ export function TripleHelix() {
                   </p>
                   <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
                     <span>REINFORCING NODE</span>
-                    <span>→</span>
+                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </div>
                 </motion.div>
               )}

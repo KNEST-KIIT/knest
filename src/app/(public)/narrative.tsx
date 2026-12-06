@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Heading, Section } from '@/components/ui'
 import type { Homepage } from '@/payload/payload-types'
+import { Icon } from '@/components/ui/icon'
 
 /**
  * Converts legacy ALL-CAPS CMS strings to mixed editorial sentence case while preserving
@@ -84,14 +85,14 @@ export function Narrative({
                     className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)] hover:text-[var(--color-signal-deep)] hover:underline underline-offset-4"
                   >
                     <span>Find your starting point</span>
-                    <span aria-hidden="true">↓</span>
+                    <Icon name="arrow-down" className="inline size-4 align-[-0.2em]" />
                   </a>
                   <Link
                     href="/programs"
                     className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:underline underline-offset-4"
                   >
                     <span>Browse programs</span>
-                    <span aria-hidden="true">→</span>
+                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </Link>
                 </div>
               </div>
@@ -150,7 +151,7 @@ export function Narrative({
                     className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white hover:text-[var(--color-signal-on-ink)] transition-colors"
                   >
                     <span>Pick your stage below</span>
-                    <span aria-hidden="true">↓</span>
+                    <Icon name="arrow-down" className="inline size-4 align-[-0.2em]" />
                   </a>
                 </div>
               )}

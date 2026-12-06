@@ -5,6 +5,7 @@ import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { getSessionUser } from '@/server/auth/guards'
 import { limitByUser } from '@/server/security/route-limits'
+import { isHttpUrl } from '@/lib/safe-http-url'
 
 const profileUpdateSchema = z.object({
   name: z.string().trim().min(1, 'Name is required.').max(100, 'Name must be 100 characters or fewer.'),
@@ -27,6 +28,7 @@ const profileUpdateSchema = z.object({
     .string()
     .trim()
     .url('Enter a valid URL (include https://).')
+    .refine(isHttpUrl, 'Enter a web address that starts with https:// or http://.')
     .or(z.literal(''))
     .optional()
     .nullable(),

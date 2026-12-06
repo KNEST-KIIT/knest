@@ -1,3 +1,4 @@
+import { ScrollRegion } from '@/components/ui/scroll-region'
 import type { LabReport } from '@/server/labs/reports'
 
 const th = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-ink-muted)]'
@@ -11,7 +12,7 @@ export function ReportTable({ report }: { report: LabReport }) {
   ]
   return (
     <div className="flex flex-col gap-8">
-      <div role="region" tabIndex={0} aria-label="Utilisation by lab, scrolls sideways" className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+      <ScrollRegion label="Utilisation by lab">
         <table className="w-full min-w-[56rem]">
           <caption className="sr-only">Utilisation by lab, {report.from} to {report.to}</caption>
           <thead>
@@ -49,10 +50,10 @@ export function ReportTable({ report }: { report: LabReport }) {
             </tr>
           </tfoot>
         </table>
-      </div>
+      </ScrollRegion>
 
       {report.rollup.length > 0 && (
-        <div role="region" tabIndex={0} aria-label="Utilisation by department including sub-departments, scrolls sideways" className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+        <ScrollRegion label="Utilisation by department including sub-departments">
           <table className="w-full min-w-[52rem]">
             <caption className="sr-only">Utilisation by department; each row includes every department below it</caption>
             <thead>
@@ -78,11 +79,11 @@ export function ReportTable({ report }: { report: LabReport }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
 
       {report.rollup.length === 0 && report.departments.length > 1 && (
-        <div role="region" tabIndex={0} aria-label="Utilisation by department, scrolls sideways" className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+        <ScrollRegion label="Utilisation by department">
           <table className="w-full min-w-[48rem]">
             <caption className="sr-only">Utilisation by department</caption>
             <thead>
@@ -104,7 +105,7 @@ export function ReportTable({ report }: { report: LabReport }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
       <p className="text-xs text-[var(--color-ink-muted)]">
         Counted by the booking&rsquo;s start date, in India time. &ldquo;Approved&rdquo; includes bookings later marked attended or no-show. Attendance is recorded by hand; &ldquo;Manual entries&rdquo; is how many of the attendance records that is.

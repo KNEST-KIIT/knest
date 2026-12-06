@@ -69,6 +69,10 @@
 
   --text-hero: clamp(2.75rem, 1.2rem + 7vw, 7.25rem);
   --text-display: clamp(2.25rem, 1.2rem + 4.4vw, 4.5rem);
+  /* The page title of every signed-in screen and utility page: 2.2x to 3.1x the body size, well short of a marketing hero. */
+  --text-page: clamp(2.5rem, 2.1rem + 1.6vw, 3.5rem);
+  /* Card titles and section leads: between a heading and a page title. */
+  --text-subtitle: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
   --text-title: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem);
   --text-heading: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
   --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.125rem);

@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Field, Input, Textarea } from '@/components/ui'
+import { Alert, Button, Field, Input, Textarea } from '@/components/ui'
 import { saveSubmissionDraft, submitProject } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
+import { Icon } from '@/components/ui/icon'
 
 type SubmissionData = {
   id?: string
@@ -128,11 +129,11 @@ export function HackathonSubmissionForm({
 
   if (isSubmitted) {
     return (
-      <div className="rounded-2xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-[var(--color-positive)]" />
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-positive)]">
-            Project Submitted &amp; Locked for Evaluation
+            Project submitted and locked for evaluation
           </span>
         </div>
         <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-ink)]">
@@ -150,7 +151,7 @@ export function HackathonSubmissionForm({
               rel="noreferrer"
               className="text-[var(--color-signal)] underline underline-offset-4"
             >
-              GitHub Repository ↗
+              GitHub Repository<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
           {initialSubmission?.demoUrl && (
@@ -160,7 +161,7 @@ export function HackathonSubmissionForm({
               rel="noreferrer"
               className="text-[var(--color-signal)] underline underline-offset-4"
             >
-              Live Demo ↗
+              Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
           {initialSubmission?.videoUrl && (
@@ -170,7 +171,7 @@ export function HackathonSubmissionForm({
               rel="noreferrer"
               className="text-[var(--color-signal)] underline underline-offset-4"
             >
-              Demo Video ↗
+              Demo Video<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
         </div>
@@ -179,7 +180,7 @@ export function HackathonSubmissionForm({
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
       <div className="flex items-center justify-between border-b border-[var(--color-line)]/60 pb-4">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
@@ -202,16 +203,8 @@ export function HackathonSubmissionForm({
         </div>
       </div>
 
-      {error && (
-        <div role="alert" className="mt-4 rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div role="status" className="mt-4 rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
-          {success}
-        </div>
-      )}
+      {error && <Alert tone="error" className="mt-4">{error}</Alert>}
+      {success && <Alert tone="success" className="mt-4">{success}</Alert>}
 
       <form onSubmit={handleSubmitFinal} className="mt-6 flex flex-col gap-5">
         <div>
@@ -333,7 +326,7 @@ export function HackathonSubmissionForm({
               {availableTracks.map((track) => (
                 <label
                   key={track.id}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-xs cursor-pointer ${
                     tracks.includes(track.id)
                       ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal)] font-medium'
                       : 'border-[var(--color-line)] bg-white text-[var(--color-ink-soft)]'

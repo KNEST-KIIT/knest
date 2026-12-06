@@ -21,6 +21,7 @@ import { FacultyDashboard } from './faculty-view'
 import { getMentorByUserId } from '@/server/content/mentors'
 import { getMentorStanding } from '@/server/mentors/standing'
 import { deriveAffiliation } from '@/lib/affiliation'
+import { Icon } from '@/components/ui/icon'
 // This page alone enforces onboarding completion — see the layout for why.
 
 export const metadata: Metadata = { title: 'Dashboard' }
@@ -79,7 +80,7 @@ export default async function DashboardPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         {greeting}
       </Heading>
       {profile && !user.staffRole && (
@@ -165,7 +166,7 @@ export default async function DashboardPage() {
               </Heading>
             </div>
             <Link href="/dashboard/library" className="inline-flex min-h-[var(--control-height-lg)] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
-              Open the library<span aria-hidden="true">&nbsp;→</span>
+              Open the library <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </Link>
           </div>
           <Carousel label="Featured in the library">

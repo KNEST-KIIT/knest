@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { canWrite, canWriteField, readPublished } from '../access'
 import { EXPERTISE_OPTIONS, SECTOR_OPTIONS } from '../fields/taxonomy'
 import { slugField } from '../fields/slug'
+import { validateHttpUrlField } from '@/lib/safe-http-url'
 
 /**
  * The mentor directory, entered need-first.
@@ -54,7 +55,7 @@ export const Mentors: CollectionConfig = {
         { label: 'Not currently available', value: 'unavailable' },
       ],
     },
-    { name: 'linkedinUrl', type: 'text' },
+    { name: 'linkedinUrl', type: 'text', validate: validateHttpUrlField },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     { name: 'featured', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
     {

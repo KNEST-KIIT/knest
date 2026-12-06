@@ -25,7 +25,7 @@ export function NextStepCard({
   secondaryAction?: { label: string; href: string }
 }) {
   return (
-    <div className="relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-ink)] bg-[var(--color-ink)] p-8 md:p-12 text-white">
+    <div className="relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-ink)] bg-[var(--color-ink)] p-4 md:p-8 text-white">
       <div className="relative z-10">
         <p className="inline-flex items-center gap-2 rounded-[var(--radius-sm)] border border-white/20 bg-white/10 px-3 py-1 font-[family-name:var(--font-display)] text-[length:var(--text-small)] uppercase tracking-widest text-[var(--color-paper)]">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-signal)]" />

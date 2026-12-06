@@ -16,6 +16,7 @@ import { TheJourney } from './the-journey'
 import { Narrative } from './narrative'
 import { absoluteUrl } from '@/lib/site-url'
 import { jsonLd } from '@/lib/seo'
+import { Icon } from '@/components/ui/icon'
 
 const HOME_DESCRIPTION =
   "KIIT's university-wide innovation and entrepreneurship ecosystem. Programs, mentors, space and a community of people building things, at every stage."
@@ -127,7 +128,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                         What KNEST offers
                       </p>
                     </Reveal>
-                    <RevealHeading as="h2" size="display" className="tracking-tight text-3xl lg:text-4xl font-bold text-[var(--color-ink)] leading-[1.1]">
+                    <RevealHeading as="h2" size="title" className="tracking-tight text-[var(--color-ink)]">
                       What KNEST actually gives you.
                     </RevealHeading>
                   </div>
@@ -161,7 +162,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
                         <div className="relative shrink-0 pl-4 text-right hidden md:block">
                           <span className="font-mono text-xl font-bold text-[var(--color-signal)] opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] inline-block">
-                            →
+                            <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                           </span>
                         </div>
                       </Link>

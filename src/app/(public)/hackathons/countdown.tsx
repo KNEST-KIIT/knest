@@ -48,7 +48,7 @@ export function HackathonCountdown({
 
   if (!timeLeft) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 px-4 py-2">
+      <div className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 px-4 py-2">
         <span className="text-xs text-[var(--color-ink-muted)]">Loading timer...</span>
       </div>
     )
@@ -56,7 +56,7 @@ export function HackathonCountdown({
 
   if (timeLeft.ended) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-caution)]/30 bg-[var(--color-caution)]/10 px-4 py-2">
+      <div className="inline-flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-caution)]/30 bg-[var(--color-caution)]/10 px-4 py-2">
         <span className="size-2 rounded-full bg-[var(--color-caution)]" />
         <span className="text-xs font-semibold text-[var(--color-caution)]">{endedLabel}</span>
       </div>
@@ -64,7 +64,7 @@ export function HackathonCountdown({
   }
 
   return (
-    <div className="inline-flex flex-col gap-1 rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3 shadow-xs">
+    <div className="inline-flex flex-col gap-1 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3 shadow-xs">
       <div className="flex items-center justify-between gap-4 px-1">
         <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
           {label}
@@ -76,7 +76,7 @@ export function HackathonCountdown({
       </div>
 
       <div className="grid grid-cols-4 gap-2 text-center">
-        <div className="flex flex-col rounded-lg bg-[var(--color-paper-soft)]/70 px-2 py-1">
+        <div className="flex flex-col rounded-[var(--radius-md)] bg-[var(--color-paper-soft)]/70 px-2 py-1">
           <span className="font-mono text-base font-bold text-[var(--color-ink)]">
             {String(timeLeft.days).padStart(2, '0')}
           </span>
@@ -84,7 +84,7 @@ export function HackathonCountdown({
             Days
           </span>
         </div>
-        <div className="flex flex-col rounded-lg bg-[var(--color-paper-soft)]/70 px-2 py-1">
+        <div className="flex flex-col rounded-[var(--radius-md)] bg-[var(--color-paper-soft)]/70 px-2 py-1">
           <span className="font-mono text-base font-bold text-[var(--color-ink)]">
             {String(timeLeft.hours).padStart(2, '0')}
           </span>
@@ -92,7 +92,7 @@ export function HackathonCountdown({
             Hours
           </span>
         </div>
-        <div className="flex flex-col rounded-lg bg-[var(--color-paper-soft)]/70 px-2 py-1">
+        <div className="flex flex-col rounded-[var(--radius-md)] bg-[var(--color-paper-soft)]/70 px-2 py-1">
           <span className="font-mono text-base font-bold text-[var(--color-ink)]">
             {String(timeLeft.minutes).padStart(2, '0')}
           </span>
@@ -100,7 +100,7 @@ export function HackathonCountdown({
             Mins
           </span>
         </div>
-        <div className="flex flex-col rounded-lg bg-[var(--color-paper-soft)]/70 px-2 py-1">
+        <div className="flex flex-col rounded-[var(--radius-md)] bg-[var(--color-paper-soft)]/70 px-2 py-1">
           <span className="font-mono text-base font-bold text-[var(--color-signal)]">
             {String(timeLeft.seconds).padStart(2, '0')}
           </span>

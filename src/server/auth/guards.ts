@@ -37,8 +37,18 @@ async function lookupSession(): Promise<{ user: SessionUser | null; failed: bool
   }
 }
 
+/**
+ * A staff session that still owes the second factor is treated as an ordinary member everywhere (S-03):
+ * the one choke point, so a check written as `user.staffRole` anywhere in the code fails closed. The
+ * raw state stays on `staffMfa` for the page that resolves it.
+ */
+function withoutUnverifiedStaff(user: SessionUser | null): SessionUser | null {
+  if (user && user.staffRole && (user.staffMfa === 'needs-verify' || user.staffMfa === 'needs-enrol')) return { ...user, staffRole: null }
+  return user
+}
+
 export async function getSessionUser(): Promise<SessionUser | null> {
-  return (await lookupSession()).user
+  return withoutUnverifiedStaff((await lookupSession()).user)
 }
 
 /** Requires any signed-in user. Redirects to login, preserving the destination. */
@@ -51,7 +61,7 @@ export async function requireUser(returnTo?: string): Promise<SessionUser> {
     const target = returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : '/login'
     redirect(target)
   }
-  return user
+  return withoutUnverifiedStaff(user) as SessionUser
 }
 
 /**
@@ -78,10 +88,15 @@ export async function requirePlatformRole(
  * tells an attacker where to point their effort.
  */
 export async function requireStaff(): Promise<SessionUser & { staffRole: StaffRole }> {
-  const user = await getSessionUser()
+  const user = (await lookupSession()).user
   if (!user?.staffRole) notFound()
+  // Staff features need the second factor (S-03). Send the person to the one page that can satisfy it.
+  if (user.staffMfa === 'needs-verify' || user.staffMfa === 'needs-enrol') redirect(MFA_PAGE)
   return user as SessionUser & { staffRole: StaffRole }
 }
+
+/** The one signed-in page that works before the staff second factor is satisfied. */
+export const MFA_PAGE = '/dashboard/account/security'
 
 export async function requireAdminArea(
   area: AdminArea,
@@ -113,6 +128,17 @@ export async function requireSelf(userId: string): Promise<SessionUser> {
   const user = await requireUserOrThrow()
   if (user.id !== userId) throw new UnauthorizedError(403)
   return user
+}
+
+/**
+ * For the routes that RESOLVE the second factor (enrol, confirm, verify): the one place a staff session that
+ * still owes it is let through, with its real staff role. Everything else uses the guards above.
+ */
+export async function requireStaffIdentityOrThrow(): Promise<SessionUser & { staffRole: StaffRole }> {
+  const { user } = await lookupSession()
+  if (!user) throw new UnauthorizedError(401)
+  if (!user.staffRole) throw new UnauthorizedError(403)
+  return user as SessionUser & { staffRole: StaffRole }
 }
 
 export async function requireStaffOrThrow(
