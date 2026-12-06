@@ -298,12 +298,15 @@ export function AppChrome({
             <Icon name="menu" />
             <span className="sr-only">Open menu</span>
           </button>
-          <Link href={homeHref} aria-label="KNEST home" className="shrink-0 lg:hidden">
+          <Link href={homeHref} aria-label="KNEST home" className={areaLabel ? 'hidden shrink-0 sm:block lg:hidden' : 'shrink-0 lg:hidden'}>
             <Logo size="sm" />
           </Link>
           {areaLabel && (
             <span className="ml-1 shrink-0 whitespace-nowrap rounded-full border border-[var(--color-archive)] bg-[var(--color-archive-soft)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-archive)]">
-              {areaLabel}
+              {/* Short on phones so the bar fits; the full name stays available to screen readers. */}
+              <span aria-hidden="true" className="sm:hidden">Staff</span>
+              <span aria-hidden="true" className="hidden sm:inline">{areaLabel}</span>
+              <span className="sr-only">{areaLabel}</span>
             </span>
           )}
           <div className="ml-auto flex items-center gap-1">

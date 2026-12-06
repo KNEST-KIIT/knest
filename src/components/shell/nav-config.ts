@@ -43,6 +43,11 @@ const ROLE_LABELS: Record<string, string> = {
   other: 'Member',
 }
 
+/** A staff role in words, e.g. "Program manager". */
+export function staffRoleLabel(role: string): string {
+  return STAFF_LABELS[role] ?? 'Team'
+}
+
 /** A stage in words, or null when the account has none. */
 export function stageLabel(stage: string | null | undefined): string | null {
   return stage ? (STAGE_LABELS[stage] ?? null) : null

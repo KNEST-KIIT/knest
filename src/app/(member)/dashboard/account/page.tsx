@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { and, eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { accounts, userPhotos, users } from '@/db/schema'
+import { staffRoleLabel } from '@/components/shell/nav-config'
 import { requireUser } from '@/server/auth/guards'
+import { canAccessArea } from '@/server/auth/roles'
 import { googleConfigured } from '@/server/auth/providers'
 import { ButtonLink, Heading, Section } from '@/components/ui'
 import { AccountMethods } from './account-methods'
@@ -59,6 +61,9 @@ export default async function AccountPage() {
     db.query.userPhotos.findFirst({ where: eq(userPhotos.userId, user.id), columns: { updatedAt: true } }),
   ])
 
+  const managesContent = (['content', 'programs', 'startups', 'mentors', 'infrastructure'] as const).some((area) =>
+    canAccessArea(user.staffRole, area),
+  )
   const hasPassword = Boolean(userRow?.passwordHash)
   const initialProfile = {
     name: userRow?.name || '',
@@ -99,6 +104,31 @@ export default async function AccountPage() {
             </ButtonLink>
           </div>
         </div>
+
+        {/* Only accounts holding a staff role see this; the screens behind it are gated again on the server. */}
+        {user.staffRole && (
+          <div className="mt-8 flex flex-col gap-4 border border-[var(--color-line-strong)] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <Heading as="h2" size="heading">
+                Admin access
+              </Heading>
+              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                You hold the <strong className="text-[var(--color-ink)]">{staffRoleLabel(user.staffRole)}</strong> role. The staff console
+                lists only the screens this role may open.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ButtonLink href="/admin/overview" size="sm">
+                Open staff console
+              </ButtonLink>
+              {managesContent && (
+                <ButtonLink href="/admin" variant="secondary" size="sm">
+                  Content management
+                </ButtonLink>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Builder Profile Studio */}
         <ProfileEditor initialProfile={initialProfile} initialPhotoVersion={photoRow ? photoRow.updatedAt.getTime() : null} />
