@@ -14,8 +14,43 @@ Parameters:
     Type: String
     Default: kiitnest.com
     AllowedPattern: '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$'
+  ConfigurationSetName:
+    Type: String
+    Default: knest-production
+    AllowedPattern: '^[A-Za-z0-9_-]{1,64}$'
+    Description: >-
+      Name of the SES configuration set the application sends through. Put the same value in the SSM parameter
+      behind SES_CONFIGURATION_SET (docs/handover/GO-LIVE-CHECKLIST.md). The set only adds per-message
+      bounce, complaint, reject and delivery-delay events in CloudWatch; sending without it still works.
 
 Resources:
+  # Audit A-09. Without a configuration set SES reports only account-level rates; with one, each bounce and
+  # complaint is counted in CloudWatch under the AWS/SES namespace with the dimension ses:configuration-set.
+  ConfigurationSet:
+    Type: AWS::SES::ConfigurationSet
+    Properties:
+      Name: !Ref ConfigurationSetName
+      ReputationOptions:
+        ReputationMetricsEnabled: true
+      SendingOptions:
+        SendingEnabled: true
+      SuppressionOptions:
+        SuppressedReasons: [BOUNCE, COMPLAINT]
+
+  ConfigurationSetEvents:
+    Type: AWS::SES::ConfigurationSetEventDestination
+    Properties:
+      ConfigurationSetName: !Ref ConfigurationSet
+      EventDestination:
+        Name: cloudwatch-delivery-problems
+        Enabled: true
+        MatchingEventTypes: [REJECT, BOUNCE, COMPLAINT, DELIVERY_DELAY]
+        CloudWatchDestination:
+          DimensionConfigurations:
+            - DimensionName: ses:configuration-set
+              DimensionValueSource: MESSAGE_TAG
+              DefaultDimensionValue: !Ref ConfigurationSetName
+
   # Retained: deleting the identity would also delete its signing keys and invalidate the DNS records.
   EmailIdentity:
     Type: AWS::SES::EmailIdentity
@@ -31,6 +66,9 @@ Resources:
         EmailForwardingEnabled: true
 
 Outputs:
+  ConfigurationSetName:
+    Description: Value for the SES_CONFIGURATION_SET setting (SSM parameter read at deploy).
+    Value: !Ref ConfigurationSet
   DkimName1:
     Description: Add as a CNAME record name (relative to the zone is the part before the domain).
     Value: !GetAtt EmailIdentity.DkimDNSTokenName1

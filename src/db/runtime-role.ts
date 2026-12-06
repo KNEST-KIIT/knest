@@ -9,8 +9,13 @@ import { Client } from 'pg'
  * and, as its last step, calls this script. It creates or updates one login role that may read
  * and write rows in `app` and `cms` and nothing else: no CREATE, no DROP or ALTER, no
  * TRUNCATE, no role management, no new extensions. The web container is started with that
- * role's credentials, so a flaw in the application can no longer rewrite the schema or read the
- * master secret (which the instance role may no longer read either; see app.yaml).
+ * role's credentials, so a flaw in the application can no longer rewrite the schema through the
+ * application's own connection.
+ *
+ * KNOWN GAP (audit S-01): this does NOT yet stop code execution inside the container from reading the master secret.
+ * The EC2 instance role (infra/cfn/app.yaml, ReadOnlyItsOwnSecrets) can still read it, because the deploy document runs
+ * the migration on the same host with that role, and the container can reach the instance metadata service
+ * (HttpPutResponseHopLimit 2). Closing it needs the migration to receive the credential from CI or a separate role.
  *
  * Idempotent. With DB_RUNTIME_USER unset it does nothing, so local development and CI keep
  * running as the single database user.

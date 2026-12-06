@@ -54,6 +54,23 @@ jobs:
       - name: Design-token hardcode lint
         run: python3 scripts/lint_hardcodes.py src
 
+      # Mandatory design gates that need no browser (audit Q-07). Both are deterministic, take seconds and read only the
+      # repository: no emoji in product copy or the instruction surface, and the token theme passes WCAG 2.2 in light
+      # and dark. The axe accessibility gate needs a rendered app, so it runs in the integration job
+      # (tests/integration/35-accessibility.test.ts, axe-core A and AA over every public and member page).
+      - name: No emoji gate
+        run: python3 scripts/check_no_emoji.py
+        env:
+          PYTHONIOENCODING: utf-8
+
+      - name: Token contrast gate (WCAG 2.2, light and dark)
+        run: python3 scripts/validate_contrast.py
+        env:
+          PYTHONIOENCODING: utf-8
+
+      - name: Migration safety lint (expand then contract)
+        run: node scripts/lint-migrations.mjs
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -99,6 +116,12 @@ jobs:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/knest_test
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/knest_test
       PW_CHANNEL: chrome # preinstalled on GitHub's Ubuntu runners
+      # The server under test starts the way production will once Community is switched on (audit Q-03). The flag-off
+      # 404 contract stays covered in-process by 55-community and 56-community-cofounder, which flip the flag themselves.
+      FEATURE_COMMUNITY: 'true'
+      # Per-file duration summary lands in the job summary; a file over the budget fails the job (audit Q-05).
+      INTEGRATION_FILE_BUDGET_MS: '150000'
+      INTEGRATION_FILE_BUDGET_ENFORCE: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 

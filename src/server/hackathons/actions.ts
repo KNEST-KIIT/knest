@@ -188,6 +188,9 @@ export async function getMyRegistration(hackathonId: string) {
 // Teams — discovery
 // ---------------------------------------------------------------------------
 
+const OPEN_TEAMS_LIMIT = 100
+const GALLERY_LIMIT = 200
+
 /** List teams actively recruiting (lookingForMembers = true). */
 export async function listOpenTeams(hackathonId: string) {
   if (!(await isVisibleToCaller(hackathonId))) return []
@@ -205,6 +208,8 @@ export async function listOpenTeams(hackathonId: string) {
       },
     },
     orderBy: [desc(hackathonTeams.createdAt)],
+    // Public and unauthenticated: never unbounded (BE-10).
+    limit: OPEN_TEAMS_LIMIT,
   })
 }
 
@@ -594,13 +599,21 @@ export async function saveSubmissionDraft(
     updatedAt: new Date(),
   }
 
-  if (existing) {
-    await db
-      .update(hackathonSubmissions)
-      .set(payload)
-      .where(eq(hackathonSubmissions.id, existing.id))
-  } else {
-    await db.insert(hackathonSubmissions).values(payload)
+  // One atomic statement (BE-07). The read above is only for the friendly message: the freeze is enforced here, so a
+  // draft save that races a submit can no longer rewrite a submitted project, and two first saves cannot collide on
+  // the (hackathon_id, team_id) unique index.
+  const changes = { ...payload, hackathonId: undefined, teamId: undefined }
+  const written = await db
+    .insert(hackathonSubmissions)
+    .values(payload)
+    .onConflictDoUpdate({
+      target: [hackathonSubmissions.hackathonId, hackathonSubmissions.teamId],
+      set: changes,
+      setWhere: eq(hackathonSubmissions.status, 'draft'),
+    })
+    .returning({ id: hackathonSubmissions.id })
+  if (written.length === 0) {
+    return { ok: false, error: 'Your submission has already been submitted and cannot be edited.' }
   }
 
   return { ok: true }
@@ -651,10 +664,13 @@ export async function submitProject(
     return { ok: false, error: 'Repository URL is required before submitting.' }
   }
 
-  await db
+  // Conditional on still being a draft (BE-07): a double submit from two tabs, or a submit racing another submit, flips once.
+  const flipped = await db
     .update(hackathonSubmissions)
     .set({ status: 'submitted', submittedAt: new Date(), updatedAt: new Date() })
-    .where(eq(hackathonSubmissions.id, submission.id))
+    .where(and(eq(hackathonSubmissions.id, submission.id), eq(hackathonSubmissions.status, 'draft')))
+    .returning({ id: hackathonSubmissions.id })
+  if (flipped.length === 0) return { ok: false, error: 'Already submitted.' }
 
   return { ok: true }
 }
@@ -675,6 +691,9 @@ export async function listGallerySubmissions(hackathonId: string) {
       eq(hackathonSubmissions.hackathonId, hackathonId),
       eq(hackathonSubmissions.status, 'submitted'),
     ),
+    // Public and unauthenticated: newest first and bounded (BE-10).
+    orderBy: [desc(hackathonSubmissions.submittedAt), desc(hackathonSubmissions.id)],
+    limit: GALLERY_LIMIT,
     with: {
       team: {
         with: {
@@ -858,27 +877,29 @@ export async function submitJudgeScores(
   })
   if (!assignment) return { ok: false, error: 'You are not assigned to judge this submission.' }
 
-  // Upsert each criterion score.
-  for (const s of scores) {
-    await db
-      .insert(hackathonScores)
-      .values({
-        submissionId,
-        judgeUserId: user.id,
-        hackathonId,
-        criterionId: s.criterionId,
-        score: s.score,
-        notes: s.notes,
-      })
-      .onConflictDoUpdate({
-        target: [
-          hackathonScores.submissionId,
-          hackathonScores.judgeUserId,
-          hackathonScores.criterionId,
-        ],
-        set: { score: s.score, notes: s.notes ?? null, updatedAt: new Date() },
-      })
-  }
+  // Upsert every criterion score in one transaction (BE-22): a failure part-way leaves no half-saved scorecard.
+  await db.transaction(async (tx) => {
+    for (const s of scores) {
+      await tx
+        .insert(hackathonScores)
+        .values({
+          submissionId,
+          judgeUserId: user.id,
+          hackathonId,
+          criterionId: s.criterionId,
+          score: s.score,
+          notes: s.notes,
+        })
+        .onConflictDoUpdate({
+          target: [
+            hackathonScores.submissionId,
+            hackathonScores.judgeUserId,
+            hackathonScores.criterionId,
+          ],
+          set: { score: s.score, notes: s.notes ?? null, updatedAt: new Date() },
+        })
+    }
+  })
 
   return { ok: true }
 }

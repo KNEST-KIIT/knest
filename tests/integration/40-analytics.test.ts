@@ -71,13 +71,13 @@ describe('POST /api/analytics/track', () => {
     expect(statuses.filter((s) => s === 200).length).toBe(stored)
   })
 
-  // KN-22c is still open: the limiter keys on the first x-forwarded-for hop, which a
-  // caller controls. This documents the gap; it flips to passing when the key is
-  // derived from the trusted proxy (S-1 decides which header that is).
-  it.fails('KN-22c (OPEN): rotating X-Forwarded-For does not bypass the limit', async () => {
+  // KN-22c: the key is the entry the trusted proxy appended (the right-hand side of X-Forwarded-For),
+  // never the caller-written left side. The header below is what a proxy produces when the caller sends
+  // a rotating forged value: "<forged>, <the real peer the proxy saw>".
+  it('KN-22c: rotating the caller-written X-Forwarded-For entries does not bypass the limit', async () => {
     const before = await count('journey_selector_choice')
     for (let i = 0; i < 90; i++) {
-      await post({ event: 'journey_selector_choice' }, `198.18.${Math.floor(i / 250)}.${(i % 250) + 1}`)
+      await post({ event: 'journey_selector_choice' }, `198.18.${Math.floor(i / 250)}.${(i % 250) + 1}, 203.0.113.99`)
     }
     expect((await count('journey_selector_choice')) - before).toBeLessThanOrEqual(60)
   })

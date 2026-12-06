@@ -25,6 +25,7 @@ const productionSchema = z.object({
     AUTH_URL: url.optional(),
     NEXT_PUBLIC_SITE_URL: url.optional(),
     CLIENT_IP_SOURCE: z.enum(['cloudfront', 'x-forwarded-for']).optional(),
+    CLIENT_IP_TRUSTED_HOPS: z.string().regex(/^[1-5]$/).optional(),
     ORIGIN_VERIFY_SECRET: secret.optional(),
     ALLOWED_ORIGINS: z.string().optional(),
     SMTP_HOST: z.string().optional(),

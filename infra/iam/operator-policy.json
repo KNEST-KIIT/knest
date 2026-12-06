@@ -41,16 +41,24 @@
       }
     },
     {
-      "Sid": "DeployByDigestAndRunSmoke",
+      "Sid": "DeployDocumentOnly",
       "Effect": "Allow",
       "Action": "ssm:SendCommand",
-      "Resource": [
-        "arn:aws:ssm:*:166917387892:document/knest-production-deploy",
-        "arn:aws:ssm:*::document/AWS-RunShellScript",
-        "arn:aws:ec2:*:166917387892:instance/*"
-      ],
+      "Resource": "arn:aws:ssm:*:166917387892:document/knest-production-deploy"
+    },
+    {
+      "Sid": "ShellDocumentForSmokeAndDrillsDeleteWhenReplaced",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": "arn:aws:ssm:*::document/AWS-RunShellScript"
+    },
+    {
+      "Sid": "SendCommandOnlyToTheTaggedProductionHost",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": "arn:aws:ec2:*:166917387892:instance/*",
       "Condition": {
-        "StringEqualsIfExists": {
+        "StringEquals": {
           "ssm:resourceTag/knest-deploy-target": "production"
         }
       }
