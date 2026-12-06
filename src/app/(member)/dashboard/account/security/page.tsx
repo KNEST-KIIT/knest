@@ -25,7 +25,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
     <Section>
       <div className="max-w-3xl">
         <BackLink href="/dashboard/account">Account</BackLink>
-        <Heading as="h1" size="title" className="mt-2">
+        <Heading as="h1" size="page" className="mt-2">
           Two-step verification
         </Heading>
         <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">

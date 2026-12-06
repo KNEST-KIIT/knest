@@ -27,7 +27,7 @@ export default async function LabStaffHome() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-10">
-      <Heading as="h1" size="title">
+      <Heading as="h1" size="page">
         Your labs
       </Heading>
 

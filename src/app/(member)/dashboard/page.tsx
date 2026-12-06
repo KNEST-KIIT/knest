@@ -66,7 +66,7 @@ export default async function DashboardPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         {greeting}
       </Heading>
       {profile && !user.staffRole && (

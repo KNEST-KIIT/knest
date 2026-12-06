@@ -19,7 +19,7 @@ export default async function DashboardEventsPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Your events
       </Heading>
 

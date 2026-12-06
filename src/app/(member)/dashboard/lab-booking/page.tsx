@@ -20,7 +20,7 @@ export default async function LabBookingPage() {
   return (
     <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-12">
       <div>
-        <Heading as="h1" size="title">
+        <Heading as="h1" size="page">
           Lab booking
         </Heading>
         <p className="mt-2 text-[var(--color-ink-soft)]">Request time in a lab. The lab head approves each request, and you hear back by email and here.</p>

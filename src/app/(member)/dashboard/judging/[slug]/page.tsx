@@ -41,7 +41,7 @@ export default async function JudgeConsolePage({
           <span className="text-xs text-[var(--color-ink-muted)]">· Phase: {hackathon.status}</span>
         </div>
 
-        <Heading as="h1" size="display">
+        <Heading as="h1" size="page">
           {hackathon.title} — Judging Queue
         </Heading>
 

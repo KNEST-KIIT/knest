@@ -59,7 +59,7 @@ async function ProgramsList({ filters }: { filters: Filters }) {
               )}
             </div>
 
-            <Heading as="h2" size="heading" className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
+            <Heading as="h2" size="subtitle" className="mt-4 text-[var(--color-ink)]">
               {program.title}
             </Heading>
             

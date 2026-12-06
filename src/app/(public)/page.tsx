@@ -128,7 +128,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                         What KNEST offers
                       </p>
                     </Reveal>
-                    <RevealHeading as="h2" size="display" className="tracking-tight text-3xl lg:text-4xl font-bold text-[var(--color-ink)] leading-[1.1]">
+                    <RevealHeading as="h2" size="title" className="tracking-tight text-[var(--color-ink)]">
                       What KNEST actually gives you.
                     </RevealHeading>
                   </div>

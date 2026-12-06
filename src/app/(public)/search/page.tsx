@@ -82,7 +82,7 @@ export default async function SearchPage({
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Search.
       </Heading>
       <p className="mt-4 max-w-[52ch] text-[var(--color-ink-soft)]">

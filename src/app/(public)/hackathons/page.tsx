@@ -24,7 +24,7 @@ export default async function HackathonsPage() {
           <span className="text-xs text-[var(--color-ink-muted)]">· Innovation Competitions</span>
         </div>
 
-        <Heading as="h1" size="display">
+        <Heading as="h1" size="page">
           Hackathons &amp; Innovation Sprints
         </Heading>
 

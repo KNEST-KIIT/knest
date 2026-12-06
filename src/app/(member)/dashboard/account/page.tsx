@@ -92,7 +92,7 @@ export default async function AccountPage() {
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <Heading as="h1" size="title" className="tracking-tight">
+            <Heading as="h1" size="page" className="tracking-tight">
               Builder Profile &amp; Settings
             </Heading>
             <p className="mt-1 text-sm text-[var(--color-ink-soft)]">

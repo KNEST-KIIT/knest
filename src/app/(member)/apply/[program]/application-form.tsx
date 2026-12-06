@@ -531,6 +531,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
             {question.fieldType === 'select' && (
               <SingleSelect
+                label={question.label}
                 options={(question.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
                 value={(answers[question.id] as string) ?? null}
                 onChange={(v) => updateAnswer(question.id, v)}
@@ -539,6 +540,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
             {question.fieldType === 'multiselect' && (
               <MultiSelect
+                label={question.label}
                 options={(question.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
                 value={(answers[question.id] as string[]) ?? []}
                 onChange={(v) => updateAnswer(question.id, v)}
@@ -547,7 +549,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
             {question.fieldType === 'file' && (
               <div>
-                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border-2 border-dashed border-[var(--color-line)] px-6 py-10 text-center hover:border-[var(--color-signal)]">
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-md)] border-2 border-dashed border-[var(--color-line-strong)] px-6 py-10 text-center hover:border-[var(--color-signal)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-signal)]">
                   <span className="text-[length:var(--text-small)]">
                     {pending ? 'Uploading…' : documents[question.id] ? `${documents[question.id]!.fileName} — choose a replacement` : 'Choose a file'}
                   </span>

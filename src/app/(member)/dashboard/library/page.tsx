@@ -54,7 +54,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       </p>
 
       <header className="mt-3 max-w-3xl">
-        <Heading as="h1" size="display">
+        <Heading as="h1" size="page">
           Library
         </Heading>
         <p className="mt-2 text-[length:var(--text-heading)] leading-snug text-[var(--color-ink-soft)]">

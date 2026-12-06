@@ -142,7 +142,7 @@ export default function AboutPage() {
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
             Core Mandate
           </p>
-          <Heading as="h2" size="display" className="mt-2 text-3xl md:text-4xl text-[var(--color-ink)]">
+          <Heading as="h2" size="title" className="mt-2 text-[var(--color-ink)]">
             Objectives of the Ecosystem
           </Heading>
           <p className="mt-3 text-base md:text-lg text-[var(--color-ink-soft)] font-light">
@@ -179,7 +179,7 @@ export default function AboutPage() {
             <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
               Academic Anchor
             </p>
-            <Heading as="h2" size="display" className="mt-2 text-[var(--color-ink)] text-3xl md:text-4xl">
+            <Heading as="h2" size="title" className="mt-2 text-[var(--color-ink)]">
               {SIEL.name}
             </Heading>
             <p className="mt-3 text-base text-[var(--color-ink-soft)] font-light leading-relaxed">
@@ -274,7 +274,7 @@ export default function AboutPage() {
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal-on-ink)]">
             Our five-year goals
           </p>
-          <Heading as="h2" size="display" className="mt-2 text-white text-3xl md:text-4xl">
+          <Heading as="h2" size="title" className="mt-2 text-white">
             What we are working towards
           </Heading>
           <p className="mt-3 text-base text-[var(--color-paper)]/70 font-light">
@@ -306,7 +306,7 @@ export default function AboutPage() {
             <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
               Direct Inquiries
             </p>
-            <Heading as="h2" size="display" className="mt-2 text-3xl md:text-4xl text-[var(--color-ink)]">
+            <Heading as="h2" size="title" className="mt-2 text-[var(--color-ink)]">
               Connect with KNEST Leadership
             </Heading>
             <p className="mt-3 text-base text-[var(--color-ink-soft)] font-light leading-relaxed">

@@ -61,7 +61,7 @@ export async function requireUser(returnTo?: string): Promise<SessionUser> {
     const target = returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : '/login'
     redirect(target)
   }
-  return user
+  return withoutUnverifiedStaff(user) as SessionUser
 }
 
 /**

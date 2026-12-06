@@ -44,8 +44,8 @@ export function PageHeader({
             )}
             <Heading
               as="h1"
-              size="display"
-              className="mt-1 text-[var(--color-ink)] text-[length:clamp(2rem,1.4rem+3.2vw,3.5rem)] [overflow-wrap:anywhere] font-bold tracking-tight leading-[1.05]"
+              size="page"
+              className="mt-1 text-[var(--color-ink)] [overflow-wrap:anywhere]"
             >
               {title}
             </Heading>
