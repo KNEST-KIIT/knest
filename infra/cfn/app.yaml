@@ -301,7 +301,8 @@ Resources:
       DBSubnetGroupName: !Ref DbSubnetGroup
       VPCSecurityGroups: [!Ref DatabaseSecurityGroup]
       DBParameterGroupName: !Ref DbParameterGroup
-      BackupRetentionPeriod: 7
+      # 14 days of point-in-time recovery (was 7). Backup storage up to the size of the database is free; see docs/audit/2026-12-05-aws.md A-07.
+      BackupRetentionPeriod: 14
       PreferredBackupWindow: '21:00-22:00'
       PreferredMaintenanceWindow: sun:22:30-sun:23:30
       CopyTagsToSnapshot: true

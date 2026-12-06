@@ -17,6 +17,14 @@ Parameters:
     AllowedPattern: '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$'
     ConstraintDescription: Must be a DNS name without scheme, port or path.
     Description: DNS name CloudFront connects to (the instance's public DNS name, or a load balancer name).
+  PriceClass:
+    Type: String
+    Default: PriceClass_200
+    AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
+    Description: >-
+      PriceClass_200 covers North America, Europe, Asia (including India), the Middle East and Africa, which is where
+      KIIT users are. PriceClass_All only adds South America and Oceania edge locations.
+      The distribution was deployed with PriceClass_All; changing this is an owner decision (docs/audit/2026-12-05-aws.md, A-12).
   OriginPort:
     Type: Number
     Default: 443
@@ -208,7 +216,7 @@ Resources:
         Comment: !Sub 'KNEST ${Environment}'
         HttpVersion: http2and3
         IPV6Enabled: true
-        PriceClass: PriceClass_All
+        PriceClass: !Ref PriceClass
         WebACLId: !Ref WebAclArn
         Aliases: !If [HasAliases, !Ref Aliases, !Ref 'AWS::NoValue']
         ViewerCertificate: !If
