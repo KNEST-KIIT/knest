@@ -8,7 +8,9 @@ import { requireUser } from '@/server/auth/guards'
 import { canAccessArea } from '@/server/auth/roles'
 import { googleConfigured } from '@/server/auth/providers'
 import { ButtonLink, Heading, Section } from '@/components/ui'
+import { syncAffiliation } from '@/server/members/affiliation'
 import { AccountMethods } from './account-methods'
+import { AffiliationCard } from './affiliation-card'
 import { ProfileEditor } from './profile-editor'
 
 export const metadata: Metadata = { title: 'Your profile and account' }
@@ -20,6 +22,7 @@ const ROLE_LABELS: Record<string, string> = {
   investor: 'Investor',
   alumni: 'Alumni',
   partner: 'Partner',
+  faculty: 'Faculty',
   other: 'Other',
 }
 
@@ -35,7 +38,8 @@ const STAGE_LABELS: Record<string, string> = {
 
 export default async function AccountPage() {
   const user = await requireUser('/dashboard/account')
-  const [userRow, google, photoRow] = await Promise.all([
+  const [affiliation, userRow, google, photoRow] = await Promise.all([
+    syncAffiliation(user.id),
     db.query.users.findFirst({
       where: eq(users.id, user.id),
       columns: {
@@ -132,6 +136,8 @@ export default async function AccountPage() {
 
         {/* Builder Profile Studio */}
         <ProfileEditor initialProfile={initialProfile} initialPhotoVersion={photoRow ? photoRow.updatedAt.getTime() : null} />
+
+        <AffiliationCard initial={affiliation} />
 
         {/* Sign-in & Authentication Methods */}
         <div className="mt-14 border-t border-[var(--color-line)] pt-10">

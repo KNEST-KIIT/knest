@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE } from '@/server/enquiries/validation'
 
-export function ContactForm({ turnstileSiteKey, initialTopic = 'general' }: { turnstileSiteKey: string; initialTopic?: string }) {
+export function ContactForm({ turnstileSiteKey, initialTopic = 'general', initialMessage = '' }: { turnstileSiteKey: string; initialTopic?: string; initialMessage?: string }) {
   const ready = useClientReady()
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
@@ -77,7 +77,7 @@ export function ContactForm({ turnstileSiteKey, initialTopic = 'general' }: { tu
         )}
       </Field>
       <Field label="Your message" hint={`Up to ${MAX_ENQUIRY_MESSAGE} characters.`}>
-        {(props) => <Textarea {...props} name="message" required minLength={10} maxLength={MAX_ENQUIRY_MESSAGE} rows={6} />}
+        {(props) => <Textarea {...props} name="message" defaultValue={initialMessage} required minLength={10} maxLength={MAX_ENQUIRY_MESSAGE} rows={6} />}
       </Field>
 
       {/* Honeypot: invisible to people and to screen readers, tempting to bots. */}

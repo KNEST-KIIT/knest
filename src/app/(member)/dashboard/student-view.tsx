@@ -3,7 +3,8 @@ import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { ButtonLink, EmptyState, Heading, LinkCard } from '@/components/ui'
 import { formatDate, formatEventTime, monthAndDay } from '@/lib/dates'
-import { isLabBookingEnabled } from '@/server/features'
+import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
+import { JOURNEY_STEPS, journeyStepIndex } from '@/lib/journey'
 import { pathHref } from '@/server/onboarding/destination'
 import { recommend } from '@/server/onboarding/recommend'
 import { listRecommendedEvents } from '@/server/content/events'
@@ -12,14 +13,7 @@ import type { SessionUser } from '@/server/auth/guards'
 import { ApplicationStatusBadge } from './applications/status-badge'
 import { stageLabel } from '@/components/shell/nav-config'
 import { NextStepCard } from './next-step-card'
-
-const ROADMAP_STAGES = [
-  { id: 'exploring', label: 'Exploring', subtitle: 'Problem Hunt' },
-  { id: 'idea', label: 'Idea Validation', subtitle: 'Problem Validation' },
-  { id: 'mvp', label: 'MVP Prototype', subtitle: 'Code & Hardware' },
-  { id: 'early_revenue', label: 'Early Traction', subtitle: 'Pilot & Users' },
-  { id: 'scaling', label: 'Incubated Venture', subtitle: 'KNEST Cohort' },
-]
+import { MentorRequestsCard } from './mentor-requests-card'
 
 export async function StudentDashboard({
   user,
@@ -38,7 +32,9 @@ export async function StudentDashboard({
   ])
 
   const labBookingOn = isLabBookingEnabled()
-  const result = recommend(user.platformRole, user.journeyStage)
+  const communityOn = isCommunityEnabled()
+  const result = recommend(user.platformRole, user.journeyStage, { community: communityOn })
+  const wantsCofounder = communityOn && (user.journeyStage === 'idea' || user.journeyStage === 'validation')
 
   // Derive the most actionable next step based on actual application status
   const acceptedApp = applications.find((a) => a.application.status === 'accepted')
@@ -51,7 +47,7 @@ export async function StudentDashboard({
       a.application.status === 'interview',
   )
 
-  let nextStep: { eyebrow: string; heading: string; body: string; actionLabel: string; actionHref: string }
+  let nextStep: { eyebrow: string; heading: string; body: string; actionLabel: string; actionHref: string; secondary?: { label: string; href: string } }
 
   if (acceptedApp) {
     nextStep = {
@@ -65,7 +61,7 @@ export async function StudentDashboard({
     nextStep = {
       eyebrow: 'Draft in progress',
       heading: `Continue ${draftApp.programTitle}`,
-      body: 'You have an unfinished application draft. Complete your submission to be evaluated by the incubation committee.',
+      body: 'You have an unfinished application draft. Finish and submit it so the team can review it.',
       actionLabel: 'Continue application',
       actionHref: `/apply/${draftApp.programSlug}`,
     }
@@ -73,7 +69,7 @@ export async function StudentDashboard({
     nextStep = {
       eyebrow: 'Application under review',
       heading: `${submittedApp.programTitle}`,
-      body: 'Your application is actively being evaluated by KNEST mentors and committee members. Track its progress here.',
+      body: 'Your application is with the KNEST team. Its status updates here as it moves.',
       actionLabel: 'View status',
       actionHref: `/dashboard/applications/${submittedApp.application.id}`,
     }
@@ -84,16 +80,12 @@ export async function StudentDashboard({
       body: result.reason,
       actionLabel: result.cta,
       actionHref: pathHref(result.path, user.journeyStage),
+      ...(wantsCofounder ? { secondary: { label: 'Find people to build with', href: '/dashboard/community' } } : {}),
     }
   }
 
-  // Determine current stage index for roadmap
-  // The enum has seven stages and the roadmap shows five, so the two in between fold into their neighbour
-  // instead of falling through to "Stage 1".
-  const ROADMAP_ALIAS: Record<string, string> = { validation: 'idea', established: 'scaling' }
-  const stageId = user.journeyStage || 'exploring'
-  const currentStageIndex = ROADMAP_STAGES.findIndex((s) => s.id === (ROADMAP_ALIAS[stageId] ?? stageId))
-  const activeIndex = currentStageIndex >= 0 ? currentStageIndex : 0
+  // One mapping for all seven stored stages (src/lib/journey.ts), so no stage falls back to "Stage 1".
+  const activeIndex = journeyStepIndex(user.journeyStage)
 
   return (
     <div className="flex flex-col gap-10">
@@ -105,16 +97,17 @@ export async function StudentDashboard({
           body={nextStep.body}
           actionLabel={nextStep.actionLabel}
           actionHref={nextStep.actionHref}
+          secondaryAction={nextStep.secondary}
         />
         {user.journeyStage && (
           <div className="mt-4 flex flex-col gap-2 px-1 sm:flex-row sm:items-center sm:justify-between">
             <p id="journey-progress" className="text-sm text-[var(--color-ink-soft)]">
-              Stage {activeIndex + 1} of {ROADMAP_STAGES.length}:{' '}
-              <span className="font-medium text-[var(--color-ink)]">{ROADMAP_STAGES[activeIndex]?.label}</span>
+              Stage {activeIndex + 1} of {JOURNEY_STEPS.length}:{' '}
+              <span className="font-medium text-[var(--color-ink)]">{JOURNEY_STEPS[activeIndex]?.label}</span>
               {profileRow?.school ? <span className="text-[var(--color-ink-muted)]"> &middot; {profileRow.school}</span> : null}
             </p>
             <ol className="flex items-center gap-1.5" aria-label="Journey stages">
-              {ROADMAP_STAGES.map((stage, idx) => (
+              {JOURNEY_STEPS.map((stage, idx) => (
                 <li
                   key={stage.id}
                   aria-current={idx === activeIndex ? 'step' : undefined}
@@ -150,7 +143,7 @@ export async function StudentDashboard({
                 Your applications
               </Heading>
               <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
-                Submitted applications are reviewed by the KNEST faculty and EIR committee.
+                Track each application here. Its status changes as the team works through it.
               </p>
             </div>
             <ButtonLink href="/dashboard/applications" variant="secondary" size="sm">
@@ -193,6 +186,9 @@ export async function StudentDashboard({
         </section>
       )}
 
+      {/* Shown only once the student has asked a mentor: the answer is somewhere to look. */}
+      <MentorRequestsCard userId={user.id} hideWhenEmpty />
+
       {/* Quiet shortcuts. Labs only when booking is actually switched on. */}
       <section aria-labelledby="explore-heading">
         <Heading as="h2" size="heading" uppercase={false}>
@@ -209,6 +205,14 @@ export async function StudentDashboard({
               </LinkCard>
             </li>
           )}
+          <li>
+            <LinkCard href="/mentors" label="Mentors" className="!p-5">
+              <p className="font-semibold text-[var(--color-ink)]">Mentors</p>
+              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                Find someone who has done it before and ask for an introduction.
+              </p>
+            </LinkCard>
+          </li>
           <li>
             <LinkCard href="/hackathons" label="Hackathons" className="!p-5">
               <p className="font-semibold text-[var(--color-ink)]">Hackathons</p>

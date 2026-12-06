@@ -13,7 +13,7 @@ export const communityReactionKind = appSchema.enum('community_reaction_kind', [
 export const communityReportTarget = appSchema.enum('community_report_target', ['post', 'user', 'message'])
 export const communityCommitment = appSchema.enum('community_commitment', ['full_time', 'part_time', 'exploring'])
 export const communityConnectionStatus = appSchema.enum('community_connection_status', ['requested', 'accepted', 'declined', 'withdrawn'])
-export const communityConnectionClosedReason = appSchema.enum('community_connection_closed_reason', ['blocked', 'reported'])
+export const communityConnectionClosedReason = appSchema.enum('community_connection_closed_reason', ['blocked', 'reported', 'consent_withdrawn'])
 export const communityReportReason = appSchema.enum('community_report_reason', ['spam', 'harassment', 'unsafe', 'impersonation', 'other'])
 export const communityReportStatus = appSchema.enum('community_report_status', ['open', 'actioned', 'dismissed'])
 

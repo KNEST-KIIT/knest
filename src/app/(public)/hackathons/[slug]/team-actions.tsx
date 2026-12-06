@@ -222,7 +222,7 @@ export function HackathonTeamActions({
                 Create a Team
               </Button>
               <Button onClick={() => setModal('join')} variant="secondary" size="sm">
-                Join with 6-Digit Code
+                Join with a team code
               </Button>
             </>
           ) : null}

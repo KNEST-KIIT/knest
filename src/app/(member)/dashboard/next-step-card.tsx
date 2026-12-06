@@ -14,6 +14,7 @@ export function NextStepCard({
   reason,
   actionLabel,
   actionHref,
+  secondaryAction,
 }: {
   eyebrow: string
   heading: string
@@ -21,6 +22,7 @@ export function NextStepCard({
   reason?: string
   actionLabel: string
   actionHref: string
+  secondaryAction?: { label: string; href: string }
 }) {
   return (
     <div className="relative overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-ink)] bg-[var(--color-ink)] p-8 md:p-12 text-white">
@@ -53,6 +55,14 @@ export function NextStepCard({
           >
             {actionLabel}
           </Link>
+          {secondaryAction && (
+            <Link
+              href={secondaryAction.href}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-white/40 px-8 py-3 text-center font-medium text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors duration-200 motion-reduce:transition-none"
+            >
+              {secondaryAction.label}
+            </Link>
+          )}
         </div>
       </div>
     </div>

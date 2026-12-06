@@ -1,16 +1,16 @@
 import type { Metadata } from 'next'
 import { ButtonLink, Heading, Section } from '@/components/ui'
+import { getSessionUser } from '@/server/auth/guards'
 import { listPublicHackathons } from '@/server/hackathons/actions'
 import { HackathonCountdown } from './countdown'
 
 export const metadata: Metadata = {
   title: 'Hackathons · KNEST Innovation Ecosystem',
-  description:
-    'End-to-end hackathon arena for KIIT student builders, founders, and engineers. Form teams, reserve campus maker labs, and compete for incubation grants.',
+  description: 'Hackathons run by KNEST for KIIT builders. Register, form or join a team, submit your project and see how the judges scored it.',
 }
 
 export default async function HackathonsPage() {
-  const hackathons = await listPublicHackathons()
+  const [hackathons, user] = await Promise.all([listPublicHackathons(), getSessionUser()])
 
   return (
     <Section>
@@ -28,41 +28,41 @@ export default async function HackathonsPage() {
         </Heading>
 
         <p className="max-w-2xl text-[var(--text-body)] text-[var(--color-ink-soft)] leading-relaxed">
-          High-density prototype tournaments connecting KIIT student engineers with seed capital,
-          campus fabrication labs, and national founder networks. Build from problem statement to
-          production in 48 hours.
+          Short build competitions for KIIT builders. Register, form or join a team, submit your
+          project, and see how the judges scored it. Each hackathon page lists its own dates, team
+          size, tracks and scoring rubric.
         </p>
       </div>
 
       {/* Differentiator Highlights Banner */}
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
-          <span className="font-mono text-xs font-bold text-[var(--color-signal)]">01 / HARDWARE</span>
+          <span className="font-mono text-xs font-bold text-[var(--color-signal)]">01 / REGISTER</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
-            Campus Maker Labs Fast-Track
+            Sign in and register
           </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
-            Reserve electronics benches, 3D printers, and IoT test kits on campus directly with your hackathon badge.
+            Registering takes a minute. You can read every hackathon without an account; you sign in to register, join a team or submit.
           </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
-          <span className="font-mono text-xs font-bold text-[var(--color-archive)]">02 / SQUAD ASSEMBLY</span>
+          <span className="font-mono text-xs font-bold text-[var(--color-archive)]">02 / TEAMS</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
-            Frictionless Team Assembly
+            Create or join a team
           </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
-            Instant 6-character team codes and cross-discipline squad assembly across KIIT schools.
+            Start a team and share its 6-character code, or join one with a code from a teammate. Each hackathon sets its own team size.
           </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
-          <span className="font-mono text-xs font-bold text-[var(--color-positive)]">03 / REAL EVALUATION</span>
+          <span className="font-mono text-xs font-bold text-[var(--color-positive)]">03 / JUDGING</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
-            Transparent Rubric Judging
+            A published rubric
           </h2>
           <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
-            Scored on technicality, usability, and execution by incubation committee chairs and EIR mentors.
+            The criteria and their weights are on each hackathon page before you build. Results are announced there when judging ends.
           </p>
         </div>
       </div>
@@ -83,16 +83,20 @@ export default async function HackathonsPage() {
         {hackathons.length === 0 ? (
           <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-10 text-center">
             <h3 className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-              Next Cohort Hackathon Opening Soon
+              No hackathon is open right now
             </h3>
             <p className="mt-1 text-xs text-[var(--color-ink-muted)] max-w-md mx-auto">
-              The next KNEST semester sprint is being prepared by the incubation council. Keep your
-              student profile updated to be eligible for instant team formation.
+              When one opens it appears here, with registration, teams and submissions on the same page. Meanwhile, events are the best way to meet people to build with.
             </p>
             <div className="mt-4">
-              <ButtonLink href="/dashboard" size="sm" variant="secondary">
-                View Your Dashboard →
+              <ButtonLink href="/events" size="sm">
+                See upcoming events
               </ButtonLink>
+              {!user && (
+                <ButtonLink href="/signup?next=/hackathons" size="sm" variant="secondary" className="ml-3">
+                  Create an account
+                </ButtonLink>
+              )}
             </div>
           </div>
         ) : (
@@ -161,7 +165,7 @@ export default async function HackathonsPage() {
                         Teams: {h.minTeamSize === h.maxTeamSize ? `${h.minTeamSize} members` : `${h.minTeamSize}–${h.maxTeamSize} hackers`}
                       </span>
                       <ButtonLink href={`/hackathons/${h.slug}`} size="sm">
-                        Enter Arena →
+                        Open hackathon →
                       </ButtonLink>
                     </div>
                   </div>
