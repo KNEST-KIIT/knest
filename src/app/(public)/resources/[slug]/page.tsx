@@ -4,7 +4,7 @@ import { ButtonLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
 import { toVideoEmbed } from '@/lib/video-embed'
 import { getResourceBySlug } from '@/server/content/resources'
-import { track } from '@/server/analytics/track'
+import { trackPageView } from '@/server/analytics/track'
 
 const FORMAT_LABELS: Record<string, string> = {
   guide: 'Guide',
@@ -30,7 +30,7 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
   const { slug } = await params
   const resource = await getResourceBySlug(slug)
   if (!resource) notFound()
-  await track('resource_view', { resourceId: resource.id })
+  await trackPageView('resource_view', { resourceId: resource.id })
   // A video link pasted by a content editor plays here when it is a YouTube or Vimeo address; any other link
   // becomes a plain "Open" button, so a hosted resource is never a dead end.
   const embed = resource.format === 'video' ? toVideoEmbed(resource.externalUrl) : null

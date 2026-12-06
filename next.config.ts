@@ -48,11 +48,28 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: '12mb',
   },
   poweredByHeader: false,
+  images: {
+    // AVIF first, WebP as the fallback: the source photographs are 0.5-0.9 MB JPEGs and the optimiser
+    // is what the visitor actually downloads. A week of cache keeps the encode cost to once per size.
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
   async headers() {
     return [
       ...noStore,
       // The service worker must revalidate on every load so a fix reaches installed copies.
       { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+      // Unhashed static files in /public default to max-age=0, so every page view revalidated the logo
+      // and icons. A day in the browser plus a week of stale-while-revalidate keeps edits visible
+      // within a day without a round trip per page.
+      {
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
+        source: '/icons/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
       {
         source: '/(.*)',
         headers: [

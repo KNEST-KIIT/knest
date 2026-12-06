@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { after } from 'next/server'
 import { unstable_rethrow } from 'next/navigation'
 import { db } from '@/db/client'
 import { analyticsEvents } from '@/db/schema'
@@ -54,17 +55,30 @@ async function getOrSetSessionId(): Promise<string> {
 export async function track(
   event: string,
   props?: Record<string, unknown>,
-  options?: { userId?: string },
+  options?: { userId?: string; defer?: boolean },
 ): Promise<void> {
   try {
     const [sessionUser, sessionId] = await Promise.all([getSessionUser(), getOrSetSessionId()])
     const userId = options?.userId ?? sessionUser?.id
-    await db.insert(analyticsEvents).values({
-      userId,
-      sessionId,
-      event,
-      props,
-    })
+    const write = async () => {
+      try {
+        await db.insert(analyticsEvents).values({ userId, sessionId, event, props })
+      } catch (error) {
+        console.error('Failed to record analytics event:', event, error)
+      }
+    }
+    if (options?.defer) {
+      // Page views: the visitor should not wait on an analytics insert. The request-bound reads
+      // above are done, so only the write runs after the response. Outside a Next request (unit
+      // tests, scripts) after() throws and the write simply happens inline.
+      try {
+        after(write)
+        return
+      } catch {
+        // fall through to the inline write
+      }
+    }
+    await write()
   } catch (error) {
     // Next uses framework-controlled exceptions to opt a route out of static
     // rendering. Swallowing one here makes the build noisy and can render with
@@ -72,4 +86,9 @@ export async function track(
     unstable_rethrow(error)
     console.error('Failed to record analytics event:', event, error)
   }
+}
+
+/** A page-view event that is written after the response, so it never adds to the page's render time. */
+export function trackPageView(event: string, props?: Record<string, unknown>): Promise<void> {
+  return track(event, props, { defer: true })
 }
