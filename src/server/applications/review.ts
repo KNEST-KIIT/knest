@@ -115,7 +115,7 @@ export async function getApplicationForReview(applicationId: string) {
     : program
 
   return {
-    application: { id: application.id, status: application.status, submittedAt: application.submittedAt },
+    application: { id: application.id, programId: application.programId, status: application.status, submittedAt: application.submittedAt },
     applicant: application.user,
     earlierApplications: earlier?.value ?? 0,
     program: asSubmitted,
@@ -283,6 +283,6 @@ export async function compareApplications(idA: string, idB: string) {
   if (idA === idB) return { ok: false as const, error: 'Choose two different applications to compare.' }
   const [a, b] = await Promise.all([getApplicationForReview(idA), getApplicationForReview(idB)])
   if (!a || !b) return { ok: false as const, error: 'One of those applications could not be found.' }
-  if (a.program?.id !== b.program?.id) return { ok: false as const, error: 'Only applications to the same program can be compared, because they answer different questions.' }
+  if (a.application.programId !== b.application.programId) return { ok: false as const, error: 'Only applications to the same program can be compared, because they answer different questions.' }
   return { ok: true as const, a, b }
 }
