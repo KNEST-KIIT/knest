@@ -37,6 +37,13 @@ export const RATE_LIMITS = {
   enquirySubmit: { capacity: 3, refillIntervalSeconds: 60 * 60 },
   // Sends an e-mail: bounded per address as well as per connection.
   verifySend: { capacity: 5, refillIntervalSeconds: 60 * 60 },
+  // Verification mail per mailbox, from any number of connections (S-05).
+  verifySendAddress: { capacity: 3, refillIntervalSeconds: 60 * 60 },
+  // Second-factor codes (S-03): per account and per address. Six digits are guessable without a ceiling.
+  mfaAttempt: { capacity: 8, refillIntervalSeconds: 15 * 60 },
+  mfaAttemptIp: { capacity: 30, refillIntervalSeconds: 15 * 60 },
+  // Auth.js's own POST routes (sign-out and the like), which do not pass the Google start limiter (S-06).
+  authjsPost: { capacity: 60, refillIntervalSeconds: 15 * 60 },
   // Guessing a 256-bit token is hopeless; this stops hammering anyway.
   tokenConfirm: { capacity: 20, refillIntervalSeconds: 60 * 60 },
   // Autosave while typing: generous, but not unlimited.

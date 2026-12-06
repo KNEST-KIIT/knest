@@ -8,6 +8,7 @@ import { accounts, sessions, users, verificationTokens } from '@/db/schema'
 import { verifiedGoogleEmail } from './google-profile'
 import { consumeGoogleLinkGrant, currentLinkSession } from './google-link'
 import { emailSchema } from './validation'
+import { mfaStateFor } from './mfa/service'
 
 export const authConfig = {
   // A deactivated account (or one whose row is gone) cannot hold a session: see
@@ -83,6 +84,8 @@ export const authConfig = {
         },
       })
 
+      const staffRole = row?.staffRole ?? null
+      const sessionToken = (session as { sessionToken?: string }).sessionToken
       return {
         expires: session.expires,
         user: {
@@ -91,7 +94,8 @@ export const authConfig = {
           name: row?.name ?? null,
           image: row?.image ?? null,
           platformRole: row?.platformRole ?? 'student',
-          staffRole: row?.staffRole ?? null,
+          staffRole,
+          staffMfa: await mfaStateFor(user.id, staffRole, sessionToken),
           onboardingComplete: row?.onboardingCompletedAt != null,
           journeyStage: row?.journeyStage ?? null,
         },
