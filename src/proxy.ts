@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV === 'development'
 
 export function proxy(request: NextRequest) {
   const decision = guardRequest(
-    { method: request.method, pathname: request.nextUrl.pathname, header: (name) => request.headers.get(name), query: (name) => request.nextUrl.searchParams.get(name) },
+    { method: request.method, pathname: request.nextUrl.pathname, header: (name) => request.headers.get(name), query: (name) => request.nextUrl.searchParams.get(name), queryNames: () => [...request.nextUrl.searchParams.keys()] },
     process.env,
   )
   if (!decision.allow) {

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Field, PasswordInput } from '@/components/ui'
 import { formRequest } from '@/lib/form-request'
 import { useClientReady } from '@/lib/use-client-ready'
+import { Icon } from '@/components/ui/icon'
 
 function GoogleIcon() {
   return (
@@ -169,7 +170,7 @@ export function AccountMethods({
 
         {googleLinked && params.get('google') === 'connected' && (
           <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs font-medium text-[var(--color-positive)]">
-            ✓ Google has been successfully linked to your profile.
+            <Icon name="check" className="inline size-4 align-[-0.2em]" /> Google is now linked to your profile.
           </div>
         )}
 

@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Field, Input } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
+import { Icon } from '@/components/ui/icon'
 
 export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string; next?: string | null }) {
   const ready = useClientReady()
@@ -60,7 +61,7 @@ export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string
         </p>
         <div className="mt-8 pt-6 border-t border-[var(--color-line)]/60 text-center">
           <a href={loginHref} className="text-sm font-semibold text-[var(--color-signal)] hover:underline">
-            ← Return to log in
+            <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Return to log in
           </a>
         </div>
       </div>
@@ -90,7 +91,7 @@ export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string
               name="email" 
               type="email" 
               autoComplete="email" 
-              placeholder="you@kiit.ac.in" 
+              placeholder="you@example.com" 
               required 
             />
           )}
@@ -121,7 +122,7 @@ export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string
               Sending Link…
             </span>
           ) : (
-            'Send Recovery Link →'
+            <>Send recovery link <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" /></>
           )}
         </Button>
         </fieldset>
@@ -129,7 +130,7 @@ export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string
 
       <div className="mt-8 pt-6 border-t border-[var(--color-line)]/60 text-center">
         <a href={loginHref} className="text-sm font-semibold text-[var(--color-signal)] hover:underline transition-all">
-          ← Back to log in
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to log in
         </a>
       </div>
     </div>

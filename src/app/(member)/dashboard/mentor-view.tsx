@@ -5,6 +5,7 @@ import { getMentorByUserId } from '@/server/content/mentors'
 import { listProgramsByMentor } from '@/server/content/programs'
 import { listUpcomingEvents } from '@/server/content/events'
 import type { SessionUser } from '@/server/auth/guards'
+import { Icon } from '@/components/ui/icon'
 
 function expertiseLabel(value: string): string {
   return EXPERTISE_OPTIONS.find((o) => o.value === value)?.label ?? value
@@ -96,7 +97,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
               </div>
               <div className="mt-4 pt-3 border-t border-[var(--color-line)]/50">
                 <ButtonLink href={`/mentors/${mentor.slug}`} variant="secondary" size="sm" className="text-xs">
-                  View Public Profile Page →
+                  View Public Profile Page <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </ButtonLink>
               </div>
             </div>

@@ -6,6 +6,7 @@ import { resultSummary } from '@/lib/result-summary'
 import { STARTUPS_EMPTY } from '@/lib/empty-state-copy'
 import { listStartups, type StartupFilters as Filters } from '@/server/content/startups'
 import { StartupFilters } from './filters'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Startups',
@@ -66,7 +67,7 @@ async function StartupsList({ filters }: { filters: Filters }) {
             </p>
 
             <span className="mt-6 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              Venture Profile →
+              Venture Profile <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}

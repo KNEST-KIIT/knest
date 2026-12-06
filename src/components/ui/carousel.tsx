@@ -2,6 +2,7 @@
 
 import { Children, useCallback, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
+import { Icon } from '@/components/ui/icon'
 
 /**
  * A row of cards you can slide through.
@@ -70,10 +71,10 @@ export function Carousel({ label, children, className }: { label: string; childr
       {slides.length > 1 && (
         <div className="mt-2 flex items-center justify-end gap-1">
           <button type="button" onClick={() => slide(-1)} disabled={edges.start} aria-label={`Previous in ${label}`} className={button}>
-            <span aria-hidden="true">←</span>
+            <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" />
           </button>
           <button type="button" onClick={() => slide(1)} disabled={edges.end} aria-label={`Next in ${label}`} className={button}>
-            <span aria-hidden="true">→</span>
+            <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
           </button>
         </div>
       )}

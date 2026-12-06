@@ -10,6 +10,7 @@ import { googleConfigured } from '@/server/auth/providers'
 import { ButtonLink, Heading, Section } from '@/components/ui'
 import { AccountMethods } from './account-methods'
 import { ProfileEditor } from './profile-editor'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = { title: 'Your profile and account' }
 
@@ -83,7 +84,7 @@ export default async function AccountPage() {
       <div className="max-w-5xl">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-signal)]">
           <Link href="/dashboard" className="hover:underline flex items-center gap-1">
-            <span>←</span> Back to workspace
+            <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to workspace
           </Link>
           <span>/</span>
           <span className="text-[var(--color-ink-muted)]">Profile &amp; Settings</span>
@@ -127,6 +128,25 @@ export default async function AccountPage() {
                 </ButtonLink>
               )}
             </div>
+          </div>
+        )}
+
+        {/* Staff accounts manage their second factor here. A session that still owes it appears as a plain member. */}
+        {user.staffMfa !== 'not-staff' && (
+          <div className="mt-4 flex flex-col gap-3 border border-[var(--color-line-strong)] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <Heading as="h2" size="heading">
+                Two-step verification
+              </Heading>
+              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                {user.staffMfa === 'ok'
+                  ? 'Set up an authenticator app so a stolen password cannot open the staff console.'
+                  : 'The staff console is closed until you finish this step.'}
+              </p>
+            </div>
+            <ButtonLink href="/dashboard/account/security" size="sm" variant={user.staffMfa === 'ok' ? 'secondary' : 'primary'}>
+              Manage
+            </ButtonLink>
           </div>
         )}
 

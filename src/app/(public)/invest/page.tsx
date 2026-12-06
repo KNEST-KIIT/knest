@@ -6,6 +6,7 @@ import { STARTUPS_EMPTY } from '@/lib/empty-state-copy'
 import { listUpcomingEvents } from '@/server/content/events'
 import { listFeaturedStartups } from '@/server/content/startups'
 import { listFounderArticles } from '@/server/content/articles'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Invest in the ecosystem',
@@ -113,7 +114,7 @@ export default async function InvestPage() {
                   <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{article.summary}</p>
                   {startup && (
                     <span className="mt-4 inline-block text-[length:var(--text-small)] font-medium text-[var(--color-signal)]">
-                      Read {startup.name}&rsquo;s story →
+                      Read {startup.name}&rsquo;s story <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                     </span>
                   )}
                 </LinkCard>

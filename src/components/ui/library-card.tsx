@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { cn } from '@/lib/cn'
 import { KIND_LABELS, type LibraryItem } from '@/server/library/items'
+import { Icon } from '@/components/ui/icon'
 
 /**
  * One item in the library or a slider. The whole card is the link, so there is one clear place to press.
@@ -18,7 +19,7 @@ export function LibraryCard({ item, className }: { item: LibraryItem; className?
           {item.external && <span className="sr-only"> (opens another site in a new tab)</span>}
         </span>
         <span aria-hidden="true" className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)]">
-          {item.external ? '↗' : '→'}
+          <Icon name={item.external ? 'arrow-up-right' : 'arrow-right'} className="size-4" />
         </span>
       </span>
     </>

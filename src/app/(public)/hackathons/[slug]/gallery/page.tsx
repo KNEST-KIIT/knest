@@ -6,6 +6,7 @@ import {
   listGallerySubmissions,
 } from '@/server/hackathons/actions'
 import { HackathonVoteButton } from './vote-button'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({
   params,
@@ -38,7 +39,7 @@ export default async function HackathonGalleryPage({
       {/* Header */}
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
-          ← Back to Hackathon
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathon
         </ButtonLink>
         <span>/</span>
         <span className="font-semibold text-[var(--color-ink)]">Project Showcase</span>
@@ -137,7 +138,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      GitHub Repo ↗
+                      GitHub Repo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                   {sub.demoUrl && (
@@ -147,7 +148,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      Live Demo ↗
+                      Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                   {sub.videoUrl && (
@@ -157,7 +158,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      Watch Demo ↗
+                      Watch Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                 </div>

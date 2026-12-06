@@ -7,6 +7,7 @@ import { resultSummary } from '@/lib/result-summary'
 import { EVENTS_EMPTY } from '@/lib/empty-state-copy'
 import { listUpcomingEvents, type EventFilters as Filters } from '@/server/content/events'
 import { EventFilters } from './filters'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Events',
@@ -81,7 +82,7 @@ async function EventsList({ filters }: { filters: Filters }) {
             </div>
 
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              Event Details &amp; RSVP →
+              Event Details &amp; RSVP <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}

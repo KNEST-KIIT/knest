@@ -10,6 +10,7 @@ import { listRecommendedResources } from '@/server/content/resources'
 import type { SessionUser } from '@/server/auth/guards'
 import { ApplicationStatusBadge } from './applications/status-badge'
 import { NextStepCard } from './next-step-card'
+import { Icon } from '@/components/ui/icon'
 
 export async function FounderDashboard({
   user,
@@ -112,7 +113,7 @@ export async function FounderDashboard({
                 KNEST Showcase Profile
               </span>
               <ButtonLink href={`/startups/${startup.slug}`} size="sm" variant="secondary">
-                View Startup Page →
+                View Startup Page <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
               </ButtonLink>
             </div>
           </div>
@@ -197,7 +198,7 @@ export async function FounderDashboard({
                     size="sm"
                     className="text-xs font-medium"
                   >
-                    {application.status === 'draft' ? 'Resume Application →' : 'View Submission →'}
+                    {application.status === 'draft' ? 'Resume application' : 'View submission'} <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </ButtonLink>
                 </div>
               </div>

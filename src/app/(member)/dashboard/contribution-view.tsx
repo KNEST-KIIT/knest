@@ -1,6 +1,7 @@
 import { ButtonLink, Heading, LinkCard } from '@/components/ui'
 import { listFeaturedStartups } from '@/server/content/startups'
 import { NextStepCard } from './next-step-card'
+import { Icon } from '@/components/ui/icon'
 
 const journeys = {
   investor: {
@@ -62,7 +63,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
               </p>
             </div>
             <ButtonLink href="/startups" variant="secondary" size="sm">
-              View all startups →
+              View all startups <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </ButtonLink>
           </div>
 
@@ -94,7 +95,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
 
                   <div className="mt-5 flex items-center justify-between border-t border-[var(--color-line)]/60 pt-3">
                     <ButtonLink href={`/startups/${startup.slug}`} size="sm" variant="secondary" className="w-full text-center">
-                      View Venture Profile →
+                      View Venture Profile <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                     </ButtonLink>
                   </div>
                 </div>
@@ -146,7 +147,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
             Need direct assistance from the KNEST leadership desk?
           </span>
           <ButtonLink href={`/contact?topic=${journey.topic}`} variant="primary" size="sm" className="max-w-full whitespace-normal">
-            {journey.contact} →
+            {journey.contact} <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
           </ButtonLink>
         </div>
       </section>

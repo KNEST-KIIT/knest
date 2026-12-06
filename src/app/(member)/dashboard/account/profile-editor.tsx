@@ -5,6 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Textarea } from '@/components/ui/field'
 import { BuilderCard } from '@/components/builder-card/builder-card'
+import { Icon } from '@/components/ui/icon'
 
 const COMMON_SKILLS = [
   'Full-stack Web',
@@ -262,7 +263,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
                       className="inline-flex size-6 items-center justify-center rounded text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-critical)]"
                       aria-label={`Remove ${skill}`}
                     >
-                      <span aria-hidden="true">×</span>
+                      <Icon name="x" className="size-4" />
                     </button>
                   </li>
                 ))}

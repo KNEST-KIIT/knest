@@ -17,6 +17,7 @@ import { StudentDashboard } from './student-view'
 import { FounderDashboard } from './founder-view'
 import { MentorDashboard } from './mentor-view'
 import { ContributionDashboard } from './contribution-view'
+import { Icon } from '@/components/ui/icon'
 // This page alone enforces onboarding completion — see the layout for why.
 
 export const metadata: Metadata = { title: 'Dashboard' }
@@ -148,7 +149,7 @@ export default async function DashboardPage() {
               </Heading>
             </div>
             <Link href="/dashboard/library" className="inline-flex min-h-[var(--control-height-lg)] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
-              Open the library<span aria-hidden="true">&nbsp;→</span>
+              Open the library <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </Link>
           </div>
           <Carousel label="Featured in the library">

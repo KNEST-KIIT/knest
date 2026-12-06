@@ -6,6 +6,7 @@ import { formRequest } from '@/lib/form-request'
 import { Heading, Field, PasswordInput } from '@/components/ui'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { ResendButton } from '../resend-button'
+import { Icon } from '@/components/ui/icon'
 
 export function VerifyConfirm({
   email,
@@ -183,7 +184,7 @@ export function VerifyConfirm({
           aria-busy={pending}
           className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}text-xs font-semibold tracking-widest uppercase`}
         >
-          {pending ? 'Activating account…' : 'Activate account & sign in →'}
+          {pending ? 'Activating account…' : <>Activate account and sign in <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" /></>}
         </Button>
       </form>
     </div>

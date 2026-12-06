@@ -6,7 +6,7 @@ type Tone = StatusTone
 const tones: Record<Tone, string> = {
   neutral: 'bg-[var(--color-paper-soft)] text-[var(--color-ink-soft)]',
   signal: 'bg-[var(--color-signal-wash)] text-[var(--color-signal-deep)]',
-  positive: 'bg-[color-mix(in_srgb,var(--color-positive)_12%,white)] text-[var(--color-positive)]',
+  positive: 'bg-[color-mix(in_srgb,var(--color-positive)_12%,white)] text-[color-mix(in_srgb,var(--color-positive)_85%,black)]',
   caution: 'bg-[color-mix(in_srgb,var(--color-caution)_12%,white)] text-[var(--color-caution)]',
   critical: 'bg-[color-mix(in_srgb,var(--color-critical)_10%,white)] text-[var(--color-critical)]',
   archive: 'bg-[var(--color-archive-soft)] text-[var(--color-archive)]',

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ButtonLink, Heading, Section } from '@/components/ui'
 import { listPublicHackathons } from '@/server/hackathons/actions'
 import { HackathonCountdown } from './countdown'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Hackathons · KNEST Innovation Ecosystem',
@@ -91,7 +92,7 @@ export default async function HackathonsPage() {
             </p>
             <div className="mt-4">
               <ButtonLink href="/dashboard" size="sm" variant="secondary">
-                View Your Dashboard →
+                View Your Dashboard <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
               </ButtonLink>
             </div>
           </div>
@@ -161,7 +162,7 @@ export default async function HackathonsPage() {
                         Teams: {h.minTeamSize === h.maxTeamSize ? `${h.minTeamSize} members` : `${h.minTeamSize}–${h.maxTeamSize} hackers`}
                       </span>
                       <ButtonLink href={`/hackathons/${h.slug}`} size="sm">
-                        Enter Arena →
+                        Enter Arena <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                       </ButtonLink>
                     </div>
                   </div>

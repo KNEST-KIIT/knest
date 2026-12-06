@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Heading, Section } from '@/components/ui'
+import { Heading, ScrollRegion, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 import { Directors } from '@/components/content/directors'
 import { SIEL } from '@/content/siel'
 import { SielAdmissions } from './siel-admissions'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'About KNEST',
@@ -192,7 +193,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-2.5 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
               >
-                Explore MBA - IEV Program ↗
+                Explore MBA - IEV Program<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
               </a>
             </div>
           </div>
@@ -227,17 +228,17 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-6 overflow-x-auto border border-[var(--color-line)] bg-white">
+        <ScrollRegion label="Institutional support architecture" className="mt-6">
           <table className="w-full min-w-80 border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--color-line)] bg-[var(--color-paper-soft)]">
-                <th className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
+                <th scope="col" className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
                   Institutional Body
                 </th>
-                <th className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
+                <th scope="col" className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
                   Core Mandate
                 </th>
-                <th className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
+                <th scope="col" className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
                   Programs &amp; Access
                 </th>
               </tr>
@@ -254,7 +255,7 @@ export default function AboutPage() {
                   <td className="py-4 px-5 text-[var(--color-signal)] font-medium align-top">
                     {row.link ? (
                       <a href={row.link} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                        {row.program} ↗
+                        {row.program}<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                       </a>
                     ) : (
                       row.program
@@ -264,7 +265,7 @@ export default function AboutPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </Section>
 
       {/* Expected 5-Year Outcomes */}

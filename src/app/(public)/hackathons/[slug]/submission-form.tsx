@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Field, Input, Textarea } from '@/components/ui'
+import { Alert, Button, Field, Input, Textarea } from '@/components/ui'
 import { saveSubmissionDraft, submitProject } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
+import { Icon } from '@/components/ui/icon'
 
 type SubmissionData = {
   id?: string
@@ -132,7 +133,7 @@ export function HackathonSubmissionForm({
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-[var(--color-positive)]" />
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-positive)]">
-            Project Submitted &amp; Locked for Evaluation
+            Project submitted and locked for evaluation
           </span>
         </div>
         <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-ink)]">
@@ -150,7 +151,7 @@ export function HackathonSubmissionForm({
               rel="noreferrer"
               className="text-[var(--color-signal)] underline underline-offset-4"
             >
-              GitHub Repository ↗
+              GitHub Repository<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
           {initialSubmission?.demoUrl && (
@@ -160,7 +161,7 @@ export function HackathonSubmissionForm({
               rel="noreferrer"
               className="text-[var(--color-signal)] underline underline-offset-4"
             >
-              Live Demo ↗
+              Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
           {initialSubmission?.videoUrl && (
@@ -170,7 +171,7 @@ export function HackathonSubmissionForm({
               rel="noreferrer"
               className="text-[var(--color-signal)] underline underline-offset-4"
             >
-              Demo Video ↗
+              Demo Video<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
         </div>
@@ -202,16 +203,8 @@ export function HackathonSubmissionForm({
         </div>
       </div>
 
-      {error && (
-        <div role="alert" className="mt-4 rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div role="status" className="mt-4 rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
-          {success}
-        </div>
-      )}
+      {error && <Alert tone="error" className="mt-4">{error}</Alert>}
+      {success && <Alert tone="success" className="mt-4">{success}</Alert>}
 
       <form onSubmit={handleSubmitFinal} className="mt-6 flex flex-col gap-5">
         <div>

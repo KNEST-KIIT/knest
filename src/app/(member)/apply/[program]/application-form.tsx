@@ -11,6 +11,7 @@ import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { applicationResumeIndex, formatApplicationAnswer as formatAnswer } from '@/lib/application-progress'
 import { attachedNames, isRejected, pollDelayMs, PENDING_MESSAGE, submissionBlockers, type ClientDocument } from '@/lib/document-scan'
 import { MAX_UPLOAD_BYTES } from '@/lib/upload-limits'
+import { Icon } from '@/components/ui/icon'
 
 type Props = {
   applicationId: string
@@ -441,7 +442,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
               }}
               className="text-[length:var(--text-small)] font-medium"
             >
-              ← Back
+              <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back
             </button>
           )}
           <Button onClick={submit} disabled={pending || captchaPending || blockers.waiting.length > 0 || blockers.rejected.length > 0}>
@@ -602,7 +603,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
           <div className="mt-10 flex items-center justify-between">
             {index > 0 ? (
               <button type="button" disabled={pending} onClick={back} className="text-[length:var(--text-small)] font-medium">
-                ← Back
+                <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back
               </button>
             ) : (
               <span />

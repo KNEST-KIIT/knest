@@ -1,3 +1,4 @@
+import { safeHttpUrl } from '@/lib/safe-http-url'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -6,6 +7,7 @@ import { formatDate } from '@/lib/dates'
 import { getStartupBySlug } from '@/server/content/startups'
 import { trackPageView } from '@/server/analytics/track'
 import { StoryArc } from './story-arc'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({
   params,
@@ -66,9 +68,9 @@ export default async function StartupDetailPage({ params }: { params: Promise<{ 
               ({cohort.name})
             </span>
           )}
-          {startup.websiteUrl && (
-            <a href={startup.websiteUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-              Website ↗
+          {safeHttpUrl(startup.websiteUrl) && (
+            <a href={safeHttpUrl(startup.websiteUrl) ?? undefined} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+              Website<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
             </a>
           )}
         </div>

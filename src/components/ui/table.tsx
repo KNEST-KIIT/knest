@@ -1,5 +1,6 @@
 
 import { cn } from '@/lib/cn'
+import { ScrollRegion } from './scroll-region'
 
 /**
  * A table that collapses to a card list under the sm breakpoint, per the
@@ -23,21 +24,24 @@ export function Table<T>({
   renderCard,
   rowKey,
   className,
+  label = 'Table',
 }: {
   rows: T[]
   columns: Column<T>[]
   renderCard: (row: T) => React.ReactNode
   rowKey: (row: T) => string
   className?: string
+  /** Names the scrolling region for screen readers, for example "Applications". */
+  label?: string
 }) {
   return (
     <div className={className}>
-      <div className="hidden overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white sm:block">
+      <ScrollRegion label={label} className="hidden sm:block">
         <table className="w-full text-left text-[length:var(--text-small)]">
           <thead className="border-b border-[var(--color-line)] text-[var(--color-ink-muted)]">
             <tr>
               {columns.map((col) => (
-                <th key={col.header} className="px-4 py-3 font-medium">
+                <th key={col.header} scope="col" className="px-4 py-3 font-medium">
                   {col.header}
                 </th>
               ))}
@@ -55,7 +59,7 @@ export function Table<T>({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <div className="flex flex-col gap-3 sm:hidden">
         {rows.map((row) => (

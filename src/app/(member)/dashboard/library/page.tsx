@@ -6,6 +6,7 @@ import { requireOnboardedUser } from '@/server/auth/guards'
 import { buildLibrary, KIND_LABELS, type LibraryItem } from '@/server/library/items'
 import { loadLibraryItems } from '@/server/library/load'
 import { STAGE_LABELS } from '../../onboarding/copy'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = { title: 'Library' }
 export const dynamic = 'force-dynamic'
@@ -48,7 +49,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     <Section>
       <p className="text-[length:var(--text-small)]">
         <Link href="/dashboard" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
-          <span aria-hidden="true">← </span>Dashboard
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Dashboard
         </Link>
       </p>
 

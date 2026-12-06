@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Field, Input, Textarea } from '@/components/ui'
+import { Alert, Button, Field, Input, Textarea } from '@/components/ui'
+import { Icon } from '@/components/ui/icon'
 import {
   createTeam,
   disbandTeam,
@@ -198,16 +199,8 @@ export function HackathonTeamActions({
 
   return (
     <div className="flex flex-col gap-4">
-      {error && (
-        <div role="alert" className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div role="status" className="rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
-          {success}
-        </div>
-      )}
+      {error && <Alert tone="error">{error}</Alert>}
+      {success && <Alert tone="success">{success}</Alert>}
 
       {/* Action Buttons Bar when not in a team */}
       {!myTeam && (
@@ -235,7 +228,7 @@ export function HackathonTeamActions({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)]/60 pb-4">
             <div className="flex items-center gap-3">
               <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--color-signal-wash)] text-lg">
-                <span aria-hidden="true" className="font-bold">T</span>
+                <Icon name="users" className="size-5 text-[var(--color-signal)]" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -270,10 +263,11 @@ export function HackathonTeamActions({
                 type="button"
                 onClick={handleCopyCode}
                 className="rounded-lg border border-[var(--color-line)] bg-white px-2 py-1 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
-                title="Copy Join Code"
+                aria-label={`Copy join code ${myTeam.joinCode}`}
               >
                 {copiedCode ? 'Copied' : 'Copy'}
               </button>
+              <span role="status" className="sr-only">{copiedCode ? 'Join code copied' : ''}</span>
             </div>
           </div>
 
@@ -288,7 +282,7 @@ export function HackathonTeamActions({
                   key={m.user.id}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-1 text-xs text-[var(--color-ink)]"
                 >
-                  <span>{m.user.name || 'Anonymous Hacker'}</span>
+                  <span>{m.user.name || 'Member'}</span>
                   {m.role === 'leader' && (
                     <span className="rounded bg-[var(--color-signal)] px-1 py-0.2 text-[length:var(--text-micro)] font-bold text-white">
                       Captain
@@ -600,7 +594,7 @@ export function HackathonTeamActions({
               >
                 {otherMembers.map((m) => (
                   <option key={m.user.id} value={m.user.id}>
-                    {m.user.name || 'Anonymous Hacker'} ({m.user.id.slice(0, 8)})
+                    {m.user.name || 'Member'} ({m.user.id.slice(0, 8)})
                   </option>
                 ))}
               </select>

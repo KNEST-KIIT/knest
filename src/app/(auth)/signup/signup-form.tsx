@@ -147,7 +147,7 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
               name="email" 
               type="email" 
               autoComplete="email" 
-              placeholder="you@kiit.ac.in" 
+              placeholder="you@example.com" 
               required 
               onChange={() => {
                 if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))

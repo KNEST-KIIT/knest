@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Heading } from '@/components/ui'
 import { STAGE_OPTIONS } from '@/payload/fields/taxonomy'
 import type { Program } from '@/payload/payload-types'
+import { Icon } from '@/components/ui/icon'
 
 /**
  * What each stage *is*. Deliberately says nothing about what KNEST provides at a
@@ -93,7 +94,7 @@ export function TheJourney({
                 aria-label="Previous stage"
                 className="size-9 border border-white/20 bg-white/5 hover:border-[var(--color-signal)] hover:bg-[var(--color-signal)]/20 flex items-center justify-center text-white transition-colors"
               >
-                ←
+                <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" />
               </button>
               <button
                 type="button"
@@ -101,7 +102,7 @@ export function TheJourney({
                 aria-label="Next stage"
                 className="size-9 border border-white/20 bg-white/5 hover:border-[var(--color-signal)] hover:bg-[var(--color-signal)]/20 flex items-center justify-center text-white transition-colors"
               >
-                →
+                <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
               </button>
             </div>
           </div>
@@ -190,7 +191,7 @@ export function TheJourney({
                             {program.title}
                           </span>
                           <span className="text-xs font-bold text-[var(--color-signal-on-ink)] ml-2 transition-transform group-hover/prog:translate-x-1">
-                            →
+                            <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                           </span>
                         </Link>
                       ))}
@@ -216,7 +217,7 @@ export function TheJourney({
                       onClick={() => setActiveIdx((prev) => (prev < stagePrograms.length - 1 ? prev + 1 : 0))}
                       className="font-bold text-[var(--color-signal-on-ink)] hover:underline uppercase tracking-wider"
                     >
-                      {nextStage ? `Next: ${nextStage} →` : 'Back to Start (Exploring) ↺'}
+                      {nextStage ? <>Next: {nextStage} <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" /></> : <>Back to start (exploring) <Icon name="refresh" className="inline size-4 align-[-0.2em]" /></>}
                     </button>
                   </div>
                 )

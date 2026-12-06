@@ -14,6 +14,7 @@ import {
 import { HackathonCountdown } from '../countdown'
 import { HackathonTeamActions } from './team-actions'
 import { HackathonSubmissionForm } from './submission-form'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({
   params,
@@ -76,7 +77,7 @@ export default async function HackathonDetailPage({
       {/* Breadcrumb Header */}
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href="/hackathons" variant="secondary" size="sm">
-          ← Back to Hackathons
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathons
         </ButtonLink>
         <span>/</span>
         <span className="font-semibold text-[var(--color-ink)]">{hackathon.title}</span>
@@ -153,7 +154,7 @@ export default async function HackathonDetailPage({
               size="sm"
               className="text-xs"
             >
-              Fast-Track 3D Printer / Lab Booking →
+              Fast-Track 3D Printer / Lab Booking <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
             </ButtonLink>
           </div>
         </div>
@@ -402,7 +403,7 @@ export default async function HackathonDetailPage({
               </p>
               <div className="mt-4">
                 <ButtonLink href={`/login?next=/hackathons/${hackathon.slug}?tab=workspace`} size="sm">
-                  Sign In →
+                  Sign In <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </ButtonLink>
               </div>
             </div>

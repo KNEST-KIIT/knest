@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui'
 import { submitJudgeScores } from '@/server/hackathons/actions'
+import { Icon } from '@/components/ui/icon'
 
 type Criterion = {
   id: string
@@ -169,7 +170,7 @@ export function JudgeScorecard({
                     {a.submission.projectTitle || 'Untitled Project'}
                   </span>
                   {isScored ? (
-                    <span className="text-[length:var(--text-micro)] font-bold text-[var(--color-positive)]">✓ Scored</span>
+                    <span className="text-[length:var(--text-micro)] inline-flex items-center gap-1 font-bold text-[var(--color-positive)]"><Icon name="check" className="size-3" /> Scored</span>
                   ) : (
                     <span className="text-[length:var(--text-micro)] font-medium text-[var(--color-ink-muted)]">Pending</span>
                   )}
@@ -220,7 +221,7 @@ export function JudgeScorecard({
                     rel="noreferrer"
                     className="font-semibold text-[var(--color-signal)] hover:underline"
                   >
-                    GitHub Repository ↗
+                    GitHub Repository<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
                 {activeAssignment.submission.demoUrl && (
@@ -230,7 +231,7 @@ export function JudgeScorecard({
                     rel="noreferrer"
                     className="font-semibold text-[var(--color-signal)] hover:underline"
                   >
-                    Live Demo ↗
+                    Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
                 {activeAssignment.submission.videoUrl && (
@@ -240,7 +241,7 @@ export function JudgeScorecard({
                     rel="noreferrer"
                     className="font-semibold text-[var(--color-signal)] hover:underline"
                   >
-                    Demo Video ↗
+                    Demo Video<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
               </div>

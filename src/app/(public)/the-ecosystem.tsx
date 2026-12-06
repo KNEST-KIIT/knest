@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Reveal, RevealHeading } from '@/components/ui'
 import { TripleHelix } from '@/components/content/triple-helix'
+import { Icon } from '@/components/ui/icon'
 
 export async function TheEcosystem() {
   return (
@@ -27,7 +28,7 @@ export async function TheEcosystem() {
             href="/ecosystem"
             className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-2.5 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
           >
-            Explore Complete Ecosystem Architecture →
+            Explore Complete Ecosystem Architecture <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
           </Link>
         </Reveal>
       </div>
