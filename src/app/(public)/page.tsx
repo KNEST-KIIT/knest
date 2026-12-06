@@ -14,11 +14,16 @@ import { Hero } from './hero'
 import { JourneySelector } from './journey-selector'
 import { TheJourney } from './the-journey'
 import { Narrative } from './narrative'
+import { absoluteUrl } from '@/lib/site-url'
+import { jsonLd } from '@/lib/seo'
+
+const HOME_DESCRIPTION =
+  "KIIT's university-wide innovation and entrepreneurship ecosystem. Programs, mentors, space and a community of people building things, at every stage."
 
 export const metadata: Metadata = {
-  title: 'KNEST — What if you actually built it?',
-  description:
-    "KIIT's university-wide innovation and entrepreneurship ecosystem. Programs, mentors, space and a community of people building things, at every stage.",
+  // Absolute: the layout template would otherwise append a second "KNEST" to this title.
+  title: { absolute: 'KNEST — What if you actually built it?' },
+  description: HOME_DESCRIPTION,
 }
 
 const OFFER_ITEMS = [
@@ -55,8 +60,35 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const hasKnest = sections.includes('knest')
   const firstNarrativeKey = sections.find((k) => k === 'problem' || k === 'person' || k === 'knest')
 
+  // Only facts the site states about itself. No address, rating, contact point or social profile is asserted.
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': absoluteUrl('/#organization'),
+        name: 'KNEST',
+        url: absoluteUrl('/'),
+        logo: absoluteUrl('/logo.png'),
+        description: HOME_DESCRIPTION,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': absoluteUrl('/#website'),
+        name: 'KNEST',
+        url: absoluteUrl('/'),
+        publisher: { '@id': absoluteUrl('/#organization') },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: { '@type': 'EntryPoint', urlTemplate: `${absoluteUrl('/search')}?q={search_term_string}` },
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  })
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       {sections.map((key) => {
         switch (key) {
           case 'hero':
@@ -111,7 +143,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                         <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-signal)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]" />
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-[var(--color-signal)] scale-y-0 group-hover:scale-y-100 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] origin-top" />
                         
-                        <div className="relative w-14 shrink-0 font-mono text-lg sm:text-xl font-bold text-[var(--color-signal)]/30 group-hover:text-[var(--color-signal)] group-hover:translate-x-2 transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]">
+                        <div className="relative w-14 shrink-0 font-mono text-lg sm:text-xl font-bold text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)] group-hover:translate-x-2 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]">
                           {String(i + 1).padStart(2, '0')}
                         </div>
                         

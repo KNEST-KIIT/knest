@@ -8,6 +8,7 @@ import { getEventBySlug } from '@/server/content/events'
 import { getRegistrationCount, getRegistrationStatus } from '@/server/events/actions'
 import { getSessionUser } from '@/server/auth/guards'
 import { RegisterButton } from './register-button'
+import { breadcrumbs, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 
 const TYPE_LABELS: Record<string, string> = {
   workshop: 'Workshop',
@@ -27,7 +28,15 @@ export async function generateMetadata({
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return {}
-  return { title: event.seo?.title || event.title, description: event.seo?.description || event.summary }
+  const title = event.seo?.title || event.title
+  const description = event.seo?.description || event.summary
+  const urls = pageUrls(`/events/${slug}`)
+  return {
+    title,
+    description,
+    alternates: urls.alternates,
+    openGraph: { ...urls.openGraph, title, description, type: 'website' },
+  }
 }
 
 export default async function EventDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -57,8 +66,29 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
   const mentorSpeakers = (event.mentorSpeakers ?? []).filter((m) => typeof m === 'object')
   const otherSpeakers = event.speakers ?? []
 
+  // Only fields the event record holds. No price, performer or availability is asserted.
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Event',
+        name: event.title,
+        description: event.summary,
+        url: pageUrls(`/events/${slug}`).alternates.canonical,
+        startDate: event.startsAt,
+        ...(event.endsAt && validRange ? { endDate: event.endsAt } : {}),
+        ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
+        organizer: organizationRef(),
+      },
+      breadcrumbs([
+        ['Events', '/events'],
+        [event.title, `/events/${slug}`],
+      ]),
+    ],
+  })
+
   return (
     <div className="mx-auto w-full max-w-160 px-6 py-16 md:px-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <div className="max-w-[68ch]">
         <Tag tone="archive">{TYPE_LABELS[event.eventType ?? 'workshop']}</Tag>
         <Heading as="h1" size="display" className="mt-4">

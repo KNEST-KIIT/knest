@@ -7,7 +7,15 @@ import { getSessionUser } from '@/server/auth/guards'
 import { countUnread } from '@/server/notifications/actions'
 import { isMemberUsefulPath, memberShellProps } from '@/server/shell/member-shell'
 import SiteDocument from '@/components/layout/site-document'
-export { metadata } from '@/components/layout/site-document'
+import { metadata as baseMetadata } from '@/components/layout/site-document'
+import type { Metadata } from 'next'
+
+/**
+ * Every public page gets a self-referencing canonical resolved against metadataBase and the page's
+ * own path ("./"), so query strings (filters, search, tracking) never become separate URLs. A page
+ * that sets its own alternates overrides this.
+ */
+export const metadata: Metadata = { ...baseMetadata, alternates: { canonical: './' } }
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   // Decides the chrome. Nothing on a public page is gated by it, and visitors (including search

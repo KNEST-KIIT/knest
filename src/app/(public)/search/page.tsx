@@ -12,6 +12,8 @@ import { toLoggedSearch } from '@/lib/search-query-log'
 export const metadata: Metadata = {
   title: 'Search',
   description: 'Search programs, startups, mentors, events and resources.',
+  // Result pages are unbounded query combinations; links through them are still worth following.
+  robots: { index: false, follow: true },
 }
 
 const TYPE_LABELS: Record<SearchResultType, string> = {
