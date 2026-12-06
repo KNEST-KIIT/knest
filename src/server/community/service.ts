@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, ne, sql, type AnyColumn, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql, type AnyColumn, type SQL } from 'drizzle-orm'
 import { db } from '@/db/client'
 import {
   communityBlocks,
@@ -106,13 +106,37 @@ export async function joinCommunity(input: unknown, now = new Date()): Promise<R
   return { ok: true, joined: true, alreadyJoined: inserted.length === 0 }
 }
 
-/** Shows or hides the member's card in the directory. Withdrawing hides it at once. */
+/**
+ * Withdrawing the card consent ends direct messages (spec section 8; launch checklist decision 6). In one transaction:
+ * every accepted conversation the member is in is closed with the reason `consent_withdrawn` (read only for both
+ * sides, nothing is deleted here; the retention job removes old messages), and every intro still waiting, sent or
+ * received, is withdrawn. Safe to repeat: rows already closed or answered are not touched.
+ */
+export async function endConversationsOnWithdrawal(userId: string, now: Date): Promise<{ closed: number; withdrawn: number }> {
+  return db.transaction(async (tx) => {
+    const mine = or(eq(communityConnections.requesterId, userId), eq(communityConnections.recipientId, userId))
+    const closed = await tx
+      .update(communityConnections)
+      .set({ closedAt: now, closedReason: 'consent_withdrawn' })
+      .where(and(eq(communityConnections.status, 'accepted'), isNull(communityConnections.closedAt), mine))
+      .returning({ id: communityConnections.id })
+    const withdrawn = await tx
+      .update(communityConnections)
+      .set({ status: 'withdrawn', respondedAt: now })
+      .where(and(eq(communityConnections.status, 'requested'), mine))
+      .returning({ id: communityConnections.id })
+    return { closed: closed.length, withdrawn: withdrawn.length }
+  })
+}
+
+/** Shows or hides the member's card in the directory. Withdrawing hides it at once and ends their conversations. */
 export async function setCardConsent(on: unknown, now = new Date()): Promise<Result<{ cardConsent: boolean }>> {
   if (typeof on !== 'boolean') return fail('Choose whether to show your card.', 'invalid')
   const m = await member('read', now)
   if (!m.ok) return m
   if (await tooMany(`communityAction:${m.userId}`, 'communityManage')) return fail('Too many attempts. Wait a moment and try again.', 'rate-limited')
   await db.update(communityMemberState).set({ consentAt: on ? now : null }).where(eq(communityMemberState.userId, m.userId))
+  if (!on) await endConversationsOnWithdrawal(m.userId, now)
   return { ok: true, cardConsent: on }
 }
 

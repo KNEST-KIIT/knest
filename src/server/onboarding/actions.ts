@@ -2,8 +2,9 @@ import 'server-only'
 
 import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { users } from '@/db/schema'
+import { enquiries, users } from '@/db/schema'
 import { requireUserOrThrow } from '@/server/auth/guards'
+import { syncAffiliation } from '@/server/members/affiliation'
 import { track } from '@/server/analytics/track'
 import {
   stepGoalsSchema,
@@ -147,6 +148,20 @@ export async function completeOnboarding(): Promise<StepResult> {
     .update(users)
     .set({ onboardingCompletedAt: new Date(), updatedAt: new Date() })
     .where(eq(users.id, user.id))
+
+  // A mentor's profile now waits for the team. Mark it pending and put one line in the enquiries inbox so the team
+  // sees it without database access (PM-03). Only the first completion does this; repeating onboarding does not.
+  const me = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { platformRole: true, mentorReviewStatus: true, name: true, email: true, organization: true } })
+  if (me?.platformRole === 'mentor' && me.mentorReviewStatus === null) {
+    const marked = await db.update(users).set({ mentorReviewStatus: 'pending' }).where(eq(users.id, user.id)).returning({ id: users.id })
+    if (marked.length > 0) {
+      await db
+        .insert(enquiries)
+        .values({ name: me.name ?? 'New mentor', email: me.email, topic: 'mentor', message: `New mentor profile waiting for review: ${me.name ?? me.email}${me.organization ? ` (${me.organization})` : ''}. Their answers are on their member record.`, userId: user.id })
+        .catch((error) => console.error('Failed to record mentor review request:', error))
+    }
+  }
+  await syncAffiliation(user.id).catch((error) => console.error('affiliation sync failed', error))
 
   await track('onboarding_completed')
 

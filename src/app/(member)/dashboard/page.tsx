@@ -17,6 +17,10 @@ import { StudentDashboard } from './student-view'
 import { FounderDashboard } from './founder-view'
 import { MentorDashboard } from './mentor-view'
 import { ContributionDashboard } from './contribution-view'
+import { FacultyDashboard } from './faculty-view'
+import { getMentorByUserId } from '@/server/content/mentors'
+import { getMentorStanding } from '@/server/mentors/standing'
+import { deriveAffiliation } from '@/lib/affiliation'
 // This page alone enforces onboarding completion — see the layout for why.
 
 export const metadata: Metadata = { title: 'Dashboard' }
@@ -36,19 +40,29 @@ function timeOfDay(): string {
 export default async function DashboardPage() {
   const user = await requireOnboardedUser('/dashboard')
   const firstName = user.name?.split(' ')[0]
+  // A mentor is labelled a mentor only once the team has vetted them (PM-17).
+  const mentorProfile = user.platformRole === 'mentor' ? await getMentorByUserId(user.id) : null
+  const mentorStanding = user.platformRole === 'mentor' ? await getMentorStanding(user.id, mentorProfile) : null
 
   const greeting =
     user.platformRole === 'founder'
       ? `${firstName ? `${firstName}, h` : 'H'}ere's where things stand.`
       : user.platformRole === 'mentor'
-        ? `Thanks for being here${firstName ? `, ${firstName}` : ''}.`
+        ? mentorStanding?.vetted
+          ? `Thanks for being here${firstName ? `, ${firstName}` : ''}.`
+          : `${timeOfDay()}${firstName ? `, ${firstName}` : ''}.`
         : `${timeOfDay()}${firstName ? `, ${firstName}` : ''}.`
 
   const notifications = await listNotificationsForUser(user.id)
   const profile = await db.query.users.findFirst({
     where: eq(users.id, user.id),
-    columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true },
+    columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true, email: true, emailVerified: true, affiliation: true },
   })
+  // A verified kiit.ac.in address upgrades the stored affiliation the first time it is seen here (PM-10). Never blocks.
+  if (profile) {
+    const next = deriveAffiliation({ email: profile.email, emailVerified: profile.emailVerified, current: profile.affiliation })
+    if (next !== profile.affiliation) await db.update(users).set({ affiliation: next, affiliationUpdatedAt: new Date() }).where(eq(users.id, user.id)).catch((error) => console.error('affiliation sync failed', error))
+  }
   // Within three days of finishing onboarding, a one-time welcome. After that it never renders.
   const justOnboarded = Boolean(profile?.onboardingCompletedAt && new Date().getTime() - profile.onboardingCompletedAt.getTime() < 3 * 24 * 60 * 60 * 1000)
   // The slider shows what KNEST has featured, ordered for this person. It disappears when there is nothing.
@@ -74,6 +88,7 @@ export default async function DashboardPage() {
           image={user.image ?? null}
           platformRole={user.platformRole}
           journeyStage={user.journeyStage ?? null}
+          note={mentorStanding && !mentorStanding.vetted ? 'profile in review' : undefined}
           profile={{ school: profile.school, graduationYear: profile.graduationYear, bio: profile.bio, skills: profile.skills, interests: profile.interests, goals: profile.goals }}
         />
       )}
@@ -92,6 +107,8 @@ export default async function DashboardPage() {
             <ContributionDashboard role={user.platformRole} />
             {notificationsSlot && <div className="mt-8">{notificationsSlot}</div>}
           </>
+        ) : user.platformRole === 'faculty' || user.platformRole === 'other' ? (
+          <FacultyDashboard user={user} audience={user.platformRole} notificationsSlot={notificationsSlot} />
         ) : (
           <StudentDashboard user={user} notificationsSlot={notificationsSlot} />
         )}

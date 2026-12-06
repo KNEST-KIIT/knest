@@ -10,6 +10,7 @@ export const ROLE_LABELS: Record<(typeof PLATFORM_ROLES)[number], string> = {
   investor: 'Investor',
   alumni: 'Alumni',
   partner: 'Partner',
+  faculty: 'Faculty',
   other: 'Something else',
 }
 
@@ -20,7 +21,8 @@ export const ROLE_DESCRIPTIONS: Record<(typeof PLATFORM_ROLES)[number], string> 
   investor: 'Looking for verified campus ventures to back.',
   alumni: 'A KIIT graduate staying close, advising or scaling.',
   partner: 'A company or institution with tools, grants or pilots to offer.',
-  other: 'Faculty, researcher, or another kind of collaborator.',
+  faculty: 'Teaching or researching at KIIT and wanting to bring students and ideas to KNEST.',
+  other: 'Another kind of collaborator.',
 }
 
 export const GOAL_LABELS: Record<(typeof GOALS)[number], string> = {
@@ -95,6 +97,7 @@ export const PATH_NAMES: Record<RecommendedPath, string> = {
   GROW: 'Grow',
   MENTOR: 'Mentor',
   CONNECT: 'Connect',
+  REFER: 'Refer',
 }
 
 /** The founder track, so a person can see where their path sits on it. */
