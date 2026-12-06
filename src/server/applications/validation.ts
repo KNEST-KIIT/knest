@@ -14,6 +14,8 @@ export const staffStatusChangeSchema = z.object({
     message: 'Invalid or prohibited status for staff decision.',
   }),
   note: z.string().max(2000, 'The note must be at most 2000 characters.').optional().nullable(),
+  /** Written to the applicant: included in their notification and e-mail and shown on their application page. */
+  message: z.string().max(1500, 'The message to the applicant must be at most 1500 characters.').optional().nullable(),
 })
 
 export type StaffStatusChangeInput = z.infer<typeof staffStatusChangeSchema>

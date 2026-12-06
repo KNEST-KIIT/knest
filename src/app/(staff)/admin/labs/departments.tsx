@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
 const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2 text-[length:var(--text-small)]'
@@ -14,6 +15,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<Row | null>(null)
 
   async function call(body: unknown): Promise<boolean> {
     setPending(true)
@@ -101,9 +103,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
                 type="button"
                 className={BUTTON}
                 disabled={pending}
-                onClick={() => {
-                  if (window.confirm(`Remove ${d.name}? Its sub-departments become top level and its labs become unplaced. No lab or booking is deleted.`)) void call({ action: 'delete', id: d.id })
-                }}
+                onClick={() => setRemoving(d)}
               >
                 Remove
               </button>
@@ -111,7 +111,23 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
           ))}
         </ul>
       )}
-      {error && (
+      <ConfirmDialog
+        open={removing !== null}
+        title={`Remove ${removing?.name ?? 'this department'}?`}
+        description="Its sub-departments become top level and its labs become unplaced. No lab or booking is deleted."
+        confirmLabel="Remove department"
+        tone="danger"
+        pending={pending}
+        error={removing ? error : null}
+        onConfirm={async () => {
+          if (removing && (await call({ action: 'delete', id: removing.id }))) setRemoving(null)
+        }}
+        onCancel={() => {
+          setRemoving(null)
+          setError(null)
+        }}
+      />
+      {error && !removing && (
         <p role="alert" className="text-xs text-[var(--color-critical)]">
           {error}
         </p>

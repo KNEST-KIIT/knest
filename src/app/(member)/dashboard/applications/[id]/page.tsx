@@ -7,6 +7,7 @@ import { getOwnedApplicationDetail } from '@/server/applications/actions'
 import { requireUser } from '@/server/auth/guards'
 import { ApplicationStatusBadge } from '../status-badge'
 import { RefreshStatus } from './refresh-status'
+import { NextSteps } from './next-steps'
 
 export const metadata: Metadata = { title: 'Your application' }
 
@@ -25,7 +26,8 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
       <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{detail.application.submittedAt ? `Submitted ${formatDate(detail.application.submittedAt)}` : 'Saved draft'} · Last updated {formatEventTime(detail.application.updatedAt)}</p>
       <div className="mt-6"><ApplicationStatusBadge status={detail.application.status} /></div>
       <div className="mt-4"><RefreshStatus /></div>
-      <p className="mt-4 max-w-prose text-[var(--color-ink-soft)]">{detail.application.status === 'draft' ? 'Your draft is private until you submit it.' : 'This is your saved submission. Status changes appear here and in your notifications. The team will contact you if they need anything else.'}</p>
+      <p className="mt-4 max-w-prose text-[var(--color-ink-soft)]">{detail.application.status === 'draft' ? 'Your draft is private until you submit it.' : 'This is your saved submission. Status changes appear here and in your notifications.'}</p>
+      {detail.application.status !== 'draft' && <NextSteps applicationId={detail.application.id} status={detail.application.status} programTitle={detail.program?.title ?? 'this program'} platformRole={user.platformRole} decisionMessage={detail.decisionMessage} />}
       {detail.application.status === 'draft' && <ButtonLink href={`/apply/${detail.program?.slug ?? ''}`} className="mt-6">Continue application</ButtonLink>}
       <Heading as="h2" size="heading" className="mt-10">{detail.application.status === 'draft' ? 'Saved answers' : 'What you submitted'}</Heading>
       <dl className="mt-4 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">

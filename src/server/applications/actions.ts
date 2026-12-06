@@ -471,5 +471,49 @@ export async function getOwnedApplicationDetail(applicationId: string, userId: s
     program: asSubmitted,
     answers,
     documents,
+    decisionMessage: await latestDecisionMessage(applicationId),
   }
+}
+
+/**
+ * What the team last wrote to the applicant about this application, from the status change that carried it. Only that
+ * one field is read from the audit row: the internal note stored beside it never leaves the staff console.
+ */
+async function latestDecisionMessage(applicationId: string): Promise<{ message: string; at: Date } | null> {
+  const rows = await db
+    .select({ after: auditLogs.after, createdAt: auditLogs.createdAt })
+    .from(auditLogs)
+    .where(and(eq(auditLogs.entityType, 'application'), eq(auditLogs.entityId, applicationId), eq(auditLogs.action, 'application_status_changed')))
+    .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
+    .limit(1)
+  const after = rows[0]?.after
+  const message = after && typeof after === 'object' && 'applicantMessage' in after ? (after as { applicantMessage?: unknown }).applicantMessage : null
+  return typeof message === 'string' && message.trim() !== '' && rows[0] ? { message, at: rows[0].createdAt } : null
+}
+
+/**
+ * An accepted applicant chooses to switch their dashboard to the founder view. Never done silently: it runs only from
+ * the button on their accepted application, it needs that application to be theirs and accepted, and it changes only
+ * the roles that are not already founder-like (a mentor or investor who happened to apply keeps their role).
+ */
+export async function switchToFounderView(applicationId: string): Promise<ActionResult> {
+  const user = await requireUserOrThrow()
+  const application = await loadOwnedApplication(applicationId, user.id)
+  if (!application) return { ok: false, error: 'We couldn’t find that application.' }
+  if (application.status !== 'accepted') return { ok: false, error: 'You can switch to the founder view once your application is accepted.' }
+  const current = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { platformRole: true } })
+  if (current?.platformRole === 'founder') return { ok: true }
+  if (current?.platformRole !== 'student' && current?.platformRole !== 'other') return { ok: false, error: 'Your account already has a role that fits. Nothing was changed.' }
+  await db.transaction(async (tx) => {
+    await tx.update(users).set({ platformRole: 'founder', updatedAt: new Date() }).where(eq(users.id, user.id))
+    await tx.insert(auditLogs).values({
+      actorUserId: user.id,
+      action: 'founder_view_chosen',
+      entityType: 'user',
+      entityId: user.id,
+      before: { platformRole: current?.platformRole ?? null },
+      after: { platformRole: 'founder', applicationId },
+    })
+  })
+  return { ok: true }
 }
