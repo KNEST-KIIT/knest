@@ -18,6 +18,9 @@ import { countUnread } from '@/server/notifications/actions'
 const NAV: { href: string; label: string; area: AdminArea | null }[] = [
   { href: '/admin/overview', label: 'Overview', area: null },
   { href: '/admin/applications', label: 'Applications', area: 'applications' },
+  { href: '/admin/events', label: 'Events', area: 'events' },
+  { href: '/admin/documents', label: 'Document screening', area: 'documents' },
+  { href: '/admin/interest', label: 'Program interest', area: 'interest' },
   { href: '/admin/enquiries', label: 'Enquiries', area: 'enquiries' },
   { href: '/admin/moderation', label: 'Moderation', area: 'moderation' },
   { href: '/admin/members', label: 'Members', area: 'users' },

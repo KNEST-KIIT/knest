@@ -30,6 +30,12 @@ export const ADMIN_AREAS = {
   mail: [],
   // The community report queue and its sanctions (hide, remove, warn, mute, suspend). Content admins and super admins.
   moderation: ['content_admin'],
+  // Who registered for an event, and who came. Content admins run events; program managers need the headcount.
+  events: ['content_admin', 'program_manager'],
+  // People waiting to hear that a closed or not-yet-open program has opened ("notify me").
+  interest: ['content_admin', 'program_manager'],
+  // The document-screening queue: files that failed or could not be malware-checked. Program managers decide what happens to them.
+  documents: ['program_manager'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type AdminArea = keyof typeof ADMIN_AREAS
