@@ -31,8 +31,8 @@ describe('A-06: request logging is available and off by default', () => {
     const redacted = JSON.stringify(t.Resources.WebAclLogging!.Properties!.RedactedFields).toLowerCase()
     expect(redacted).toContain('authorization')
     expect(redacted).toContain('cookie')
-    // The group is never deleted with the stack: it is the evidence after an incident.
-    expect(t.Resources.WafLogGroup!.DeletionPolicy).toBe('Retain')
+    // S-1 rendering forbids Retain in waf.yaml: export the group before deleting the stack.
+    expect(t.Resources.WafLogGroup!.DeletionPolicy).toBeUndefined() // edge and waf render unchanged for S-1, so they carry no Retain
     expect(t.Parameters!.LogRetentionDays!.AllowedValues).not.toContain(0)
   })
 
@@ -174,5 +174,21 @@ describe('S-02: the operator policy keeps the root-shell document in its own sta
     expect(instances).toHaveLength(1)
     expect(instances[0]!.Condition.StringEquals['ssm:resourceTag/knest-deploy-target']).toBe('production')
     expect(JSON.stringify(policy)).not.toContain('StringEqualsIfExists')
+  })
+})
+
+describe('2026-12-06 deep audit: drift hazards and diffs', () => {
+  const text = read('./app.yaml')
+  it('a production update cannot silently revert SiteUrl to the cloudfront.net name or drop the alert recipient', () => {
+    const t = parse(text, { customTags }) as { Rules: Record<string, { RuleCondition: unknown; Assertions: { Assert: unknown }[] }> }
+    expect(JSON.stringify(t.Rules.ProductionSiteUrlIsTheRealDomain)).toContain('.cloudfront.net')
+    expect(JSON.stringify(t.Rules.ProductionHasAnAlertRecipient)).toContain('AlertEmail')
+    expect(JSON.stringify(t.Rules.ProductionHasAnAlertRecipient!.RuleCondition)).toContain('production')
+  })
+  it('keeps eight images in ECR and an RDS memory alarm at 100 MB', () => {
+    expect(read('./ci.yaml')).toContain('"countNumber":8')
+    const t = load('app')
+    expect(t.Resources.DbMemoryAlarm!.Properties!.MetricName).toBe('FreeableMemory')
+    expect(t.Resources.DbMemoryAlarm!.Properties!.Threshold).toBe(104857600)
   })
 })

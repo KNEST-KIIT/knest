@@ -124,8 +124,6 @@ Resources:
   WafLogGroup:
     Type: AWS::Logs::LogGroup
     Condition: LoggingOn
-    DeletionPolicy: Retain
-    UpdateReplacePolicy: Retain
     Properties:
       LogGroupName: !Sub 'aws-waf-logs-knest-${Environment}'
       RetentionInDays: !Ref LogRetentionDays
