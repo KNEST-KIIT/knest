@@ -827,6 +827,11 @@ Resources:
                   - !Ref AuthSecret
                   - !Ref PayloadSecret
                   - !Ref TurnstileSecret
+                  # KNOWN GAP (audit S-01, docs/handover/GO-LIVE-CHECKLIST.md "after launch"): the deploy document reads this
+                  # on the host to run the migration, and a container can reach the same role through the instance
+                  # metadata service (hop limit 2, needed by the AWS SDK in the container). Removing this line needs the
+                  # migration to take its credential from CI (OIDC role) or a second, host-only role. Until then the
+                  # runtime database role limits what the APPLICATION connection can do, not what code execution can.
                   - !GetAtt Database.MasterUserSecret.SecretArn
                   - !Ref DbRuntimeSecret
               - Sid: ConfigurationParameters
