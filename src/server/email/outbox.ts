@@ -154,7 +154,7 @@ export async function processDue(limit = 20): Promise<number> {
   await db
     .update(emailOutbox)
     .set({ body: '' })
-    .where(and(eq(emailOutbox.status, 'dead'), lt(emailOutbox.createdAt, new Date(Date.now() - DEAD_BODY_RETENTION_MS))))
+    .where(and(eq(emailOutbox.status, 'dead'), sql`${emailOutbox.body} <> ''`, lt(emailOutbox.createdAt, new Date(Date.now() - DEAD_BODY_RETENTION_MS))))
   const claimed = await db.transaction(async (tx) => {
     const due = await tx
       .select({ id: emailOutbox.id })

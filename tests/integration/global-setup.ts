@@ -9,6 +9,7 @@ import { startSmtpStub } from '../support/smtp-stub'
 import { startTurnstileVerifyStub, TURNSTILE_TEST_SECRET, TURNSTILE_TEST_SITE_KEY } from '../support/turnstile-stub'
 import { startGuardDutySimulator } from '../support/guardduty-simulator'
 import { startSqsStub } from '../support/sqs-stub'
+import { judgeBuild, sourceIdentity } from '../../scripts/lib/build-marker.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const SECRET = 'integration-test-secret-0123456789abcdef0123456789'
@@ -48,7 +49,19 @@ async function waitFor(url: string, ms: number): Promise<void> {
   }
 }
 
+/** Refuse before anything starts: no build, or a build from other source, must never read as a pass (audit Q-01, Q-02). */
+function assertFreshBuild() {
+  const marker = path.join(ROOT, '.next', 'BUILD_COMMIT')
+  const verdict = judgeBuild({
+    buildIdExists: existsSync(path.join(ROOT, '.next', 'BUILD_ID')),
+    built: existsSync(marker) ? readFileSync(marker, 'utf8') : null,
+    current: sourceIdentity(ROOT),
+  })
+  if (!verdict.ok) throw new Error(`Integration suite refused: ${verdict.reason}`)
+}
+
 export default async function setup() {
+  assertFreshBuild()
   const db = await startTestDatabase()
   const work = mkdtempSync(path.join(os.tmpdir(), 'knest-it-'))
   const captureFile = path.join(work, 'smtp.jsonl')
@@ -153,7 +166,7 @@ ${roleStep.stderr.slice(-800)}`)
   // 2. The PRODUCTION build, run the way it would be deployed. cwd is a temp
   //    directory so Payload's relative media directory lands there, not in the repo.
   let server: ChildProcess | null = null
-  if (existsSync(path.join(ROOT, '.next', 'BUILD_ID'))) {
+  {
     server = spawn(process.execPath, [path.join(ROOT, 'node_modules/next/dist/bin/next'), 'start', ROOT, '-p', String(port), '-H', '127.0.0.1'], {
       cwd: work,
       // The production pool timeouts (5s to get a connection, 15s per statement) are tuned for a real database.

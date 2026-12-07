@@ -66,7 +66,7 @@ function danglingReferences(template: Template): string[] {
   return problems
 }
 
-describe.each(['app', 'origin', 'edge', 'waf', 'dns', 'ci', 'cert', 'ses', 'security-baseline'])('%s.yaml', (name) => {
+describe.each(['app', 'origin', 'edge', 'waf', 'dns', 'ci', 'cert', 'ses', 'security-baseline', 'uptime'])('%s.yaml', (name) => {
   const template = load(name)
   it('parses, and has resources that each declare a type', () => {
     expect(Object.keys(template.Resources).length).toBeGreaterThan(0)
@@ -283,7 +283,9 @@ describe('dns.yaml: reproduces the inventoried records exactly', () => {
       '"v=spf1 include:dc-bdaca08905._spfm.kiitnest.com ~all"',
     ])
     expect(records('SpfInclude').ResourceRecords).toEqual(['"v=spf1 include:_spf.google.com ~all"'])
-    expect(records('Dmarc').ResourceRecords).toEqual(['"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"'])
+    // The report address is a parameter (audit A-09); its default is the address the live record carries today.
+    expect(records('Dmarc').ResourceRecords).toEqual([{ Sub: '"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:${DmarcReportAddress};"' }])
+    expect(t.Parameters!.DmarcReportAddress!.Default).toBe('dmarc_rua@onsecureserver.net')
   })
 
   it('the DKIM key, joined from its two DNS strings, equals the key in the saved snapshot', () => {

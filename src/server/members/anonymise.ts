@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import {
   accounts,
@@ -12,6 +12,7 @@ import {
   communityPosts,
   communityReactions,
   communityReports,
+  emailOutbox,
   enquiries,
   eventRegistrations,
   hackathonRegistrations,
@@ -23,6 +24,7 @@ import {
   verificationTokens,
 } from '@/db/schema'
 import { requireStaffOrThrow } from '@/server/auth/guards'
+import { scopedIdentifier } from '@/server/auth/tokens'
 import { documentStorage } from '@/server/storage'
 import type { MemberResult } from './actions'
 
@@ -103,7 +105,26 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
     await tx.delete(sessions).where(eq(sessions.userId, userId))
     await tx.delete(userPhotos).where(eq(userPhotos.userId, userId))
     await tx.delete(accounts).where(eq(accounts.userId, userId))
-    await tx.delete(verificationTokens).where(like(verificationTokens.identifier, `%:${target.email}`))
+    // Exact identifiers, never a LIKE: `_` and `%` in an address are wildcards and would match another person's token (BE-13).
+    await tx.delete(verificationTokens).where(
+      inArray(verificationTokens.identifier, [
+        scopedIdentifier('verify-email', target.email),
+        scopedIdentifier('reset-password', target.email),
+        scopedIdentifier('link-google', target.email),
+      ]),
+    )
+    // Mail already queued or sent to the old address keeps the address, the subject and perhaps a live link. Scrub it
+    // (BE-09). Anything still waiting to go out is expired, since there is nobody left to send it to.
+    await tx
+      .update(emailOutbox)
+      .set({
+        toAddress: anonymisedEmail(userId),
+        subject: '',
+        body: '',
+        lastError: null,
+        status: sql`case when ${emailOutbox.status} = 'pending' then 'expired'::app.email_status else ${emailOutbox.status} end`,
+      })
+      .where(sql`lower(${emailOutbox.toAddress}) = lower(${target.email})`)
     await tx.delete(notifications).where(eq(notifications.userId, userId))
     await tx.delete(eventRegistrations).where(eq(eventRegistrations.userId, userId))
     await tx.update(hackathonRegistrations).set({ skills: [] }).where(eq(hackathonRegistrations.userId, userId))

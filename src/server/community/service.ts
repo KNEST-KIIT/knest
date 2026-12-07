@@ -636,7 +636,24 @@ export async function blockMember(targetId: string, now = new Date()): Promise<R
 export async function unblockMember(targetId: string, now = new Date()): Promise<Result<{ blocked: false }>> {
   const m = await member('read', now)
   if (!m.ok) return m
-  await db.delete(communityBlocks).where(and(eq(communityBlocks.blockerId, m.userId), eq(communityBlocks.blockedId, targetId)))
+  await db.transaction(async (tx) => {
+    await tx.delete(communityBlocks).where(and(eq(communityBlocks.blockerId, m.userId), eq(communityBlocks.blockedId, targetId)))
+    // A block closed an accepted thread; lifting it must not leave the pair stuck (BE-04). The thread reopens when no
+    // block remains in either direction. A thread closed because of a report stays closed: that is staff's call.
+    const stillBlocked = await tx.query.communityBlocks.findFirst({
+      where: or(
+        and(eq(communityBlocks.blockerId, targetId), eq(communityBlocks.blockedId, m.userId)),
+        and(eq(communityBlocks.blockerId, m.userId), eq(communityBlocks.blockedId, targetId)),
+      ),
+      columns: { blockerId: true },
+    })
+    if (stillBlocked) return
+    const pair = sql`((${communityConnections.requesterId} = ${m.userId} and ${communityConnections.recipientId} = ${targetId}) or (${communityConnections.requesterId} = ${targetId} and ${communityConnections.recipientId} = ${m.userId}))`
+    await tx
+      .update(communityConnections)
+      .set({ closedAt: null, closedReason: null })
+      .where(and(pair, eq(communityConnections.status, 'accepted'), eq(communityConnections.closedReason, 'blocked')))
+  })
   return { ok: true, blocked: false }
 }
 

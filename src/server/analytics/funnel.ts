@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, isNotNull, ne } from 'drizzle-orm'
+import { and, count, eq, isNotNull, ne, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { analyticsEvents, applications, eventRegistrations, users } from '@/db/schema'
 
@@ -33,17 +33,12 @@ export async function getEventCounts(): Promise<Record<string, number>> {
  * one more thing that can silently drift from the truth (spec §46).
  */
 export async function getActivatedBuildersCount(): Promise<number> {
-  const activatedRows = await db
-    .selectDistinct({ userId: analyticsEvents.userId })
-    .from(analyticsEvents)
-    .where(inArray(analyticsEvents.event, ACTIVATING_EVENTS))
-
-  const activatedUserIds = activatedRows
-    .map((r) => r.userId)
-    .filter((id): id is string => id !== null)
-
-  if (activatedUserIds.length === 0) return 0
-
+  // One aggregate with a semi-join (BE-03). The earlier version pulled every activated user id into Node and bound one
+  // parameter per id, which fails past Postgres' 65,535 parameter limit.
+  const activating = sql.join(
+    ACTIVATING_EVENTS.map((e) => sql`${e}`),
+    sql`, `,
+  )
   const [row] = await db
     .select({ value: count() })
     .from(users)
@@ -51,7 +46,7 @@ export async function getActivatedBuildersCount(): Promise<number> {
       and(
         isNotNull(users.onboardingCompletedAt),
         isNotNull(users.journeyStage),
-        inArray(users.id, activatedUserIds),
+        sql`exists (select 1 from ${analyticsEvents} e where e.user_id = ${users.id} and e.event in (${activating}))`,
       ),
     )
 

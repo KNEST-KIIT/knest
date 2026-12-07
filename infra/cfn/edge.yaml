@@ -72,6 +72,13 @@ Parameters:
     Type: CommaDelimitedList
     Default: ''
     Description: Alternate domain names to attach (kiitnest.com, www.kiitnest.com, kiitnest.in, www.kiitnest.in). Empty during private verification.
+  EnableAccessLogs:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      Audit A-06. 'true' writes CloudFront standard logs (cookies excluded) to a private bucket created by this stack,
+      30 day expiry. Off by default: WAF logs plus load balancer logs already cover most investigations.
 
 # Cross-parameter guards, so a bad combination fails at validation, before anything is created.
 Rules:
@@ -91,6 +98,7 @@ Rules:
 Conditions:
   HasCertificate: !Not [!Equals [!Ref AcmCertificateArn, '']]
   HasAliases: !Not [!Equals [!Join ['', !Ref Aliases], '']]
+  AccessLogsOn: !Equals [!Ref EnableAccessLogs, 'true']
 
 Resources:
   ViewerRequestFunction:
@@ -192,6 +200,21 @@ Resources:
             Preload: false
             Override: true
 
+  # CloudFront standard logging still needs the bucket to accept ACLs (it grants its log writer through one).
+  AccessLogBucket:
+    Type: AWS::S3::Bucket
+    Condition: AccessLogsOn
+    Properties:
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerPreferred }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: false, BlockPublicPolicy: true, IgnorePublicAcls: false, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: expire-access-logs, Status: Enabled, ExpirationInDays: 30 }
+
   StaticAssetsCachePolicy:
     Type: AWS::CloudFront::CachePolicy
     Properties:
@@ -218,6 +241,10 @@ Resources:
         IPV6Enabled: true
         PriceClass: !Ref PriceClass
         WebACLId: !Ref WebAclArn
+        Logging: !If
+          - AccessLogsOn
+          - { Bucket: !GetAtt AccessLogBucket.RegionalDomainName, Prefix: cloudfront/, IncludeCookies: false }
+          - !Ref 'AWS::NoValue'
         Aliases: !If [HasAliases, !Ref Aliases, !Ref 'AWS::NoValue']
         ViewerCertificate: !If
           - HasCertificate

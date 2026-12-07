@@ -148,6 +148,13 @@
       "when": 1796561919092,
       "tag": "0020_staff_mfa",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0021_missing_indexes_and_checks",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/integration/**/*.test.ts'],
+    reporters: ['default', './tests/support/duration-reporter.ts'],
     globalSetup: ['tests/integration/global-setup.ts'],
     testTimeout: 180_000,
     hookTimeout: 300_000,

@@ -146,6 +146,21 @@ Conditions:
   HasAlertEmail: !Not [!Equals [!Ref AlertEmail, '']]
   HasEnquiryNotifyEmail: !Not [!Equals [!Ref EnquiryNotifyEmail, '']]
 
+# The 2026-12-06 deep audit found the stack's parameters had drifted from the live values (SiteUrl and AlertEmail), so the next
+# update would have reverted the site address to the cloudfront.net name and replaced the working alert subscription. These
+# rules make that fail at validation instead. Pass both on EVERY update (docs/handover/GO-LIVE-CHECKLIST.md, "Required parameters").
+Rules:
+  ProductionSiteUrlIsTheRealDomain:
+    RuleCondition: !Equals [!Ref Environment, production]
+    Assertions:
+      - Assert: !Equals [!Select [0, !Split ['.cloudfront.net', !Ref SiteUrl]], !Ref SiteUrl]
+        AssertDescription: Production SiteUrl must be the real https address (https://kiitnest.com), not the distribution's cloudfront.net name. Pass SiteUrl explicitly on every update; the previous value is not kept.
+  ProductionHasAnAlertRecipient:
+    RuleCondition: !Equals [!Ref Environment, production]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref AlertEmail, '']]
+        AssertDescription: Production must always have an alert recipient. Pass AlertEmail explicitly on every update; an empty value removes the subscription.
+
 Resources:
   # ---------------------------------------------------------------- network
   Vpc:
@@ -827,6 +842,11 @@ Resources:
                   - !Ref AuthSecret
                   - !Ref PayloadSecret
                   - !Ref TurnstileSecret
+                  # KNOWN GAP (audit S-01, docs/handover/GO-LIVE-CHECKLIST.md "after launch"): the deploy document reads this
+                  # on the host to run the migration, and a container can reach the same role through the instance
+                  # metadata service (hop limit 2, needed by the AWS SDK in the container). Removing this line needs the
+                  # migration to take its credential from CI (OIDC role) or a second, host-only role. Until then the
+                  # runtime database role limits what the APPLICATION connection can do, not what code execution can.
                   - !GetAtt Database.MasterUserSecret.SecretArn
                   - !Ref DbRuntimeSecret
               - Sid: ConfigurationParameters
