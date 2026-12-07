@@ -28,6 +28,7 @@ const NAV: { href: string; label: string; area: AdminArea | null }[] = [
   { href: '/admin/labs', label: 'Labs', area: 'infrastructure' },
   { href: '/admin/access', label: 'Incubation rooms', area: 'access' },
   { href: '/admin/hackathons', label: 'Hackathons', area: 'hackathons' },
+  { href: '/admin/ventures', label: 'Student ventures', area: 'content' },
   { href: '/admin/notices', label: 'Notices', area: 'notices' },
   { href: '/admin/audit', label: 'Audit trail', area: 'audit' },
   { href: '/admin/analytics', label: 'Analytics', area: 'analytics' },

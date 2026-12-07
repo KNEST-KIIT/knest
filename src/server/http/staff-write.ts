@@ -13,7 +13,7 @@ type Outcome<T> = ({ ok: true } & T) | { ok: false; error: string }
 export async function handleStaffWrite<T extends object>(
   request: Request,
   action: (body: Record<string, unknown>) => Promise<Outcome<T>>,
-  options: { status?: number; limit?: 'staffAction' | 'staffInvite' } = {},
+  options: { status?: number; limit?: 'staffAction' | 'staffInvite' | 'memberAction' } = {},
 ) {
   const limited = await limitByUser(options.limit ?? 'staffAction')
   if (limited) return limited

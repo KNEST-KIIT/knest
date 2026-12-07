@@ -23,7 +23,7 @@ export const a11y = {
   sessions: {} as Record<string, Session>,
 }
 
-export const PUBLIC = ['/', '/about', '/programs', '/events', '/mentors', '/startups', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/terms/facilities', '/disclaimer', '/search', '/search?q=lab', '/login', '/signup', '/reset']
+export const PUBLIC = ['/', '/about', '/programs', '/events', '/mentors', '/startups', '/ventures', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/terms/facilities', '/disclaimer', '/search', '/search?q=lab', '/login', '/signup', '/reset']
 
 /** Every staff-console screen the scan covers, at both widths. Split across two files by viewport to stay inside the duration budget. */
 export const STAFF_SCREENS = [
@@ -43,6 +43,11 @@ export const STAFF_SCREENS = [
   '/admin/analytics',
   '/admin/mail',
   '/admin/settings',
+  '/admin/notices',
+  '/admin/notices/new',
+  '/admin/hackathons',
+  '/admin/hackathons/new',
+  '/admin/ventures',
   '/admin/labs',
   '/admin/labs/report',
 ]

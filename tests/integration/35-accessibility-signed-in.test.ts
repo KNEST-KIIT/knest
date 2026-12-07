@@ -9,7 +9,7 @@ describe.each(VIEWPORTS)('signed-in screens at $name width', ({ width, height })
   it('member screens', async () => {
     const context = await contextFor('member', { width, height })
     try {
-      for (const path of ['/dashboard', '/dashboard/applications', '/dashboard/events', `/apply/${a11y.programSlug}`, '/dashboard/lab-booking', `/dashboard/lab-booking/${a11y.labSlug}`]) {
+      for (const path of ['/dashboard', '/dashboard/applications', '/dashboard/events', `/apply/${a11y.programSlug}`, '/dashboard/lab-booking', `/dashboard/lab-booking/${a11y.labSlug}`, '/dashboard/ventures', '/dashboard/ventures/new', '/dashboard/public-profile']) {
         expect(brief(await scan(await context.newPage(), path)), path).toEqual([])
       }
     } finally {

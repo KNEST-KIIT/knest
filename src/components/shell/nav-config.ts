@@ -82,6 +82,7 @@ const STAFF_ICONS: Record<string, IconName> = {
   '/admin/settings': 'sliders',
   '/admin/access': 'lock',
   '/admin/hackathons': 'flask',
+  '/admin/ventures': 'compass',
   '/admin/notices': 'bell',
 }
 
@@ -114,6 +115,7 @@ export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?:
     { href: '/dashboard/library', label: 'Library', icon: 'book', tab: true },
     { href: '/dashboard/events', label: 'My events', icon: 'calendar', tab: true },
   ]
+  workspace.push({ href: '/dashboard/ventures', label: 'My ventures', icon: 'compass' })
   if (flags.labs) workspace.push({ href: '/dashboard/lab-booking', label: 'Labs', icon: 'flask' })
   if (flags.runsLabs) workspace.push({ href: '/dashboard/lab-staff', label: 'Lab console', icon: 'flask' })
   if (flags.community) workspace.push({ href: '/dashboard/community', label: 'Community', icon: 'users' })
