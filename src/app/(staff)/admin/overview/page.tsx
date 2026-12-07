@@ -159,7 +159,7 @@ export default async function AdminOverviewPage() {
               {healthRows.map((row) => (
                 <li key={row.label} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0 text-[length:var(--text-small)]">
                   <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={`size-2 rounded-full ${TONE_FILL[row.tone]}`} />
+                    <span aria-hidden="true" className={`size-[0.5rem] rounded-full ${TONE_FILL[row.tone]}`} />
                     {row.href ? (
                       <Link href={row.href} className="hover:underline">
                         {row.label}

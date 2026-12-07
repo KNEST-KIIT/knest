@@ -143,7 +143,7 @@ export default async function StaffAndRolesPage() {
                   header: 'Second step',
                   cell: (p) => (
                     <span className="inline-flex items-center gap-2">
-                      <span aria-hidden="true" className={`size-2 rounded-full ${p.mfaOn ? TONE_FILL.positive : TONE_FILL.caution}`} />
+                      <span aria-hidden="true" className={`size-[0.5rem] rounded-full ${p.mfaOn ? TONE_FILL.positive : TONE_FILL.caution}`} />
                       {p.mfaOn ? 'Set up' : 'Not set up yet'}
                     </span>
                   ),

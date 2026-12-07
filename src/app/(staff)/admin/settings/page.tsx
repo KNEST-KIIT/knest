@@ -38,7 +38,7 @@ export default async function SettingsPage() {
                     <p className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{item.detail}</p>
                   </div>
                   <p className="flex shrink-0 items-center gap-2 text-[length:var(--text-small)] font-medium [overflow-wrap:anywhere]">
-                    <span aria-hidden="true" className={`size-2 rounded-full ${TONE_FILL[STATE[item.state].tone]}`} />
+                    <span aria-hidden="true" className={`size-[0.5rem] rounded-full ${TONE_FILL[STATE[item.state].tone]}`} />
                     {item.value}
                     <span className="sr-only">, {STATE[item.state].label}</span>
                   </p>

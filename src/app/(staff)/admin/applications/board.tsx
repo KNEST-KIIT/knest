@@ -32,7 +32,7 @@ export function ApplicationsBoard({ columns, carried }: { columns: Column[]; car
               <section aria-label={`${style.label}, ${column.total}`} className="flex max-h-[70vh] flex-col rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]">
                 <header className="flex items-center justify-between gap-2 px-3 py-2">
                   <h2 className="flex items-center gap-2 text-[length:var(--text-small)] font-semibold">
-                    <span aria-hidden="true" className={`size-2 rounded-full ${TONE_FILL[style.tone]}`} />
+                    <span aria-hidden="true" className={`size-[0.5rem] rounded-full ${TONE_FILL[style.tone]}`} />
                     {style.label}
                   </h2>
                   <span className="rounded-full bg-[var(--color-paper-raised)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold tabular-nums">{column.total}</span>

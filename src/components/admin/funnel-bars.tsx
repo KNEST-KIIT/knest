@@ -23,7 +23,7 @@ export function FunnelBars({ steps }: { steps: FunnelStep[] }) {
                 {first && step !== first && first.value > 0 ? ` · ${share}% of ${first.label.toLowerCase()}` : ''}
               </span>
             </div>
-            <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--color-paper-soft)]" aria-hidden="true">
+            <div className="mt-1 h-[0.5rem] overflow-hidden rounded-full bg-[var(--color-paper-soft)]" aria-hidden="true">
               <div className={`h-full rounded-full ${TONE_FILL[step.tone ?? 'signal']}`} style={{ width: `${Math.max(step.value > 0 ? 2 : 0, (step.value / top) * 100)}%` }} />
             </div>
           </li>

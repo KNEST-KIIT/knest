@@ -61,7 +61,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
               <Fact label="Email">
                 {member.email}
                 <span className="ml-2 inline-flex items-center gap-1 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
-                  <span aria-hidden="true" className={`size-2 rounded-full ${member.emailVerified ? TONE_FILL.positive : TONE_FILL.caution}`} />
+                  <span aria-hidden="true" className={`size-[0.5rem] rounded-full ${member.emailVerified ? TONE_FILL.positive : TONE_FILL.caution}`} />
                   {member.emailVerified ? 'Verified' : 'Not verified'}
                 </span>
               </Fact>
@@ -84,7 +84,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
             {member.staffRole && (
               <Fact label="Second sign-in step">
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden="true" className={`size-2 rounded-full ${member.mfaOn ? TONE_FILL.positive : TONE_FILL.caution}`} />
+                  <span aria-hidden="true" className={`size-[0.5rem] rounded-full ${member.mfaOn ? TONE_FILL.positive : TONE_FILL.caution}`} />
                   {member.mfaOn ? 'Set up' : 'Not set up yet'}
                 </span>
               </Fact>

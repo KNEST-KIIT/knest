@@ -107,7 +107,7 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
         type="button"
         onClick={open}
         aria-haspopup="dialog"
-        className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)]"
+        className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 sm:px-3 text-[length:var(--text-small)] text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)]"
       >
         <Icon name="search" className="size-[1rem]" />
         <span className="hidden sm:inline">Search</span>

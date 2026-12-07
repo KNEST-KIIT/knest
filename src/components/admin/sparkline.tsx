@@ -3,7 +3,7 @@
  * text alternative that states the range, so the information is not only in the picture. A flat or empty
  * series draws a baseline rather than nothing.
  */
-export function Sparkline({ values, label, className = 'h-8 w-24' }: { values: number[]; label: string; className?: string }) {
+export function Sparkline({ values, label, className = 'h-[2rem] w-[6rem]' }: { values: number[]; label: string; className?: string }) {
   const width = 96
   const height = 32
   const pad = 2

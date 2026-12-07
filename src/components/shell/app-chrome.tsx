@@ -176,7 +176,7 @@ function AccountMenu({ user }: { user: ShellUser }) {
       >
         <Avatar name={user.name} src={user.image} size="xs" />
         <span className="hidden max-w-[10rem] truncate text-[length:var(--text-small)] font-medium md:block">{user.name}</span>
-        <Icon name="chevron" className="size-[1rem] text-[var(--color-ink-muted)]" />
+        <Icon name="chevron" className="hidden size-[1rem] text-[var(--color-ink-muted)] sm:block" />
         <span className="sr-only">Account menu</span>
       </button>
       {open && (
