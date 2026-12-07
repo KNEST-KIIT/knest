@@ -166,7 +166,7 @@ export default async function HackathonsPage() {
                         Teams: {h.minTeamSize === h.maxTeamSize ? `${h.minTeamSize} members` : `${h.minTeamSize}–${h.maxTeamSize} hackers`}
                       </span>
                       <ButtonLink href={`/hackathons/${h.slug}`} size="sm">
-                        Open hackathon →
+                        Open hackathon <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                       </ButtonLink>
                     </div>
                   </div>

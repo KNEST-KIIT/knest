@@ -58,7 +58,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </div>
 
       {/* Requests from members: the reason a mentor opens this page */}
-      <section aria-labelledby="mentor-requests-heading" className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section aria-labelledby="mentor-requests-heading" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <Heading as="h2" size="heading" uppercase={false} id="mentor-requests-heading">

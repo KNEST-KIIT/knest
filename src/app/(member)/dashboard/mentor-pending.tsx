@@ -27,7 +27,7 @@ export async function MentorPending({ user, status }: { user: SessionUser; statu
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="mentor-status" className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm md:p-8">
+      <section aria-labelledby="mentor-status" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm md:p-8">
         <p className="font-mono text-[length:var(--text-micro)] uppercase tracking-widest text-[var(--color-ink-muted)]">Mentor profile</p>
         <Heading as="h2" size="heading" uppercase={false} id="mentor-status" className="mt-1">
           {declined ? 'The team could not approve your profile for now' : 'Your profile is with the team'}
@@ -60,7 +60,7 @@ export async function MentorPending({ user, status }: { user: SessionUser; statu
         </div>
       </section>
 
-      <section aria-labelledby="mentor-answers" className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section aria-labelledby="mentor-answers" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <Heading as="h2" size="heading" uppercase={false} id="mentor-answers">
           What you told us
         </Heading>
