@@ -39,3 +39,16 @@ Forgot your password: ${resetLink}
 If it wasn't you, ignore this email. Nothing has changed.`,
   }
 }
+
+export function staffInviteTemplate(link: string, roleLabel: string, inviterName: string, note: string | null) {
+  return {
+    subject: 'You are invited to the KNEST team',
+    text: `${inviterName} has invited you to join the KNEST team as ${roleLabel}.${note ? `\n\n"${note}"` : ''}
+
+Open this link, sign in or create your account with this email address, and the role is added to it:
+
+${link}
+
+This link works once and expires in 7 days. Staff accounts use a second sign-in step; you will be asked to set it up the first time you open the admin console. If you were not expecting this, ignore this email and nothing will change.`,
+  }
+}

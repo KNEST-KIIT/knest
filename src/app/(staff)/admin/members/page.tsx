@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ButtonLink, EmptyState, Heading, Table, Tag } from '@/components/ui'
+import { PageHeader, Tabs } from '@/components/admin'
+import { Avatar } from '@/components/ui/avatar'
+import { ButtonLink, EmptyState, Table, Tag } from '@/components/ui'
 import { DownloadLink } from '@/components/staff/download-link'
 import { Pagination } from '@/components/ui/pagination'
 import { journeyStage, platformRole } from '@/db/schema'
@@ -43,17 +45,41 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Heading as="h1" size="title">
-            Members
-          </Heading>
-          <p className="mt-2 max-w-prose text-[var(--color-ink-soft)]">
-            Find an account, change a staff role, deactivate or reactivate it, or erase a person’s data. Each change ends that person’s sessions and is recorded in the audit trail with your reason.
-          </p>
-        </div>
-        <DownloadLink href={exportHref}>Export as CSV</DownloadLink>
-      </div>
+      <PageHeader
+        title="People and access"
+        description="Find an account, change a staff role, deactivate or reactivate it, or erase a person’s data. Each change ends that person’s sessions and is recorded in the audit trail with your reason."
+        actions={<DownloadLink href={exportHref}>Export as CSV</DownloadLink>}
+      />
+      <Tabs
+        label="People and access"
+        current="/admin/members"
+        items={[
+          { href: '/admin/members', label: 'All accounts', count: result.total },
+          { href: '/admin/members/staff', label: 'Staff and roles' },
+        ]}
+      />
+
+      <nav aria-label="Quick views" className="flex flex-wrap gap-2">
+        {[
+          { label: 'Everyone', href: '/admin/members', on: !hasFilters },
+          { label: 'Staff', href: '/admin/members?staff=1', on: filters.staffOnly && carried.size === 1 },
+          { label: 'Not verified', href: '/admin/members?verified=no', on: filters.verified === 'no' && carried.size === 1 },
+          { label: 'Deactivated', href: '/admin/members?inactive=1', on: filters.inactiveOnly && carried.size === 1 },
+        ].map((view) => (
+          <Link
+            key={view.label}
+            href={view.href}
+            aria-current={view.on ? 'true' : undefined}
+            className={`inline-flex min-h-[2.25rem] items-center rounded-full border px-3 text-[length:var(--text-small)] font-medium ${
+              view.on
+                ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal-deep)]'
+                : 'border-[var(--color-line-strong)] text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)]'
+            }`}
+          >
+            {view.label}
+          </Link>
+        ))}
+      </nav>
 
       <form key={carried.toString()} method="get" role="search" aria-label="Find members" className="mt-6 flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
@@ -140,10 +166,13 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
               {
                 header: 'Member',
                 cell: (m) => (
-                  <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
-                    <p className="font-semibold">{m.name ?? '(no name)'}</p>
-                    <p className="text-[var(--color-ink-muted)]">{m.email}</p>
-                    {!m.emailVerified && <p className="text-[var(--color-ink-muted)]">Email not verified</p>}
+                  <div className="flex items-center gap-3">
+                    <Avatar name={m.name ?? m.email} size="xs" />
+                    <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
+                      <p className="font-semibold">{m.name ?? '(no name)'}</p>
+                      <p className="text-[var(--color-ink-muted)]">{m.email}</p>
+                      {!m.emailVerified && <p className="text-[var(--color-ink-muted)]">Email not verified</p>}
+                    </div>
                   </div>
                 ),
               },

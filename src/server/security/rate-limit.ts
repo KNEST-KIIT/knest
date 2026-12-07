@@ -56,6 +56,10 @@ export const RATE_LIMITS = {
   // Staff and administrator writes (review decisions, member changes, enquiries, lab management):
   // a reviewer clears a queue quickly, a stolen session should not be able to churn the system.
   staffAction: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Staff invitations send mail to outside addresses, so they are held well below ordinary staff writes.
+  staffInvite: { capacity: 30, refillIntervalSeconds: 60 * 60 },
+  // Accepting an invitation by token: a guess at a link is worth nothing, but the endpoint is still bounded.
+  inviteAccept: { capacity: 20, refillIntervalSeconds: 60 * 60 },
   // Lab decisions, cancellations, responses, attendance and management changes by a signed-in member.
   labAction: { capacity: 120, refillIntervalSeconds: 60 * 60 },
   // Availability reads while a person browses dates; far above human use.
