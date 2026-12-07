@@ -11,6 +11,7 @@ import type { SessionUser } from '@/server/auth/guards'
 import { ApplicationStatusBadge } from './applications/status-badge'
 import { NextStepCard } from './next-step-card'
 import { Icon } from '@/components/ui/icon'
+import { MentorRequestsCard } from './mentor-requests-card'
 
 export async function FounderDashboard({
   user,
@@ -55,7 +56,7 @@ export async function FounderDashboard({
 
         <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href="/hackathons" variant="secondary" size="sm" className="text-xs">
-            Hackathons Arena
+            Hackathons
           </ButtonLink>
           {isLabBookingEnabled() && (
             <ButtonLink href="/dashboard/lab-booking" variant="secondary" size="sm" className="text-xs">
@@ -63,7 +64,7 @@ export async function FounderDashboard({
             </ButtonLink>
           )}
           <ButtonLink href="/programs" variant="secondary" size="sm" className="text-xs">
-            Explore Grants & Cohorts
+            Programs
           </ButtonLink>
           <ButtonLink href="/dashboard/account" variant="secondary" size="sm" className="text-xs">
             Founder Profile
@@ -80,8 +81,8 @@ export async function FounderDashboard({
             body={
               nextMilestone?.description ||
               (program
-                ? `You're in ${program.title}. Keep building and hit your key validation metrics!`
-                : 'Accelerate your venture by applying to our active incubation and grant cohorts.')
+                ? `You're in ${program.title}. The program page has the timeline and what is expected of you.`
+                : 'See which programs are open and apply to one. The team reads every application.')
             }
             actionLabel={program ? 'View Program Details' : 'Browse Cohorts & Grants'}
             actionHref={program ? `/programs/${program.slug}` : '/programs'}
@@ -121,23 +122,26 @@ export async function FounderDashboard({
           <div className="lg:col-span-5 flex flex-col justify-between rounded-[var(--radius-lg)] border border-dashed border-[var(--color-line)] bg-stone-50/60 p-6">
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Venture Registry
+                Startup directory
               </span>
               <h3 className="mt-2 text-lg font-bold text-[var(--color-ink)]">
-                Register Your Startup Entity
+                Tell us about your startup
               </h3>
               <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
-                Connect your pitch deck, co-founders, and funding status to unlock direct investor introductions and institutional grants.
+                Send the KNEST team a few lines about what you are building. They review it and, if it fits, add it to the public startup directory.
               </p>
             </div>
             <div className="mt-4">
-              <ButtonLink href="/contact?topic=incubation" variant="secondary" size="sm" className="w-full justify-center">
-                Submit Venture Details
+              <ButtonLink href="/contact?topic=general" variant="secondary" size="sm" className="w-full justify-center">
+                Tell the team
               </ButtonLink>
             </div>
           </div>
         )}
       </section>
+
+      {/* Mentor requests: who you asked, and where each stands */}
+      <MentorRequestsCard userId={user.id} />
 
       {/* Middle Row: Applications Pipeline */}
       <section className="flex flex-col rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
@@ -147,7 +151,7 @@ export async function FounderDashboard({
               Application Pipeline
             </Heading>
             <p className="text-xs text-[var(--color-ink-muted)] mt-1">
-              Active tracks, grant proposals, and cohort evaluations
+              Every application you have started, and where each one stands
             </p>
           </div>
           <ButtonLink href="/programs" variant="secondary" size="sm" className="text-xs">

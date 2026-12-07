@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ButtonLink, Heading, Section } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
+import { isLabBookingEnabled } from '@/server/features'
 import {
   countRegistrations,
   getHackathonBySlug,
@@ -26,7 +27,7 @@ export async function generateMetadata({
   if (!hackathon) return { title: 'Hackathon Not Found' }
 
   return {
-    title: `${hackathon.title} · KNEST Arena`,
+    title: `${hackathon.title} · KNEST Hackathons`,
     description: hackathon.tagline || hackathon.description?.slice(0, 160),
   }
 }
@@ -63,6 +64,9 @@ export default async function HackathonDetailPage({
     }
   }
 
+  const labsOn = isLabBookingEnabled()
+  const winners = announcements.filter((a) => a.type === 'winner')
+  const isFinished = hackathon.status === 'completed' || hackathon.status === 'archived'
   const isSubmissionsOpen = hackathon.status === 'building'
   const isRegistrationsOpen = hackathon.status === 'open'
   const deadline =
@@ -125,11 +129,6 @@ export default async function HackathonDetailPage({
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white px-3 py-1.5 font-medium text-[var(--color-ink)]">
-                <span>Campus Lab Access:</span>
-                <span className="font-bold text-[var(--color-signal)]">KIIT Maker Hub</span>
-              </div>
-
               {hackathon.galleryPublic && (
                 <ButtonLink
                   href={`/hackathons/${hackathon.slug}/gallery`}
@@ -147,20 +146,61 @@ export default async function HackathonDetailPage({
               <HackathonCountdown targetDate={deadline} label={deadlineLabel} />
             )}
 
-            {/* Hardware Lab Fast-Track Button */}
-            <ButtonLink
-              href="/dashboard/lab-booking"
-              variant="secondary"
-              size="sm"
-              className="text-xs"
-            >
-              Fast-Track 3D Printer / Lab Booking <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
-            </ButtonLink>
+            {/* Offered only when lab booking is on; booking is a separate request the lab head approves. */}
+            {labsOn && (
+              <ButtonLink href="/dashboard/lab-booking" variant="secondary" size="sm" className="text-xs">
+                Book a lab for your build
+              </ButtonLink>
+            )}
           </div>
         </div>
 
         {/* User Status Bar */}
         <div className="mt-8 border-t border-[var(--color-line)]/70 pt-6">
+          {!user ? (
+            <div className="flex flex-col gap-3">
+              <p className="max-w-[60ch] text-sm text-[var(--color-ink-soft)]">
+                {isRegistrationsOpen
+                  ? 'Reading is open to everyone. Sign in to register, create or join a team, and submit your project.'
+                  : isSubmissionsOpen
+                    ? 'Submissions are open. Sign in to open your team workspace.'
+                    : isFinished
+                      ? 'This hackathon has finished. The results and the gallery below are open to everyone.'
+                      : 'Registration for this hackathon is not open right now. Check back, or see the other hackathons.'}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {(isRegistrationsOpen || isSubmissionsOpen) && (
+                  <>
+                    <ButtonLink href={`/login?next=${encodeURIComponent(`/hackathons/${hackathon.slug}`)}`} size="sm">
+                      Sign in
+                    </ButtonLink>
+                    <ButtonLink href={`/signup?next=${encodeURIComponent(`/hackathons/${hackathon.slug}`)}`} size="sm" variant="secondary">
+                      Create an account
+                    </ButtonLink>
+                  </>
+                )}
+                {!isRegistrationsOpen && !isSubmissionsOpen && (
+                  <ButtonLink href="/hackathons" size="sm" variant="secondary">
+                    All hackathons
+                  </ButtonLink>
+                )}
+              </div>
+            </div>
+          ) : !registration && !isRegistrationsOpen ? (
+            <div className="flex flex-col gap-3">
+              <p className="max-w-[60ch] text-sm text-[var(--color-ink-soft)]">
+                {isFinished ? 'This hackathon has finished.' : 'Registration for this hackathon is closed.'} You can still read the details{hackathon.galleryPublic ? ' and the gallery' : ''}, or look at what is coming next.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <ButtonLink href="/hackathons" size="sm" variant="secondary">
+                  All hackathons
+                </ButtonLink>
+                <ButtonLink href="/events" size="sm" variant="secondary">
+                  See events
+                </ButtonLink>
+              </div>
+            </div>
+          ) : (
           <HackathonTeamActions
             hackathonId={hackathon.id}
             isRegistered={Boolean(registration)}
@@ -169,6 +209,7 @@ export default async function HackathonDetailPage({
             availableTracks={hackathon.tracks}
             canCreateTeam={isRegistrationsOpen || isSubmissionsOpen}
           />
+          )}
         </div>
       </div>
 
@@ -222,6 +263,34 @@ export default async function HackathonDetailPage({
       {/* Tab 1: Overview */}
       {tab === 'overview' && (
         <div className="mt-8 flex flex-col gap-10">
+          {(isFinished || hackathon.status === 'judging') && (
+            <section aria-labelledby="results-heading" className="rounded-[var(--radius-lg)] border border-[var(--color-line-strong)] bg-white p-6">
+              <Heading as="h2" size="heading" uppercase={false} id="results-heading">
+                Results
+              </Heading>
+              {winners.length > 0 ? (
+                <ul className="mt-4 flex flex-col gap-4">
+                  {winners.map((w) => (
+                    <li key={w.id}>
+                      <p className="font-semibold text-[var(--color-ink)]">{w.title}</p>
+                      <p className="mt-1 whitespace-pre-line text-sm text-[var(--color-ink-soft)]">{w.body}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 max-w-[60ch] text-sm text-[var(--color-ink-soft)]">
+                  {hackathon.status === 'judging' ? 'Judging is under way. The organizers announce the results here when it ends.' : 'The organizers have not posted the results yet. They appear here and in the broadcasts tab when they do.'}
+                </p>
+              )}
+              {hackathon.galleryPublic && (
+                <p className="mt-4">
+                  <ButtonLink href={`/hackathons/${hackathon.slug}/gallery`} variant="secondary" size="sm">
+                    See the submissions
+                  </ButtonLink>
+                </p>
+              )}
+            </section>
+          )}
           {hackathon.description && (
             <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-xs">
               <Heading as="h2" size="heading" uppercase={false}>
@@ -278,7 +347,7 @@ export default async function HackathonDetailPage({
                     Evaluation Rubric &amp; Weighting
                   </Heading>
                   <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
-                    Transparent scoring guidelines enforced across all jury members.
+                    How the judges score a submission. Each criterion carries the weight shown.
                   </p>
                 </div>
                 <span className="rounded-full bg-[var(--color-paper-soft)] px-3 py-1 font-mono text-xs font-bold text-[var(--color-ink-muted)]">
@@ -437,7 +506,7 @@ export default async function HackathonDetailPage({
                 Official Broadcast Feed
               </Heading>
               <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
-                Instant alerts pushed to Discord, Telegram, and your in-app notification center.
+                Updates from the organizers. Registered participants are also notified in the app.
               </p>
             </div>
           </div>
@@ -486,11 +555,7 @@ export default async function HackathonDetailPage({
 
                   <div className="mt-3 flex items-center justify-between border-t border-[var(--color-line)]/50 pt-2 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
                     <span>Broadcast by {ann.author?.name || 'Organizing Committee'}</span>
-                    {ann.webhookDispatched && (
-                      <span className="text-[var(--color-positive)] font-medium">
-                        Dispatched to Discord &amp; Telegram
-                      </span>
-                    )}
+                    {null}
                   </div>
                 </div>
               ))}

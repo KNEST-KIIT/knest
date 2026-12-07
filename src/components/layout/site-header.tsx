@@ -12,9 +12,9 @@ export type NavItem = { href: string; label: string; exact?: boolean }
 const NAV: NavItem[] = [
   { href: '/programs', label: 'Programs' },
   { href: '/startups', label: 'Startups' },
-  { href: '/ecosystem', label: 'Ecosystem' },
+  { href: '/mentors', label: 'Mentors' },
   { href: '/events', label: 'Events' },
-  { href: '/resources', label: 'Resources' },
+  { href: '/ecosystem', label: 'Ecosystem' },
   { href: '/about', label: 'About' },
 ]
 
@@ -163,6 +163,12 @@ export function SiteHeader({
           ) : (
             <>
               <Link
+                href="/contact"
+                className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-lg hover:bg-black/[0.04] whitespace-nowrap shrink-0"
+              >
+                Contact
+              </Link>
+              <Link
                 href="/login"
                 className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-black/[0.04] whitespace-nowrap shrink-0"
               >
@@ -221,6 +227,15 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
+            {!signedIn && (
+              <Link
+                href="/contact"
+                aria-current={pathname === '/contact' ? 'page' : undefined}
+                className="border-b border-[var(--color-line)] py-4 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold"
+              >
+                Contact
+              </Link>
+            )}
           </nav>
           {/* Pinned inside the safe area so it clears the home indicator. */}
           <div className="flex flex-col gap-3 border-t border-[var(--color-line)] px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">

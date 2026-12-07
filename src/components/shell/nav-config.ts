@@ -40,6 +40,7 @@ const ROLE_LABELS: Record<string, string> = {
   investor: 'Investor',
   alumni: 'Alumni',
   partner: 'Partner',
+  faculty: 'Faculty',
   other: 'Member',
 }
 

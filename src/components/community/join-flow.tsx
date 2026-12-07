@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button, Field, Heading, LiveRegion, Textarea } from '@/components/ui'
 import { formRequest } from '@/lib/form-request'
@@ -95,7 +96,10 @@ export function JoinFlow() {
           </Heading>
           <div className="mt-4 flex flex-col gap-4">
             <label className="flex min-h-[var(--control-height-lg)] items-start gap-2">
-              <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--color-signal)]" aria-describedby="adult-hint" aria-invalid={Boolean(error) && !adult} />
+              <input type="checkbox" checked={adult} onChange={(e) => {
+                  setAdult(e.target.checked)
+                  if (e.target.checked) setError(undefined)
+                }} className="mt-1 size-5 shrink-0 accent-[var(--color-signal)]" aria-describedby="adult-hint" aria-invalid={Boolean(error) && !adult} />
               <span>
                 <span className="font-medium">I am 18 or older</span>
                 <span id="adult-hint" className="block text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
@@ -108,11 +112,16 @@ export function JoinFlow() {
               <span>
                 <span className="font-medium">Let other KNEST members see my card</span>
                 <span id="card-hint" className="block text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-                  Optional. Your card shows your name, school, what you are building and your skills. Never your email. Change this any time in the member directory.
+                  Optional. Your card shows your name, school, what you are building and your skills. Never your email. Change this any time in the member directory; hiding it later also closes your conversations.
                 </span>
               </span>
             </label>
           </div>
+          <p className="mt-4">
+            <Link href="/dashboard/community/privacy" className="inline-flex min-h-[44px] items-center font-medium text-[var(--color-signal)] underline underline-offset-4">
+              Read how the community uses your information
+            </Link>
+          </p>
           {error && (
             <p role="alert" className="mt-3 font-medium text-[var(--color-critical)]">
               {error}

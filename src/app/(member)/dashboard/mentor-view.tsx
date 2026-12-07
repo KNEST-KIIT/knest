@@ -6,6 +6,10 @@ import { listProgramsByMentor } from '@/server/content/programs'
 import { listUpcomingEvents } from '@/server/content/events'
 import type { SessionUser } from '@/server/auth/guards'
 import { Icon } from '@/components/ui/icon'
+import { getMentorStanding } from '@/server/mentors/standing'
+import { countOpenReceived, listReceivedRequests } from '@/server/mentors/requests'
+import { MentorPending } from './mentor-pending'
+import { MentorRequestStatusBadge } from './mentor-requests/status-badge'
 
 function expertiseLabel(value: string): string {
   return EXPERTISE_OPTIONS.find((o) => o.value === value)?.label ?? value
@@ -13,6 +17,10 @@ function expertiseLabel(value: string): string {
 
 export async function MentorDashboard({ user }: { user: SessionUser }) {
   const mentor = await getMentorByUserId(user.id)
+  // Mentor chrome is for vetted mentors only (PM-17). Until the team approves, the mentor sees an honest status.
+  const standing = await getMentorStanding(user.id, mentor)
+  if (!standing.vetted) return <MentorPending user={user} status={standing.status === 'declined' ? 'declined' : 'pending'} />
+  const [openCount, recent] = await Promise.all([countOpenReceived(user.id), listReceivedRequests(user.id)])
   const [programs, events] = await Promise.all([
     mentor ? listProgramsByMentor(mentor.id) : Promise.resolve([]),
     listUpcomingEvents(),
@@ -38,7 +46,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <ButtonLink href="/contact?topic=mentor" variant="secondary" size="sm" className="text-xs">
-            Mentor Support
+            Contact the team
           </ButtonLink>
           <ButtonLink href="/events" variant="secondary" size="sm" className="text-xs">
             Community Events
@@ -48,6 +56,41 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
           </ButtonLink>
         </div>
       </div>
+
+      {/* Requests from members: the reason a mentor opens this page */}
+      <section aria-labelledby="mentor-requests-heading" className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <Heading as="h2" size="heading" uppercase={false} id="mentor-requests-heading">
+              Requests for you
+            </Heading>
+            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">{openCount > 0 ? `${openCount} waiting for your answer` : 'Nothing waiting'}</p>
+          </div>
+          <ButtonLink href="/dashboard/mentor-requests" variant={openCount > 0 ? 'primary' : 'secondary'} size="sm" className="text-xs">
+            {openCount > 0 ? 'Answer requests' : 'Open requests'}
+          </ButtonLink>
+        </div>
+        {recent.length === 0 ? (
+          <EmptyState
+            headingLevel="h3"
+            className="border-none shadow-none"
+            heading={mentor ? 'No requests yet' : 'Requests start once your profile page is live'}
+            body={mentor ? 'When a member asks you for an introduction you get a notification, and it appears here. Each request lapses after 14 days.' : 'You are approved. The team is preparing your public profile page; members can ask you for an introduction from there.'}
+          />
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {recent.slice(0, 3).map((r) => (
+              <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4">
+                <div className="min-w-0 [overflow-wrap:anywhere]">
+                  <p className="text-sm font-semibold text-[var(--color-ink)]">{r.otherName}</p>
+                  <p className="text-xs text-[var(--color-ink-muted)]">{r.needLabel || 'No topic given'}</p>
+                </div>
+                <MentorRequestStatusBadge status={r.status} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* Mentor Profile Overview */}
       <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
@@ -66,8 +109,8 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
           <EmptyState
             headingLevel="h3"
             className="border-none shadow-none"
-            heading="Public Mentor Profile Pending Review"
-            body="Our incubation team reviews and publishes mentor profiles before they appear on the public directory. Contact us to update your advisory areas or bio."
+            heading="Your public profile page is being prepared"
+            body="You are approved. The team creates the public page that goes in the mentor directory. Contact us to change your advisory areas or bio."
             action={
               <ButtonLink href="/contact?topic=mentor" variant="secondary">
                 Contact Advisory Team

@@ -76,10 +76,16 @@ export function ProfileEditor({ initial }: { initial: Initial }) {
             {errors.form}
           </p>
         )}
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" loading={pending}>
             Save card
           </Button>
+          {/* The live region announces it; this copy is for people who can see it, next to the button they pressed. */}
+          {message && !pending && (
+            <span aria-hidden="true" className="font-medium text-[var(--color-positive)]">
+              {message}
+            </span>
+          )}
         </div>
         <LiveRegion message={message} />
       </form>

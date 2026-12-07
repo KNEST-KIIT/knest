@@ -80,6 +80,15 @@ describe('content honesty gate', () => {
     ['invented organisation (Scale AI)', /scale ai/i],
     ['invented organisation (Sequoia)', /sequoia/i],
     ['unapproved "direct grants"', /direct grants/i],
+    // PM-11: claims the product cannot back (no pitch deck, funding or investor-introduction feature exists).
+    ['"unlock direct investor introductions"', /unlock direct investor/i],
+    ['"seed capital" promise', /seed capital/i],
+    ['"national founder networks"', /national founder networks/i],
+    ['"with your hackathon badge"', /hackathon badge/i],
+    ['"reviewed by the KNEST faculty and EIR committee"', /faculty and EIR committee/i],
+    ['"evaluated by KNEST mentors and committee members"', /evaluated by KNEST mentors/i],
+    ['"onboarding schedule" nobody has built', /onboarding schedule/i],
+    ['"Discord &amp; Telegram" dispatch claim', /Discord (&amp;|and|&) Telegram/i],
   ]
 
   for (const [label, pattern] of BANNED) {

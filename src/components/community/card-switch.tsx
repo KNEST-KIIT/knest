@@ -12,6 +12,7 @@ export function CardSwitch({ initial }: { initial: boolean }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState('')
+  const [confirming, setConfirming] = useState(false)
 
   async function toggle() {
     setPending(true)
@@ -24,16 +25,31 @@ export function CardSwitch({ initial }: { initial: boolean }) {
       return
     }
     setOn(!on)
-    setMessage(!on ? 'Your card is now shown in the directory.' : 'Your card is now hidden from the directory.')
+    setConfirming(false)
+    setMessage(!on ? 'Your card is now shown in the directory.' : 'Your card is hidden and your conversations are closed.')
     router.refresh()
   }
 
   return (
     <div>
       <p className="text-[var(--color-ink-soft)]">{on ? 'Your card is shown to other members. It never includes your email.' : 'Your card is hidden. You can still read and post.'}</p>
-      <Button variant="secondary" className="mt-2" loading={pending} onClick={toggle}>
-        {on ? 'Hide my card' : 'Show my card'}
-      </Button>
+      {on && confirming ? (
+        <div role="group" aria-label="Confirm hiding your card" className="mt-2 max-w-[56ch] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] p-3">
+          <p className="text-[var(--color-ink)]">Hiding your card also closes your conversations and withdraws intros that are waiting. Messages already sent stay readable to both of you, but nobody can send more.</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Button variant="danger" size="sm" loading={pending} onClick={toggle}>
+              Hide my card and close conversations
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
+              Keep my card
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <Button variant="secondary" className="mt-2" loading={pending} onClick={on ? () => setConfirming(true) : toggle}>
+          {on ? 'Hide my card' : 'Show my card'}
+        </Button>
+      )}
       {error && (
         <p role="alert" className="mt-1 text-[length:var(--text-small)] font-medium text-[var(--color-critical)]">
           {error}

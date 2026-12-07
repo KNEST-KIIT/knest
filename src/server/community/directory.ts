@@ -146,7 +146,8 @@ async function selectCards(viewerId: string, mine: ViewerTags, where: SQL[], ord
       name: users.name,
       school: users.school,
       graduationYear: users.graduationYear,
-      role: users.platformRole,
+      // A self-declared mentor is shown as a plain member until the team has approved them (PM-17).
+      role: sql<string>`case when ${users.platformRole} = 'mentor' and ${users.mentorReviewStatus} is distinct from 'approved' then 'other' else ${users.platformRole}::text end`,
       bio: users.bio,
       skills: users.skills,
       goals: users.goals,

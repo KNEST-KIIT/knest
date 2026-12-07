@@ -79,6 +79,10 @@ export const RATE_LIMITS = {
   communityManage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
   // One bucket for the whole site bounds what many accounts posting at once can cost.
   communityPostAll: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Mentor introduction requests (PM-04): a request spends a mentor's attention, so it is scarce per person.
+  mentorRequest: { capacity: 5, refillIntervalSeconds: 24 * 60 * 60 },
+  // Answering, withdrawing and the small affiliation and review writes by a signed-in member.
+  memberAction: { capacity: 60, refillIntervalSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitConfig>
 
 /**

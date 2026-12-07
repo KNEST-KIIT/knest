@@ -28,12 +28,15 @@ export function IdentityStrip({
   platformRole,
   journeyStage,
   profile,
+  note,
 }: {
   name: string
   image: string | null
   platformRole: string
   journeyStage: string | null
   profile: ProfileFacts
+  /** A short honest status after the role, e.g. a mentor whose profile is still in review. */
+  note?: string
 }) {
   const { done, total } = profileProgress(profile)
   const where = [profile.school, profile.graduationYear ? `Class of ${profile.graduationYear}` : null].filter(Boolean).join(' · ')
@@ -43,6 +46,7 @@ export function IdentityStrip({
         <Avatar name={name} src={image} size="xs" />
         <p className="min-w-0 text-[length:var(--text-small)] text-[var(--color-ink-soft)] [overflow-wrap:anywhere]">
           <span className="font-medium text-[var(--color-ink)]">{identityLine(platformRole, journeyStage)}</span>
+          {note && <span> · {note}</span>}
           {where && <span> · {where}</span>}
         </p>
       </div>
