@@ -109,3 +109,15 @@
   --shadow-raised: 0 1px 2px rgb(13 19 33 / 0.05), 0 3px 8px rgb(13 19 33 / 0.05);
   --shadow-floating: 0 2px 4px rgb(13 19 33 / 0.06), 0 12px 28px rgb(13 19 33 / 0.12);
 }
+
+/* The signed-in product shell reads like a tool, not a brochure. The marketing scale above runs to a 1.125rem
+   body and a 3.5rem page title; inside the shell the same tokens step down, so every Heading tier, body and
+   card that already uses them follows without a per-screen override. `--text-small` and `--text-micro` stay
+   as they are: they are already the working sizes. */
+.app-density {
+  --text-page: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  --text-title: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+  --text-subtitle: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-heading: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --text-body: 0.9375rem;
+}

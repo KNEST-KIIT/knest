@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { Avatar } from '@/components/ui/avatar'
 import { identityLine } from '@/components/shell/nav-config'
 
 /** The profile facts the dashboard counts toward "complete". Each is a real column; nothing is invented. */
@@ -23,15 +22,11 @@ export function profileProgress(p: ProfileFacts): { done: number; total: number 
  * The count is the number of profile fields with an answer, so it only moves when the member does something.
  */
 export function IdentityStrip({
-  name,
-  image,
   platformRole,
   journeyStage,
   profile,
   note,
 }: {
-  name: string
-  image: string | null
   platformRole: string
   journeyStage: string | null
   profile: ProfileFacts
@@ -43,7 +38,6 @@ export function IdentityStrip({
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-4 py-3">
       <div className="flex min-w-0 items-center gap-3">
-        <Avatar name={name} src={image} size="xs" />
         <p className="min-w-0 text-[length:var(--text-small)] text-[var(--color-ink-soft)] [overflow-wrap:anywhere]">
           <span className="font-medium text-[var(--color-ink)]">{identityLine(platformRole, journeyStage)}</span>
           {note && <span> · {note}</span>}

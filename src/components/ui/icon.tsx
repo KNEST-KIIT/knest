@@ -23,6 +23,7 @@ const PATHS = {
   close: 'M6 6l12 12M18 6 6 18',
   x: 'M6 6l12 12M18 6 6 18',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
+  'panel-left': 'M4 5h16v14H4zM9 5v14',
   chevron: 'M6 9l6 6 6-6',
   'chevron-right': 'M9 6l6 6-6 6',
   shield: 'M12 3l8 3v6c0 4.5-3.2 8.2-8 9-4.8-.8-8-4.5-8-9V6z',

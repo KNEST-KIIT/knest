@@ -1,8 +1,9 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Logo } from '@/components/ui/logo'
 import { LogoutButton } from '@/components/layout/logout-button'
@@ -19,6 +20,51 @@ export type ShellUser = {
   isStaff: boolean
 }
 
+const RAIL_KEY = 'knest.rail-collapsed'
+
+const railListeners = new Set<() => void>()
+// The choice made on this page, used when storage is blocked so the button still works until the page reloads.
+let railChoice: boolean | null = null
+
+function readRail(): boolean {
+  if (railChoice !== null) return railChoice
+  try {
+    return window.localStorage.getItem(RAIL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Whether the desktop rail is folded down to icons. The choice is a per-browser convenience kept in local
+ * storage. The server and the first client render are always the open rail, so hydration matches; storage
+ * that is blocked just means the rail starts open each time (the choice then lasts until the page reloads).
+ */
+function useRailCollapsed(): [boolean, () => void] {
+  const stored = useSyncExternalStore(
+    (listener) => {
+      railListeners.add(listener)
+      window.addEventListener('storage', listener)
+      return () => {
+        railListeners.delete(listener)
+        window.removeEventListener('storage', listener)
+      }
+    },
+    readRail,
+    () => false,
+  )
+  const toggle = () => {
+    railChoice = !stored
+    try {
+      window.localStorage.setItem(RAIL_KEY, stored ? '0' : '1')
+    } catch {
+      // storage unavailable: nothing to persist
+    }
+    railListeners.forEach((listener) => listener())
+  }
+  return [stored, toggle]
+}
+
 function useIsActive() {
   const pathname = usePathname()
   return (item: ShellNavItem) =>
@@ -26,15 +72,22 @@ function useIsActive() {
 }
 
 /** The rail and the drawer share one list, so a destination can never exist in one and not the other. */
-function NavList({ sections, onNavigate }: { sections: ShellNavSection[]; onNavigate?: () => void }) {
+function NavList({ sections, onNavigate, collapsed = false }: { sections: ShellNavSection[]; onNavigate?: () => void; collapsed?: boolean }) {
   const isActive = useIsActive()
   return (
     <div className="flex flex-col gap-4">
       {sections.map((section) => (
         <div key={section.label}>
-          <p className="px-3 pb-1 text-[length:var(--text-micro)] font-semibold uppercase tracking-[0.12em] text-[var(--color-paper)]/70">
-            {section.label}
-          </p>
+          {collapsed ? (
+            // A thin rule keeps the groups apart when the labels are hidden; the label stays for screen readers.
+            <p className="mx-3 mb-1 border-t border-white/15 pt-1">
+              <span className="sr-only">{section.label}</span>
+            </p>
+          ) : (
+            <p className="px-3 pb-1 text-[length:var(--text-micro)] font-semibold uppercase tracking-[0.12em] text-[var(--color-paper)]/70">
+              {section.label}
+            </p>
+          )}
           <ul className="flex flex-col gap-0.5">
             {section.items.map((item) => {
               const active = isActive(item)
@@ -44,8 +97,10 @@ function NavList({ sections, onNavigate }: { sections: ShellNavSection[]; onNavi
                     href={item.href}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
+                    title={collapsed ? item.label : undefined}
                     className={cn(
                       'relative mx-2 flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] font-medium',
+                      collapsed && 'justify-center',
                       'text-[var(--color-paper)]/80 transition-colors duration-200 motion-reduce:transition-none',
                       'hover:bg-white/10 hover:text-[var(--color-paper)]',
                       'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
@@ -55,7 +110,7 @@ function NavList({ sections, onNavigate }: { sections: ShellNavSection[]; onNavi
                     )}
                   >
                     <Icon name={item.icon} />
-                    {item.label}
+                    <span className={collapsed ? 'sr-only' : undefined}>{item.label}</span>
                   </Link>
                 </li>
               )
@@ -269,24 +324,46 @@ export function AppChrome({
   const tabs = sections.flatMap((s) => s.items).filter((item) => item.tab)
   const unreadLabel = unreadCount > 0 ? `, ${unreadCount} unread` : ''
 
+  const [collapsed, toggleRail] = useRailCollapsed()
+
   return (
-    <div className="min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      {/* Rail: desktop only. Ink surface with a brass hairline marks this as the product, not the marketing site. */}
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-[var(--color-paper-invert)] text-[var(--color-paper)] shadow-[inset_-1px_0_0_var(--color-archive)] lg:flex">
-        <div className="flex h-[3.5rem] shrink-0 items-center px-3">
+    <div
+      className={cn(
+        'app-density min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] lg:grid',
+        collapsed ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[15rem_minmax(0,1fr)]',
+      )}
+    >
+      {/* Rail: desktop only. Ink surface with a brass hairline marks this as the product, not the marketing site.
+          The member's name and photo live in the account menu in the top bar, so the rail does not repeat them. */}
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto overflow-x-hidden bg-[var(--color-paper-invert)] text-[var(--color-paper)] shadow-[inset_-1px_0_0_var(--color-archive)] lg:flex">
+        <div className={cn('flex h-[3.5rem] shrink-0 items-center', collapsed ? 'justify-center px-1' : 'px-3')}>
           <Link href={homeHref} aria-label="KNEST home" className="focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]">
-            <Logo inverted size="sm" />
+            {collapsed ? <Image src="/icon-192.png" alt="" width={64} height={64} className="size-[2rem] rounded-[var(--radius-md)] bg-white object-contain p-0.5" /> : <Logo inverted size="sm" />}
           </Link>
         </div>
-        <Identity user={user} />
-        <nav id="app-nav" aria-label={navLabel} className="mt-4 flex-1 pb-4">
-          <NavList sections={sections} />
+        <nav id="app-nav" aria-label={navLabel} className="mt-2 flex-1 pb-4">
+          <NavList sections={sections} collapsed={collapsed} />
         </nav>
-        <p className="px-3 pb-3 text-[length:var(--text-micro)] text-[var(--color-paper)]/70">
-          <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link>
-          {' · '}
-          <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
-        </p>
+        <div className={cn('flex pb-2', collapsed ? 'justify-center' : 'px-2')}>
+          <button
+            type="button"
+            onClick={toggleRail}
+            aria-expanded={!collapsed}
+            aria-controls="app-nav"
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] font-medium text-[var(--color-paper)]/80 hover:bg-white/10 hover:text-[var(--color-paper)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]"
+          >
+            <Icon name="panel-left" />
+            <span className={collapsed ? 'sr-only' : undefined}>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+          </button>
+        </div>
+        {!collapsed && (
+          <p className="px-3 pb-3 text-[length:var(--text-micro)] text-[var(--color-paper)]/70">
+            <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link>
+            {' · '}
+            <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
+          </p>
+        )}
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">

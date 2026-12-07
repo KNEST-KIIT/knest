@@ -85,8 +85,6 @@ export default async function DashboardPage() {
       </Heading>
       {profile && !user.staffRole && (
         <IdentityStrip
-          name={user.name?.trim() || user.email?.split('@')[0] || 'Member'}
-          image={user.image ?? null}
           platformRole={user.platformRole}
           journeyStage={user.journeyStage ?? null}
           note={mentorStanding && !mentorStanding.vetted ? 'profile in review' : undefined}
