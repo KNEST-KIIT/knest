@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ButtonLink, EmptyState, Heading } from '@/components/ui'
@@ -12,19 +13,11 @@ export const dynamic = 'force-dynamic'
 export default async function CompareApplicationsPage({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {
   const params = await searchParams
   const ids = [params.id ?? []].flat().filter((v) => typeof v === 'string' && v.length > 0 && v.length <= 64)
-  const back = (
-    <Link href="/admin/applications" className="mb-6 inline-block text-sm font-semibold text-[var(--color-signal)]">
-      Back to applications
-    </Link>
-  )
 
   if (ids.length !== 2) {
     return (
       <div>
-        {back}
-        <Heading as="h1" size="title">
-          Compare applications
-        </Heading>
+        <PageHeader crumbs={[{ label: 'Applications', href: '/admin/applications' }, { label: 'Compare' }]} title="Compare applications" />
         <div className="mt-8">
           <EmptyState
             heading="Choose two applications"
@@ -41,10 +34,7 @@ export default async function CompareApplicationsPage({ searchParams }: { search
   if (!result.ok) {
     return (
       <div>
-        {back}
-        <Heading as="h1" size="title">
-          Compare applications
-        </Heading>
+        <PageHeader crumbs={[{ label: 'Applications', href: '/admin/applications' }, { label: 'Compare' }]} title="Compare applications" />
         <div className="mt-8">
           <EmptyState heading="These cannot be compared" body={result.error} size="compact" action={<ButtonLink href="/admin/applications" variant="secondary" size="sm">Back to the queue</ButtonLink>} />
         </div>
@@ -60,11 +50,7 @@ export default async function CompareApplicationsPage({ searchParams }: { search
 
   return (
     <div>
-      {back}
-      <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">{a.program?.title}</p>
-      <Heading as="h1" size="title">
-        Compare applications
-      </Heading>
+      <PageHeader crumbs={[{ label: 'Applications', href: '/admin/applications' }, { label: 'Compare' }]} title="Compare applications" meta={a.program?.title} />
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {sides.map((side) => (

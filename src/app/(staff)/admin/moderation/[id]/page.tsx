@@ -1,5 +1,5 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Heading, Tag } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
@@ -23,17 +23,11 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/admin/moderation" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4">
-          Back to the queue
-        </Link>
-        <Heading as="h1" size="title" className="mt-1">
-          {report.targetType === 'post' ? 'Reported post' : report.targetType === 'message' ? 'Reported private message' : 'Reported profile'}
-        </Heading>
-        <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--color-ink-soft)]">
+        <PageHeader crumbs={[{ label: 'Moderation', href: '/admin/moderation' }, { label: 'Report' }]} title={report.targetType === 'post' ? 'Reported post' : report.targetType === 'message' ? 'Reported private message' : 'Reported profile'} description={<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Tag>{REPORT_REASON_LABELS[report.reason as ReportReason] ?? report.reason}</Tag>
           <span>Reported by {reporterName ?? 'a former member'}, {formatEventTime(report.createdAt)}</span>
           <Tag tone={isOpen ? 'caution' : report.status === 'actioned' ? 'positive' : 'neutral'}>{report.status}</Tag>
-        </p>
+        </span>} />
       </div>
 
       <section aria-labelledby="what" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">

@@ -50,6 +50,19 @@ describe('staff search', () => {
   })
 })
 
+describe('applications board', () => {
+  it('renders the stages for a reviewer and a super admin, and stays closed to members', async () => {
+    for (const session of [superAdmin, reviewer]) {
+      const res = await get('/admin/applications?view=board', session)
+      expect(res.status).toBe(200)
+      const html = await res.text()
+      expect(html).toContain('Applications by stage')
+      expect(html).toContain('Under review')
+    }
+    expect((await get('/admin/applications?view=board', member)).status).toBe(404)
+  })
+})
+
 describe('account detail', () => {
   it('opens for a super admin and carries no profile text', async () => {
     await db().query("update app.users set bio = 'PRIVATE-BIO-TEXT' where id = $1", [targetId])

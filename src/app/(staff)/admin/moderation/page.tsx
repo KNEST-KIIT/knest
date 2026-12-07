@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ButtonLink, EmptyState, Heading, Table, Tag, type Column } from '@/components/ui'
+import { ButtonLink, EmptyState, Table, Tag, type Column } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { REPORT_REASON_LABELS, type ReportReason } from '@/lib/community/rules'
 import { listReports, parseReportStatus, reportCounts } from '@/server/community/moderation'
@@ -43,10 +44,7 @@ export default async function ModerationQueuePage({ searchParams }: { searchPara
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Moderation
-      </Heading>
-      <p className="mt-2 max-w-[60ch] text-[var(--color-ink-soft)]">Reports from community members. The oldest open report is first. Every decision needs a reason and is recorded in the audit trail.</p>
+      <PageHeader title="Moderation" description="Reports from community members. The oldest open report is first. Every decision needs a reason and is recorded in the audit trail." />
 
       <div className="mt-6">
         <StatusTabs

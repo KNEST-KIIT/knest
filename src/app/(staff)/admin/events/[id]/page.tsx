@@ -1,8 +1,8 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DownloadLink } from '@/components/staff/download-link'
-import { EmptyState, Heading, Table } from '@/components/ui'
+import { EmptyState, Table } from '@/components/ui'
 import { formatDate, formatEventTime } from '@/lib/dates'
 import { humanize } from '@/lib/humanize'
 import { getEventById } from '@/server/content/events'
@@ -24,18 +24,11 @@ export default async function EventRosterPage({ params }: { params: Promise<{ id
 
   return (
     <div>
-      <Link href="/admin/events" className="mb-6 inline-block text-sm font-semibold text-[var(--color-signal)]">
-        Back to events
-      </Link>
-      <Heading as="h1" size="title">
-        {event?.title ?? 'Event no longer published'}
-      </Heading>
-      {event && (
-        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-          {formatEventTime(event.startsAt)}
-          {event.location ? ` · ${event.location}` : ''}
-        </p>
-      )}
+      <PageHeader
+        crumbs={[{ label: 'Events', href: '/admin/events' }, { label: event?.title ?? 'Event' }]}
+        title={event?.title ?? 'Event no longer published'}
+        description={event ? `${formatEventTime(event.startsAt)}${event.location ? ` · ${event.location}` : ''}` : undefined}
+      />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <p role="status" className="text-[var(--color-ink-soft)]">

@@ -4,7 +4,7 @@ import { and, asc, count, desc, eq, ilike, inArray, ne, or } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { applicationAnswers, applicationDocuments, applications, auditLogs, users } from '@/db/schema'
 import { likePattern } from '@/lib/pagination'
-import { IN_PROGRESS_STATUSES, mayExportApplications, REVIEW_PAGE_SIZE, type ReviewFilterStatus } from './review-constants'
+import { BOARD_CARDS_PER_COLUMN, BOARD_COLUMNS, IN_PROGRESS_STATUSES, mayExportApplications, REVIEW_PAGE_SIZE, type ReviewFilterStatus } from './review-constants'
 
 export { mayExportApplications }
 import type { applicationStatus } from '@/db/schema'
@@ -285,4 +285,38 @@ export async function compareApplications(idA: string, idB: string) {
   if (!a || !b) return { ok: false as const, error: 'One of those applications could not be found.' }
   if (a.application.programId !== b.application.programId) return { ok: false as const, error: 'Only applications to the same program can be compared, because they answer different questions.' }
   return { ok: true as const, a, b }
+}
+
+/**
+ * The review queue laid out by stage. Each column holds the real total for its stage and the first cards in it
+ * (oldest first for work that is waiting, newest first once decided), so a stage with hundreds of applications
+ * stays light and links to the full list for the rest. It uses the same filter as the list and its export.
+ */
+export async function listApplicationsBoard(filters: Pick<ReviewFilters, 'programId' | 'q'>) {
+  await requireAdminArea('applications')
+  const columns = await Promise.all(
+    BOARD_COLUMNS.map(async (status) => {
+      const where = and(...reviewConditions({ ...filters, status }))
+      const waiting = status === 'submitted' || status === 'under_review'
+      const [total] = await db.select({ value: count() }).from(applications).where(where)
+      const found = await db.query.applications.findMany({
+        where,
+        orderBy: waiting ? [asc(applications.submittedAt), asc(applications.id)] : [desc(applications.submittedAt), desc(applications.id)],
+        limit: BOARD_CARDS_PER_COLUMN,
+        with: { user: { columns: { id: true, name: true, email: true } } },
+      })
+      return { status, total: total?.value ?? 0, found }
+    }),
+  )
+  const programs = await getProgramTitlesByIds([...new Set(columns.flatMap((c) => c.found.map((row) => row.programId)))])
+  return columns.map((column) => ({
+    status: column.status,
+    total: column.total,
+    cards: column.found.map((row) => ({
+      id: row.id,
+      applicant: row.user.name?.trim() || row.user.email,
+      programTitle: programs.get(row.programId)?.title ?? 'Unknown program',
+      submittedAt: row.submittedAt,
+    })),
+  }))
 }

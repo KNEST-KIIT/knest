@@ -9,7 +9,8 @@ import { pageInfo, parsePage } from '@/lib/pagination'
 import { DownloadLink } from '@/components/staff/download-link'
 import { Button } from '@/components/ui/button'
 import { requireAdminArea } from '@/server/auth/guards'
-import { listApplicationsForReview } from '@/server/applications/review'
+import { listApplicationsBoard, listApplicationsForReview } from '@/server/applications/review'
+import { ApplicationsBoard } from './board'
 import { mayExportApplications } from '@/server/applications/review-constants'
 import { REVIEW_PAGE_SIZE, type ReviewFilterStatus } from '@/server/applications/review-constants'
 import { getContentClient } from '@/server/content/payload-client'
@@ -93,7 +94,7 @@ function exportQuery(params: { program?: string; status?: string; q?: string }):
 export default async function AdminApplicationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ program?: string; status?: string; q?: string; page?: string; sort?: string }>
+  searchParams: Promise<{ program?: string; status?: string; q?: string; page?: string; sort?: string; view?: string }>
 }) {
   const staff = await requireAdminArea('applications')
   const canExport = mayExportApplications(staff.staffRole)
@@ -111,6 +112,22 @@ export default async function AdminApplicationsPage({
     sort: params.sort === 'oldest' || params.sort === 'newest' ? params.sort : undefined,
   })
   const info = pageInfo(result.total, result.page, REVIEW_PAGE_SIZE)
+  const board = params.view === 'board'
+  const boardColumns = board ? await listApplicationsBoard({ programId: params.program ? Number(params.program) || undefined : undefined, q: params.q }) : null
+  const viewHref = (view: 'list' | 'board') => {
+    const next = new URLSearchParams()
+    if (params.program) next.set('program', params.program)
+    if (params.q) next.set('q', params.q)
+    if (view === 'board') next.set('view', 'board')
+    else {
+      if (params.status) next.set('status', params.status)
+      if (params.sort) next.set('sort', params.sort)
+    }
+    return `/admin/applications${next.toString() ? `?${next}` : ''}`
+  }
+  const carried = new URLSearchParams()
+  if (params.program) carried.set('program', params.program)
+  if (params.q) carried.set('q', params.q)
 
   const hrefFor = (page: number) => {
     const next = new URLSearchParams()
@@ -127,6 +144,19 @@ export default async function AdminApplicationsPage({
     <div className="overflow-hidden">
       <PageHeader title="Applications" description={<>{result.total} {result.total === 1 ? 'application' : 'applications'}{params.q || params.program || params.status ? ' match these filters' : ' in the review queue'}. Student drafts stay private until submission.</>} />
 
+      <nav aria-label="View" className="mt-2 inline-flex rounded-[var(--radius-md)] border border-[var(--color-line-strong)] p-0.5">
+        {(['list', 'board'] as const).map((view) => (
+          <Link
+            key={view}
+            href={viewHref(view)}
+            aria-current={(view === 'board') === board ? 'page' : undefined}
+            className={`inline-flex min-h-[2.25rem] items-center rounded-[var(--radius-sm)] px-3 text-[length:var(--text-small)] font-medium ${(view === 'board') === board ? 'bg-[var(--color-signal)] text-white' : 'text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)]'}`}
+          >
+            {view === 'list' ? 'List' : 'Board'}
+          </Link>
+        ))}
+      </nav>
+
       <form
         key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}-${params.sort ?? ''}`}
         className="mt-6 flex flex-wrap gap-4 max-w-full"
@@ -134,6 +164,7 @@ export default async function AdminApplicationsPage({
         role="search"
         aria-label="Filter applications"
       >
+        {board && <input type="hidden" name="view" value="board" />}
         <label className="sr-only" htmlFor="q">
           Search by applicant name or email
         </label>
@@ -203,6 +234,10 @@ export default async function AdminApplicationsPage({
         </button>
       </form>
 
+      {board && boardColumns ? (
+        <ApplicationsBoard columns={boardColumns} carried={carried} />
+      ) : (
+        <>
       {result.rows.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <form id="compare-form" action="/admin/applications/compare" method="get" className="flex flex-wrap items-center gap-3">
@@ -222,6 +257,8 @@ export default async function AdminApplicationsPage({
         <>
           <Table className="mt-8" rows={result.rows} columns={COLUMNS} rowKey={(row) => row.application.id} renderCard={(row) => <Card row={row} />} />
           <Pagination info={info} hrefFor={hrefFor} />
+        </>
+      )}
         </>
       )}
     </div>

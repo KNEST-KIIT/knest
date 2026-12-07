@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { asc } from 'drizzle-orm'
@@ -23,14 +24,7 @@ export default async function AdminLabsPage() {
   const tree = orderTree(departments)
   return (
     <div className="space-y-10">
-      <div>
-        <Heading as="h1" size="title">
-          Labs
-        </Heading>
-        <p className="mt-2 max-w-[65ch] text-[var(--color-ink-soft)]">
-          Create a lab, then open its console to appoint a head, set its opening hours and rules. A new lab starts closed (no hours) with recommended rules that are not an approved policy.
-        </p>
-      </div>
+      <PageHeader title="Labs" description="Create a lab, then open its console to appoint a head, set its opening hours and rules. A new lab starts closed (no hours) with recommended rules that are not an approved policy." />
 
       <section aria-labelledby="attention" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
         <Heading as="h2" size="heading">

@@ -308,3 +308,52 @@ export async function assignAccess(userId: string, levelId: string | null, reaso
     return { ok: true }
   })
 }
+
+export const MAX_BULK = 100
+
+/**
+ * Sets or clears the access type for many students at once (null clears). One transaction, one audit row per
+ * student who actually changes. Accounts that are not active students are skipped and counted, not failed, so a
+ * mixed selection still does the part that is valid.
+ */
+export async function assignAccessBulk(userIds: unknown, levelId: string | null, reason?: unknown): Promise<AccessResult<{ changed: number; skipped: number }>> {
+  const actor = await requireStaffOrThrow('access')
+  if (!Array.isArray(userIds) || userIds.some((id) => typeof id !== 'string')) return { ok: false, error: 'Choose the students to change.' }
+  const ids = [...new Set(userIds as string[])]
+  if (ids.length === 0) return { ok: false, error: 'Choose at least one student.' }
+  if (ids.length > MAX_BULK) return { ok: false, error: `Change at most ${MAX_BULK} students at a time.` }
+  const note = cleanReason(reason)
+
+  return db.transaction(async (tx): Promise<AccessResult<{ changed: number; skipped: number }>> => {
+    if (levelId !== null) {
+      const level = await tx.query.accessLevels.findFirst({ where: eq(accessLevels.id, levelId), columns: { isActive: true } })
+      if (!level) return { ok: false, error: 'We couldn’t find that access type.' }
+      if (!level.isActive) return { ok: false, error: 'That access type is switched off. Turn it on first, or choose another.' }
+    }
+    const students = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(and(inArray(users.id, ids), eq(users.platformRole, 'student'), eq(users.isActive, true)))
+    const existing = await tx.select({ userId: studentAccess.userId, levelId: studentAccess.levelId }).from(studentAccess).where(inArray(studentAccess.userId, students.map((s) => s.id)))
+    const before = new Map(existing.map((e) => [e.userId, e.levelId]))
+    const changing = students.filter((s) => (before.get(s.id) ?? null) !== levelId)
+
+    for (const student of changing) {
+      if (levelId === null) await tx.delete(studentAccess).where(eq(studentAccess.userId, student.id))
+      else
+        await tx
+          .insert(studentAccess)
+          .values({ userId: student.id, levelId, assignedBy: actor.id })
+          .onConflictDoUpdate({ target: studentAccess.userId, set: { levelId, assignedBy: actor.id, assignedAt: new Date() } })
+      await tx.insert(auditLogs).values({
+        actorUserId: actor.id,
+        action: levelId === null ? 'student_access_removed' : 'student_access_set',
+        entityType: 'user',
+        entityId: student.id,
+        before: { levelId: before.get(student.id) ?? null },
+        after: { levelId, reason: note, bulk: true },
+      })
+    }
+    return { ok: true, changed: changing.length, skipped: ids.length - students.length }
+  })
+}

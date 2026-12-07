@@ -24,6 +24,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { SectionRowLabel as SectionRowLabel_2e72e337ef043b7ed2dd6350069fed53 } from '@/payload/components/SectionRowLabel'
 import { Icon as Icon_854abdd696ae128956282f32419503e7 } from '@/payload/components/Branding'
 import { Logo as Logo_854abdd696ae128956282f32419503e7 } from '@/payload/components/Branding'
+import { StaffConsoleLink as StaffConsoleLink_be4ada4a08715b8ca96de98a10d5c91d } from '@/payload/components/StaffConsoleLink'
 import { BeforeDashboard as BeforeDashboard_50dc190388f256a5f8bac8f85c742c47 } from '@/payload/components/BeforeDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -56,6 +57,7 @@ export const importMap = {
   "@/payload/components/SectionRowLabel#SectionRowLabel": SectionRowLabel_2e72e337ef043b7ed2dd6350069fed53,
   "@/payload/components/Branding#Icon": Icon_854abdd696ae128956282f32419503e7,
   "@/payload/components/Branding#Logo": Logo_854abdd696ae128956282f32419503e7,
+  "@/payload/components/StaffConsoleLink#StaffConsoleLink": StaffConsoleLink_be4ada4a08715b8ca96de98a10d5c91d,
   "@/payload/components/BeforeDashboard#BeforeDashboard": BeforeDashboard_50dc190388f256a5f8bac8f85c742c47,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

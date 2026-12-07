@@ -1,14 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader, Tabs } from '@/components/admin'
-import { Avatar } from '@/components/ui/avatar'
-import { EmptyState, Table, Tag } from '@/components/ui'
+import { EmptyState } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
 import { listLevels, listRooms, listStudents, STUDENTS_PAGE_SIZE } from '@/server/access/service'
 import { requireAdminArea } from '@/server/auth/guards'
-import { AssignAccess } from '../assign-access'
+import { StudentsList } from '../students-list'
 import { accessTabs } from '../tabs'
 
 export const metadata: Metadata = { title: 'Students — Admin' }
@@ -88,41 +87,9 @@ export default async function StudentsAccessPage({ searchParams }: { searchParam
         </div>
       ) : (
         <>
-          <Table
-            className="mt-4"
-            label="Students"
-            rows={result.rows}
-            rowKey={(s) => s.id}
-            columns={[
-              {
-                header: 'Student',
-                cell: (s) => (
-                  <div className="flex items-center gap-3">
-                    <Avatar name={s.name ?? s.email} size="xs" />
-                    <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
-                      <p className="font-semibold">
-                        <Link href={`/admin/members/${s.id}`} className="underline-offset-4 hover:text-[var(--color-signal)] hover:underline">
-                          {s.name ?? '(no name)'}
-                        </Link>
-                      </p>
-                      <p className="text-[var(--color-ink-muted)]">{s.email}</p>
-                    </div>
-                  </div>
-                ),
-              },
-              { header: 'School', cell: (s) => s.school ?? <span className="text-[var(--color-ink-muted)]">Not given</span> },
-              { header: 'Access since', cell: (s) => (s.assignedAt ? formatDate(s.assignedAt) : <Tag tone="neutral">None yet</Tag>) },
-              { header: 'Access type', cell: (s) => <AssignAccess userId={s.id} label={s.name ?? s.email} levelId={s.levelId} levels={choices} /> },
-            ]}
-            renderCard={(s) => (
-              <div className="flex flex-col gap-2">
-                <p className="font-semibold [overflow-wrap:anywhere]">
-                  <Link href={`/admin/members/${s.id}`}>{s.name ?? s.email}</Link>
-                </p>
-                <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)] [overflow-wrap:anywhere]">{s.email}</p>
-                <AssignAccess userId={s.id} label={s.name ?? s.email} levelId={s.levelId} levels={choices} />
-              </div>
-            )}
+          <StudentsList
+            students={result.rows.map((r) => ({ id: r.id, name: r.name, email: r.email, school: r.school, levelId: r.levelId, assignedOn: r.assignedAt ? formatDate(r.assignedAt) : null }))}
+            levels={choices}
           />
           <Pagination info={info} hrefFor={hrefFor} />
         </>

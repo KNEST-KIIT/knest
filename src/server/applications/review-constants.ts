@@ -9,3 +9,7 @@ const EXPORT_ROLES = ['super_admin', 'program_manager'] as const
 export function mayExportApplications(staffRole: string | null | undefined): boolean {
   return (EXPORT_ROLES as readonly (string | null | undefined)[]).includes(staffRole)
 }
+
+/** The stages shown as board columns, left to right. Draft is absent on purpose: a draft is the applicant's own work. */
+export const BOARD_COLUMNS = ['submitted', 'under_review', 'shortlisted', 'interview', 'waitlisted', 'accepted', 'rejected'] as const
+export const BOARD_CARDS_PER_COLUMN = 12

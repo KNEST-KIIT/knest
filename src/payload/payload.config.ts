@@ -45,6 +45,7 @@ export default buildConfig({
         Icon: '@/payload/components/Branding#Icon',
       },
       beforeDashboard: ['@/payload/components/BeforeDashboard#BeforeDashboard'],
+      afterNavLinks: ['@/payload/components/StaffConsoleLink#StaffConsoleLink'],
     },
     meta: {
       titleSuffix: ' — KNEST',

@@ -1,7 +1,8 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DownloadLink } from '@/components/staff/download-link'
-import { EmptyState, Heading } from '@/components/ui'
+import { EmptyState } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
@@ -43,15 +44,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <Heading as="h1" size="title">
-            Audit trail
-          </Heading>
-          <p className="mt-2 max-w-prose text-[var(--color-ink-soft)]">Every privileged action, who did it, and what changed. Entries cannot be edited here. Dates are in India time.</p>
-        </div>
-        {result.total > 0 && <DownloadLink href={`/api/admin/audit/export${carried.toString() ? `?${carried}` : ''}`}>Export these as CSV</DownloadLink>}
-      </div>
+      <PageHeader title="Audit trail" description="Every privileged action, who did it, and what changed. Entries cannot be edited here. Dates are in India time." actions={result.total > 0 ? <DownloadLink href={`/api/admin/audit/export${carried.toString() ? `?${carried}` : ''}`}>Export these as CSV</DownloadLink> : undefined} />
 
       <form key={carried.toString()} method="get" role="search" aria-label="Filter the audit trail" className="mt-6 flex flex-wrap items-end gap-3">
         <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">

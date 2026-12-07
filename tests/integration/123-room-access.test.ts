@@ -90,6 +90,26 @@ describe('room access, defined by the admin', () => {
     expect((await db().query('select count(*)::int n from app.access_level_rooms where level_id = $1', [levelId])).rows[0].n).toBe(1)
   })
 
+  it('changes many students at once, skips accounts that are not students, and writes one audit row each', async () => {
+    const levelId = await idOf(await post('/api/admin/access/levels', labAdmin, { name: `Bulk ${stamp}` }))
+    const ids = [] as string[]
+    for (let i = 0; i < 3; i++) ids.push(await createUser({ email: mail(`bulk${i}`), platformRole: 'student' }))
+    const res = await post('/api/admin/access/assign-bulk', labAdmin, { userIds: [...ids, teacherId], levelId, reason: 'Cohort 7 induction' })
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ changed: 3, skipped: 1 })
+    expect((await db().query('select count(*)::int n from app.student_access where level_id = $1', [levelId])).rows[0].n).toBe(3)
+    const audit = await db().query("select count(*)::int n from app.audit_logs where action = 'student_access_set' and entity_id = any($1)", [ids])
+    expect(audit.rows[0].n).toBe(3)
+    // running it again changes nobody and adds no rows
+    expect(await (await post('/api/admin/access/assign-bulk', labAdmin, { userIds: ids, levelId })).json()).toMatchObject({ changed: 0, skipped: 0 })
+    // clearing, limits and bad input
+    expect(await (await post('/api/admin/access/assign-bulk', labAdmin, { userIds: ids, levelId: null })).json()).toMatchObject({ changed: 3 })
+    expect((await post('/api/admin/access/assign-bulk', labAdmin, { userIds: [], levelId })).status).toBe(400)
+    expect((await post('/api/admin/access/assign-bulk', labAdmin, { userIds: Array.from({ length: 101 }, (_, i) => `id-${i}`), levelId })).status).toBe(400)
+    expect((await post(`/api/admin/access/levels/${levelId}`, labAdmin, { isActive: false })).status).toBe(200)
+    expect((await post('/api/admin/access/assign-bulk', labAdmin, { userIds: ids, levelId })).status).toBe(400)
+  })
+
   it('is closed to roles without the area, members and visitors, on the screens and the API', async () => {
     const body = { name: `Blocked ${stamp}` }
     expect([401, 403, 404]).toContain((await post('/api/admin/access/rooms', reviewer, body)).status)

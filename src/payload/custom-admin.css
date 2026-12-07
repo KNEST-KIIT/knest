@@ -1,116 +1,167 @@
-/* Make the Payload admin panel feel like KNEST (Institutional Modern) */
+/*
+ * The content manager (Payload) dressed to match the staff console: the same dark rail, the same rounded
+ * controls, the same type, and colours taken from the shared tokens rather than typed in again. It is two
+ * apps that share one sign-in, so it should read as one product.
+ */
 @import '../styles/tokens.css';
 
 html[data-theme='light'] {
-  /* Override Payload's generic fonts with KNEST fonts */
-  --font-body: 'Inter', sans-serif !important;
-  --font-display: 'Fraunces', serif !important;
+  --font-body: var(--font-text) !important;
+  --font-display: var(--font-display) !important;
 
-  /* Elevate to KNEST Paper */
-  --theme-elevation-0: #f6f4ee; /* Sand background */
-  --theme-elevation-50: #f0eee8;
-  --theme-elevation-100: #ffffff;
-  
-  /* Primary accents to Oxblood */
-  --theme-success-400: #76232f; /* Button backgrounds */
-  --theme-success-500: #5c1b24; /* Button hover */
-  --theme-success-100: #76232f;
+  --theme-elevation-0: var(--color-paper);
+  --theme-elevation-50: var(--color-paper-soft);
+  --theme-elevation-100: var(--color-paper-raised);
 
-  /* Typography colors */
-  --theme-text: #1a1a1a;
-  --theme-text-dim: #4a4a4a;
+  /* Primary actions follow the console's signal colour */
+  --theme-success-400: var(--color-signal);
+  --theme-success-500: var(--color-signal-deep);
+  --theme-success-100: var(--color-signal);
+
+  --theme-text: var(--color-ink);
+  --theme-text-dim: var(--color-ink-soft);
 }
 
-/* Specific styling for the sidebar to make it light and architectural */
+/* The rail: ink surface, as in the console, so moving between the two does not change the frame. */
 .nav {
-  background-color: var(--color-paper) !important;
-  border-right: 1px solid var(--color-line) !important;
+  background-color: var(--color-paper-invert) !important;
+  border-right: 1px solid var(--color-archive) !important;
 }
 
+.nav,
 .nav * {
-  color: var(--color-ink) !important;
+  color: var(--color-paper) !important;
 }
 
 .nav .nav-group__toggle {
-  color: var(--color-signal) !important;
-  font-family: var(--font-display) !important;
-  font-weight: 700 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: 0.9rem;
-  border-bottom: 1px solid var(--color-line);
-  padding-bottom: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.nav .nav__link--active {
-  background-color: var(--color-paper-raised) !important;
-  border-radius: 0;
-  border-left: 0.1875rem solid var(--color-signal);
-}
-
-/* Fix sidebar avatar clipping */
-.nav__account {
-  padding-bottom: 1.5rem !important;
-  border-top: 1px solid var(--color-line);
-}
-
-/* Buttons */
-.btn {
-  background-color: var(--color-signal) !important;
+  color: var(--color-paper) !important;
+  opacity: 0.75;
   font-family: var(--font-text) !important;
   font-weight: 600 !important;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: none !important;
-  border-radius: 0 !important; /* KNEST aesthetic */
-  transition: all var(--motion-fast) ease-in-out;
+  letter-spacing: 0.12em;
+  font-size: var(--text-micro);
+  margin-bottom: 0.25rem;
 }
 
-/* Deeper target for button text to ensure contrast */
-.btn, .btn *, .btn__label, .btn__content, .btn__icon {
+.nav a {
+  border-radius: var(--radius-md);
+}
+
+.nav a:hover,
+.nav a:focus-visible {
+  background-color: color-mix(in srgb, var(--color-paper) 10%, transparent) !important;
+}
+
+.nav .nav__link--active,
+.nav a[aria-current='page'] {
+  background-color: color-mix(in srgb, var(--color-paper) 15%, transparent) !important;
+  border-left: 0.1875rem solid var(--color-signal-on-ink);
+  font-weight: 600;
+}
+
+.nav__account {
+  padding-bottom: 1.5rem !important;
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
+}
+
+/* The way back to the staff console */
+.knest-console-link {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
+}
+
+.knest-console-link a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0 0.5rem;
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Buttons: rounded like the console's, sentence case, one weight */
+.btn {
+  background-color: var(--color-signal) !important;
+  font-family: var(--font-text) !important;
+  font-weight: 500 !important;
+  font-size: var(--text-small);
+  text-transform: none;
+  letter-spacing: normal;
+  border: 1px solid var(--color-signal-deep) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-raised);
+  transition: background-color var(--motion-fast) ease-in-out, box-shadow var(--motion-fast) ease-in-out;
+}
+
+.btn,
+.btn *,
+.btn__label,
+.btn__content,
+.btn__icon {
   color: var(--color-paper-raised) !important;
 }
 
 .btn:hover {
   background-color: var(--color-signal-deep) !important;
+  box-shadow: var(--shadow-floating);
 }
 
-.btn--style-secondary, .btn--style-secondary * {
-  background-color: transparent !important;
-  border: 1px solid var(--color-signal) !important;
-  color: var(--color-signal) !important;
+.btn--style-secondary,
+.btn--style-secondary * {
+  background-color: var(--color-paper-raised) !important;
+  box-shadow: none;
 }
 
-/* Card overrides */
+.btn--style-secondary {
+  border: 1px solid var(--color-line-strong) !important;
+}
+
+.btn--style-secondary,
+.btn--style-secondary *,
+.btn--style-secondary .btn__label {
+  color: var(--color-ink) !important;
+}
+
+.btn--style-secondary:hover {
+  background-color: var(--color-paper-soft) !important;
+}
+
+/* Surfaces: the same lifted, rounded panel as the console's */
 .card {
-  border-radius: 0 !important;
+  border-radius: var(--radius-lg) !important;
   border: 1px solid var(--color-line) !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-raised) !important;
   background-color: var(--color-paper-raised) !important;
 }
 
-/* Fix collection card title text contrast */
-.card *, .card__title {
+.card *,
+.card__title {
   color: var(--color-ink) !important;
   font-family: var(--font-display) !important;
 }
 
-/* Table header contrast fix */
-table th, table th * {
-  color: var(--color-ink) !important;
-  font-weight: 600 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.8rem;
+/* Tables: quiet headers in the console's style (sentence case, muted, medium weight) */
+table th,
+table th * {
+  color: var(--color-ink-muted) !important;
+  font-weight: 500 !important;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: var(--text-small);
 }
 
-/* Custom dashboard styles */
+/* The dashboard block above the collections */
 .knest-dashboard {
   font-family: var(--font-text);
   color: var(--color-ink);
 }
-.knest-dashboard h1, .knest-dashboard h2, .knest-dashboard h3 {
+
+.knest-dashboard h1,
+.knest-dashboard h2,
+.knest-dashboard h3 {
   font-family: var(--font-display) !important;
   color: var(--color-ink) !important;
 }

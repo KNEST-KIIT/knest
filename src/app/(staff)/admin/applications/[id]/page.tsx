@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { formatDate, formatEventTime } from '@/lib/dates'
@@ -7,7 +8,6 @@ import { StatusForm } from './status-form'
 import { ProfileCard } from '../profile-card'
 import { Heading } from '@/components/ui'
 import { DECISION_COPY } from '@/server/applications/decision-copy'
-import Link from 'next/link'
 import { formatApplicationAnswer } from '@/lib/application-progress'
 
 export const metadata: Metadata = { title: 'Review application — Admin' }
@@ -24,15 +24,12 @@ export default async function AdminApplicationDetailPage({ params }: { params: P
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0">
-        <Link href="/admin/applications" className="mb-6 inline-block text-sm font-semibold text-[var(--color-signal)]">← Back to applications</Link>
-        <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">{program?.title}</p>
-        <Heading as="h1" size="title">
-          {applicant.name ?? applicant.email}
-        </Heading>
-        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-          {applicant.email}
-          {application.submittedAt && ` · Submitted ${formatDate(application.submittedAt)}`}
-        </p>
+        <PageHeader
+          crumbs={[{ label: 'Applications', href: '/admin/applications' }, { label: applicant.name ?? applicant.email }]}
+          title={applicant.name ?? applicant.email}
+          meta={program?.title}
+          description={`${applicant.email}${application.submittedAt ? ` · Submitted ${formatDate(application.submittedAt)}` : ''}`}
+        />
 
         <div className="mt-8 flex flex-col divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
           {(program?.questions ?? []).map((q) => (

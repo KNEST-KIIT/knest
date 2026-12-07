@@ -25,6 +25,28 @@ export const a11y = {
 
 export const PUBLIC = ['/', '/about', '/programs', '/events', '/mentors', '/startups', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/terms/facilities', '/disclaimer', '/search', '/search?q=lab', '/login', '/signup', '/reset']
 
+/** Every staff-console screen the scan covers, at both widths. Split across two files by viewport to stay inside the duration budget. */
+export const STAFF_SCREENS = [
+  '/admin/overview',
+  '/admin/applications',
+  '/admin/applications?view=board',
+  '/admin/enquiries',
+  '/admin/events',
+  '/admin/interest',
+  '/admin/documents',
+  '/admin/members',
+  '/admin/members/staff',
+  '/admin/access',
+  '/admin/access/rooms',
+  '/admin/access/students',
+  '/admin/audit',
+  '/admin/analytics',
+  '/admin/mail',
+  '/admin/settings',
+  '/admin/labs',
+  '/admin/labs/report',
+]
+
 export const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 900 },
   { name: 'phone', width: 375, height: 740 },
