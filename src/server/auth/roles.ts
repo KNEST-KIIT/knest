@@ -36,6 +36,8 @@ export const ADMIN_AREAS = {
   interest: ['content_admin', 'program_manager'],
   // The document-screening queue: files that failed or could not be malware-checked. Program managers decide what happens to them.
   documents: ['program_manager'],
+  // Student room access: which rooms exist, which access types open them, and which type each student holds.
+  access: ['lab_admin'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type AdminArea = keyof typeof ADMIN_AREAS

@@ -1,0 +1,110 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { BASE, closeDb, createUser, db, get, login, uniqueIp, type Session } from '../support/helpers'
+
+const stamp = Date.now()
+const mail = (n: string) => `${n}-${stamp}@rooms.test`
+let labAdmin: Session
+let superAdmin: Session
+let reviewer: Session
+let studentId: string
+let teacherId: string
+
+const post = (path: string, session: Session | null, body: unknown) =>
+  fetch(`${BASE()}${path}`, {
+    method: 'POST',
+    headers: { ...(session ? { cookie: session.cookie } : {}), 'content-type': 'application/json', 'x-forwarded-for': uniqueIp() },
+    body: JSON.stringify(body),
+  })
+const idOf = async (res: Response) => ((await res.json()) as { id: string }).id
+
+beforeAll(async () => {
+  await createUser({ email: mail('lab'), platformRole: 'other', staffRole: 'lab_admin' })
+  await createUser({ email: mail('boss'), platformRole: 'other', staffRole: 'super_admin' })
+  await createUser({ email: mail('rev'), platformRole: 'other', staffRole: 'reviewer' })
+  studentId = await createUser({ email: mail('student'), platformRole: 'student' })
+  teacherId = await createUser({ email: mail('mentor'), platformRole: 'mentor' })
+  labAdmin = (await login(mail('lab')))!
+  superAdmin = (await login(mail('boss')))!
+  reviewer = (await login(mail('rev')))!
+})
+afterAll(closeDb)
+
+describe('room access, defined by the admin', () => {
+  it('lets a lab admin create rooms and an access type, and rejects duplicates and bad input', async () => {
+    const room = await post('/api/admin/access/rooms', labAdmin, { name: `  Prototyping   floor ${stamp} `, description: 'Benches and hand tools' })
+    expect(room.status).toBe(201)
+    const roomId = await idOf(room)
+    // the name is tidied, and the same name in another case is refused
+    expect((await db().query('select name from app.access_rooms where id = $1', [roomId])).rows[0].name).toBe(`Prototyping floor ${stamp}`)
+    expect((await post('/api/admin/access/rooms', labAdmin, { name: `PROTOTYPING FLOOR ${stamp}` })).status).toBe(400)
+    expect((await post('/api/admin/access/rooms', labAdmin, { name: 'x' })).status).toBe(400)
+
+    const room2 = await idOf(await post('/api/admin/access/rooms', labAdmin, { name: `3D printing ${stamp}` }))
+    const level = await post('/api/admin/access/levels', labAdmin, { name: `Workshop ${stamp}`, summary: 'Hands-on', roomIds: [roomId, room2] })
+    expect(level.status).toBe(201)
+    const levelId = await idOf(level)
+    expect((await db().query('select count(*)::int n from app.access_level_rooms where level_id = $1', [levelId])).rows[0].n).toBe(2)
+
+    // a room that does not exist cannot be put in a type
+    expect((await post('/api/admin/access/levels', labAdmin, { name: `Ghost ${stamp}`, roomIds: ['no-such-room'] })).status).toBe(400)
+    expect((await post('/api/admin/access/levels', labAdmin, { name: `Workshop ${stamp}` })).status).toBe(400)
+
+    // editing replaces the room set, and each change is in the audit trail
+    expect((await post(`/api/admin/access/levels/${levelId}`, labAdmin, { roomIds: [roomId] })).status).toBe(200)
+    expect((await db().query('select count(*)::int n from app.access_level_rooms where level_id = $1', [levelId])).rows[0].n).toBe(1)
+    const audit = await db().query("select action from app.audit_logs where entity_id = $1 order by created_at", [levelId])
+    expect(audit.rows.map((r) => r.action)).toEqual(['access_type_created', 'access_type_updated'])
+  })
+
+  it('assigns, changes and clears a student’s access, only for students, with a reason on record', async () => {
+    const roomId = await idOf(await post('/api/admin/access/rooms', labAdmin, { name: `Electronics ${stamp}` }))
+    const levelA = await idOf(await post('/api/admin/access/levels', labAdmin, { name: `Basic ${stamp}`, roomIds: [roomId] }))
+    const levelB = await idOf(await post('/api/admin/access/levels', superAdmin, { name: `Advanced ${stamp}`, roomIds: [roomId] }))
+
+    expect((await post('/api/admin/access/assign', labAdmin, { userId: studentId, levelId: levelA, reason: 'Completed induction' })).status).toBe(200)
+    expect((await db().query('select level_id from app.student_access where user_id = $1', [studentId])).rows[0].level_id).toBe(levelA)
+    // moving to another type replaces the row; there is only ever one
+    expect((await post('/api/admin/access/assign', superAdmin, { userId: studentId, levelId: levelB })).status).toBe(200)
+    expect((await db().query('select count(*)::int n, max(level_id) l from app.student_access where user_id = $1', [studentId])).rows[0]).toEqual({ n: 1, l: levelB })
+
+    // not a student, unknown type, and a switched-off type are all refused
+    expect((await post('/api/admin/access/assign', labAdmin, { userId: teacherId, levelId: levelA })).status).toBe(400)
+    expect((await post('/api/admin/access/assign', labAdmin, { userId: studentId, levelId: 'nope' })).status).toBe(400)
+    expect((await post(`/api/admin/access/levels/${levelA}`, labAdmin, { isActive: false })).status).toBe(200)
+    expect((await post('/api/admin/access/assign', labAdmin, { userId: studentId, levelId: levelA })).status).toBe(400)
+
+    // clearing works and the reason is kept
+    expect((await post('/api/admin/access/assign', labAdmin, { userId: studentId, levelId: null, reason: 'Left the program' })).status).toBe(200)
+    expect((await db().query('select count(*)::int n from app.student_access where user_id = $1', [studentId])).rows[0].n).toBe(0)
+    const trail = await db().query("select action, after from app.audit_logs where entity_id = $1 and action like 'student_access_%' order by created_at", [studentId])
+    expect(trail.rows.map((r) => r.action)).toEqual(['student_access_set', 'student_access_set', 'student_access_removed'])
+    expect(JSON.stringify(trail.rows[0].after)).toContain('Completed induction')
+  })
+
+  it('keeps a switched-off room on the types that hold it, and never deletes it', async () => {
+    const roomId = await idOf(await post('/api/admin/access/rooms', labAdmin, { name: `Laser cutter ${stamp}` }))
+    const levelId = await idOf(await post('/api/admin/access/levels', labAdmin, { name: `Laser ${stamp}`, roomIds: [roomId] }))
+    expect((await post(`/api/admin/access/rooms/${roomId}`, labAdmin, { isActive: false })).status).toBe(200)
+    const row = (await db().query('select is_active from app.access_rooms where id = $1', [roomId])).rows[0]
+    expect(row.is_active).toBe(false)
+    expect((await db().query('select count(*)::int n from app.access_level_rooms where level_id = $1', [levelId])).rows[0].n).toBe(1)
+  })
+
+  it('is closed to roles without the area, members and visitors, on the screens and the API', async () => {
+    const body = { name: `Blocked ${stamp}` }
+    expect([401, 403, 404]).toContain((await post('/api/admin/access/rooms', reviewer, body)).status)
+    expect([401, 403, 404]).toContain((await post('/api/admin/access/rooms', null, body)).status)
+    expect((await db().query('select count(*)::int n from app.access_rooms where name = $1', [body.name])).rows[0].n).toBe(0)
+    expect((await get('/admin/access', reviewer)).status).toBe(404)
+    expect((await get('/admin/access/students', labAdmin)).status).toBe(200)
+  })
+
+  it('shows the access type on the student’s account page', async () => {
+    const roomId = await idOf(await post('/api/admin/access/rooms', labAdmin, { name: `Wood shop ${stamp}` }))
+    const levelId = await idOf(await post('/api/admin/access/levels', labAdmin, { name: `Carpentry ${stamp}`, roomIds: [roomId] }))
+    await post('/api/admin/access/assign', labAdmin, { userId: studentId, levelId })
+    const html = await (await get(`/admin/members/${studentId}`, superAdmin)).text()
+    expect(html).toContain(`Carpentry ${stamp}`)
+    expect(html).toContain(`Wood shop ${stamp}`)
+  })
+})

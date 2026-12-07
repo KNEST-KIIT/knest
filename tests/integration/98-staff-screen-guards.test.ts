@@ -23,7 +23,9 @@ const SCREENS: [string, readonly string[]][] = [
   ['/admin/members', ['super_admin']],
   ['/admin/audit', ['super_admin']],
   ['/admin/members/staff', ['super_admin']],
-  ['/admin/members/access', ['super_admin']],
+  ['/admin/access', ['lab_admin', 'super_admin']],
+  ['/admin/access/rooms', ['lab_admin', 'super_admin']],
+  ['/admin/access/students', ['lab_admin', 'super_admin']],
   ['/admin/settings', ['super_admin']],
   ['/admin/overview', ROLES],
 ]

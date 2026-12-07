@@ -8,6 +8,7 @@ import type { StatusTone } from '@/components/ui/tag'
 import { formatDate } from '@/lib/dates'
 import { humanize } from '@/lib/humanize'
 import { requireAdminArea } from '@/server/auth/guards'
+import { getStudentAccess } from '@/server/access/service'
 import { getMemberDetail } from '@/server/members/detail'
 import { roleLabel } from '@/server/members/role-catalogue'
 import { MemberActions } from '../member-actions'
@@ -40,6 +41,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
   const { id } = await params
   const member = await getMemberDetail(id)
   if (!member) notFound()
+  const access = member.platformRole === 'student' ? await getStudentAccess(member.id) : null
   const display = member.name?.trim() || member.email
 
   return (
@@ -87,7 +89,22 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
                 </span>
               </Fact>
             )}
-            <Fact label="Student room access">Not set up yet</Fact>
+            {member.platformRole === 'student' && (
+              <Fact label="Room access">
+                {access ? (
+                  <>
+                    <strong>{access.levelName}</strong>
+                    {!access.isActive && <span className="text-[var(--color-ink-muted)]"> (switched off)</span>}
+                    <span className="block text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">{access.rooms.length ? access.rooms.join(', ') : 'No rooms in this type yet'}</span>
+                  </>
+                ) : (
+                  'None yet'
+                )}
+                <Link href={`/admin/access/students?q=${encodeURIComponent(member.email)}`} className="mt-1 block text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
+                  Manage room access
+                </Link>
+              </Fact>
+            )}
           </dl>
           <div className="mt-4 border-t border-[var(--color-line)] pt-4">
             <MemberActions id={member.id} email={member.email} isActive={member.isActive} staffRole={member.staffRole} isSelf={member.id === me.id} />

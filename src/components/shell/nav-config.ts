@@ -80,6 +80,7 @@ const STAFF_ICONS: Record<string, IconName> = {
   '/admin/analytics': 'compass',
   '/admin/mail': 'bell',
   '/admin/settings': 'sliders',
+  '/admin/access': 'lock',
 }
 
 /** The staff console as a shell nav. The first four items double as the phone tab bar. */
