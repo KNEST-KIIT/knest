@@ -294,6 +294,7 @@ export function AppChrome({
   homeHref = '/dashboard',
   areaLabel,
   navLabel = 'Primary',
+  headerExtra,
   children,
 }: {
   user: ShellUser
@@ -305,6 +306,8 @@ export function AppChrome({
   areaLabel?: string
   /** The accessible name of the main navigation: "Primary" for members, "Admin" for the staff console. */
   navLabel?: string
+  /** Something that belongs in the top bar beside the bell, such as the staff search. */
+  headerExtra?: React.ReactNode
   children: React.ReactNode
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -329,7 +332,8 @@ export function AppChrome({
   return (
     <div
       className={cn(
-        'app-density min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] lg:grid',
+        // The rail eases between its two widths; with reduced motion it snaps.
+        'app-density min-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] lg:grid lg:transition-[grid-template-columns] lg:duration-200 lg:ease-out motion-reduce:lg:transition-none',
         collapsed ? 'lg:grid-cols-[4.5rem_minmax(0,1fr)]' : 'lg:grid-cols-[15rem_minmax(0,1fr)]',
       )}
     >
@@ -389,6 +393,7 @@ export function AppChrome({
             </span>
           )}
           <div className="ml-auto flex items-center gap-1">
+            {headerExtra}
             <Link
               href="/dashboard"
               className="relative flex size-[2.75rem] items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)]"

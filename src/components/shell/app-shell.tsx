@@ -16,6 +16,7 @@ export async function AppShell({
   homeHref,
   areaLabel,
   navLabel,
+  headerExtra,
   children,
 }: {
   user: SessionUser
@@ -24,6 +25,7 @@ export async function AppShell({
   homeHref?: string
   areaLabel?: string
   navLabel?: string
+  headerExtra?: React.ReactNode
   children: React.ReactNode
 }) {
   const email = user.email ?? ''
@@ -46,6 +48,7 @@ export async function AppShell({
       homeHref={homeHref}
       areaLabel={areaLabel}
       navLabel={navLabel}
+      headerExtra={headerExtra}
     >
       {children}
     </AppChrome>

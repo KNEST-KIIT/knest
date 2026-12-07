@@ -12,6 +12,7 @@ import { pageInfo, parsePage } from '@/lib/pagination'
 import { requireAdminArea } from '@/server/auth/guards'
 import { listMemberSchools, listMembers, MEMBERS_PAGE_SIZE, parseMemberFilters } from '@/server/members/queries'
 import { MemberActions } from './member-actions'
+import { memberTabs } from './tabs'
 
 export const metadata: Metadata = { title: 'Members — Admin' }
 export const dynamic = 'force-dynamic'
@@ -53,10 +54,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
       <Tabs
         label="People and access"
         current="/admin/members"
-        items={[
-          { href: '/admin/members', label: 'All accounts', count: result.total },
-          { href: '/admin/members/staff', label: 'Staff and roles' },
-        ]}
+        items={memberTabs({ accounts: result.total })}
       />
 
       <nav aria-label="Quick views" className="flex flex-wrap gap-2">
@@ -169,7 +167,11 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                   <div className="flex items-center gap-3">
                     <Avatar name={m.name ?? m.email} size="xs" />
                     <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
-                      <p className="font-semibold">{m.name ?? '(no name)'}</p>
+                      <p className="font-semibold">
+                        <Link href={`/admin/members/${m.id}`} className="underline-offset-4 hover:text-[var(--color-signal)] hover:underline">
+                          {m.name ?? '(no name)'}
+                        </Link>
+                      </p>
                       <p className="text-[var(--color-ink-muted)]">{m.email}</p>
                       {!m.emailVerified && <p className="text-[var(--color-ink-muted)]">Email not verified</p>}
                     </div>

@@ -22,6 +22,10 @@ const SCREENS: [string, readonly string[]][] = [
   ['/admin/applications/compare', ['program_manager', 'reviewer', 'super_admin']],
   ['/admin/members', ['super_admin']],
   ['/admin/audit', ['super_admin']],
+  ['/admin/members/staff', ['super_admin']],
+  ['/admin/members/access', ['super_admin']],
+  ['/admin/settings', ['super_admin']],
+  ['/admin/overview', ROLES],
 ]
 
 beforeAll(async () => {

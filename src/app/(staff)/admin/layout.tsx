@@ -1,3 +1,4 @@
+import { CommandPalette } from '@/components/admin/command-palette'
 import { SkipLink } from '@/components/layout/skip-link'
 import { AppShell } from '@/components/shell/app-shell'
 import { staffNav } from '@/components/shell/nav-config'
@@ -28,6 +29,7 @@ const NAV: { href: string; label: string; area: AdminArea | null }[] = [
   { href: '/admin/audit', label: 'Audit trail', area: 'audit' },
   { href: '/admin/analytics', label: 'Analytics', area: 'analytics' },
   { href: '/admin/mail', label: 'Mail', area: 'mail' },
+  { href: '/admin/settings', label: 'Settings', area: 'settings' },
 ]
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -47,6 +49,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
         homeHref="/admin/overview"
         areaLabel="Staff console"
         navLabel="Admin"
+        headerExtra={<CommandPalette links={items.map(({ href, label }) => ({ href, label }))} />}
       >
         <div className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-5 lg:py-8">{children}</div>
       </AppShell>

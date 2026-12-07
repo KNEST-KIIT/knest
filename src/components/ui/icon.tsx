@@ -23,6 +23,8 @@ const PATHS = {
   close: 'M6 6l12 12M18 6 6 18',
   x: 'M6 6l12 12M18 6 6 18',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
+  sliders: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   'panel-left': 'M4 5h16v14H4zM9 5v14',
   chevron: 'M6 9l6 6 6-6',
   'chevron-right': 'M9 6l6 6-6 6',

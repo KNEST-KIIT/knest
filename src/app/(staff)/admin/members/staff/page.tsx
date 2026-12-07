@@ -10,6 +10,7 @@ import { AREA_LABELS, areasFor, ROLE_CATALOGUE, roleLabel } from '@/server/membe
 import { listStaff } from '@/server/members/staff'
 import { InviteActions } from '../invite-actions'
 import { InviteForm } from '../invite-form'
+import { memberTabs } from '../tabs'
 
 export const metadata: Metadata = { title: 'Staff and roles — Admin' }
 export const dynamic = 'force-dynamic'
@@ -35,10 +36,7 @@ export default async function StaffAndRolesPage() {
       <Tabs
         label="People and access"
         current="/admin/members/staff"
-        items={[
-          { href: '/admin/members', label: 'All accounts' },
-          { href: '/admin/members/staff', label: 'Staff and roles', count: staff.length },
-        ]}
+        items={memberTabs({ staff: staff.length })}
       />
 
       {superAdmins < 2 && (
