@@ -24,6 +24,10 @@ export const authConfig = {
       const row = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { isActive: true } })
       return row?.isActive === true
     },
+    async (userId) => {
+      const row = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { staffRole: true } })
+      return Boolean(row?.staffRole)
+    },
   ),
   // Database sessions, not JWT: a session can be revoked server-side the moment
   // a role changes or an account is disabled (spec §31).

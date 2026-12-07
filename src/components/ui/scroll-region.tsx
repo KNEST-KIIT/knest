@@ -20,7 +20,9 @@ export function ScrollRegion({
       role="region"
       tabIndex={0}
       aria-label={`${label}, scrolls sideways`}
-      className={cn('scroll-region overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-line)]', className)}
+      // `relative` gives any absolutely positioned child (an .sr-only span) this region as its containing block;
+      // without it the span resolves against the page and inflates the document's scroll width.
+      className={cn('scroll-region relative overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-line)]', className)}
     >
       {children}
     </div>

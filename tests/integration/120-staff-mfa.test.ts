@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest'
-import { BASE, PASSWORD, captcha, closeDb, createUser, db, get, login, uniqueIp, type Session } from '../support/helpers'
+import { BASE, PASSWORD, captcha, closeDb, createUser, db, expectNotFound, get, login, uniqueIp, type Session } from '../support/helpers'
 import { totpCode } from '../../src/server/auth/mfa/totp'
 
 /**
@@ -78,7 +78,7 @@ describe('enrolment', () => {
     const session = (await login(email))!
     expect(session, 'a student signs in exactly as before').toBeTruthy()
     expect((await post('/api/auth/mfa/enrol', {}, session)).status).toBe(403)
-    expect((await get('/dashboard/account/security', session)).status).toBe(404)
+    await expectNotFound(await get('/dashboard/account/security', session))
   })
 })
 

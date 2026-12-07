@@ -11,7 +11,7 @@ import { summariseSnapshot } from '@/server/audit/snapshot'
 export const metadata: Metadata = { title: 'Audit trail — Admin' }
 export const dynamic = 'force-dynamic'
 
-const control = 'min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
+const control = 'min-h-[44px] w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
 
 type Params = { action?: string; entity?: string; actor?: string; from?: string; to?: string; page?: string }
 
@@ -54,7 +54,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       </div>
 
       <form key={carried.toString()} method="get" role="search" aria-label="Filter the audit trail" className="mt-6 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
           Who
           <select name="actor" defaultValue={actorId ?? ''} className={control}>
             <option value="">Anyone</option>
@@ -65,7 +65,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
           Action
           <select name="action" defaultValue={action ?? ''} className={control}>
             <option value="">All actions</option>
@@ -76,7 +76,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
           Record type
           <select name="entity" defaultValue={entityType ?? ''} className={control}>
             <option value="">All record types</option>
@@ -87,11 +87,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
           From
           <input type="date" name="from" defaultValue={from ?? ''} className={control} />
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
           To
           <input type="date" name="to" defaultValue={to ?? ''} className={control} />
         </label>

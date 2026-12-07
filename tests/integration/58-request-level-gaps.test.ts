@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { BASE, closeDb, createUser, db, get, login, uniqueIp, type Session } from '../support/helpers'
+import { BASE, closeDb, createUser, db, expectNotFound, get, login, uniqueIp, type Session } from '../support/helpers'
 import { payloadClient } from '../support/payload'
 
 /**
@@ -68,7 +68,7 @@ afterAll(closeDb)
 describe('POST /api/notifications/[id]/read', () => {
   async function seedNotice(): Promise<string> {
     const res = await db().query(
-      `insert into app.notifications (user_id, type, title, body) values ($1, 'event_registered', 'Seeded notice', 'For the gap suite') returning id`,
+      `insert into app.notifications (id, user_id, type, title, body) values (gen_random_uuid()::text, $1, 'event_registered', 'Seeded notice', 'For the gap suite') returning id`,
       [ownerId],
     )
     return res.rows[0].id as string
@@ -138,7 +138,6 @@ describe('GET /dashboard/judging/[slug]', () => {
   })
 
   it('answers 404 to a signed-in member for an event that does not exist', async () => {
-    const res = await get(`/dashboard/judging/no-such-hackathon-${stamp}`, owner)
-    expect(res.status).toBe(404)
+    await expectNotFound(await get(`/dashboard/judging/no-such-hackathon-${stamp}`, owner))
   })
 })

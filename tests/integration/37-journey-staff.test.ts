@@ -54,7 +54,7 @@ async function moveTo(page: Page, applicationId: string, label: string, status: 
   if (note) await page.getByPlaceholder('Optional note (not shown to the applicant)').fill(note)
   const isFinal = status === 'accepted' || status === 'rejected'
   if (isFinal) {
-    await page.getByRole('button', { name: new RegExp(`Review & confirm ${label}`) }).click()
+    await page.getByRole('button', { name: new RegExp(`Review and confirm ${label}`) }).click()
     await page.getByRole('alertdialog').waitFor()
     await Promise.all([
       page.waitForResponse((r) => r.url().includes(`/api/admin/applications/${applicationId}/status`) && r.ok()),

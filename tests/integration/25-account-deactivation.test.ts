@@ -62,7 +62,7 @@ describe('deactivating an account (KN-10)', () => {
     )
     expect(audit.rows).toHaveLength(1)
     expect(audit.rows[0].before).toEqual({ isActive: true })
-    expect(audit.rows[0].after).toEqual({ isActive: false })
+    expect(audit.rows[0].after).toEqual({ isActive: false, reason: null })
   })
 
   it('cannot sign back in while deactivated, and reactivation does not resurrect the old session', async () => {
@@ -107,7 +107,7 @@ describe('changing a staff role (KN-10)', () => {
     expect((await db().query('select staff_role from app.users where id = $1', [id])).rows[0].staff_role).toBe('content_admin')
     const audit = await db().query("select before, after from app.audit_logs where action = 'staff_role_changed' and entity_id = $1", [id])
     expect(audit.rows[0].before).toEqual({ staffRole: 'reviewer' })
-    expect(audit.rows[0].after).toEqual({ staffRole: 'content_admin' })
+    expect(audit.rows[0].after).toEqual({ staffRole: 'content_admin', reason: null })
   })
 
   it('removing staff access (null) takes the person out of the console', async () => {

@@ -73,6 +73,8 @@ export function ConfirmDialog(props: Props) {
   return (
     <dialog
       ref={ref}
+      // A confirmation that interrupts to ask for a decision is an alert dialog, not a plain dialog.
+      role="alertdialog"
       onCancel={(event) => {
         // Escape. Always handled here so React state stays the single source of truth for "open".
         event.preventDefault()

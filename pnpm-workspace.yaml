@@ -8,7 +8,7 @@ overrides:
   # Each range is the first patched release of the same major line.
   'undici@<7.30.1': '>=7.30.1 <8'
   'fast-uri@<3.1.9': '>=3.1.9 <4'
-  'dompurify@<3.4.17': '>=3.4.17 <4'
+  'dompurify@<3.5.0': '>=3.5.0 <4'
   'happy-dom@<21.0.4': '>=21.0.4 <22'
   # GHSA-37g9-w4hg-h9qr: ws 8.0 to 8.22 lets a peer force unbounded automatic pong replies. Reached only through
   # Payload's rich-text editor (lexical headless, happy-dom); first patched release of the same major is 8.23.0.

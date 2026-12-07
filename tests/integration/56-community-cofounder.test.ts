@@ -584,12 +584,12 @@ describe('messages', () => {
       expect((await thread(who, c)).res.status, who).toBe(404)
       expect((await inbox(who)).json.conversations, who).toEqual([])
     }
-    // Lifting the block does not reopen it: a closed thread stays closed.
+    // Lifting the only block reopens the thread (BE-04); a thread closed by a report stays closed.
     asUser('uma')
     expect((await r.blocks.DELETE(req('DELETE'), params({ userId: ids.ted! }))).status).toBe(200)
-    expect((await say('ted', c, 'Hello again')).res.status).toBe(409)
-    expect((await thread('ted', c)).json.thread.closed).toBe(true)
-    expect((await inbox('ted')).json.conversations[0]).toMatchObject({ id: c, closed: true })
+    expect((await say('ted', c, 'Hello again')).res.status).toBe(201)
+    expect((await thread('ted', c)).json.thread.closed).toBe(false)
+    expect((await inbox('ted')).json.conversations[0]).toMatchObject({ id: c, closed: false })
   })
 
   describe('reporting a message', () => {

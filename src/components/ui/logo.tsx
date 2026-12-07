@@ -23,7 +23,7 @@ export function Logo({ className = '', inverted = false, size = 'md' }: LogoProp
         alt="KNEST — KIIT University"
         width={741}
         height={246}
-        sizes="112px"
+        sizes="112px" /* ds-allow-hardcode: next/image sizes hint, not a style value */
         className={`${sizeClasses} w-auto aspect-[741/246] object-contain transition-transform duration-200 hover:scale-[1.02]`}
         priority
       />

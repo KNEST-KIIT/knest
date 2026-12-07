@@ -33,6 +33,22 @@ describe('activeOnly (KN-10)', () => {
     expect(isActive).not.toHaveBeenCalled()
   })
 
+  it('does not slide a fixed-lifetime (staff) session out to the long maxAge', async () => {
+    const updateSession = vi.fn(async (patch: { sessionToken: string }) => ({ ...session, ...patch }))
+    const { adapter } = fake()
+    const wrapped = activeOnly({ ...adapter, updateSession } as unknown as Adapter, async () => true, async () => true)
+    expect(await wrapped.updateSession!({ sessionToken: 't1', expires: new Date(Date.now() + 9e9) })).toEqual(session)
+    expect(updateSession).not.toHaveBeenCalled()
+  })
+
+  it('still slides an ordinary member session', async () => {
+    const updateSession = vi.fn(async (patch: { sessionToken: string }) => ({ ...session, ...patch }))
+    const { adapter } = fake()
+    const wrapped = activeOnly({ ...adapter, updateSession } as unknown as Adapter, async () => true, async () => false)
+    await wrapped.updateSession!({ sessionToken: 't1', expires: new Date(Date.now() + 9e9) })
+    expect(updateSession).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps every other adapter method', async () => {
     const { adapter } = fake()
     expect(activeOnly(adapter, async () => true).deleteSession).toBe(adapter.deleteSession)

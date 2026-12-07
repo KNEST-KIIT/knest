@@ -30,7 +30,7 @@ async function document(question: string, name: string, status: string, extra: {
   const clean = status === 'clean'
   const res = await db().query(
     `insert into app.application_documents (id, application_id, question_id, file_name, storage_key, mime_type, file_size, uploaded_at, scan_status, scan_decided_at, scan_threat, scan_reasons, scan_result, scan_event_id, quarantine_bucket, quarantine_key, quarantine_version_id, clean_version_id)
-     values (gen_random_uuid()::text, $1, $2, $3, $4, 'application/pdf', 2048, now() - ($5 || ' minutes')::interval, $6::app.document_scan_status, ${decided}, $7, '{PASSWORD_PROTECTED}', $8, $9, $10, $11, $12, $13) returning id`,
+     values (gen_random_uuid()::text, $1, $2, $3, $4, 'application/pdf', 2048, now() - ($5 || ' minutes')::interval, $6::app.document_scan_status, ${decided}, $7, '["PASSWORD_PROTECTED"]'::jsonb, $8, $9, $10, $11, $12, $13) returning id`,
     [
       applicationId, question, name, `key-${stamp}-${question}`, String(extra.minutesAgo ?? 1), status, extra.threat ?? null,
       clean ? 'NO_THREATS_FOUND' : null, clean ? 'evt-1' : null,

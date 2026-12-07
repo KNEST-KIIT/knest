@@ -94,7 +94,19 @@ export async function get(path: string, session?: Session | null, headers: Recor
   })
 }
 
-export type CapturedMail = { from: string; to: string[]; body: string }
+/**
+ * Asserts that a response is the not-found page. Under a `loading.tsx` boundary Next starts streaming before the page
+ * calls notFound(), so the status line is already 200 and the not-found page arrives in the body; elsewhere it is a
+ * plain 404. Either way the person sees the not-found page and nothing of the route behind it.
+ */
+export async function expectNotFound(res: Response): Promise<void> {
+  if (res.status === 404) return
+  if (res.status !== 200) throw new Error(`expected the not-found page, got status ${res.status}`)
+  const body = await res.text()
+  if (!/This page doesn.{1,8}t exist/.test(body)) throw new Error('status 200 but the body is not the not-found page')
+}
+
+export type CapturedMail ={ from: string; to: string[]; body: string }
 
 /** Messages the SMTP stub received (global-setup starts it and points the server at it). */
 export function readMail(): CapturedMail[] {
