@@ -57,7 +57,7 @@ jobs:
       # Mandatory design gates that need no browser (audit Q-07). Both are deterministic, take seconds and read only the
       # repository: no emoji in product copy or the instruction surface, and the token theme passes WCAG 2.2 in light
       # and dark. The axe accessibility gate needs a rendered app, so it runs in the integration job
-      # (tests/integration/35-accessibility.test.ts, axe-core A and AA over every public and member page).
+      # (tests/integration/35-accessibility*.test.ts, axe-core A and AA over every public and member page).
       - name: No emoji gate
         run: python3 scripts/check_no_emoji.py
         env:
