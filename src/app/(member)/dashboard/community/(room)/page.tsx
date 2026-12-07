@@ -68,7 +68,7 @@ export default async function CommunityHomePage() {
         <Heading as="h2" size="heading">
           <span id="channels">Channels</span>
         </Heading>
-        <ul className="mt-4 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white">
+        <ul className="mt-4 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
           {home.channels.map((c) => (
             <li key={c.id}>
               <Link href={`/dashboard/community/c/${c.slug}`} className="flex min-h-[44px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 hover:bg-[var(--color-paper-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-signal)]">

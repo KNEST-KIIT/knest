@@ -51,7 +51,7 @@ export function NextStepCard({
         <div className="mt-8 flex flex-col sm:flex-row gap-4">
           <Link
             href={actionHref}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-white px-8 py-3 text-center font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors duration-200 motion-reduce:transition-none"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-paper-raised)] px-8 py-3 text-center font-medium text-[var(--color-ink)] hover:bg-[var(--color-paper)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors duration-200 motion-reduce:transition-none"
           >
             {actionLabel}
           </Link>

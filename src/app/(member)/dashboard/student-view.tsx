@@ -136,7 +136,7 @@ export async function StudentDashboard({
 
       {/* Applications / Active Drafts */}
       {applications.length > 0 && (
-        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div>
               <Heading as="h2" size="heading" uppercase={false}>
@@ -154,7 +154,7 @@ export async function StudentDashboard({
             {applications.slice(0, 4).map(({ application, programTitle, programSlug }) => (
               <div
                 key={application.id}
-                className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-white hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
+                className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-[var(--color-paper-raised)] hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <div className="flex items-center gap-3">
@@ -225,7 +225,7 @@ export async function StudentDashboard({
       </section>
 
       {/* Events & Masterclasses */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>

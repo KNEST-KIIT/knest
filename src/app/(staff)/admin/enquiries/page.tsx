@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Heading } from '@/components/ui'
+import { EmptyState } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
@@ -29,9 +30,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Enquiries
-      </Heading>
+      <PageHeader title="Enquiries" />
       <nav aria-label="Filter" className="mt-4 flex gap-4 text-[length:var(--text-small)]">
         <Link href="/admin/enquiries" aria-current={!status ? 'page' : undefined} className={!status ? 'font-bold underline' : ''}>
           All
@@ -52,7 +51,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
         <>
           <ul className="mt-6 flex flex-col gap-4">
             {result.rows.map((e) => (
-              <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+              <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{e.name}</p>

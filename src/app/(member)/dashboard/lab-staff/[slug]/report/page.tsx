@@ -38,11 +38,11 @@ export default async function LabReportPage({ params, searchParams }: { params: 
       <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Choose dates">
         <label className="flex flex-col text-[length:var(--text-small)]">
           From
-          <input name="from" type="date" defaultValue={from} className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2" />
+          <input name="from" type="date" defaultValue={from} className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2" />
         </label>
         <label className="flex flex-col text-[length:var(--text-small)]">
           To
-          <input name="to" type="date" defaultValue={to} className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2" />
+          <input name="to" type="date" defaultValue={to} className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2" />
         </label>
         <button type="submit" className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-white">
           Show

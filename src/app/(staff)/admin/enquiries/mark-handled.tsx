@@ -29,7 +29,7 @@ export function MarkHandled({ id }: { id: string }) {
         onClick={mark}
         disabled={pending}
         aria-busy={pending}
-        className="h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium"
+        className="h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium"
       >
         {pending ? 'Saving…' : 'Mark handled'}
       </button>

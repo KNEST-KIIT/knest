@@ -6,8 +6,8 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { minuteLabel, WEEKDAYS } from '@/lib/lab-format'
 
-const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium'
-const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2 text-[length:var(--text-small)]'
+const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
+const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
 
 /** One small helper for every control here: POST JSON, show the server's own message on failure, refresh on success. */
 function useCall() {
@@ -297,7 +297,7 @@ export function SettingsForm({
       )}
       <label className="flex flex-col text-[length:var(--text-small)]">
         About this lab
-        <textarea name="description" defaultValue={values.description} maxLength={2000} rows={3} className="rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white p-2" />
+        <textarea name="description" defaultValue={values.description} maxLength={2000} rows={3} className="rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] p-2" />
       </label>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {NUMBER_FIELDS.map((f) => (

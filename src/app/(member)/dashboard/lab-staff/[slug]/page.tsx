@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic'
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+    <section aria-labelledby={id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
       <Heading as="h2" size="heading">
         <span id={id}>{title}</span>
       </Heading>

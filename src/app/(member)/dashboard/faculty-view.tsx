@@ -62,7 +62,7 @@ export async function FacultyDashboard({ user, audience = 'faculty', notificatio
         </ul>
       </section>
 
-      <section aria-labelledby="faculty-sent" className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section aria-labelledby="faculty-sent" className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <Heading as="h2" size="heading" uppercase={false} id="faculty-sent">
           What you have sent
         </Heading>
@@ -90,7 +90,7 @@ export async function FacultyDashboard({ user, audience = 'faculty', notificatio
         )}
       </section>
 
-      <section aria-labelledby="faculty-events" className="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section aria-labelledby="faculty-events" className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading as="h2" size="heading" uppercase={false} id="faculty-events">
             Upcoming on campus

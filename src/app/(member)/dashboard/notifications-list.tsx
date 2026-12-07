@@ -70,7 +70,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
   if (items.length === 0) return null
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-sm">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 sm:p-6 shadow-sm">
       <div className="flex items-center justify-between">
         <Heading as="h2" size="heading" uppercase={false}>
           Notifications

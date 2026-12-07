@@ -125,7 +125,7 @@ export function BookingPicker({
     router.refresh()
   }
 
-  const field = 'w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 py-2 text-base'
+  const field = 'w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 py-2 text-base'
   return (
     <form method="post" onSubmit={submit} noValidate aria-busy={pending}>
       <fieldset disabled={!ready || pending} className="flex min-w-0 flex-col gap-6">
@@ -153,7 +153,7 @@ export function BookingPicker({
                       aria-pressed={on}
                       disabled={pending || !slot.free}
                       onClick={() => toggle(i)}
-                      className={`min-h-[var(--control-height-lg)] rounded-[var(--radius-sm)] border px-3 py-2 text-[length:var(--text-small)] font-medium ${on ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white' : 'border-[var(--color-line-strong)] bg-white'} ${!slot.free ? 'cursor-not-allowed opacity-60 line-through' : ''}`}
+                      className={`min-h-[var(--control-height-lg)] rounded-[var(--radius-sm)] border px-3 py-2 text-[length:var(--text-small)] font-medium ${on ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white' : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)]'} ${!slot.free ? 'cursor-not-allowed opacity-60 line-through' : ''}`}
                     >
                       {timeLabel(slot.startsAt)}–{timeLabel(slot.endsAt)}
                       {!slot.free && <span className="sr-only"> (taken)</span>}

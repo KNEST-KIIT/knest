@@ -41,7 +41,7 @@ export default async function MentorRequestsPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Mentor requests
       </Heading>
 

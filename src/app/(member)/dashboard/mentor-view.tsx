@@ -29,7 +29,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
   return (
     <div className="flex flex-col gap-8">
       {/* Mentor Quick Command Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-4 shadow-sm sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 shadow-sm sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal)]/10 text-[var(--color-signal)] font-bold text-lg">
             <span aria-hidden="true">M</span>
@@ -58,7 +58,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </div>
 
       {/* Requests from members: the reason a mentor opens this page */}
-      <section aria-labelledby="mentor-requests-heading" className="rounded-xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section aria-labelledby="mentor-requests-heading" className="rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <Heading as="h2" size="heading" uppercase={false} id="mentor-requests-heading">
@@ -93,7 +93,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </section>
 
       {/* Mentor Profile Overview */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <Heading as="h2" size="heading" uppercase={false}>
             Advisory Profile
@@ -149,7 +149,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </section>
 
       {/* Cohorts & Programs Supported */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
@@ -193,7 +193,7 @@ export async function MentorDashboard({ user }: { user: SessionUser }) {
       </section>
 
       {/* Upcoming Events */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex items-center justify-between gap-2 mb-4">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>

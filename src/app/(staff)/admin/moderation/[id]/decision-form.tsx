@@ -56,7 +56,7 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
       <Field label="Decision">
         {(field) => (
           <Select

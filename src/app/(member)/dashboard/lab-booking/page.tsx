@@ -37,7 +37,7 @@ export default async function LabBookingPage() {
         ) : (
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {labs.map((lab) => (
-              <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+              <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
                 <p className="font-semibold">{lab.name}</p>
                 <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                   {lab.department ? `${lab.department} · ` : ''}up to {lab.capacity} {lab.capacity === 1 ? 'person' : 'people'}
@@ -77,7 +77,7 @@ export default async function LabBookingPage() {
               const live = ['requested', 'approved', 'alternative_proposed'].includes(booking.status)
               const upcoming = booking.endsAt.getTime() >= now
               return (
-                <li key={booking.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+                <li key={booking.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">

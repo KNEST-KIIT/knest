@@ -116,7 +116,7 @@ describe('an administrator reviews applications', () => {
     await adminPage.waitForURL((u) => u.pathname === '/admin/overview', { timeout: 60_000 })
     expect(await adminPage.getByRole('heading', { level: 1 }).textContent()).toBe('Overview')
     const nav = adminPage.getByRole('navigation', { name: 'Admin' })
-    for (const item of ['Applications', 'Enquiries', 'Members', 'Labs', 'Audit trail', 'Analytics']) await nav.getByRole('link', { name: item }).waitFor()
+    for (const item of ['Applications', 'Enquiries', 'People and access', 'Labs', 'Audit trail', 'Analytics']) await nav.getByRole('link', { name: item }).waitFor()
     expect(await count('select count(*)::int c from app.sessions where user_id = $1', [adminId])).toBe(1)
   })
 

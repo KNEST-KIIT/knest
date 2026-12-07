@@ -65,7 +65,7 @@ export default async function IntrosPage() {
             />
           </div>
         ) : (
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {incoming.map((i) => (
               <Row key={i.id} i={i} mode="incoming" now={now} />
             ))}
@@ -82,7 +82,7 @@ export default async function IntrosPage() {
             You have not sent an intro yet. <a className="font-medium text-[var(--color-signal)] underline underline-offset-4" href="/dashboard/community/members">Find a co-founder</a>.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {sent.map((i) => (
               <Row key={i.id} i={i} mode="sent" now={now} />
             ))}

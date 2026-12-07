@@ -134,7 +134,7 @@ export function JudgeScorecard({
 
   if (assignments.length === 0) {
     return (
-      <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-8 text-center">
         <p className="text-xs text-[var(--color-ink-muted)]">
           You currently have no submissions assigned in your judging queue.
         </p>
@@ -161,8 +161,8 @@ export function JudgeScorecard({
                 onClick={() => handleSelectSubmission(a.submissionId)}
                 className={`flex flex-col rounded-[var(--radius-lg)] border p-4 text-left transition-all ${
                   isSelected
-                    ? 'border-[var(--color-signal)] bg-white shadow-xs'
-                    : 'border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 hover:bg-white'
+                    ? 'border-[var(--color-signal)] bg-[var(--color-paper-raised)] shadow-xs'
+                    : 'border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 hover:bg-[var(--color-paper-raised)]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export function JudgeScorecard({
                         onChange={(e) =>
                           setNotes({ ...notes, [crit.id]: e.target.value })
                         }
-                        className="w-full rounded-md border border-[var(--color-line)] bg-white px-2.5 py-1 text-xs text-[var(--color-ink)]"
+                        className="w-full rounded-md border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-2.5 py-1 text-xs text-[var(--color-ink)]"
                       />
                     </div>
                   </div>

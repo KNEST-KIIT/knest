@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import { Heading } from '@/components/ui'
 import { requireAdminArea } from '@/server/auth/guards'
@@ -38,9 +39,7 @@ export default async function AnalyticsPage() {
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Analytics
-      </Heading>
+      <PageHeader title="Analytics" />
 
       {totalEvents === 0 && totalRecords === 0 ? (
         <p className="mt-6 text-[var(--color-ink-soft)]">No activity tracked yet.</p>
@@ -51,7 +50,7 @@ export default async function AnalyticsPage() {
             database, the records under it are the count to trust.
           </p>
 
-          <div className="mt-8 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6">
+          <div className="mt-8 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6">
             <p className="text-[length:var(--text-small)] font-medium uppercase tracking-[0.1em] text-[var(--color-ink-muted)]">
               Activated Builders
             </p>
@@ -74,7 +73,7 @@ export default async function AnalyticsPage() {
                   {FUNNEL_EVENTS[stage].map((event) => (
                     <div
                       key={event}
-                      className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-4"
+                      className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4"
                     >
                       <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                         {EVENT_LABELS[event] ?? event}
@@ -109,7 +108,7 @@ export default async function AnalyticsPage() {
             ) : (
               <ul className="mt-3 flex flex-col gap-2 text-[length:var(--text-small)]">
                 {reconciliation.map((row) => (
-                  <li key={row.event} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-3">
+                  <li key={row.event} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
                     <strong>{EVENT_LABELS[row.event] ?? row.event}</strong>: {row.recorded} events, {row.records} records.{' '}
                     {row.note}
                   </li>

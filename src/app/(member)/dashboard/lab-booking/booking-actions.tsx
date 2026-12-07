@@ -26,7 +26,7 @@ export function BookingActions({ id, status }: { id: string; status: string }) {
     startRefresh(() => router.refresh())
   }
 
-  const button = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium'
+  const button = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap gap-2">

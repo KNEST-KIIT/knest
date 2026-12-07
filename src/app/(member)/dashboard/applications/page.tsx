@@ -13,7 +13,7 @@ export default async function ApplicationsPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Your applications
       </Heading>
 

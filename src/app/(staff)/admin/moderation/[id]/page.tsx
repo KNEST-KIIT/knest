@@ -36,7 +36,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
         </p>
       </div>
 
-      <section aria-labelledby="what" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3">
+      <section aria-labelledby="what" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
         <Heading as="h2" size="heading">
           <span id="what">What was reported</span>
         </Heading>
@@ -93,7 +93,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
         )}
       </section>
 
-      <section aria-labelledby="context" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3">
+      <section aria-labelledby="context" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
         <Heading as="h2" size="heading">
           <span id="context">Context</span>
         </Heading>
@@ -122,7 +122,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
           <Heading as="h2" size="heading">
             <span id="history">Decisions on this report</span>
           </Heading>
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {history.map((h) => (
               <li key={h.id} className="px-3 py-2 text-[length:var(--text-small)]">
                 <strong>{h.action.replace(/^community_report_/, '').replace(/_/g, ' ')}</strong> by {h.actorName ?? 'staff'}, {formatEventTime(h.createdAt)}

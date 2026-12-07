@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Heading, Table, Tag } from '@/components/ui'
+import { EmptyState, Table, Tag } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
 import { humanize } from '@/lib/humanize'
@@ -37,12 +38,7 @@ export default async function DocumentScreeningPage({ searchParams }: { searchPa
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Document screening
-      </Heading>
-      <p className="mt-2 max-w-prose text-[var(--color-ink-soft)]">
-        Every uploaded application file is checked for malware before anyone can open it. Files that were rejected, or that have waited more than {STUCK_AFTER_MINUTES} minutes for a result, are listed here. A rejected file is never opened. Ask the applicant to upload it again.
-      </p>
+      <PageHeader title="Document screening" description={<>Every uploaded application file is checked for malware before anyone can open it. Files that were rejected, or that have waited more than {STUCK_AFTER_MINUTES} minutes for a result, are listed here. A rejected file is never opened. Ask the applicant to upload it again.</>} />
 
       <nav aria-label="Queue" className="mt-6 flex gap-6">
         {tab('rejected', 'Rejected', counts.rejected)}

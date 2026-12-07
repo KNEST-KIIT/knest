@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Heading, Table } from '@/components/ui'
+import { EmptyState, Table } from '@/components/ui'
 import type { Column } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
@@ -124,10 +125,7 @@ export default async function AdminApplicationsPage({
 
   return (
     <div className="overflow-hidden">
-      <Heading as="h1" size="title">
-        Applications
-      </Heading>
-      <p className="mt-2 text-sm text-[var(--color-ink-soft)]">{result.total} {result.total === 1 ? 'application' : 'applications'}{params.q || params.program || params.status ? ' match these filters' : ' in the review queue'}. Student drafts stay private until submission.</p>
+      <PageHeader title="Applications" description={<>{result.total} {result.total === 1 ? 'application' : 'applications'}{params.q || params.program || params.status ? ' match these filters' : ' in the review queue'}. Student drafts stay private until submission.</>} />
 
       <form
         key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}-${params.sort ?? ''}`}
@@ -146,7 +144,7 @@ export default async function AdminApplicationsPage({
           type="search"
           defaultValue={params.q ?? ''}
           placeholder="Name or email"
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 sm:w-auto sm:min-w-[14rem]"
+          className="h-[var(--control-height-lg)] min-h-[44px] w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 sm:w-auto sm:min-w-[14rem]"
         />
         <label className="sr-only" htmlFor="program">
           Program
@@ -156,7 +154,7 @@ export default async function AdminApplicationsPage({
           name="program"
           key={`program-${params.program ?? ''}`}
           defaultValue={params.program ?? ''}
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3"
+          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
         >
           <option value="">All programs</option>
           {programs.docs.map((p) => (
@@ -173,7 +171,7 @@ export default async function AdminApplicationsPage({
           name="status"
           key={`status-${params.status ?? ''}`}
           defaultValue={params.status ?? ''}
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3"
+          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
         >
           <option value="">All statuses</option>
           <option value="in_progress">All in-progress applications</option>
@@ -191,7 +189,7 @@ export default async function AdminApplicationsPage({
           name="sort"
           key={`sort-${params.sort ?? ''}`}
           defaultValue={params.sort ?? ''}
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3"
+          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
         >
           <option value="">Default order</option>
           <option value="oldest">Oldest first</option>

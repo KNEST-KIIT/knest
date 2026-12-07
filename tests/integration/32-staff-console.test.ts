@@ -226,7 +226,7 @@ describe('the overview', () => {
   it('counts what is really in the database, and shows each role only its own figures', async () => {
     const awaiting = (await db().query("select count(*)::int c from app.applications where status = 'submitted'")).rows[0].c as number
     const superHtml = await (await get('/admin/overview', sessions.super_admin!)).text()
-    expect(superHtml).toMatch(new RegExp(`Applications awaiting a first look</span>(</span>)?<span[^>]*>${awaiting}<`))
+    expect(superHtml).toMatch(new RegExp(`Applications awaiting a first look[^]*?tabular-nums[^>]*>${awaiting}<`))
     expect(superHtml).toContain('Latest staff actions')
 
     const contentHtml = await (await get('/admin/overview', sessions.content_admin!)).text()

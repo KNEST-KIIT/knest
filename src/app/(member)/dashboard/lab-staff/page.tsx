@@ -36,7 +36,7 @@ export default async function LabStaffHome() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {rows.map((lab) => (
-            <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+            <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
               <p className="font-semibold">{lab.name}</p>
               <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                 {admin ? 'Lab administrator' : roles.get(lab.id) === 'head' ? 'Lab head' : 'Lab assistant'}
@@ -65,7 +65,7 @@ export default async function LabStaffHome() {
         {roster.length === 0 ? (
           <p className="mt-3 text-[var(--color-ink-muted)]">No bookings are assigned to you.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {roster.map(({ booking, labName, labSlug, memberName }) => (
               <li key={booking.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[length:var(--text-small)]">
                 <span>

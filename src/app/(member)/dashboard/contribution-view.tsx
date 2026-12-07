@@ -47,7 +47,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
 
       {/* Investor Deal Room Section */}
       {role === 'investor' && (
-        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-6">
             <div>
               <div className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
               {featuredStartups.map((startup) => (
                 <div
                   key={startup.id}
-                  className="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-white hover:shadow-sm"
+                  className="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-[var(--color-paper-raised)] hover:shadow-sm"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -80,7 +80,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
                         {startup.stage || 'Incubation'}
                       </span>
                       {startup.sectors?.[0] && (
-                        <span className="rounded bg-white px-2 py-0.5 text-[length:var(--text-micro)] font-medium text-[var(--color-ink-muted)] border border-[var(--color-line)]">
+                        <span className="rounded bg-[var(--color-paper-raised)] px-2 py-0.5 text-[length:var(--text-micro)] font-medium text-[var(--color-ink-muted)] border border-[var(--color-line)]">
                           {startup.sectors[0]}
                         </span>
                       )}
@@ -118,7 +118,7 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
       )}
 
       {/* Community & Ecosystem Links */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <Heading as="h2" size="heading" uppercase={false} className="mb-4">
           Ecosystem Access &amp; Engagement
         </Heading>

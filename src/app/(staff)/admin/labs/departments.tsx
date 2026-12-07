@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
-const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2 text-[length:var(--text-small)]'
-const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium'
+const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
+const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
 
 type Row = { id: string; name: string; parentId: string | null; depth: number }
 
@@ -67,7 +67,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
       {departments.length === 0 ? (
         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">No departments yet. Add the first one above, then place labs in it from each lab&rsquo;s settings.</p>
       ) : (
-        <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+        <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
           {departments.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-2" style={{ paddingInlineStart: `${1 + d.depth * 1.5}rem` }}>
               <form

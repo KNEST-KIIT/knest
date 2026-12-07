@@ -35,10 +35,10 @@ function Indicator({ shape, on }: { shape: 'circle' | 'square'; on: boolean }) {
       className={cn(
         'mt-0.5 flex size-3 shrink-0 items-center justify-center border-2 transition-colors duration-150 motion-reduce:transition-none',
         shape === 'circle' ? 'rounded-full' : 'rounded-[var(--radius-sm)]',
-        on ? 'border-[var(--color-signal)] bg-[var(--color-signal)]' : 'border-[var(--color-line-strong)] bg-white',
+        on ? 'border-[var(--color-signal)] bg-[var(--color-signal)]' : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)]',
       )}
     >
-      {on && (shape === 'circle' ? <span className="size-1.5 rounded-full bg-white" /> : <Check />)}
+      {on && (shape === 'circle' ? <span className="size-1.5 rounded-full bg-[var(--color-paper-raised)]" /> : <Check />)}
     </span>
   )
 }
@@ -210,7 +210,7 @@ export function Chips({
             onClick={() => toggle(option.value)}
             className={cn('inline-flex min-h-[44px] items-center gap-1 rounded-[var(--radius-md)] border px-2.5 text-[length:var(--text-small)] font-medium transition-colors duration-150 motion-reduce:transition-none', on ? SELECTED : IDLE, FOCUS)}
           >
-            <span aria-hidden="true" className={cn('flex size-2.5 items-center justify-center rounded-[var(--radius-sm)] border', on ? 'border-[var(--color-signal)] bg-[var(--color-signal)]' : 'border-[var(--color-line-strong)] bg-white')}>
+            <span aria-hidden="true" className={cn('flex size-2.5 items-center justify-center rounded-[var(--radius-sm)] border', on ? 'border-[var(--color-signal)] bg-[var(--color-signal)]' : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)]')}>
               {on && <Check />}
             </span>
             {option.label}

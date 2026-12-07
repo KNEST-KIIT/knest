@@ -114,7 +114,7 @@ export default async function DashboardPage() {
       </div>
 
       {communityEnabled && (
-        <section aria-labelledby="dashboard-community" className="mt-10 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6">
+        <section aria-labelledby="dashboard-community" className="mt-10 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6">
           <Heading as="h2" size="heading" id="dashboard-community">
             Community
           </Heading>

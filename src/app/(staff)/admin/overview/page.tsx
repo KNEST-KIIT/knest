@@ -63,8 +63,8 @@ export default async function AdminOverviewPage() {
   return (
     <div>
       <PageHeader
-        title={firstName ? `Welcome back, ${firstName}` : 'Overview'}
-        description="What needs attention, for your role. Every number is counted from the live records."
+        title="Overview"
+        description={`${firstName ? `Welcome back, ${firstName}. ` : ''}What needs attention, for your role. Every number is counted from the live records.`}
         actions={
           <>
             {canAccessArea(staff.staffRole, 'users') && <DownloadLink href="/api/admin/members/export">Export members</DownloadLink>}
@@ -112,24 +112,27 @@ export default async function AdminOverviewPage() {
         >
           {queues.length === 0 ? (
             <p className="text-[var(--color-ink-muted)]">No queues for your role.</p>
-          ) : waiting.length === 0 ? (
-            <p className="flex items-center gap-2 font-medium text-[var(--color-ink)]">
-              <Icon name="circle-check" className="size-[1.25rem] text-[var(--color-positive)]" /> All clear
-            </p>
           ) : (
+            <>
+              {waiting.length === 0 && (
+                <p className="mb-3 flex items-center gap-2 font-medium text-[var(--color-ink)]">
+                  <Icon name="circle-check" className="size-[1.25rem] text-[var(--color-positive)]" /> All clear
+                </p>
+              )}
             <ul className="flex flex-col divide-y divide-[var(--color-line)]">
-              {waiting.map((q) => (
+              {queues.map((q) => (
                 <li key={q.label}>
                   <Link href={q.href} className="group flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <span className="min-w-0">
                       <span className="block text-[length:var(--text-small)] font-medium text-[var(--color-ink)] group-hover:underline">{q.label}</span>
                       {q.hint && <span className="block text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">{q.hint}</span>}
                     </span>
-                    <span className="font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-semibold tabular-nums text-[var(--color-ink)]">{q.value}</span>
+                    <span className={`font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-semibold tabular-nums ${q.value > 0 ? 'text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'}`}>{q.value}</span>
                   </Link>
                 </li>
               ))}
             </ul>
+            </>
           )}
         </Panel>
 
@@ -195,7 +198,7 @@ export default async function AdminOverviewPage() {
                     <Avatar name={a.actorEmail} size="xs" />
                     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <strong className="font-semibold">{humanize(a.action)}</strong> <span className="text-[var(--color-ink-soft)]">on {a.entityType}</span>
-                      <span className="block text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">{a.actorEmail}</span>
+                      <span className="block text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">by {a.actorEmail}</span>
                     </span>
                     <time dateTime={a.createdAt.toISOString()} className="shrink-0 text-[var(--color-ink-muted)]">
                       {formatDate(a.createdAt)}

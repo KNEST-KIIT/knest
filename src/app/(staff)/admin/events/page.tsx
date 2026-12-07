@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Heading, Table, Tag } from '@/components/ui'
+import { EmptyState, Table, Tag } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { listEvents } from '@/server/content/events'
 import { registrationCountsByEvent } from '@/server/events/roster'
@@ -14,12 +15,7 @@ export default async function AdminEventsPage() {
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Events
-      </Heading>
-      <p className="mt-2 max-w-prose text-[var(--color-ink-soft)]">
-        Who registered for each event, and who came. Open an event to see its roster, mark attendance and download the list. Events that register on another site have no roster here.
-      </p>
+      <PageHeader title="Events" description={<>Who registered for each event, and who came. Open an event to see its roster, mark attendance and download the list. Events that register on another site have no roster here.</>} />
 
       {rows.length === 0 ? (
         <div className="mt-8">

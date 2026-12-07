@@ -32,7 +32,7 @@ export default async function AdminLabsPage() {
         </p>
       </div>
 
-      <section aria-labelledby="attention" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+      <section aria-labelledby="attention" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
         <Heading as="h2" size="heading">
           <span id="attention">Needs an administrator ({escalations.length})</span>
         </Heading>
@@ -58,7 +58,7 @@ export default async function AdminLabsPage() {
         )}
       </section>
 
-      <section aria-labelledby="departments" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+      <section aria-labelledby="departments" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
         <Heading as="h2" size="heading">
           <span id="departments">Departments</span>
         </Heading>
@@ -70,7 +70,7 @@ export default async function AdminLabsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="new" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+      <section aria-labelledby="new" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
         <Heading as="h2" size="heading">
           <span id="new">Create a lab</span>
         </Heading>
@@ -93,7 +93,7 @@ export default async function AdminLabsPage() {
             <EmptyState heading="No labs yet" body="Create the first lab above." size="compact" />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-4 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {rows.map((lab) => (
               <li key={lab.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                 <span>

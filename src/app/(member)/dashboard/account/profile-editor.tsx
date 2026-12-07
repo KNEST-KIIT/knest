@@ -97,7 +97,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
     <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-12">
       {/* Builder Card: designed, downloadable and printable, with the member's own photo */}
       <div className="lg:col-span-5">
-        <div className="sticky top-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-5 shadow-sm">
+        <div className="sticky top-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-sm">
           <BuilderCard
             data={{
               name: profile.name,
@@ -120,7 +120,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
       <div className="lg:col-span-7">
         <form
           onSubmit={handleSave}
-          className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm"
+          className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm"
         >
           <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-4">
             <div>

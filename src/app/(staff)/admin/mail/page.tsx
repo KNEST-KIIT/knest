@@ -1,6 +1,7 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Heading } from '@/components/ui'
+import { EmptyState } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
@@ -38,13 +39,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Mail
-      </Heading>
-      <p className="mt-2 max-w-[65ch] text-[var(--color-ink-soft)]">
-        Verification, reset and notification emails. A message that fails is retried automatically; one that runs out of
-        attempts is listed here to resend once the cause is fixed. Message content is shown nowhere.
-      </p>
+      <PageHeader title="Mail" description={<>Verification, reset and notification emails. A message that fails is retried automatically; one that runs out of attempts is listed here to resend once the cause is fixed. Message content is shown nowhere.</>} />
       <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
         {result.byStatus.pending ?? 0} waiting, {result.byStatus.sent ?? 0} sent, {result.byStatus.dead ?? 0} failed,{' '}
         {result.byStatus.expired ?? 0} expired.
@@ -75,7 +70,7 @@ export default async function MailPage({ searchParams }: { searchParams: Promise
         <>
           <ul className="mt-6 flex flex-col gap-4">
             {result.rows.map((m) => (
-              <li key={m.id} className="min-w-0 [overflow-wrap:anywhere] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+              <li key={m.id} className="min-w-0 [overflow-wrap:anywhere] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{m.subject}</p>

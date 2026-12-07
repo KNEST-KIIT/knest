@@ -36,7 +36,7 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
         {lab.description && <p className="mt-4 max-w-[65ch] text-[var(--color-ink-soft)]">{lab.description}</p>}
       </div>
 
-      <section aria-labelledby="rules" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+      <section aria-labelledby="rules" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
         <Heading as="h2" size="heading">
           <span id="rules">How booking works here</span>
         </Heading>

@@ -86,7 +86,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         <p className="mt-2 max-w-[56ch] text-[var(--color-ink-soft)]">Builders who chose to be listed. Read a card, then send one short intro. Cards never show an email.</p>
       </div>
 
-      <section aria-labelledby="my-card" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3">
+      <section aria-labelledby="my-card" className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
         <Heading as="h2" size="heading">
           <span id="my-card">Your card</span>
         </Heading>
@@ -161,7 +161,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           <Heading as="h2" size="heading">
             <span id="blocked">People you have blocked</span>
           </Heading>
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {blockedList.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <span className="font-medium">{b.name}</span>

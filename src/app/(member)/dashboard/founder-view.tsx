@@ -33,7 +33,7 @@ export async function FounderDashboard({
   return (
     <div className="flex flex-col gap-8">
       {/* Founder Command Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-4 shadow-sm sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 shadow-sm sm:px-6">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal)]/10 text-[var(--color-signal)] font-bold text-lg">
             <span aria-hidden="true">F</span>
@@ -90,7 +90,7 @@ export async function FounderDashboard({
         </div>
 
         {startup ? (
-          <div className="lg:col-span-6 flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+          <div className="lg:col-span-6 flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">
@@ -144,7 +144,7 @@ export async function FounderDashboard({
       <MentorRequestsCard userId={user.id} />
 
       {/* Middle Row: Applications Pipeline */}
-      <section className="flex flex-col rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="flex flex-col rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
@@ -215,7 +215,7 @@ export async function FounderDashboard({
       {notificationsSlot}
 
       {/* Bottom Row: Stage Resources & Toolkits */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>

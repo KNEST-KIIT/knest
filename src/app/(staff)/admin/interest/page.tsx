@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import { DownloadLink } from '@/components/staff/download-link'
 import { EmptyState, Heading } from '@/components/ui'
@@ -18,12 +19,7 @@ export default async function ProgramInterestPage() {
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Program interest
-      </Heading>
-      <p className="mt-2 max-w-prose text-[var(--color-ink-soft)]">
-        People who asked to be told when a closed or not-yet-open program opens. When a program opens, download its list and write to them. Each download is recorded in the audit trail.
-      </p>
+      <PageHeader title="Program interest" description={<>People who asked to be told when a closed or not-yet-open program opens. When a program opens, download its list and write to them. Each download is recorded in the audit trail.</>} />
 
       {groups.length === 0 ? (
         <div className="mt-8">
