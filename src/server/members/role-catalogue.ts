@@ -28,7 +28,8 @@ export const AREA_LABELS: Record<AdminArea, string> = {
   events: 'Events',
   interest: 'Program interest',
   documents: 'Document screening',
-  access: 'Room access',
+  access: 'Incubation rooms',
+  notices: 'Notices',
 }
 
 /** The areas a role can open, in a stable order, derived from the one access table so the two cannot drift. */

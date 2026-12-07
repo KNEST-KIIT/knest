@@ -38,6 +38,8 @@ export const ADMIN_AREAS = {
   documents: ['program_manager'],
   // Student room access: which rooms exist, which access types open them, and which type each student holds.
   access: ['lab_admin'],
+  // Notices to students: written, reviewed against a recipient count, and sent by content admins and program managers.
+  notices: ['content_admin', 'program_manager'],
 } as const satisfies Record<string, readonly StaffRole[]>
 
 export type AdminArea = keyof typeof ADMIN_AREAS

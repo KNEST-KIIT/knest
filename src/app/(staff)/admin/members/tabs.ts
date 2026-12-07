@@ -5,6 +5,6 @@ export function memberTabs(counts?: { accounts?: number; staff?: number }): TabI
   return [
     { href: '/admin/members', label: 'All accounts', count: counts?.accounts },
     { href: '/admin/members/staff', label: 'Staff and roles', count: counts?.staff },
-    { href: '/admin/access', label: 'Room access' },
+    { href: '/admin/access', label: 'Incubation rooms' },
   ]
 }

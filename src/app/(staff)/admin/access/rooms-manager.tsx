@@ -12,7 +12,7 @@ async function send(path: string, body: unknown): Promise<{ ok: boolean; error?:
   return res.ok ? { ok: true } : { ok: false, error: data?.error ?? 'That did not save.' }
 }
 
-/** Add a room. Rooms are switched off, never deleted, so the audit trail and past assignments keep their meaning. */
+/** Add a space. Spaces are switched off, never deleted, so the audit trail and past assignments keep their meaning. */
 export function AddRoom() {
   const router = useRouter()
   const [name, setName] = useState('')
@@ -34,16 +34,16 @@ export function AddRoom() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-      <Field label="Room name" hint="For example: Prototyping floor, Electronics bench, 3D printing.">
+      <Field label="Space name" hint="For example: Prototyping floor, Electronics bench, 3D printing.">
         {(props) => <Input {...props} required maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />}
       </Field>
-      <Field label="What it is" optional hint="A line to help staff choose the right rooms. Up to 300 characters.">
+      <Field label="What it is" optional hint="A line to help staff choose the right spaces. Up to 300 characters.">
         {(props) => <Textarea {...props} rows={2} maxLength={300} value={description} onChange={(event) => setDescription(event.target.value)} />}
       </Field>
       {error && <Alert tone="error">{error}</Alert>}
       <div>
         <Button type="submit" loading={busy} disabled={name.trim().length < 2}>
-          Add room
+          Add space
         </Button>
       </div>
     </form>
@@ -81,7 +81,7 @@ export function RoomRowControls({ room }: { room: RoomRow }) {
   if (editing) {
     return (
       <div className="flex flex-col gap-3">
-        <Field label="Room name">{(props) => <Input {...props} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
+        <Field label="Space name">{(props) => <Input {...props} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />}</Field>
         <Field label="What it is" optional>
           {(props) => <Textarea {...props} rows={2} maxLength={300} value={description} onChange={(event) => setDescription(event.target.value)} />}
         </Field>

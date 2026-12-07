@@ -31,11 +31,32 @@ function cleanText(value: unknown): string | null {
   return text ? text.slice(0, MAX_TEXT) : null
 }
 
+export const MAX_PERKS = 20
+export const MAX_PERK = 120
+
+/** The perks of an incubation room, from a list or from one per line. Trimmed, de-duplicated, empty lines dropped, capped. */
+export function cleanPerks(value: unknown): string[] {
+  const lines = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/\r?\n/) : []
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const line of lines) {
+    if (typeof line !== 'string') continue
+    const perk = line.trim().replace(/\s+/g, ' ').slice(0, MAX_PERK)
+    const key = perk.toLowerCase()
+    if (!perk || seen.has(key)) continue
+    seen.add(key)
+    out.push(perk)
+    if (out.length >= MAX_PERKS) break
+  }
+  return out
+}
+
 export type RoomRow = { id: string; name: string; description: string | null; isActive: boolean; typeCount: number }
 export type LevelRow = {
   id: string
   name: string
   summary: string | null
+  perks: string[]
   isActive: boolean
   rooms: { id: string; name: string; isActive: boolean }[]
   studentCount: number
@@ -75,6 +96,7 @@ export async function listLevels(): Promise<LevelRow[]> {
     id: level.id,
     name: level.name,
     summary: level.summary,
+    perks: level.perks,
     isActive: level.isActive,
     rooms: links.filter((l) => l.levelId === level.id).map((l) => ({ id: l.roomId, name: l.name, isActive: l.isActive })),
     studentCount: students.get(level.id) ?? 0,
@@ -204,7 +226,7 @@ async function validRoomIds(tx: Pick<typeof db, 'select'>, value: unknown): Prom
   return { ok: true, ids }
 }
 
-export async function createLevel(input: { name: unknown; summary?: unknown; roomIds?: unknown }): Promise<AccessResult<{ id: string }>> {
+export async function createLevel(input: { name: unknown; summary?: unknown; perks?: unknown; roomIds?: unknown }): Promise<AccessResult<{ id: string }>> {
   const actor = await requireStaffOrThrow('access')
   const name = cleanName(input.name, 'access type')
   if (!name.ok) return name
@@ -215,10 +237,10 @@ export async function createLevel(input: { name: unknown; summary?: unknown; roo
       const [last] = await tx.select({ value: sql<number>`coalesce(max(${accessLevels.sortOrder}), 0)::int` }).from(accessLevels)
       const [row] = await tx
         .insert(accessLevels)
-        .values({ name: name.value, summary: cleanText(input.summary), sortOrder: (last?.value ?? 0) + 1, createdBy: actor.id })
+        .values({ name: name.value, summary: cleanText(input.summary), perks: cleanPerks(input.perks), sortOrder: (last?.value ?? 0) + 1, createdBy: actor.id })
         .returning({ id: accessLevels.id })
       if (rooms.ids.length) await tx.insert(accessLevelRooms).values(rooms.ids.map((roomId) => ({ levelId: row!.id, roomId })))
-      await tx.insert(auditLogs).values({ actorUserId: actor.id, action: 'access_type_created', entityType: 'access_level', entityId: row!.id, before: null, after: { name: name.value, roomIds: rooms.ids } })
+      await tx.insert(auditLogs).values({ actorUserId: actor.id, action: 'access_type_created', entityType: 'access_level', entityId: row!.id, before: null, after: { name: name.value, perks: cleanPerks(input.perks), roomIds: rooms.ids } })
       return { ok: true as const, id: row!.id }
     })
   } catch (error) {
@@ -227,7 +249,7 @@ export async function createLevel(input: { name: unknown; summary?: unknown; roo
   }
 }
 
-export async function updateLevel(id: string, input: { name?: unknown; summary?: unknown; isActive?: unknown; roomIds?: unknown }): Promise<AccessResult> {
+export async function updateLevel(id: string, input: { name?: unknown; summary?: unknown; perks?: unknown; isActive?: unknown; roomIds?: unknown }): Promise<AccessResult> {
   const actor = await requireStaffOrThrow('access')
   const patch: Partial<typeof accessLevels.$inferInsert> = { updatedAt: new Date() }
   if (input.name !== undefined) {
@@ -236,6 +258,7 @@ export async function updateLevel(id: string, input: { name?: unknown; summary?:
     patch.name = name.value
   }
   if (input.summary !== undefined) patch.summary = cleanText(input.summary)
+  if (input.perks !== undefined) patch.perks = cleanPerks(input.perks)
   if (input.isActive !== undefined) {
     if (typeof input.isActive !== 'boolean') return { ok: false, error: 'That is not a valid status.' }
     patch.isActive = input.isActive
@@ -259,8 +282,8 @@ export async function updateLevel(id: string, input: { name?: unknown; summary?:
         action: patch.isActive !== undefined && patch.isActive !== before.isActive ? (patch.isActive ? 'access_type_reactivated' : 'access_type_deactivated') : 'access_type_updated',
         entityType: 'access_level',
         entityId: id,
-        before: { name: before.name, summary: before.summary, isActive: before.isActive, roomIds: oldRooms },
-        after: { name: patch.name ?? before.name, summary: patch.summary !== undefined ? patch.summary : before.summary, isActive: patch.isActive ?? before.isActive, roomIds: newRooms },
+        before: { name: before.name, summary: before.summary, perks: before.perks, isActive: before.isActive, roomIds: oldRooms },
+        after: { name: patch.name ?? before.name, summary: patch.summary !== undefined ? patch.summary : before.summary, perks: patch.perks ?? before.perks, isActive: patch.isActive ?? before.isActive, roomIds: newRooms },
       })
       return { ok: true as const }
     })

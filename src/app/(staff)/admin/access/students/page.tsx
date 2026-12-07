@@ -36,16 +36,16 @@ export default async function StudentsAccessPage({ searchParams }: { searchParam
 
   return (
     <div>
-      <PageHeader title="Room access" description="Give each student the access type that fits. Every change asks for a reason and is recorded in the audit trail." />
-      <Tabs label="Room access" current="/admin/access/students" items={accessTabs({ types: levels.length, rooms: rooms.length, students: result.total })} />
+      <PageHeader title="Incubation rooms" description="Place each student in the incubation room that fits. Every change asks for a reason and is recorded in the audit trail." />
+      <Tabs label="Incubation rooms" current="/admin/access/students" items={accessTabs({ types: levels.length, rooms: rooms.length, students: result.total })} />
 
       {choices.length === 0 && (
         <p role="status" className="mb-6 rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] p-3 text-[length:var(--text-small)]">
-          <strong>No access types are switched on yet.</strong> Create one on the{' '}
+          <strong>No incubation rooms are switched on yet.</strong> Create one on the{' '}
           <Link href="/admin/access" className="font-semibold text-[var(--color-signal)] underline underline-offset-4">
-            Access types
+            Incubation rooms
           </Link>{' '}
-          tab before assigning students.
+          tab before placing students.
         </p>
       )}
 
@@ -55,10 +55,10 @@ export default async function StudentsAccessPage({ searchParams }: { searchParam
           <input name="q" type="search" defaultValue={q ?? ''} className={`${selectClass} min-w-[14rem]`} />
         </label>
         <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
-          Access type
+          Incubation room
           <select name="level" defaultValue={level ?? ''} className={selectClass}>
             <option value="">Any</option>
-            <option value="none">No access yet</option>
+            <option value="none">Not placed yet</option>
             {levels.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}

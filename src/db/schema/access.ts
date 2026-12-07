@@ -35,6 +35,8 @@ export const accessLevels = appSchema.table(
       .$defaultFn(() => crypto.randomUUID()),
     name: text('name').notNull(),
     summary: text('summary'),
+    /** The benefits of being in this incubation room, one short line each. Written by the admin. */
+    perks: text('perks').array().notNull().default(sql`'{}'::text[]`),
     /** Lower sorts first. New types go to the end. */
     sortOrder: integer('sort_order').notNull().default(0),
     isActive: boolean('is_active').notNull().default(true),

@@ -2,9 +2,11 @@ import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { DownloadLink } from '@/components/staff/download-link'
-import { EmptyState, Table } from '@/components/ui'
+import { ButtonLink, EmptyState, Table } from '@/components/ui'
 import { formatDate, formatEventTime } from '@/lib/dates'
 import { humanize } from '@/lib/humanize'
+import { requireStaff } from '@/server/auth/guards'
+import { canAccessArea } from '@/server/auth/roles'
 import { getEventById } from '@/server/content/events'
 import { getRoster, type RosterRow } from '@/server/events/roster'
 import { AttendanceToggle } from './attendance-toggle'
@@ -16,6 +18,8 @@ export default async function EventRosterPage({ params }: { params: Promise<{ id
   const { id } = await params
   const eventId = Number(id)
   if (!Number.isInteger(eventId) || eventId < 1) notFound()
+  const staff = await requireStaff()
+  const canNotify = canAccessArea(staff.staffRole, 'notices')
   const [event, roster] = await Promise.all([getEventById(eventId), getRoster(eventId)])
   if (!event && roster.length === 0) notFound()
 
@@ -28,6 +32,7 @@ export default async function EventRosterPage({ params }: { params: Promise<{ id
         crumbs={[{ label: 'Events', href: '/admin/events' }, { label: event?.title ?? 'Event' }]}
         title={event?.title ?? 'Event no longer published'}
         description={event ? `${formatEventTime(event.startsAt)}${event.location ? ` · ${event.location}` : ''}` : undefined}
+        actions={canNotify ? <ButtonLink href={`/admin/notices/new?audience=event&ref=${eventId}`} variant="secondary">Email participants</ButtonLink> : undefined}
       />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">

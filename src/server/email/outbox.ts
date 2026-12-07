@@ -181,6 +181,20 @@ export async function processDue(limit = 20): Promise<number> {
   return claimed.length
 }
 
+const WORKER_BATCH = 20
+const WORKER_MAX_BATCHES_PER_TICK = 6
+
+/** Sends due messages in batches until one comes back short or the cap is reached. Returns how many were attempted. */
+export async function drainDue(batch = WORKER_BATCH, maxBatches = WORKER_MAX_BATCHES_PER_TICK): Promise<number> {
+  let total = 0
+  for (let i = 0; i < maxBatches; i++) {
+    const n = await processDue(batch)
+    total += n
+    if (n < batch) break
+  }
+  return total
+}
+
 let timer: ReturnType<typeof setInterval> | undefined
 
 /** Starts the retry loop for this process (idempotent). */
@@ -190,7 +204,9 @@ export function startOutboxWorker(intervalMs = 30_000): void {
   timer = setInterval(() => {
     if (running) return
     running = true
-    processDue()
+    // A full batch means more is waiting (a bulk notice), so carry on for a few more batches this tick, then rest.
+    // One batch per tick would take half an hour to send a thousand messages.
+    drainDue(WORKER_BATCH, WORKER_MAX_BATCHES_PER_TICK)
       .catch((error) => console.error('email_outbox_worker', describeError(error)))
       .finally(() => {
         running = false

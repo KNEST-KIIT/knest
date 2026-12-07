@@ -31,7 +31,7 @@ export function StudentsList({ students, levels }: { students: StudentItem[]; le
 
   const allChosen = students.length > 0 && chosen.length === students.length
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
-  const targetLabel = target === '__none' ? 'No access' : (levels.find((l) => l.id === target)?.name ?? '')
+  const targetLabel = target === '__none' ? 'no room' : (levels.find((l) => l.id === target)?.name ?? '')
 
   async function apply(reason: string) {
     setBusy(true)
@@ -59,23 +59,23 @@ export function StudentsList({ students, levels }: { students: StudentItem[]; le
           Select this page
         </label>
         <span className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]" aria-live="polite">
-          {chosen.length === 0 ? 'Tick students to change several at once.' : `${chosen.length} selected`}
+          {chosen.length === 0 ? 'Tick students to move several at once.' : `${chosen.length} selected`}
         </span>
         {chosen.length > 0 && (
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <select
-              aria-label="Access type for the selected students"
+              aria-label="Incubation room for the selected students"
               value={target}
               onChange={(event) => setTarget(event.target.value)}
               className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
             >
-              <option value="">Choose a type</option>
+              <option value="">Choose a room</option>
               {levels.map((l) => (
                 <option key={l.id} value={l.id}>
                   {l.name}
                 </option>
               ))}
-              <option value="__none">No access</option>
+              <option value="__none">Not placed</option>
             </select>
             <Button type="button" size="sm" disabled={!target || chosen.length > MAX_BULK} onClick={() => setConfirming(true)}>
               Apply to {chosen.length}
@@ -118,9 +118,9 @@ export function StudentsList({ students, levels }: { students: StudentItem[]; le
 
       <ConfirmDialog
         open={confirming}
-        title={target === '__none' ? `Remove room access for ${chosen.length} students?` : `Change room access for ${chosen.length} students?`}
-        description={target === '__none' ? 'They will no longer be cleared for any room.' : `Each selected student will be given the ${targetLabel} access type. Students who already have it are left as they are.`}
-        confirmLabel={target === '__none' ? 'Remove access' : 'Change access'}
+        title={target === '__none' ? `Take ${chosen.length} students out of their room?` : `Move ${chosen.length} students to another room?`}
+        description={target === '__none' ? 'They will no longer be in an incubation room.' : `Each selected student will move to ${targetLabel}. Students who are already there are left as they are.`}
+        confirmLabel={target === '__none' ? 'Take out of room' : 'Move to room'}
         tone={target === '__none' ? 'danger' : 'primary'}
         reason={{ label: 'Reason', hint: 'Recorded in the audit trail against each student.', maxLength: 500 }}
         pending={busy}

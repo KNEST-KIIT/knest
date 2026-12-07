@@ -90,7 +90,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
               </Fact>
             )}
             {member.platformRole === 'student' && (
-              <Fact label="Room access">
+              <Fact label="Incubation room">
                 {access ? (
                   <>
                     <strong>{access.levelName}</strong>
@@ -101,7 +101,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
                   'None yet'
                 )}
                 <Link href={`/admin/access/students?q=${encodeURIComponent(member.email)}`} className="mt-1 block text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
-                  Manage room access
+                  Manage incubation room
                 </Link>
               </Fact>
             )}

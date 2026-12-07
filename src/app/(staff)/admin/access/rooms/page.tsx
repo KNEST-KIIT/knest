@@ -6,7 +6,7 @@ import { requireAdminArea } from '@/server/auth/guards'
 import { AddRoom, RoomRowControls } from '../rooms-manager'
 import { accessTabs } from '../tabs'
 
-export const metadata: Metadata = { title: 'Rooms — Admin' }
+export const metadata: Metadata = { title: 'Spaces — Admin' }
 export const dynamic = 'force-dynamic'
 
 export default async function RoomsPage() {
@@ -15,21 +15,21 @@ export default async function RoomsPage() {
 
   return (
     <div>
-      <PageHeader title="Room access" description="The places and equipment students can be cleared to use. Switching a room off hides it from new access types; it is never deleted." />
-      <Tabs label="Room access" current="/admin/access/rooms" items={accessTabs({ types: levels.length, rooms: rooms.length })} />
+      <PageHeader title="Incubation rooms" description="The physical places and equipment an incubation room can open. Switching a space off hides it from new rooms; it is never deleted." />
+      <Tabs label="Incubation rooms" current="/admin/access/rooms" items={accessTabs({ types: levels.length, rooms: rooms.length })} />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Rooms" description={rooms.length === 0 ? 'None yet.' : `${rooms.filter((r) => r.isActive).length} on, ${rooms.filter((r) => !r.isActive).length} off.`} className="lg:col-span-2" bodyClassName="p-0">
+        <Panel title="Spaces" description={rooms.length === 0 ? 'None yet.' : `${rooms.filter((r) => r.isActive).length} on, ${rooms.filter((r) => !r.isActive).length} off.`} className="lg:col-span-2" bodyClassName="p-0">
           {rooms.length === 0 ? (
-            <p className="p-4 text-[var(--color-ink-muted)]">No rooms yet. Add the first one with the form.</p>
+            <p className="p-4 text-[var(--color-ink-muted)]">No spaces yet. Add the first one with the form.</p>
           ) : (
             <Table
-              label="Rooms"
+              label="Spaces"
               rows={rooms}
               rowKey={(r) => r.id}
               columns={[
                 {
-                  header: 'Room',
+                  header: 'Space',
                   cell: (r) => (
                     <div className={`min-w-0 max-w-[22rem] [overflow-wrap:anywhere] ${r.isActive ? '' : 'text-[var(--color-ink-muted)]'}`}>
                       <p className="font-semibold">{r.name}</p>
@@ -37,7 +37,7 @@ export default async function RoomsPage() {
                     </div>
                   ),
                 },
-                { header: 'In access types', cell: (r) => <span className="tabular-nums">{r.typeCount}</span> },
+                { header: 'In incubation rooms', cell: (r) => <span className="tabular-nums">{r.typeCount}</span> },
                 { header: 'Actions', cell: (r) => <RoomRowControls key={`${r.id}-${r.name}-${r.isActive}`} room={r} /> },
               ]}
               renderCard={(r) => (
@@ -45,7 +45,7 @@ export default async function RoomsPage() {
                   <div className={`[overflow-wrap:anywhere] ${r.isActive ? '' : 'text-[var(--color-ink-muted)]'}`}>
                     <p className="font-semibold">{r.name}</p>
                     {r.description && <p className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{r.description}</p>}
-                    <p className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">In {r.typeCount} access {r.typeCount === 1 ? 'type' : 'types'}</p>
+                    <p className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">In {r.typeCount} incubation {r.typeCount === 1 ? 'room' : 'rooms'}</p>
                   </div>
                   <RoomRowControls key={`${r.id}-${r.name}-${r.isActive}`} room={r} />
                 </div>
@@ -53,7 +53,7 @@ export default async function RoomsPage() {
             />
           )}
         </Panel>
-        <Panel title="Add a room" description="A name, and a line to describe it.">
+        <Panel title="Add a space" description="A name, and a line to describe it.">
           <AddRoom />
         </Panel>
       </div>

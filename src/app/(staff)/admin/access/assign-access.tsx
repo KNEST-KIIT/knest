@@ -18,7 +18,7 @@ export function AssignAccess({ userId, label, levelId, levels }: { userId: strin
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = pending !== undefined
-  const targetName = pending === null ? 'No access' : (levels.find((l) => l.id === pending)?.name ?? '')
+  const targetName = pending === null ? 'no room' : (levels.find((l) => l.id === pending)?.name ?? '')
 
   async function confirm(reason: string) {
     setBusy(true)
@@ -34,12 +34,12 @@ export function AssignAccess({ userId, label, levelId, levels }: { userId: strin
   return (
     <>
       <select
-        aria-label={`Access type for ${label}`}
+        aria-label={`Incubation room for ${label}`}
         value={levelId ?? ''}
         onChange={(event) => setPending(event.target.value === '' ? null : event.target.value)}
         className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
       >
-        <option value="">No access</option>
+        <option value="">Not placed</option>
         {levels.map((level) => (
           <option key={level.id} value={level.id}>
             {level.name}
@@ -48,9 +48,9 @@ export function AssignAccess({ userId, label, levelId, levels }: { userId: strin
       </select>
       <ConfirmDialog
         open={open}
-        title={pending === null ? 'Remove room access?' : 'Change room access?'}
-        description={pending === null ? `${label} will no longer be cleared for any room.` : `${label} will be given the ${targetName} access type, and be cleared for the rooms it opens.`}
-        confirmLabel={pending === null ? 'Remove access' : 'Change access'}
+        title={pending === null ? 'Remove from incubation room?' : 'Change incubation room?'}
+        description={pending === null ? `${label} will no longer be in an incubation room.` : `${label} will move to ${targetName}, with its perks and spaces.`}
+        confirmLabel={pending === null ? 'Remove from room' : 'Move to room'}
         tone={pending === null ? 'danger' : 'primary'}
         reason={{ label: 'Reason', hint: 'Recorded in the audit trail with this change.', maxLength: 500 }}
         pending={busy}

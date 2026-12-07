@@ -110,6 +110,42 @@ describe('room access, defined by the admin', () => {
     expect((await post('/api/admin/access/assign-bulk', labAdmin, { userIds: ids, levelId })).status).toBe(400)
   })
 
+  it('starts with the five named incubation rooms, and keeps perks tidy and audited', async () => {
+    const seeded = await db().query("select name from app.access_levels where name in ('Ideation', 'Ignition', 'Liftoff', 'Propulsion', 'Momentum') order by sort_order")
+    expect(seeded.rows.map((r) => r.name)).toEqual(['Ideation', 'Ignition', 'Liftoff', 'Propulsion', 'Momentum'])
+
+    const id = await idOf(await post('/api/admin/access/levels', labAdmin, { name: `Perks ${stamp}`, perks: ' Free prototyping hours \n\nfree PROTOTYPING hours\n  Mentor office   hours  \n' }))
+    expect((await db().query('select perks from app.access_levels where id = $1', [id])).rows[0].perks).toEqual(['Free prototyping hours', 'Mentor office hours'])
+    // a list works too, and an edit replaces the set
+    expect((await post(`/api/admin/access/levels/${id}`, labAdmin, { perks: ['Demo day slot', 'Cloud credits'] })).status).toBe(200)
+    expect((await db().query('select perks from app.access_levels where id = $1', [id])).rows[0].perks).toEqual(['Demo day slot', 'Cloud credits'])
+    // at most twenty, each cut to 120 characters
+    const many = Array.from({ length: 30 }, (_, i) => `Perk number ${i}`)
+    expect((await post(`/api/admin/access/levels/${id}`, labAdmin, { perks: many })).status).toBe(200)
+    expect((await db().query('select cardinality(perks) n from app.access_levels where id = $1', [id])).rows[0].n).toBe(20)
+    const audit = await db().query("select after from app.audit_logs where entity_id = $1 and action = 'access_type_updated' order by created_at desc limit 1", [id])
+    expect(JSON.stringify(audit.rows[0].after)).toContain('Perk number 0')
+  })
+
+  it('shows a student their incubation room and its perks, and never one that is switched off', async () => {
+    const email = mail('seesroom')
+    const id = await createUser({ email, platformRole: 'student' })
+    await db().query("update app.users set name = 'Sees Room', onboarding_completed_at = now(), journey_stage = 'idea' where id = $1", [id])
+    const roomId = await idOf(await post('/api/admin/access/rooms', labAdmin, { name: `Studio ${stamp}` }))
+    const levelId = await idOf(await post('/api/admin/access/levels', labAdmin, { name: `Liftoff plus ${stamp}`, perks: 'Weekly mentor slot', roomIds: [roomId] }))
+    await post('/api/admin/access/assign', labAdmin, { userId: id, levelId })
+    const session = (await login(email))!
+    const html = await (await get('/dashboard', session)).text()
+    expect(html).toContain('Your incubation room')
+    expect(html).toContain(`Liftoff plus ${stamp}`)
+    expect(html).toContain('Weekly mentor slot')
+    expect(html).toContain(`Studio ${stamp}`)
+    // switch the room off: the student no longer sees it
+    await post(`/api/admin/access/levels/${levelId}`, labAdmin, { isActive: false })
+    const after = await (await get('/dashboard', session)).text()
+    expect(after).not.toContain('Weekly mentor slot')
+  })
+
   it('is closed to roles without the area, members and visitors, on the screens and the API', async () => {
     const body = { name: `Blocked ${stamp}` }
     expect([401, 403, 404]).toContain((await post('/api/admin/access/rooms', reviewer, body)).status)
