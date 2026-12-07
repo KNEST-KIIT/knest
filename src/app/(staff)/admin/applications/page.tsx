@@ -5,7 +5,11 @@ import type { Column } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
+import { DownloadLink } from '@/components/staff/download-link'
+import { Button } from '@/components/ui/button'
+import { requireAdminArea } from '@/server/auth/guards'
 import { listApplicationsForReview } from '@/server/applications/review'
+import { mayExportApplications } from '@/server/applications/review-constants'
 import { REVIEW_PAGE_SIZE, type ReviewFilterStatus } from '@/server/applications/review-constants'
 import { getContentClient } from '@/server/content/payload-client'
 
@@ -25,7 +29,13 @@ const STATUS_LABELS: Record<string, string> = {
 
 type Row = Awaited<ReturnType<typeof listApplicationsForReview>>['rows'][number]
 
+const COMPARE_BOX = 'size-5 accent-[var(--color-signal)]'
+
 const COLUMNS: Column<Row>[] = [
+  {
+    header: 'Compare',
+    cell: (row) => <input type="checkbox" name="id" value={row.application.id} form="compare-form" aria-label={`Select ${row.applicant.name ?? row.applicant.email} to compare`} className={COMPARE_BOX} />,
+  },
   {
     header: 'Applicant',
     cell: (row) => (
@@ -54,6 +64,10 @@ function waitingFor(row: Row): string {
 function Card({ row }: { row: Row }) {
   return (
     <div className="flex flex-col gap-1 overflow-hidden min-w-0 [overflow-wrap:anywhere]">
+      <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
+        <input type="checkbox" name="id" value={row.application.id} form="compare-form" className={COMPARE_BOX} />
+        Compare
+      </label>
       <Link href={`/admin/applications/${row.application.id}`} className="font-medium text-[var(--color-signal)] min-w-0 [overflow-wrap:anywhere] hover:underline">
         {row.applicant.name ?? row.applicant.email}
       </Link>
@@ -67,11 +81,21 @@ function Card({ row }: { row: Row }) {
   )
 }
 
+function exportQuery(params: { program?: string; status?: string; q?: string }): string {
+  const next = new URLSearchParams()
+  if (params.program) next.set('program', params.program)
+  if (params.status) next.set('status', params.status)
+  if (params.q) next.set('q', params.q)
+  return next.toString() ? `?${next}` : ''
+}
+
 export default async function AdminApplicationsPage({
   searchParams,
 }: {
   searchParams: Promise<{ program?: string; status?: string; q?: string; page?: string; sort?: string }>
 }) {
+  const staff = await requireAdminArea('applications')
+  const canExport = mayExportApplications(staff.staffRole)
   const params = await searchParams
   const payload = await getContentClient()
   const programs = await payload.find({ collection: 'programs', limit: 100, depth: 0, overrideAccess: false })
@@ -180,6 +204,16 @@ export default async function AdminApplicationsPage({
           Filter
         </button>
       </form>
+
+      {result.rows.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <form id="compare-form" action="/admin/applications/compare" method="get" className="flex flex-wrap items-center gap-3">
+            <Button type="submit" variant="secondary" size="sm">Compare two selected</Button>
+            <span className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Tick two applications to the same program, then compare them side by side.</span>
+          </form>
+          {canExport && <DownloadLink href={`/api/admin/applications/export${exportQuery(params)}`}>Export these as CSV</DownloadLink>}
+        </div>
+      )}
 
       {result.rows.length === 0 ? (
         <div className="mt-8">

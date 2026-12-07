@@ -69,6 +69,9 @@ export type StaffLink = { href: string; label: string }
 const STAFF_ICONS: Record<string, IconName> = {
   '/admin/overview': 'home',
   '/admin/applications': 'file',
+  '/admin/events': 'calendar',
+  '/admin/documents': 'shield',
+  '/admin/interest': 'bell',
   '/admin/enquiries': 'help',
   '/admin/moderation': 'shield',
   '/admin/members': 'users',

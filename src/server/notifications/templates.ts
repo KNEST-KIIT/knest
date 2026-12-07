@@ -34,10 +34,13 @@ export function applicationStatusChangedTemplate(
   program: string,
   status: (typeof applicationStatus.enumValues)[number],
   applicationId?: string,
+  /** What the reviewer wrote to the applicant for this decision, if anything. Never the internal note. */
+  message?: string | null,
 ) {
+  const extra = message ? `\n\n${message}` : ''
   return {
     subject: STATUS_SUBJECT(program),
-    text: `${STATUS_BODY[status](program)}\n\nSee the full update at ${absoluteUrl(applicationId ? `/dashboard/applications/${encodeURIComponent(applicationId)}` : '/dashboard/applications')}.`,
+    text: `${STATUS_BODY[status](program)}${extra}\n\nSee the full update at ${absoluteUrl(applicationId ? `/dashboard/applications/${encodeURIComponent(applicationId)}` : '/dashboard/applications')}.`,
   }
 }
 

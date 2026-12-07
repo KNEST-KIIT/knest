@@ -60,6 +60,30 @@ describe('canAccessArea', () => {
   })
 })
 
+describe('applicant journey and review screens', () => {
+  it('lets only the roles that run events and programs reach rosters, program interest and screening', () => {
+    expect(canAccessArea('content_admin', 'events')).toBe(true)
+    expect(canAccessArea('program_manager', 'events')).toBe(true)
+    expect(canAccessArea('content_admin', 'interest')).toBe(true)
+    expect(canAccessArea('program_manager', 'interest')).toBe(true)
+    expect(canAccessArea('program_manager', 'documents')).toBe(true)
+    for (const role of ['reviewer', 'startup_manager', 'mentor_manager', 'lab_admin'] as const) {
+      expect(canAccessArea(role, 'events')).toBe(false)
+      expect(canAccessArea(role, 'interest')).toBe(false)
+      expect(canAccessArea(role, 'documents')).toBe(false)
+    }
+    // Screening shows threat names and applicant files' state: not for content admins.
+    expect(canAccessArea('content_admin', 'documents')).toBe(false)
+  })
+
+  it('keeps the audit trail and member erasure with super_admin alone', () => {
+    for (const role of NON_SUPER_ROLES) {
+      expect(canAccessArea(role, 'audit')).toBe(false)
+      expect(canAccessArea(role, 'users')).toBe(false)
+    }
+  })
+})
+
 describe('isStaff', () => {
   it('treats a null role as non-staff and any role as staff', () => {
     expect(isStaff(null)).toBe(false)

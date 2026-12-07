@@ -1,93 +1,189 @@
 import type { Metadata } from 'next'
-import { EmptyState, Heading } from '@/components/ui'
+import Link from 'next/link'
+import { ButtonLink, EmptyState, Heading, Table, Tag } from '@/components/ui'
+import { DownloadLink } from '@/components/staff/download-link'
 import { Pagination } from '@/components/ui/pagination'
+import { journeyStage, platformRole } from '@/db/schema'
 import { formatDate } from '@/lib/dates'
+import { humanize } from '@/lib/humanize'
 import { pageInfo, parsePage } from '@/lib/pagination'
 import { requireAdminArea } from '@/server/auth/guards'
-import { listMembers, MEMBERS_PAGE_SIZE } from '@/server/members/queries'
+import { listMemberSchools, listMembers, MEMBERS_PAGE_SIZE, parseMemberFilters } from '@/server/members/queries'
 import { MemberActions } from './member-actions'
 
 export const metadata: Metadata = { title: 'Members — Admin' }
 export const dynamic = 'force-dynamic'
 
-export default async function MembersPage({ searchParams }: { searchParams: Promise<{ q?: string; staff?: string; inactive?: string; page?: string }> }) {
+const selectClass = 'min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
+
+type Params = { q?: string; staff?: string; inactive?: string; role?: string; stage?: string; school?: string; verified?: string; page?: string }
+
+export default async function MembersPage({ searchParams }: { searchParams: Promise<Params> }) {
   const me = await requireAdminArea('users')
   const params = await searchParams
-  const result = await listMembers({ q: params.q, staffOnly: params.staff === '1', inactiveOnly: params.inactive === '1', page: parsePage(params.page) })
+  const filters = parseMemberFilters(params)
+  const [result, schools] = await Promise.all([listMembers({ ...filters, page: parsePage(params.page) }), listMemberSchools()])
   const info = pageInfo(result.total, result.page, MEMBERS_PAGE_SIZE)
 
+  const carried = new URLSearchParams()
+  if (filters.q) carried.set('q', filters.q)
+  if (filters.staffOnly) carried.set('staff', '1')
+  if (filters.inactiveOnly) carried.set('inactive', '1')
+  if (filters.role) carried.set('role', filters.role)
+  if (filters.stage) carried.set('stage', filters.stage)
+  if (filters.school) carried.set('school', filters.school)
+  if (filters.verified) carried.set('verified', filters.verified)
+  const hasFilters = carried.size > 0
   const hrefFor = (page: number) => {
-    const next = new URLSearchParams()
-    if (params.q) next.set('q', params.q)
-    if (params.staff === '1') next.set('staff', '1')
-    if (params.inactive === '1') next.set('inactive', '1')
+    const next = new URLSearchParams(carried)
     if (page > 1) next.set('page', String(page))
     return `/admin/members${next.toString() ? `?${next}` : ''}`
   }
+  const exportHref = `/api/admin/members/export${carried.toString() ? `?${carried}` : ''}`
 
   return (
     <div>
-      <Heading as="h1" size="title">
-        Members
-      </Heading>
-      <p className="mt-2 text-[var(--color-ink-soft)]">Find an account, deactivate or reactivate it, or change a staff role. Each change ends that person’s sessions and is recorded in the audit trail.</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Heading as="h1" size="title">
+            Members
+          </Heading>
+          <p className="mt-2 max-w-prose text-[var(--color-ink-soft)]">
+            Find an account, change a staff role, deactivate or reactivate it, or erase a person’s data. Each change ends that person’s sessions and is recorded in the audit trail with your reason.
+          </p>
+        </div>
+        <DownloadLink href={exportHref}>Export as CSV</DownloadLink>
+      </div>
 
-      <form
-        key={`${params.q ?? ''}-${params.staff ?? ''}-${params.inactive ?? ''}`}
-        method="get"
-        role="search"
-        aria-label="Find members"
-        className="mt-6 flex flex-wrap items-center gap-4"
-      >
-        <label className="sr-only" htmlFor="q">
+      <form key={carried.toString()} method="get" role="search" aria-label="Find members" className="mt-6 flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
           Name or email
+          <input name="q" type="search" defaultValue={filters.q ?? ''} className={`${selectClass} min-w-[14rem]`} />
         </label>
-        <input
-          id="q"
-          name="q"
-          key={`q-${params.q ?? ''}`}
-          type="search"
-          defaultValue={params.q ?? ''}
-          placeholder="Name or email"
-          className="h-[var(--control-height-lg)] min-h-[44px] min-w-[14rem] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3"
-        />
-        <label className="flex items-center gap-2 min-h-[44px] text-[length:var(--text-small)]">
-          <input type="checkbox" name="staff" value="1" defaultChecked={params.staff === '1'} /> Staff only
+        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+          Role
+          <select name="role" defaultValue={filters.role ?? ''} className={selectClass}>
+            <option value="">Any role</option>
+            {platformRole.enumValues.map((v) => (
+              <option key={v} value={v}>
+                {humanize(v)}
+              </option>
+            ))}
+          </select>
         </label>
-        <label className="flex items-center gap-2 min-h-[44px] text-[length:var(--text-small)]">
-          <input type="checkbox" name="inactive" value="1" defaultChecked={params.inactive === '1'} /> Deactivated only
+        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+          Stage
+          <select name="stage" defaultValue={filters.stage ?? ''} className={selectClass}>
+            <option value="">Any stage</option>
+            {journeyStage.enumValues.map((v) => (
+              <option key={v} value={v}>
+                {humanize(v)}
+              </option>
+            ))}
+          </select>
         </label>
-        <button
-          type="submit"
-          className="h-[var(--control-height-lg)] min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-white"
-        >
-          Search
+        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+          School
+          <select name="school" defaultValue={filters.school ?? ''} className={selectClass}>
+            <option value="">Any school</option>
+            {schools.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+          Email
+          <select name="verified" defaultValue={filters.verified ?? ''} className={selectClass}>
+            <option value="">Verified or not</option>
+            <option value="yes">Verified</option>
+            <option value="no">Not verified</option>
+          </select>
+        </label>
+        <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
+          <input type="checkbox" name="staff" value="1" defaultChecked={filters.staffOnly} className="size-5" /> Staff only
+        </label>
+        <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
+          <input type="checkbox" name="inactive" value="1" defaultChecked={filters.inactiveOnly} className="size-5" /> Deactivated only
+        </label>
+        <button type="submit" className="min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-[var(--color-paper)]">
+          Apply filters
         </button>
+        {hasFilters && (
+          <Link href="/admin/members" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
+            Clear filters
+          </Link>
+        )}
       </form>
 
+      <p className="mt-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)]" aria-live="polite">
+        {result.total === 0 ? 'No accounts' : `${info.from}–${info.to} of ${result.total} accounts`}
+      </p>
+
       {result.rows.length === 0 ? (
-        <div className="mt-8">
-          <EmptyState heading="No accounts match" body="Try a different name or email." size="compact" />
+        <div className="mt-4">
+          <EmptyState
+            heading="No accounts match"
+            body={hasFilters ? 'No account matches these filters. Widen them or clear them to see everyone.' : 'Accounts appear here as people sign up.'}
+            size="compact"
+            action={hasFilters ? <ButtonLink href="/admin/members" variant="secondary" size="sm">Clear filters</ButtonLink> : undefined}
+          />
         </div>
       ) : (
         <>
-          <ul className="mt-6 flex flex-col gap-4">
-            {result.rows.map((m) => (
-              <li key={m.id} className="flex flex-wrap items-start justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
-                <div>
+          <Table
+            className="mt-4"
+            rows={result.rows}
+            rowKey={(m) => m.id}
+            columns={[
+              {
+                header: 'Member',
+                cell: (m) => (
+                  <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
+                    <p className="font-semibold">{m.name ?? '(no name)'}</p>
+                    <p className="text-[var(--color-ink-muted)]">{m.email}</p>
+                    {!m.emailVerified && <p className="text-[var(--color-ink-muted)]">Email not verified</p>}
+                  </div>
+                ),
+              },
+              {
+                header: 'Role and stage',
+                cell: (m) => (
+                  <div>
+                    <p>{humanize(m.platformRole)}</p>
+                    <p className="text-[var(--color-ink-muted)]">{m.journeyStage ? humanize(m.journeyStage) : 'No stage'}</p>
+                    {m.staffRole && <Tag tone="signal" className="mt-1">Staff: {humanize(m.staffRole)}</Tag>}
+                  </div>
+                ),
+              },
+              { header: 'School', cell: (m) => m.school ?? <span className="text-[var(--color-ink-muted)]">Not given</span> },
+              { header: 'Joined', cell: (m) => formatDate(m.createdAt) },
+              { header: 'Last active', cell: (m) => (m.lastActiveAt ? formatDate(m.lastActiveAt) : <span className="text-[var(--color-ink-muted)]">Never signed in</span>) },
+              { header: 'Status', cell: (m) => (m.isActive ? 'Active' : <Tag tone="critical">Deactivated</Tag>) },
+              { header: 'Actions', cell: (m) => <MemberActions id={m.id} email={m.email} isActive={m.isActive} staffRole={m.staffRole} isSelf={m.id === me.id} /> },
+            ]}
+            renderCard={(m) => (
+              <div className="flex flex-col gap-3">
+                <div className="min-w-0 [overflow-wrap:anywhere]">
                   <p className="font-semibold">
-                    {m.name ?? '(no name)'} {!m.isActive && <span className="ml-2 rounded bg-[var(--color-critical)] px-2 py-0.5 text-xs font-bold uppercase text-white">Deactivated</span>}
+                    {m.name ?? '(no name)'} {!m.isActive && <Tag tone="critical">Deactivated</Tag>}
+                  </p>
+                  <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">{m.email}</p>
+                  <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
+                    {humanize(m.platformRole)}
+                    {m.journeyStage ? ` · ${humanize(m.journeyStage)}` : ''}
+                    {m.staffRole ? ` · Staff: ${humanize(m.staffRole)}` : ''}
                   </p>
                   <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-                    {m.email} · {m.platformRole}
-                    {m.staffRole ? ` · staff: ${m.staffRole.replace(/_/g, ' ')}` : ''} · joined {formatDate(m.createdAt)}
-                    {m.emailVerified ? '' : ' · email not verified'}
+                    {m.school ? `${m.school} · ` : ''}Joined {formatDate(m.createdAt)} · {m.lastActiveAt ? `Last active ${formatDate(m.lastActiveAt)}` : 'Never signed in'}
+                    {m.emailVerified ? '' : ' · Email not verified'}
                   </p>
                 </div>
-                <MemberActions id={m.id} isActive={m.isActive} staffRole={m.staffRole} isSelf={m.id === me.id} />
-              </li>
-            ))}
-          </ul>
+                <MemberActions id={m.id} email={m.email} isActive={m.isActive} staffRole={m.staffRole} isSelf={m.id === me.id} />
+              </div>
+            )}
+          />
           <Pagination info={info} hrefFor={hrefFor} />
         </>
       )}

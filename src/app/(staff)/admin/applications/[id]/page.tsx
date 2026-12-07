@@ -4,7 +4,9 @@ import { formatDate, formatEventTime } from '@/lib/dates'
 import { getApplicationForReview } from '@/server/applications/review'
 import { nextStatuses } from '@/server/applications/transitions'
 import { StatusForm } from './status-form'
+import { ProfileCard } from '../profile-card'
 import { Heading } from '@/components/ui'
+import { DECISION_COPY } from '@/server/applications/decision-copy'
 import Link from 'next/link'
 import { formatApplicationAnswer } from '@/lib/application-progress'
 
@@ -15,7 +17,7 @@ export default async function AdminApplicationDetailPage({ params }: { params: P
   const detail = await getApplicationForReview(id)
   if (!detail) notFound()
 
-  const { application, applicant, program, answers, documents } = detail
+  const { application, applicant, program, answers, documents, earlierApplications } = detail
   const answerMap = new Map(answers.map((a) => [a.questionId, a.value]))
   const documentMap = new Map(documents.map((d) => [d.questionId, d]))
 
@@ -64,13 +66,14 @@ export default async function AdminApplicationDetailPage({ params }: { params: P
           <Heading id="review-history" as="h2" size="heading">Review history</Heading>
           <p className="mt-2 text-sm text-[var(--color-ink-muted)]">Latest 30 updates. Internal notes are visible only to staff.</p>
           <ol className="mt-4 divide-y divide-[var(--color-line)]">
-            {detail.history.map((entry) => <li key={entry.id} className="py-4"><p className="font-medium capitalize">{entry.status ? entry.status.replaceAll('_', ' ') : entry.action === 'application_document_viewed' ? 'Document downloaded' : entry.action.replaceAll('_', ' ')}</p><p className="mt-1 text-sm text-[var(--color-ink-muted)]">{formatEventTime(entry.createdAt)} · {entry.actorName ?? 'Account no longer available'}</p>{entry.note && <p className="mt-2 whitespace-pre-wrap break-words text-sm">Internal note: {entry.note}</p>}</li>)}
+            {detail.history.map((entry) => <li key={entry.id} className="py-4"><p className="font-medium capitalize">{entry.status ? entry.status.replaceAll('_', ' ') : entry.action === 'application_document_viewed' ? 'Document downloaded' : entry.action.replaceAll('_', ' ')}</p><p className="mt-1 text-sm text-[var(--color-ink-muted)]">{formatEventTime(entry.createdAt)} · {entry.actorName ?? 'Account no longer available'}</p>{entry.applicantMessage && <p className="mt-2 whitespace-pre-wrap break-words text-sm">Sent to the applicant: {entry.applicantMessage}</p>}{entry.note && <p className="mt-2 whitespace-pre-wrap break-words text-sm">Internal note: {entry.note}</p>}</li>)}
           </ol>
         </section>
       </div>
 
-      <aside>
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6">
+      <aside className="flex min-w-0 flex-col gap-6">
+        <ProfileCard profile={applicant} earlierApplications={earlierApplications} />
+        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6">
           <Heading as="h2" size="heading">
             Status
           </Heading>
@@ -78,7 +81,7 @@ export default async function AdminApplicationDetailPage({ params }: { params: P
             Currently: <strong>{application.status.replaceAll('_', ' ')}</strong>
           </p>
           <div className="mt-4">
-            <StatusForm applicationId={application.id} options={[...nextStatuses(application.status)]} />
+            <StatusForm applicationId={application.id} options={[...nextStatuses(application.status)]} copy={Object.fromEntries(Object.entries(DECISION_COPY).map(([status, c]) => [status, c.defaultMessage]))} />
           </div>
         </div>
       </aside>

@@ -17,10 +17,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error }, { status: 400 })
   }
 
-  const { status, note } = parsed.data
+  const { status, note, message } = parsed.data
 
   try {
-    const result = await changeApplicationStatus(id, status, note ?? undefined)
+    const result = await changeApplicationStatus(id, status, note ?? undefined, message ?? undefined)
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.code === 'conflict' ? 409 : 400 })
     return NextResponse.json({ ok: true })
   } catch (error) {

@@ -1,6 +1,6 @@
 {
   "id": "45ed5c28-5d88-43f1-b275-58de2be91b50",
-  "prevId": "df43ab3a-b75d-4eb5-8c2b-afd9653aaa9f",
+  "prevId": "5480cbbd-a00f-4867-88ed-dbe9fcf4a0db",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -327,6 +327,39 @@
           "name": "mentor_availability",
           "type": "mentor_availability",
           "typeSchema": "app",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mentor_review_status": {
+          "name": "mentor_review_status",
+          "type": "mentor_review_status",
+          "typeSchema": "app",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mentor_reviewed_at": {
+          "name": "mentor_reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mentor_reviewed_by": {
+          "name": "mentor_reviewed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "affiliation": {
+          "name": "affiliation",
+          "type": "affiliation",
+          "typeSchema": "app",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'external'"
+        },
+        "affiliation_updated_at": {
+          "name": "affiliation_updated_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -5655,6 +5688,183 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "app.mentor_requests": {
+      "name": "mentor_requests",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "requester_id": {
+          "name": "requester_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mentor_user_id": {
+          "name": "mentor_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mentor_slug": {
+          "name": "mentor_slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "need": {
+          "name": "need",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "message": {
+          "name": "message",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "mentor_request_status",
+          "typeSchema": "app",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'requested'"
+        },
+        "response": {
+          "name": "response",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "responded_at": {
+          "name": "responded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "mentor_requests_mentor_idx": {
+          "name": "mentor_requests_mentor_idx",
+          "columns": [
+            {
+              "expression": "mentor_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mentor_requests_requester_idx": {
+          "name": "mentor_requests_requester_idx",
+          "columns": [
+            {
+              "expression": "requester_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "mentor_requests_open_pair_idx": {
+          "name": "mentor_requests_open_pair_idx",
+          "columns": [
+            {
+              "expression": "requester_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "mentor_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "status = 'requested'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mentor_requests_requester_id_users_id_fk": {
+          "name": "mentor_requests_requester_id_users_id_fk",
+          "tableFrom": "mentor_requests",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": [
+            "requester_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mentor_requests_mentor_user_id_users_id_fk": {
+          "name": "mentor_requests_mentor_user_id_users_id_fk",
+          "tableFrom": "mentor_requests",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": [
+            "mentor_user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "app.staff_mfa": {
       "name": "staff_mfa",
       "schema": "app",
@@ -5791,6 +6001,15 @@
     }
   },
   "enums": {
+    "app.affiliation": {
+      "name": "affiliation",
+      "schema": "app",
+      "values": [
+        "kiit_verified",
+        "self_declared",
+        "external"
+      ]
+    },
     "app.application_field_type": {
       "name": "application_field_type",
       "schema": "app",
@@ -5850,6 +6069,15 @@
         "unavailable"
       ]
     },
+    "app.mentor_review_status": {
+      "name": "mentor_review_status",
+      "schema": "app",
+      "values": [
+        "pending",
+        "approved",
+        "declined"
+      ]
+    },
     "app.notification_type": {
       "name": "notification_type",
       "schema": "app",
@@ -5873,7 +6101,9 @@
         "community_warning",
         "community_intro",
         "community_intro_accepted",
-        "community_message"
+        "community_message",
+        "mentor_request_received",
+        "mentor_request_decided"
       ]
     },
     "app.platform_role": {
@@ -5886,7 +6116,8 @@
         "investor",
         "alumni",
         "partner",
-        "other"
+        "other",
+        "faculty"
       ]
     },
     "app.profile_visibility": {
@@ -5928,7 +6159,8 @@
         "partnership",
         "mentor",
         "press",
-        "support"
+        "support",
+        "referral"
       ]
     },
     "app.lab_attendance_outcome": {
@@ -6066,7 +6298,8 @@
       "schema": "app",
       "values": [
         "blocked",
-        "reported"
+        "reported",
+        "consent_withdrawn"
       ]
     },
     "app.community_connection_status": {
@@ -6125,6 +6358,17 @@
         "post",
         "user",
         "message"
+      ]
+    },
+    "app.mentor_request_status": {
+      "name": "mentor_request_status",
+      "schema": "app",
+      "values": [
+        "requested",
+        "accepted",
+        "declined",
+        "withdrawn",
+        "expired"
       ]
     }
   },

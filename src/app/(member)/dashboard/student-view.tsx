@@ -53,7 +53,7 @@ export async function StudentDashboard({
     nextStep = {
       eyebrow: 'Accepted Application',
       heading: `Welcome to ${acceptedApp.programTitle}`,
-      body: 'Your application was accepted. Open it to see its status and what the team has said about next steps.',
+      body: 'Your application has been accepted. Open it to read the team’s message and switch to the founder view.',
       actionLabel: 'View acceptance',
       actionHref: `/dashboard/applications/${acceptedApp.application.id}`,
     }
