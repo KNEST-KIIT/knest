@@ -4,7 +4,11 @@ import { db } from '@/db/client'
 import { auditLogs, labBlackouts, labBookings, labDepartments, labHours, labs, labStaff, users } from '@/db/schema'
 import { requireUserOrThrow, UnauthorizedError } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
+import { absoluteUrl } from '@/lib/site-url'
+import { notify } from '@/server/notifications/send'
+import { labStaffAddedTemplate } from '@/server/email/templates'
 import { actorFor, isLabAdmin, requireManager } from './access'
+import { createLabInvite, labRoleLabel } from './invites'
 import { isValidDateString, istInstant, LIVE_STATUSES } from './rules'
 import type { Result } from './service'
 
@@ -198,8 +202,11 @@ export async function removeBlackout(labId: string, blackoutId: string): Promise
 
 const staffSchema = z.object({ email: z.string().trim().toLowerCase().email('Enter the person’s email address.'), role: z.enum(['head', 'assistant']) })
 
-/** Heads add assistants; only an administrator appoints a head. The person must already have a verified account. */
-export async function addLabStaff(labId: string, input: unknown): Promise<Result> {
+/**
+ * Heads add assistants; only an administrator appoints a head. A person with a verified account is added at once and
+ * told by email. Anyone else is invited by email and joins when they open the link, so nobody has to sign up first.
+ */
+export async function addLabStaff(labId: string, input: unknown): Promise<Result<{ invited?: boolean; link?: string }>> {
   const lab = await labById(labId)
   if (!lab) return fail('That lab doesn’t exist.', 'not-found')
   const actor = await actorFor(labId)
@@ -209,8 +216,11 @@ export async function addLabStaff(labId: string, input: unknown): Promise<Result
   if (parsed.data.role === 'head' && !actor.isAdmin) return fail('Only a lab administrator can appoint a head.', 'forbidden')
 
   const person = await db.query.users.findFirst({ where: eq(users.email, parsed.data.email), columns: { id: true, emailVerified: true, isActive: true } })
-  if (!person || !person.isActive) return fail('No active account has that email address. They need to sign up first.', 'not-found')
-  if (!person.emailVerified) return fail('That person has not verified their email address yet.', 'invalid')
+  if (person && !person.isActive) return fail('That account has been deactivated.', 'invalid')
+  const inviter = await db.query.users.findFirst({ where: eq(users.id, actor.id), columns: { name: true, email: true } })
+  if (!person || !person.emailVerified) {
+    return createLabInvite({ id: lab.id, name: lab.name }, { ...actor, name: inviter?.name, email: inviter?.email }, { email: parsed.data.email, role: parsed.data.role })
+  }
 
   const done = await db.transaction(async (tx) => {
     const existing = await tx.query.labStaff.findFirst({ where: and(eq(labStaff.labId, labId), eq(labStaff.userId, person.id)) })
@@ -220,7 +230,14 @@ export async function addLabStaff(labId: string, input: unknown): Promise<Result
     await tx.insert(auditLogs).values({ actorUserId: actor.id, action: 'lab_staff_added', entityType: 'lab', entityId: labId, before: existing ? { role: existing.role } : null, after: { userId: person.id, role: parsed.data.role } })
     return 'changed' as const
   })
-  return done === 'same' ? fail('They already have that role in this lab.', 'state') : { ok: true }
+  if (done === 'same') return fail('They already have that role in this lab.', 'state')
+  // Tell them they now run the lab. The roster change is already committed; a mail problem never undoes it.
+  const consoleLink = absoluteUrl(`/dashboard/lab-staff/${lab.slug}`)
+  const mail = labStaffAddedTemplate(consoleLink, lab.name, labRoleLabel(parsed.data.role), inviter?.name?.trim() || inviter?.email || 'A KNEST administrator')
+  await notify({ userId: person.id, type: 'notice', title: `You were added to ${lab.name}`, body: `You are ${labRoleLabel(parsed.data.role)} of ${lab.name}. Open the lab console to set it up.`, href: `/dashboard/lab-staff/${lab.slug}`, email: { subject: mail.subject, text: mail.text } }).catch((error) =>
+    console.error('lab_staff_added_notify_failed', error instanceof Error ? error.message : error),
+  )
+  return { ok: true }
 }
 
 export async function removeLabStaff(labId: string, staffId: string): Promise<Result> {

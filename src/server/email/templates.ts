@@ -52,3 +52,36 @@ ${link}
 This link works once and expires in 7 days. Staff accounts use a second sign-in step; you will be asked to set it up the first time you open the admin console. If you were not expecting this, ignore this email and nothing will change.`,
   }
 }
+
+export function labStaffInviteTemplate(link: string, labName: string, roleLabel: string, inviterName: string) {
+  return {
+    subject: `You are invited to run ${labName} on KNEST`,
+    text: `${inviterName} has invited you to be ${roleLabel} of ${labName} on KNEST.
+
+Open this link, sign in or create your account with this email address, and you will be added to the lab:
+
+${link}
+
+This link works once and expires in 7 days. If you were not expecting this, ignore this email and nothing will change.`,
+  }
+}
+
+export function labStaffAddedTemplate(consoleLink: string, labName: string, roleLabel: string, inviterName: string) {
+  return {
+    subject: `You were added to ${labName} on KNEST`,
+    text: `${inviterName} added you as ${roleLabel} of ${labName}.
+
+Open the lab console to set its opening hours, block time, and handle booking requests:
+
+${consoleLink}`,
+  }
+}
+
+export function labMessageTemplate(kind: 'reminder' | 'warning', labName: string, message: string, consoleLink: string) {
+  return {
+    subject: kind === 'warning' ? `Warning for ${labName}` : `Reminder for ${labName}`,
+    text: `${message}
+
+Open the lab console: ${consoleLink}`,
+  }
+}

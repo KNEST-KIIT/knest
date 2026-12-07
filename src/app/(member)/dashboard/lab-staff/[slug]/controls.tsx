@@ -438,8 +438,43 @@ export function BlackoutManager({ slug, blackouts }: { slug: string; blackouts: 
 
 // ---------------------------------------------------------------------------------------------- staff
 
-export function StaffManager({ slug, staff, isAdmin }: { slug: string; staff: { id: string; role: string; label: string }[]; isAdmin: boolean }) {
+export function StaffManager({
+  slug,
+  staff,
+  isAdmin,
+  invites,
+}: {
+  slug: string
+  staff: { id: string; role: string; label: string }[]
+  isAdmin: boolean
+  /** Open invitations, for a head or administrator. */
+  invites: { id: string; email: string; role: string; expired: boolean }[]
+}) {
+  const router = useRouter()
   const { pending, error, call } = useCall()
+  const [notice, setNotice] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [addError, setAddError] = useState<string | null>(null)
+
+  // Adding is its own request because the answer matters: an existing account is added, anyone else is invited.
+  async function add(form: HTMLFormElement) {
+    const f = new FormData(form)
+    const email = String(f.get('email') ?? '')
+    setAdding(true)
+    setAddError(null)
+    setNotice(null)
+    const res = await formRequest(`/api/labs/${slug}/manage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'staff-add', staff: { email, role: f.get('role') } }) }).catch(() => null)
+    const data = await res?.json().catch(() => ({}))
+    setAdding(false)
+    if (!res?.ok) {
+      setAddError(data?.error ?? 'That did not go through. Try again.')
+      return
+    }
+    setNotice(data?.invited ? `Invitation sent to ${email}. They join when they open the link. If it does not arrive, send them this link: ${data.link}` : `${email} was added, and has been told by email.`)
+    form.reset()
+    router.refresh()
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <ul className="flex flex-col gap-2">
@@ -456,12 +491,38 @@ export function StaffManager({ slug, staff, isAdmin }: { slug: string; staff: { 
           </li>
         ))}
       </ul>
+
+      {invites.length > 0 && (
+        <div>
+          <h3 className="text-[length:var(--text-small)] font-semibold">Invited, not joined yet</h3>
+          <ul className="mt-1 flex flex-col gap-2">
+            {invites.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center gap-3 text-[length:var(--text-small)]">
+                <span className="[overflow-wrap:anywhere]">
+                  {i.email} <strong>({i.role})</strong>
+                  <span className="ml-2 text-[var(--color-ink-muted)]">{i.expired ? 'Link expired' : 'Waiting for them'}</span>
+                </span>
+                {(isAdmin || i.role !== 'head') && (
+                  <>
+                    <button type="button" className={BUTTON} disabled={pending} onClick={() => call(`/api/labs/${slug}/manage`, { action: 'invite-resend', inviteId: i.id })}>
+                      Resend
+                    </button>
+                    <button type="button" className={BUTTON} disabled={pending} onClick={() => call(`/api/labs/${slug}/manage`, { action: 'invite-revoke', inviteId: i.id })}>
+                      Cancel
+                    </button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          const f = new FormData(e.currentTarget)
-          void call(`/api/labs/${slug}/manage`, { action: 'staff-add', staff: { email: f.get('email'), role: f.get('role') } })
+          void add(e.currentTarget)
         }}
       >
         <label className="flex flex-col text-[length:var(--text-small)]">
@@ -475,12 +536,17 @@ export function StaffManager({ slug, staff, isAdmin }: { slug: string; staff: { 
             {isAdmin && <option value="head">Head</option>}
           </select>
         </label>
-        <button type="submit" className={BUTTON} disabled={pending}>
+        <button type="submit" className={BUTTON} disabled={pending || adding}>
           Add
         </button>
       </form>
-      <p className="text-xs text-[var(--color-ink-muted)]">They need a KNEST account with a verified email first.</p>
-      <Error_ text={error} />
+      <p className="text-xs text-[var(--color-ink-muted)]">Someone who already has a KNEST account is added at once and told by email. Anyone else gets an invitation by email and joins when they open it.</p>
+      {notice && (
+        <p role="status" className="text-xs font-medium text-[var(--color-ink)]">
+          {notice}
+        </p>
+      )}
+      <Error_ text={addError ?? error} />
     </div>
   )
 }
