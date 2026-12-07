@@ -4,7 +4,7 @@ import { formRequest } from '@/lib/form-request'
 import { useClientReady } from '@/lib/use-client-ready'
 
 import { useState } from 'react'
-import { Field, Input } from '@/components/ui'
+import { Alert, Field, Input } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { Icon } from '@/components/ui/icon'
@@ -97,11 +97,7 @@ export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string
           )}
         </Field>
         
-        {error && (
-          <p role="alert" className="text-sm text-[var(--color-critical)]">
-            {error}
-          </p>
-        )}
+        {error && <Alert tone="error">{error}</Alert>}
 
         <TurnstileWidget siteKey={turnstileSiteKey} action="password-reset" onToken={setCaptchaToken} resetSignal={captchaReset} />
 

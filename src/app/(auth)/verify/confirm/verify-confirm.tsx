@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { formRequest } from '@/lib/form-request'
-import { Heading, Field, PasswordInput } from '@/components/ui'
+import { Alert, Field, Heading, PasswordInput } from '@/components/ui'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { ResendButton } from '../resend-button'
 import { Icon } from '@/components/ui/icon'
@@ -170,11 +170,7 @@ export function VerifyConfirm({
           )}
         </Field>
 
-        {formError && (
-          <div role="alert" className="p-3 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)]">
-            {formError}
-          </div>
-        )}
+        {formError && <Alert tone="error">{formError}</Alert>}
 
         <Button
           type="submit"

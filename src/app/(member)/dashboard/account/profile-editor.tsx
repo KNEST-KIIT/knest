@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Field, Input, Textarea } from '@/components/ui/field'
 import { BuilderCard } from '@/components/builder-card/builder-card'
 import { Icon } from '@/components/ui/icon'
+import { Alert } from '@/components/ui'
 
 const COMMON_SKILLS = [
   'Full-stack Web',
@@ -139,11 +140,7 @@ export function ProfileEditor({ initialProfile, initialPhotoVersion }: { initial
             </div>
           )}
 
-          {error && (
-            <div role="alert" className="mt-4 rounded-[var(--radius-md)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 p-3 text-xs font-semibold text-[var(--color-critical)]">
-              {error}
-            </div>
-          )}
+          {error && <Alert tone="error" className="mt-4">{error}</Alert>}
 
           <div className="mt-6 flex flex-col gap-4">
             <Field label="Full name">

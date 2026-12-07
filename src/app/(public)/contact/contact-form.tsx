@@ -4,7 +4,7 @@ import { formRequest } from '@/lib/form-request'
 import { useClientReady } from '@/lib/use-client-ready'
 
 import { useState } from 'react'
-import { Field, Input, Select, Textarea } from '@/components/ui'
+import { Alert, Field, Input, Select, Textarea } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE } from '@/server/enquiries/validation'
@@ -88,11 +88,7 @@ export function ContactForm({ turnstileSiteKey, initialTopic = 'general' }: { tu
         </label>
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-[var(--color-critical)]">
-          {error}
-        </p>
-      )}
+      {error && <Alert tone="error">{error}</Alert>}
 
       <TurnstileWidget siteKey={turnstileSiteKey} action="contact" onToken={setCaptchaToken} resetSignal={captchaReset} />
 

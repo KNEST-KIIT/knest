@@ -5,7 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Heading } from '@/components/ui'
+import { Alert, Heading } from '@/components/ui'
 import type { ApplicationQuestion } from '@/server/applications/types'
 
 /**
@@ -51,11 +51,7 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
           <p className="mt-2 text-sm">PDF, DOCX or PPTX · up to 10 MB per file. Each file is checked for malware before it can be submitted.</p>
         </div>
       )}
-      {error && (
-        <p role="alert" className="mt-4 text-[length:var(--text-small)] text-[var(--color-critical)]">
-          {error}
-        </p>
-      )}
+      {error && <Alert tone="error" className="mt-4">{error}</Alert>}
       <div className="mt-8">
         <Button onClick={start} disabled={pending} aria-busy={pending}>
           {pending ? 'Starting…' : 'Start application'}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Alert } from '@/components/ui/alert'
 import { formRequest } from '@/lib/form-request'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
 
@@ -40,7 +41,7 @@ export function ResendButton({ email, next, turnstileSiteKey = '' }: { email: st
     <Button variant="secondary" size="sm" onClick={resend} loading={state === 'sending'} disabled={Boolean(turnstileSiteKey) && !captchaToken}>
       {state === 'sending' ? 'Sending…' : 'Send it again'}
     </Button>
-    {error && <p role="alert" className="mt-3 text-[var(--color-critical)]">{error}</p>}
+    {error && <Alert tone="error" className="mt-3">{error}</Alert>}
     </div>
   )
 }
