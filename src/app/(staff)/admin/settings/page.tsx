@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { PageHeader, Panel, TONE_FILL } from '@/components/admin'
 import { requireAdminArea } from '@/server/auth/guards'
 import { getSettings, type SettingState } from '@/server/admin/settings'
+import { getAiSettings } from '@/server/hackathons/ai'
+import { AiSettingsForm } from './ai-settings-form'
 
 export const metadata: Metadata = { title: 'Settings — Admin' }
 export const dynamic = 'force-dynamic'
@@ -15,6 +17,7 @@ const STATE: Record<SettingState, { tone: 'positive' | 'neutral' | 'caution'; la
 export default async function SettingsPage() {
   await requireAdminArea('settings')
   const groups = getSettings()
+  const ai = await getAiSettings()
   const attention = groups.flatMap((g) => g.items).filter((i) => i.state === 'warn').length
 
   return (
@@ -47,6 +50,9 @@ export default async function SettingsPage() {
             </ul>
           </Panel>
         ))}
+        <Panel title="AI review" description="Optional help for judging hackathons. Off until a super admin turns it on.">
+          <AiSettingsForm enabled={ai.enabled} model={ai.model} keySet={ai.keySet} keyHint={ai.keyHint} />
+        </Panel>
       </div>
     </div>
   )

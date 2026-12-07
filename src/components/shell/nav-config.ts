@@ -81,6 +81,7 @@ const STAFF_ICONS: Record<string, IconName> = {
   '/admin/mail': 'bell',
   '/admin/settings': 'sliders',
   '/admin/access': 'lock',
+  '/admin/hackathons': 'flask',
   '/admin/notices': 'bell',
 }
 
