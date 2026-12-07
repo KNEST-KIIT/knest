@@ -115,7 +115,7 @@ export function AddLevel({ rooms }: { rooms: SpaceOption[] }) {
       <RoomFields name={name} setName={setName} summary={summary} setSummary={setSummary} perks={perks} setPerks={setPerks} spaces={rooms} chosen={chosen} setChosen={setChosen} />
       {error && <Alert tone="error">{error}</Alert>}
       <div>
-        <Button type="submit" loading={busy} disabled={name.trim().length < 2}>
+        <Button type="submit" loading={busy}>
           Create incubation room
         </Button>
       </div>
@@ -163,7 +163,7 @@ export function LevelCard({ level, rooms }: { level: LevelRow; rooms: SpaceOptio
           <RoomFields name={name} setName={setName} summary={summary} setSummary={setSummary} perks={perks} setPerks={setPerks} spaces={options} chosen={chosen} setChosen={setChosen} />
           {error && <Alert tone="error">{error}</Alert>}
           <div className="flex gap-2">
-            <Button type="button" size="sm" loading={busy} onClick={save} disabled={name.trim().length < 2}>
+            <Button type="button" size="sm" loading={busy} onClick={save}>
               Save changes
             </Button>
             <Button

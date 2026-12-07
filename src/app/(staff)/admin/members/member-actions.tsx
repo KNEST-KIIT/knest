@@ -82,11 +82,11 @@ export function MemberActions({ id, email, isActive, staffRole, isSelf }: { id: 
             </option>
           ))}
         </select>
-        <Button type="button" size="sm" variant={isActive ? 'danger' : 'secondary'} disabled={busy || isSelf} onClick={() => setOpen('active')}>
+        <Button type="button" size="sm" variant={isActive ? 'danger' : 'secondary'} disabled={busy || isSelf} onClick={() => setOpen('active')} aria-label={`${isActive ? 'Deactivate' : 'Reactivate'} ${email}`}>
           {isActive ? 'Deactivate' : 'Reactivate'}
         </Button>
         {!staffRole && !isSelf && (
-          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setOpen('erase')}>
+          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => setOpen('erase')} aria-label={`Erase the data of ${email}`}>
             Erase data
           </Button>
         )}

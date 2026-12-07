@@ -261,7 +261,7 @@ export function HackathonForm({ initial }: { initial: HackathonFormValues }) {
 
       {error && <Alert tone="error">{error}</Alert>}
       <div className="flex gap-3">
-        <Button type="submit" loading={busy} disabled={v.title.trim().length < 2 || v.slug.length < 2}>
+        <Button type="submit" loading={busy}>
           {editing ? 'Save changes' : 'Create hackathon'}
         </Button>
       </div>

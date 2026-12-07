@@ -80,7 +80,7 @@ export default async function AdminOverviewPage() {
       {none && (
         <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 text-[var(--color-ink-soft)]">
           Your role works in the content console. Use{' '}
-          <Link href="/admin" className="font-semibold text-[var(--color-signal)] underline">
+          <Link href="/admin" className="inline-flex min-h-[1.5rem] items-center font-semibold text-[var(--color-signal)] underline">
             Full admin
           </Link>{' '}
           for programs, events, startups and mentors.
@@ -141,7 +141,7 @@ export default async function AdminOverviewPage() {
             title="Applications pipeline"
             description="Where every submitted application stands now."
             action={
-              <Link href="/admin/applications" className="font-semibold text-[var(--color-signal)] underline">
+              <Link href="/admin/applications" className="inline-flex min-h-[1.5rem] items-center font-semibold text-[var(--color-signal)] underline">
                 Open queue
               </Link>
             }
@@ -183,7 +183,7 @@ export default async function AdminOverviewPage() {
             title="Latest staff actions"
             description="The five most recent changes by the team."
             action={
-              <Link href="/admin/audit" className="font-semibold text-[var(--color-signal)] underline">
+              <Link href="/admin/audit" className="inline-flex min-h-[1.5rem] items-center font-semibold text-[var(--color-signal)] underline">
                 Full audit trail
               </Link>
             }

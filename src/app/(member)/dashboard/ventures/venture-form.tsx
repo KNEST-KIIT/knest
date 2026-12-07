@@ -156,7 +156,7 @@ export function VentureForm({ initial }: { initial: VentureFormValues }) {
         </p>
       )}
       <div>
-        <Button type="submit" loading={busy} disabled={v.name.trim().length < 2 || v.slug.length < 3}>
+        <Button type="submit" loading={busy}>
           {editing ? 'Save changes' : 'Create venture'}
         </Button>
       </div>

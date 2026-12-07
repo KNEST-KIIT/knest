@@ -45,7 +45,7 @@ export function AssignJudge({ hackathonId }: { hackathonId: string }) {
         </p>
       )}
       <div>
-        <Button type="submit" loading={busy} disabled={!email.includes('@')}>
+        <Button type="submit" loading={busy}>
           Assign judge
         </Button>
       </div>
@@ -192,6 +192,40 @@ export function AiReviewAll({ hackathonId }: { hackathonId: string }) {
       {error && <Alert tone="error">{error}</Alert>}
       {note && (
         <p role="status" className="text-[length:var(--text-small)] font-medium">
+          {note}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Gives every judge the projects submitted since they were assigned, and tells them by notice and email. */
+export function SyncJudges({ hackathonId }: { hackathonId: string }) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  async function run() {
+    setBusy(true)
+    setError(null)
+    setNote(null)
+    const result = await send(`/api/admin/hackathons/${hackathonId}/judges/sync`, {})
+    setBusy(false)
+    if (!result.ok) return setError(result.error ?? null)
+    const added = Number(result.data?.added ?? 0)
+    setNote(added === 0 ? 'Every judge already has every submitted project.' : `Gave the judges ${added} more ${added === 1 ? 'project' : 'projects'} and told them.`)
+    router.refresh()
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2 px-4 pb-4">
+      <Button type="button" size="sm" variant="secondary" loading={busy} onClick={run}>
+        Give judges new projects
+      </Button>
+      {error && <Alert tone="error">{error}</Alert>}
+      {note && (
+        <p role="status" className="text-[length:var(--text-small)]">
           {note}
         </p>
       )}

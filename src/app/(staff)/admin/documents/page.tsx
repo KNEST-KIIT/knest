@@ -63,7 +63,7 @@ export default async function DocumentScreeningPage({ searchParams }: { searchPa
               {
                 header: 'File',
                 cell: (row) => (
-                  <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
+                  <div className="min-w-[12rem] max-w-[16rem] [overflow-wrap:anywhere]">
                     <p className="font-medium">{row.fileName}</p>
                     <p className="text-[var(--color-ink-muted)]">{Math.max(1, Math.round(row.fileSize / 1024))} KB · uploaded {formatEventTime(row.uploadedAt)}</p>
                   </div>

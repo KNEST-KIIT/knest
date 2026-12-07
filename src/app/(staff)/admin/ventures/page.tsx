@@ -37,7 +37,7 @@ export default async function AdminVenturesPage({ searchParams }: { searchParams
               {
                 header: 'Venture',
                 cell: (v) => (
-                  <div className="min-w-0 max-w-[20rem] [overflow-wrap:anywhere]">
+                  <div className="min-w-[12rem] max-w-[20rem] [overflow-wrap:anywhere]">
                     <p className="font-semibold">
                       {v.status === 'published' ? (
                         <a href={`/v/${v.slug}`} target="_blank" rel="noreferrer" className="text-[var(--color-signal)] underline-offset-4 hover:underline">

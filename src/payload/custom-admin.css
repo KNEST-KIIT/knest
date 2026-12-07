@@ -82,29 +82,38 @@ html[data-theme='light'] {
   text-decoration: none;
 }
 
-/* Buttons: rounded like the console's, sentence case, one weight */
-.btn {
-  background-color: var(--color-signal) !important;
+/*
+ * Buttons: rounded like the console's, sentence case, one weight.
+ * Payload uses `.btn` for far more than buttons: the invisible click overlay on every dashboard card
+ * (`.card__click`, style "none"), icon buttons, tabs and pills. Only its primary buttons get the filled
+ * oxblood look here; styling every `.btn` painted those overlays solid and hid the collection names.
+ */
+.btn--style-primary,
+.btn--style-secondary {
   font-family: var(--font-text) !important;
   font-weight: 500 !important;
   font-size: var(--text-small);
   text-transform: none;
   letter-spacing: normal;
-  border: 1px solid var(--color-signal-deep) !important;
   border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-raised);
   transition: background-color var(--motion-fast) ease-in-out, box-shadow var(--motion-fast) ease-in-out;
 }
 
-.btn,
-.btn *,
-.btn__label,
-.btn__content,
-.btn__icon {
+.btn--style-primary {
+  background-color: var(--color-signal) !important;
+  border: 1px solid var(--color-signal-deep) !important;
+  box-shadow: var(--shadow-raised);
+}
+
+.btn--style-primary,
+.btn--style-primary *,
+.btn--style-primary .btn__label,
+.btn--style-primary .btn__content,
+.btn--style-primary .btn__icon {
   color: var(--color-paper-raised) !important;
 }
 
-.btn:hover {
+.btn--style-primary:hover {
   background-color: var(--color-signal-deep) !important;
   box-shadow: var(--shadow-floating);
 }

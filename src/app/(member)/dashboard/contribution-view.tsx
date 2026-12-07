@@ -94,8 +94,8 @@ export async function ContributionDashboard({ role }: { role: keyof typeof journ
                   </div>
 
                   <div className="mt-5 flex items-center justify-between border-t border-[var(--color-line)]/60 pt-3">
-                    <ButtonLink href={`/startups/${startup.slug}`} size="sm" variant="secondary" className="w-full text-center">
-                      View Venture Profile <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+                    <ButtonLink href={`/startups/${startup.slug}`} size="sm" variant="secondary" className="w-full whitespace-normal text-center">
+                      View startup <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                     </ButtonLink>
                   </div>
                 </div>

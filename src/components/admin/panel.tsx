@@ -20,7 +20,7 @@ export function Panel({
   const headingId = useId()
   return (
     <section aria-labelledby={headingId} className={cn('rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] shadow-[var(--shadow-raised)]', className)}>
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--color-line)] px-4 py-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 border-b border-[var(--color-line)] px-4 py-3">
         <div className="min-w-0">
           <h2 id={headingId} className="text-[length:var(--text-body)] font-semibold text-[var(--color-ink)]">{title}</h2>
           {description && <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">{description}</p>}

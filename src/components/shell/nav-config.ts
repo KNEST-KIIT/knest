@@ -86,21 +86,44 @@ const STAFF_ICONS: Record<string, IconName> = {
   '/admin/notices': 'bell',
 }
 
-/** The staff console as a shell nav. The first four items double as the phone tab bar. */
+/** Where each staff screen sits in the rail. A screen not listed here goes under Work. */
+const STAFF_GROUPS: { label: string; hrefs: string[] }[] = [
+  { label: 'Work', hrefs: ['/admin/overview', '/admin/applications', '/admin/hackathons', '/admin/events', '/admin/enquiries', '/admin/documents', '/admin/interest', '/admin/moderation'] },
+  { label: 'People', hrefs: ['/admin/members', '/admin/access', '/admin/labs'] },
+  { label: 'Communicate', hrefs: ['/admin/notices', '/admin/mail'] },
+  { label: 'Content', hrefs: ['/admin/ventures'] },
+  { label: 'Insight and system', hrefs: ['/admin/analytics', '/admin/audit', '/admin/settings'] },
+]
+
+/** The everyday screens, in order, that become the phone tab bar (the first four this role can open). */
+const STAFF_TAB_PRIORITY = ['/admin/overview', '/admin/applications', '/admin/members', '/admin/notices', '/admin/enquiries', '/admin/hackathons', '/admin/access']
+
+/**
+ * The staff console as a shell nav, grouped by what the work is so seventeen screens read as five short lists.
+ * A role sees only the screens it may open, so a group with nothing in it is left out. The content manager
+ * sits in the Content group beside the other public-content screen, not under "Elsewhere".
+ */
 export function staffNav(links: StaffLink[], managesContent: boolean): ShellNavSection[] {
-  const items: ShellNavItem[] = links.map((link, index) => ({
+  const allowed = new Set(links.map((l) => l.href))
+  const tabs = new Set(STAFF_TAB_PRIORITY.filter((href) => allowed.has(href)).slice(0, 4))
+  const toItem = (link: StaffLink): ShellNavItem => ({
     href: link.href,
     label: link.label,
     icon: STAFF_ICONS[link.href] ?? 'file',
     exact: link.href === '/admin/overview',
-    tab: index < 4,
-  }))
-  const elsewhere: ShellNavItem[] = [{ href: '/dashboard', label: 'My dashboard', icon: 'user' }]
-  if (managesContent) elsewhere.unshift({ href: '/admin', label: 'Content management', icon: 'external', exact: true })
-  return [
-    { label: 'Console', items },
-    { label: 'Elsewhere', items: elsewhere },
-  ]
+    tab: tabs.has(link.href),
+  })
+  const placed = new Set(STAFF_GROUPS.flatMap((g) => g.hrefs))
+  const sections: ShellNavSection[] = STAFF_GROUPS.map((group) => ({
+    label: group.label,
+    items: [
+      ...links.filter((l) => group.hrefs.includes(l.href)).sort((a, b) => group.hrefs.indexOf(a.href) - group.hrefs.indexOf(b.href)).map(toItem),
+      ...(group.label === 'Work' ? links.filter((l) => !placed.has(l.href)).map(toItem) : []),
+      ...(group.label === 'Content' && managesContent ? [{ href: '/admin', label: 'Content management', icon: 'external' as const, exact: true }] : []),
+    ],
+  })).filter((section) => section.items.length > 0)
+  sections.push({ label: 'Elsewhere', items: [{ href: '/dashboard', label: 'My dashboard', icon: 'user' }] })
+  return sections
 }
 
 /**
@@ -108,14 +131,20 @@ export function staffNav(links: StaffLink[], managesContent: boolean): ShellNavS
  * module never shows as a dead link. "Explore" points at the public catalogue, which is still one click away
  * but no longer the chrome around everything the member does.
  */
-export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?: boolean; staff?: boolean }): ShellNavSection[] {
+export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?: boolean; staff?: boolean; judges?: boolean; platformRole?: string }): ShellNavSection[] {
+  // Only the roles that apply to programs, or build ventures, see those entries; investors and mentors are not asked to.
+  const role = flags.platformRole ?? 'student'
+  const applies = role === 'student' || role === 'founder' || role === 'other'
+  const builds = applies || role === 'alumni'
   const workspace: ShellNavItem[] = [
     { href: '/dashboard', label: 'Home', icon: 'home', exact: true, tab: true },
-    { href: '/dashboard/applications', label: 'Applications', icon: 'file', tab: true },
+    ...(applies ? [{ href: '/dashboard/applications', label: 'Applications', icon: 'file' as const, tab: true }] : []),
+    ...(role === 'mentor' ? [{ href: '/dashboard/mentor-requests', label: 'Mentoring requests', icon: 'users' as const, tab: true }] : []),
     { href: '/dashboard/library', label: 'Library', icon: 'book', tab: true },
     { href: '/dashboard/events', label: 'My events', icon: 'calendar', tab: true },
   ]
-  workspace.push({ href: '/dashboard/ventures', label: 'My ventures', icon: 'compass' })
+  if (builds) workspace.push({ href: '/dashboard/ventures', label: 'My ventures', icon: 'compass' })
+  if (flags.judges) workspace.push({ href: '/dashboard/judging', label: 'Judging', icon: 'check' })
   if (flags.labs) workspace.push({ href: '/dashboard/lab-booking', label: 'Labs', icon: 'flask' })
   if (flags.runsLabs) workspace.push({ href: '/dashboard/lab-staff', label: 'Lab console', icon: 'flask' })
   if (flags.community) workspace.push({ href: '/dashboard/community', label: 'Community', icon: 'users' })

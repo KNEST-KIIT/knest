@@ -2,6 +2,26 @@
 
 Status date: 2026-12-08. The stakeholder feature list (eight areas) was checked against the code as it stands on `claude/handover-final`. Each row says what exists, what is missing, and how it is built into the existing architecture rather than beside it.
 
+## Build status (2026-12-08)
+
+All five slices below are built, tested and committed on `claude/handover-final` (migrations 0024 to 0028). The first release carried only the admin console redesign and migrations 0022 and 0023 (commit da74c6b); slices 1 to 5 ship in the next release.
+
+| Slice | What | Migration | Tests |
+|---|---|---|---|
+| 1 | Incubation rooms with perks; the five named rooms seeded (names and order only, the admin writes the perks) | 0024 | 123 |
+| 2 | Notices with exact recipient counts, in-app and queued email, audiences by room, event, hackathon or chosen emails | 0025 | 124 |
+| 3 | Lab staff by email with invitations, lab tasks, reminders and warnings | 0026 | 125 |
+| 4 | Hackathon console (create, participants, submissions, judges, ranking, disqualify) and optional AI review with an encrypted key | 0027 | 126, unit |
+| 5 | Student ventures with three page styles, public profiles, directory, staff takedown | 0028 | 127 |
+
+### Decisions for the owner
+
+- **Perks:** the five rooms exist, with no perks written. Fill them in at Admin, Incubation rooms.
+- **AI review:** off until a super admin saves an Anthropic key in Settings. Project text is sent to that provider to produce a suggestion. It never changes the judges' marks.
+- **Student pages:** they go public when the student publishes, with no review first, and staff can take one down with a reason. If you want approval before anything goes public, say so; it is a small change.
+- **Lab features need the lab-booking flag on.** Production's `FeatureLabBooking` has not been confirmed.
+- **Email volume:** notices queue through the outbox. SES must be out of sandbox, or only verified addresses will receive them.
+
 ## Fit check
 
 | # | Spec item | Already in the code | Gap | Plan |

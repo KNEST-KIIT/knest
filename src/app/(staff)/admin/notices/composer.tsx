@@ -70,6 +70,11 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
   const canReview = title.trim().length >= 3 && body.trim().length > 0 && Boolean(current?.value && current.value.count > 0)
 
   async function review() {
+    // Say what is missing instead of greying the button out without a reason.
+    if (!canReview) {
+      setError(title.trim().length < 3 ? 'Give the notice a title of at least 3 characters.' : !body.trim() ? 'Write the message.' : 'Choose an audience that reaches at least one person.')
+      return
+    }
     if (draft && draft.key === contentKey) {
       setConfirming(true)
       return
@@ -179,7 +184,7 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
 
         {error && !confirming && <Alert tone="error">{error}</Alert>}
         <div>
-          <Button type="button" loading={busy && !confirming} disabled={!canReview} onClick={review}>
+          <Button type="button" loading={busy && !confirming} onClick={review}>
             Review and send
           </Button>
         </div>

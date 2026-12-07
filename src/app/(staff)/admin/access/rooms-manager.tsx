@@ -42,7 +42,7 @@ export function AddRoom() {
       </Field>
       {error && <Alert tone="error">{error}</Alert>}
       <div>
-        <Button type="submit" loading={busy} disabled={name.trim().length < 2}>
+        <Button type="submit" loading={busy}>
           Add space
         </Button>
       </div>
@@ -87,7 +87,7 @@ export function RoomRowControls({ room }: { room: RoomRow }) {
         </Field>
         {error && <Alert tone="error">{error}</Alert>}
         <div className="flex gap-2">
-          <Button type="button" size="sm" loading={busy} onClick={save} disabled={name.trim().length < 2}>
+          <Button type="button" size="sm" loading={busy} onClick={save}>
             Save
           </Button>
           <Button

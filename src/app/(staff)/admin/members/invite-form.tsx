@@ -81,7 +81,7 @@ export function InviteForm({ roles }: { roles: RoleOption[] }) {
         <Alert tone="error">{error}</Alert>
       )}
       <div>
-        <Button type="submit" loading={busy} disabled={!email.trim() || !role}>
+        <Button type="submit" loading={busy}>
           Send invitation
         </Button>
       </div>

@@ -29,6 +29,9 @@ export async function FounderDashboard({
   const program = accepted ? await getProgramById(accepted.application.programId) : null
 
   const nextMilestone = program?.timeline?.[0]
+  // A founder who has applied and is waiting should be pointed at that application, not told to start one.
+  const pending = !accepted ? applications.find((row) => row.application.status !== 'draft' && row.application.status !== 'rejected') : undefined
+  const draft = !accepted && !pending ? applications.find((row) => row.application.status === 'draft') : undefined
 
   return (
     <div className="flex flex-col gap-8">
@@ -60,14 +63,14 @@ export async function FounderDashboard({
           </ButtonLink>
           {isLabBookingEnabled() && (
             <ButtonLink href="/dashboard/lab-booking" variant="secondary" size="sm" className="text-xs">
-              Book Maker Lab
+              Book a lab
             </ButtonLink>
           )}
           <ButtonLink href="/programs" variant="secondary" size="sm" className="text-xs">
             Programs
           </ButtonLink>
           <ButtonLink href="/dashboard/account" variant="secondary" size="sm" className="text-xs">
-            Founder Profile
+            Your profile
           </ButtonLink>
         </div>
       </div>
@@ -77,15 +80,19 @@ export async function FounderDashboard({
         <div className={startup ? 'lg:col-span-6' : 'lg:col-span-7'}>
           <NextStepCard
             eyebrow="Next milestone"
-            heading={nextMilestone?.label ?? program?.title ?? 'Start Your Application'}
+            heading={nextMilestone?.label ?? program?.title ?? (pending ? 'Your application is with the team' : draft ? 'Finish your application' : 'Apply to a program')}
             body={
               nextMilestone?.description ||
               (program
                 ? `You're in ${program.title}. The program page has the timeline and what is expected of you.`
-                : 'See which programs are open and apply to one. The team reads every application.')
+                : pending
+                  ? 'The team is reading it. You will get an email and a notice here when anything changes.'
+                  : draft
+                    ? 'Your draft is saved. Finish it and submit before the program closes.'
+                    : 'See which programs are open and apply to one. The team reads every application.')
             }
-            actionLabel={program ? 'View Program Details' : 'Browse Cohorts & Grants'}
-            actionHref={program ? `/programs/${program.slug}` : '/programs'}
+            actionLabel={program ? 'View the program' : pending ? 'Track your application' : draft ? 'Continue your application' : 'Browse programs'}
+            actionHref={program ? `/programs/${program.slug}` : pending || draft ? '/dashboard/applications' : '/programs'}
           />
         </div>
 

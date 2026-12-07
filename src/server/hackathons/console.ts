@@ -5,6 +5,8 @@ import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { auditLogs, hackathonEvents, hackathonJudgeAssignments, hackathonRegistrations, hackathonScores, hackathonSubmissions, hackathonTeams, users } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow } from '@/server/auth/guards'
+import { notify } from '@/server/notifications/send'
+import { absoluteUrl } from '@/lib/site-url'
 import { assignJudge, getHackathonLeaderboard, hackathonProblem } from './admin'
 
 export type ConsoleResult<T = object> = ({ ok: true } & T) | { ok: false; error: string }
@@ -270,7 +272,60 @@ export async function assignJudgeByEmail(hackathonId: string, email: unknown): P
   const result = await assignJudge(hackathonId, judge.id, submitted.map((s) => s.id))
   if (!result.ok) return result
   await db.insert(auditLogs).values({ actorUserId: actor.id, action: 'hackathon_judge_assigned', entityType: 'hackathon', entityId: hackathonId, before: null, after: { judgeId: judge.id, projects: submitted.length } })
+  await tellJudge(hackathonId, judge.id, submitted.length)
   return { ok: true, assigned: submitted.length }
+}
+
+/** Tells a judge where to mark: an in-app notice and an email, both linking to their scoring screen. Never fails the assignment. */
+async function tellJudge(hackathonId: string, judgeId: string, projects: number) {
+  const event = await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { slug: true, title: true } })
+  if (!event) return
+  const href = `/dashboard/judging/${event.slug}`
+  const what = `${projects} ${projects === 1 ? 'project' : 'projects'}`
+  await notify({
+    userId: judgeId,
+    type: 'notice',
+    title: `You are judging ${event.title}`,
+    body: `${what} to mark. Open your judging screen to score each one against the rubric.`,
+    href,
+    email: { subject: `You are judging ${event.title}`, text: `You have ${what} to mark for ${event.title}.\n\nOpen your judging screen to score each one against the rubric:\n${absoluteUrl(href)}` },
+  }).catch((error) => console.error('hackathon_judge_notify_failed', error instanceof Error ? error.message : error))
+}
+
+/** Gives every judge already on a hackathon the projects submitted since they were assigned, and tells them. */
+export async function syncJudges(hackathonId: string): Promise<ConsoleResult<{ added: number }>> {
+  const actor = await requireStaffOrThrow('hackathons')
+  const judges = await db.selectDistinct({ id: hackathonJudgeAssignments.judgeUserId }).from(hackathonJudgeAssignments).where(eq(hackathonJudgeAssignments.hackathonId, hackathonId))
+  if (judges.length === 0) return { ok: false, error: 'No judges are assigned yet. Add a judge first.' }
+  const submitted = await db.select({ id: hackathonSubmissions.id }).from(hackathonSubmissions).where(and(eq(hackathonSubmissions.hackathonId, hackathonId), eq(hackathonSubmissions.status, 'submitted')))
+  let added = 0
+  for (const judge of judges) {
+    const have = new Set((await db.select({ id: hackathonJudgeAssignments.submissionId }).from(hackathonJudgeAssignments).where(and(eq(hackathonJudgeAssignments.hackathonId, hackathonId), eq(hackathonJudgeAssignments.judgeUserId, judge.id)))).map((r) => r.id))
+    const missing = submitted.filter((s) => !have.has(s.id)).map((s) => s.id)
+    if (missing.length === 0) continue
+    const result = await assignJudge(hackathonId, judge.id, missing)
+    if (!result.ok) return result
+    added += missing.length
+    await tellJudge(hackathonId, judge.id, missing.length)
+  }
+  await db.insert(auditLogs).values({ actorUserId: actor.id, action: 'hackathon_judges_synced', entityType: 'hackathon', entityId: hackathonId, before: null, after: { added } })
+  return { ok: true, added }
+}
+
+/** The hackathons a person is judging, for their own nav and judging index. Not staff-only: anyone can be a judge. */
+export async function listMyJudging(userId: string) {
+  return db
+    .select({
+      slug: hackathonEvents.slug,
+      title: hackathonEvents.title,
+      status: hackathonEvents.status,
+      assigned: sql<number>`count(*)::int`,
+      scored: sql<number>`(select count(distinct s.submission_id)::int from app.hackathon_scores s where s.hackathon_id = ${hackathonEvents.id} and s.judge_user_id = ${userId})`,
+    })
+    .from(hackathonJudgeAssignments)
+    .innerJoin(hackathonEvents, eq(hackathonEvents.id, hackathonJudgeAssignments.hackathonId))
+    .where(eq(hackathonJudgeAssignments.judgeUserId, userId))
+    .groupBy(hackathonEvents.id, hackathonEvents.slug, hackathonEvents.title, hackathonEvents.status)
 }
 
 export async function removeJudge(hackathonId: string, judgeUserId: string): Promise<ConsoleResult> {

@@ -166,7 +166,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 cell: (m) => (
                   <div className="flex items-center gap-3">
                     <Avatar name={m.name ?? m.email} size="xs" />
-                    <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
+                    <div className="min-w-[12rem] max-w-[16rem] [overflow-wrap:anywhere]">
                       <p className="font-semibold">
                         <Link href={`/admin/members/${m.id}`} className="underline-offset-4 hover:text-[var(--color-signal)] hover:underline">
                           {m.name ?? '(no name)'}

@@ -61,7 +61,7 @@ export function PublicProfileForm({ initial }: { initial: { handle: string; head
         </p>
       )}
       <div>
-        <Button type="submit" loading={busy} disabled={v.handle.trim().length < 3}>
+        <Button type="submit" loading={busy}>
           Save profile
         </Button>
       </div>

@@ -31,7 +31,7 @@ export default async function RoomsPage() {
                 {
                   header: 'Space',
                   cell: (r) => (
-                    <div className={`min-w-0 max-w-[22rem] [overflow-wrap:anywhere] ${r.isActive ? '' : 'text-[var(--color-ink-muted)]'}`}>
+                    <div className={`min-w-[12rem] max-w-[22rem] [overflow-wrap:anywhere] ${r.isActive ? '' : 'text-[var(--color-ink-muted)]'}`}>
                       <p className="font-semibold">{r.name}</p>
                       {r.description && <p className="text-[var(--color-ink-soft)]">{r.description}</p>}
                     </div>

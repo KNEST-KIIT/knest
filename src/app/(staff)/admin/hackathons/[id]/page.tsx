@@ -11,7 +11,7 @@ import { weightedTotal } from '@/server/hackathons/ai-review-format'
 import { getHackathonConsole, getRanking, PARTICIPANTS_LIMIT } from '@/server/hackathons/console'
 import { canAccessArea } from '@/server/auth/roles'
 import { requireStaff } from '@/server/auth/guards'
-import { AiReviewAll, AiReviewButton, AssignJudge, DisqualifyControl, RemoveJudge } from './controls'
+import { AiReviewAll, AiReviewButton, AssignJudge, DisqualifyControl, RemoveJudge, SyncJudges } from './controls'
 
 export const metadata: Metadata = { title: 'Hackathon — Admin' }
 export const dynamic = 'force-dynamic'
@@ -148,7 +148,7 @@ export default async function HackathonConsolePage({ params, searchParams }: { p
                 {
                   header: 'Participant',
                   cell: (p) => (
-                    <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
+                    <div className="min-w-[12rem] max-w-[16rem] [overflow-wrap:anywhere]">
                       <p className="font-semibold">
                         <Link href={`/admin/members/${p.userId}`} className="hover:text-[var(--color-signal)] hover:underline">
                           {p.name ?? '(no name)'}
@@ -188,7 +188,7 @@ export default async function HackathonConsolePage({ params, searchParams }: { p
                 {
                   header: 'Project',
                   cell: (s) => (
-                    <div className="min-w-0 max-w-[18rem] [overflow-wrap:anywhere]">
+                    <div className="min-w-[12rem] max-w-[18rem] [overflow-wrap:anywhere]">
                       <p className="font-semibold">{s.title || '(untitled)'}</p>
                       {s.tagline && <p className="text-[var(--color-ink-soft)]">{s.tagline}</p>}
                     </div>
@@ -230,7 +230,7 @@ export default async function HackathonConsolePage({ params, searchParams }: { p
                   {
                     header: 'Project',
                     cell: (r) => (
-                      <div className="min-w-0 max-w-[16rem] [overflow-wrap:anywhere]">
+                      <div className="min-w-[12rem] max-w-[16rem] [overflow-wrap:anywhere]">
                         <p className="font-semibold">{r.projectTitle || '(untitled)'}</p>
                         <p className="text-[var(--color-ink-muted)]">{r.teamName}</p>
                       </div>
@@ -304,6 +304,7 @@ export default async function HackathonConsolePage({ params, searchParams }: { p
                   ))}
                 </ul>
               )}
+              {judges.length > 0 && <SyncJudges hackathonId={id} />}
             </Panel>
             <Panel title="Add a judge">
               <AssignJudge hackathonId={id} />

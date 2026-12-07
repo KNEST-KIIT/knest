@@ -175,7 +175,7 @@ function AccountMenu({ user }: { user: ShellUser }) {
         className="flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] px-1 hover:bg-[var(--color-paper-soft)]"
       >
         <Avatar name={user.name} src={user.image} size="xs" />
-        <span className="hidden max-w-[10rem] truncate text-[length:var(--text-small)] font-medium md:block">{user.name}</span>
+        <span className="hidden max-w-[10rem] truncate text-[length:var(--text-small)] font-medium lg:block">{user.name}</span>
         <Icon name="chevron" className="hidden size-[1rem] text-[var(--color-ink-muted)] sm:block" />
         <span className="sr-only">Account menu</span>
       </button>
@@ -381,18 +381,18 @@ export function AppChrome({
             <Icon name="menu" />
             <span className="sr-only">Open menu</span>
           </button>
-          <Link href={homeHref} aria-label="KNEST home" className={areaLabel ? 'hidden shrink-0 sm:block lg:hidden' : 'shrink-0 lg:hidden'}>
+          <Link href={homeHref} aria-label="KNEST home" className={areaLabel ? 'hidden shrink-0 md:block lg:hidden' : 'shrink-0 lg:hidden'}>
             <Logo size="sm" />
           </Link>
           {areaLabel && (
             <span className="ml-1 shrink-0 whitespace-nowrap rounded-full border border-[var(--color-archive)] bg-[var(--color-archive-soft)] px-2 py-0.5 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-archive)]">
               {/* Short on phones so the bar fits; the full name stays available to screen readers. */}
-              <span aria-hidden="true" className="sm:hidden">Staff</span>
-              <span aria-hidden="true" className="hidden sm:inline">{areaLabel}</span>
+              <span aria-hidden="true" className="xl:hidden">Staff</span>
+              <span aria-hidden="true" className="hidden xl:inline">{areaLabel}</span>
               <span className="sr-only">{areaLabel}</span>
             </span>
           )}
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex min-w-0 items-center gap-1">
             {headerExtra}
             <Link
               href="/dashboard"
@@ -413,12 +413,12 @@ export function AppChrome({
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none lg:pb-0">
+        <main id="main" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
 
         {/* A short, quiet end to the page: not the marketing footer. */}
-        <footer className="border-t border-[var(--color-line)] px-3 py-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)] lg:px-6">
+        <footer className="border-t border-[var(--color-line)] px-3 py-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-[length:var(--text-small)] text-[var(--color-ink-muted)] lg:px-6 lg:pb-4">
           KNEST, KIIT University.{' '}
           <Link href="/contact" className="underline underline-offset-4 hover:text-[var(--color-ink)]">Need help?</Link>
         </footer>

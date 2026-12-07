@@ -13,6 +13,8 @@ import { eq } from 'drizzle-orm'
 import { getMyIncubationRoom } from '@/server/access/member'
 import { IdentityStrip } from './identity-strip'
 import { IncubationRoomCard } from './incubation-room-card'
+import { LabsYouRun } from './labs-you-run'
+import { listMyLabs } from '@/server/labs/my-labs'
 import { WelcomeNote } from './welcome-note'
 import { NotificationsList } from './notifications-list'
 import { StudentDashboard } from './student-view'
@@ -58,6 +60,7 @@ export default async function DashboardPage() {
 
   const notifications = await listNotificationsForUser(user.id)
   const incubationRoom = user.platformRole === 'student' && !user.staffRole ? await getMyIncubationRoom(user.id) : null
+  const myLabs = await listMyLabs(user.id)
   const profile = await db.query.users.findFirst({
     where: eq(users.id, user.id),
     columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true, email: true, emailVerified: true, affiliation: true },
@@ -94,6 +97,7 @@ export default async function DashboardPage() {
           profile={{ school: profile.school, graduationYear: profile.graduationYear, bio: profile.bio, skills: profile.skills, interests: profile.interests, goals: profile.goals }}
         />
       )}
+      {myLabs.length > 0 && <LabsYouRun labs={myLabs} />}
       {incubationRoom && <IncubationRoomCard room={incubationRoom} />}
       {justOnboarded && !user.staffRole && <WelcomeNote firstName={firstName ?? null} />}
 

@@ -110,8 +110,8 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
         className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 sm:px-3 text-[length:var(--text-small)] text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)]"
       >
         <Icon name="search" className="size-[1rem]" />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="hidden rounded border border-[var(--color-line)] px-1.5 text-[length:var(--text-micro)] text-[var(--color-ink-muted)] md:inline">Ctrl K</kbd>
+        <span className="hidden lg:inline">Search</span>
+        <kbd className="hidden rounded border border-[var(--color-line)] px-1.5 text-[length:var(--text-micro)] text-[var(--color-ink-muted)] xl:inline">Ctrl K</kbd>
         <span className="sr-only">Search the console</span>
       </button>
 
