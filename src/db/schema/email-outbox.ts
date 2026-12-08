@@ -22,6 +22,8 @@ export const emailOutbox = appSchema.table(
     toAddress: text('to_address').notNull(),
     subject: text('subject').notNull(),
     body: text('body').notNull(),
+    /** The designed HTML version of `body`, sent alongside it. Null for older rows and plain-text-only mail. Blanked with `body`. */
+    html: text('html'),
     status: emailStatus('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
     nextAttemptAt: timestamp('next_attempt_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),

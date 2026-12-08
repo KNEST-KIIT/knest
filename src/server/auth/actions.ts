@@ -114,8 +114,8 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
     .returning({ id: users.id, email: users.email })
 
   if (!created) {
-    const { subject, text } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
-    await sendEmail({ to: parsed.data.email, subject, text }).catch((error) => {
+    const { subject, text, html } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
+    await sendEmail({ to: parsed.data.email, subject, text, html }).catch((error) => {
       console.error('Failed to send account-exists email:', error)
     })
     return { ok: true }
@@ -149,8 +149,8 @@ export async function sendVerificationEmail(emailInput: string, next?: string | 
   const returnTo = safeNext(next)
   const nextParam = returnTo ? `&next=${encodeURIComponent(returnTo)}` : ''
   const link = `${siteUrl()}/verify/confirm?email=${encodeURIComponent(parsed.data)}&token=${token}${nextParam}`
-  const { subject, text } = verifyEmailTemplate(link)
-  await sendEmail({ to: parsed.data, subject, text }, { ttlMs: VERIFY_TTL_MS })
+  const { subject, text, html } = verifyEmailTemplate(link)
+  await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: VERIFY_TTL_MS })
 
   return { ok: true }
 }
@@ -274,9 +274,9 @@ export async function requestPasswordReset(emailInput: string, next?: string | n
     const token = await issueToken('reset-password', parsed.data, RESET_TTL_MS)
     const returnTo = safeNext(next)
     const link = `${siteUrl()}/reset/confirm?email=${encodeURIComponent(parsed.data)}&token=${token}${returnTo ? `&next=${encodeURIComponent(returnTo)}` : ''}`
-    const { subject, text } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
+    const { subject, text, html } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
     // The link lives for RESET_TTL_MS; a retry after that would deliver a dead link, so the outbox stops there too.
-    await sendEmail({ to: parsed.data, subject, text }, { ttlMs: RESET_TTL_MS }).catch((error) => {
+    await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: RESET_TTL_MS }).catch((error) => {
       console.error('Failed to send reset email:', error)
     })
   }

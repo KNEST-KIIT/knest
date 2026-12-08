@@ -3,8 +3,8 @@ import { z } from 'zod'
 import { db } from '@/db/client'
 import { accessLevels, auditLogs, emailOutbox, eventRegistrations, hackathonEvents, hackathonRegistrations, noticeRecipients, notices, notifications, studentAccess, users } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow } from '@/server/auth/guards'
+import { noticeEmailTemplate } from '@/server/notifications/templates'
 import { listEvents } from '@/server/content/events'
-import { siteUrl } from '@/lib/site-url'
 
 export type NoticeResult<T = object> = ({ ok: true } & T) | { ok: false; error: string }
 export type Audience = 'all_students' | 'room' | 'selected' | 'event' | 'hackathon'
@@ -171,7 +171,8 @@ export async function sendNotice(id: string): Promise<NoticeResult<{ recipients:
 
     const preview = notice.body.length > 280 ? `${notice.body.slice(0, 277)}...` : notice.body
     const subject = notice.title.replace(/[\r\n]+/g, ' ')
-    const text = `${notice.body}\n\n--\nKNEST, KIIT University\n${siteUrl()}/dashboard`
+    // The notice is the content of the email; it names who sent it and why this reader received it.
+    const mail = noticeEmailTemplate({ title: subject, body: notice.body, sender: actor.name?.trim() || null, audience: resolved.label })
     const expiresAt = new Date(Date.now() + EMAIL_TTL_MS)
 
     for (let i = 0; i < resolved.recipients.length; i += CHUNK) {
@@ -179,7 +180,7 @@ export async function sendNotice(id: string): Promise<NoticeResult<{ recipients:
       await tx.insert(noticeRecipients).values(chunk.map((r) => ({ noticeId: id, userId: r.id })))
       await tx.insert(notifications).values(chunk.map((r) => ({ userId: r.id, type: 'notice' as const, title: notice.title, body: preview, href: '/dashboard' })))
       // Queue only: the outbox worker sends these with retries and its own pacing, so the staff member is never kept waiting on a mail server.
-      if (notice.sendEmail) await tx.insert(emailOutbox).values(chunk.map((r) => ({ toAddress: r.email, subject, body: text, expiresAt })))
+      if (notice.sendEmail) await tx.insert(emailOutbox).values(chunk.map((r) => ({ toAddress: r.email, subject: mail.subject, body: mail.text, html: mail.html, expiresAt })))
     }
 
     await tx.update(notices).set({ status: 'sent', sentAt: new Date(), sentBy: actor.id, recipientCount: resolved.recipients.length, skippedCount: resolved.unmatched.length }).where(eq(notices.id, id))

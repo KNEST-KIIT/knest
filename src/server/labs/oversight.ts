@@ -137,10 +137,11 @@ export async function sendLabMessage(labId: string, input: unknown): Promise<Res
     if (people.length === 0) return fail('This lab has no staff to send it to yet. Add a head or an assistant first.', 'state')
 
     const consoleLink = absoluteUrl(`/dashboard/lab-staff/${lab.slug}`)
-    const mail = labMessageTemplate(parsed.data.kind, lab.name, parsed.data.message, consoleLink)
+    const sender = await tx.query.users.findFirst({ where: eq(users.id, actor.id), columns: { name: true } })
+    const mail = labMessageTemplate(parsed.data.kind, lab.name, parsed.data.message, consoleLink, sender?.name?.trim() || null)
     const title = parsed.data.kind === 'warning' ? `Warning for ${lab.name}` : `Reminder for ${lab.name}`
     await tx.insert(notifications).values(people.map((p) => ({ userId: p.id, type: 'notice' as const, title, body: parsed.data.message.slice(0, 280), href: `/dashboard/lab-staff/${lab.slug}` })))
-    await tx.insert(emailOutbox).values(people.map((p) => ({ toAddress: p.email, subject: mail.subject, body: mail.text, expiresAt: new Date(Date.now() + EMAIL_TTL_MS) })))
+    await tx.insert(emailOutbox).values(people.map((p) => ({ toAddress: p.email, subject: mail.subject, body: mail.text, html: mail.html, expiresAt: new Date(Date.now() + EMAIL_TTL_MS) })))
     await tx.insert(labMessages).values({ labId, kind: parsed.data.kind, message: parsed.data.message, sentBy: actor.id, recipientCount: people.length })
     await tx.insert(auditLogs).values({ actorUserId: actor.id, action: parsed.data.kind === 'warning' ? 'lab_warning_sent' : 'lab_reminder_sent', entityType: 'lab', entityId: labId, before: null, after: { recipients: people.length } })
     return { ok: true, recipients: people.length }

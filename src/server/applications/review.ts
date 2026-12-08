@@ -10,7 +10,7 @@ export { mayExportApplications }
 import type { applicationStatus } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow, UnauthorizedError } from '@/server/auth/guards'
 import { sendNotificationEmail, writeNotification } from '@/server/notifications/send'
-import { applicationStatusChangedTemplate } from '@/server/notifications/templates'
+import { applicationStatusChangedTemplate, applicationStatusInAppBody } from '@/server/notifications/templates'
 import { track } from '@/server/analytics/track'
 import { getApplicationProgram, getProgramTitlesByIds } from './program-questions'
 import { cleanApplicantMessage } from './decision-copy'
@@ -171,16 +171,16 @@ export async function changeApplicationStatus(
   }
 
   const program = await getApplicationProgram(application.programId, { includeUnpublished: true })
-  const { subject, text } = applicationStatusChangedTemplate(program?.title ?? 'your program', newStatus, applicationId, messageToApplicant)
+  const { subject, text, html } = applicationStatusChangedTemplate(program?.title ?? 'a KNEST program', newStatus, applicationId, messageToApplicant)
   const notifyInput = {
     userId: application.userId,
     type: 'application_status_changed' as const,
     title: subject,
     // The in-app item links through `href`; the bare address belongs in the email only.
-    body: text.split('\n\nSee the full update at')[0] ?? text,
+    body: applicationStatusInAppBody(program?.title ?? 'a KNEST program', newStatus, messageToApplicant),
     href: `/dashboard/applications/${applicationId}`,
     applicationId,
-    email: { subject, text },
+    email: { subject, text, html },
   }
 
   // Status update, audit log insert, and the notification's DB write commit

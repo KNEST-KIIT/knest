@@ -5,6 +5,7 @@ import { requireUserOrThrow } from '@/server/auth/guards'
 import { getMentorBySlug } from '@/server/content/mentors'
 import { sendEmail } from '@/server/email/send'
 import { sendNotificationEmail, writeNotification } from '@/server/notifications/send'
+import { mentorRequestAnsweredTemplate, mentorRequestReceivedTemplate, staffMentorAlertTemplate } from '@/server/notifications/templates'
 import { checkRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 import {
   checkRequestMessage,
@@ -113,13 +114,14 @@ export async function requestMentorIntroduction(requesterId: string, mentor: Men
   })
   if (!created) return fail('You already have a request waiting with this mentor.', 'state')
 
-  await sendNotificationEmail(mentorUser.id, {
-    subject: 'A KNEST member asked you for an introduction',
-    text: `${requester.name ?? 'A member'} asked for your help on KNEST.\n\n${message.text}\n\nAnswer in your dashboard: /dashboard/mentor-requests`,
-  })
+  await sendNotificationEmail(
+    mentorUser.id,
+    mentorRequestReceivedTemplate({ member: requester.name ?? 'A KNEST member', need: need ? needLabel(need) : null, message: message.text, expiryDays: MENTOR_REQUEST_LIMITS.expiryDays }),
+  )
   const notifyTo = process.env.ENQUIRY_NOTIFY_EMAIL
   if (notifyTo) {
-    await sendEmail({ to: notifyTo, subject: 'New KNEST mentor request', text: `${requester.name ?? 'A member'} asked ${mentor.name} for an introduction. Reference: ${created}` }).catch((error) => console.error('Failed to send mentor request notification:', error))
+    const alert = staffMentorAlertTemplate({ member: requester.name ?? 'A member', memberEmail: requester.email, mentor: mentor.name, reference: created, accepted: false })
+    await sendEmail({ to: notifyTo, ...alert }).catch((error) => console.error('Failed to send mentor request notification:', error))
   }
   return { ok: true, id: created }
 }
@@ -190,10 +192,14 @@ export async function answerMentorRequest(requestId: string, actionInput: unknow
   })
   if (!done) return fail('That request has already been answered.', 'state')
   if (role === 'mentor') {
-    await sendNotificationEmail(request.requesterId, {
-      subject: step.next === 'accepted' ? 'A KNEST mentor accepted your request' : 'Update on your KNEST mentor request',
-      text: step.next === 'accepted' ? 'Your mentor accepted. The KNEST team will email you both to arrange the introduction.' : 'Your mentor could not take this request. You can ask another mentor from the Mentors page.',
-    })
+    const mentorName = mentorRow?.name ?? 'Your mentor'
+    await sendNotificationEmail(request.requesterId, mentorRequestAnsweredTemplate({ mentor: mentorName, accepted: step.next === 'accepted', note: note.text || null }))
+    // An accepted request is the moment the team has work to do: the introduction. Say so by email, not only in the inbox.
+    const notifyTo = process.env.ENQUIRY_NOTIFY_EMAIL
+    if (notifyTo && step.next === 'accepted') {
+      const alert = staffMentorAlertTemplate({ member: requesterRow?.name ?? 'A member', memberEmail: requesterRow?.email ?? 'unknown', mentor: mentorName, reference: request.id, accepted: true })
+      await sendEmail({ to: notifyTo, ...alert }).catch((error) => console.error('Failed to send mentor acceptance notification:', error))
+    }
   }
   return { ok: true, status: step.next }
 }

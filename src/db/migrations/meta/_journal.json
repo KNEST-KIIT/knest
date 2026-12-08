@@ -204,6 +204,13 @@
       "when": 1796900700000,
       "tag": "0028_ventures_and_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796900800000,
+      "tag": "0029_email_outbox_html",
+      "breakpoints": true
     }
   ]
 }

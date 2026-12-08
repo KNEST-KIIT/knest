@@ -346,7 +346,7 @@ export async function submitApplication(applicationId: string): Promise<ActionRe
   // the dashboard to show. The email send stays outside the transaction:
   // it already tolerates failure on its own (sendNotificationEmail never
   // throws) and must not hold a DB transaction open on a network call.
-  const { subject, text } = applicationReceivedTemplate(program.title, applicationId)
+  const { subject, text, html } = applicationReceivedTemplate(program.title, applicationId)
   const notifyInput = {
     userId: sessionUser.id,
     type: 'application_received' as const,
@@ -354,7 +354,7 @@ export async function submitApplication(applicationId: string): Promise<ActionRe
     body: `We'll be in touch. You can track its status any time.`,
     href: `/dashboard/applications/${applicationId}`,
     applicationId,
-    email: { subject, text },
+    email: { subject, text, html },
   }
 
   // The status change is conditional on the row still being a draft, so two

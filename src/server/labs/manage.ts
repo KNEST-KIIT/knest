@@ -233,8 +233,8 @@ export async function addLabStaff(labId: string, input: unknown): Promise<Result
   if (done === 'same') return fail('They already have that role in this lab.', 'state')
   // Tell them they now run the lab. The roster change is already committed; a mail problem never undoes it.
   const consoleLink = absoluteUrl(`/dashboard/lab-staff/${lab.slug}`)
-  const mail = labStaffAddedTemplate(consoleLink, lab.name, labRoleLabel(parsed.data.role), inviter?.name?.trim() || inviter?.email || 'A KNEST administrator')
-  await notify({ userId: person.id, type: 'notice', title: `You were added to ${lab.name}`, body: `You are ${labRoleLabel(parsed.data.role)} of ${lab.name}. Open the lab console to set it up.`, href: `/dashboard/lab-staff/${lab.slug}`, email: { subject: mail.subject, text: mail.text } }).catch((error) =>
+  const mail = labStaffAddedTemplate(consoleLink, lab.name, labRoleLabel(parsed.data.role), inviter?.name?.trim() || 'A KNEST administrator')
+  await notify({ userId: person.id, type: 'notice', title: `You were added to ${lab.name}`, body: `You are ${labRoleLabel(parsed.data.role)} of ${lab.name}. Open the lab console to set it up.`, href: `/dashboard/lab-staff/${lab.slug}`, email: mail }).catch((error) =>
     console.error('lab_staff_added_notify_failed', error instanceof Error ? error.message : error),
   )
   return { ok: true }

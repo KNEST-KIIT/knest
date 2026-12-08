@@ -6,7 +6,7 @@ import { db } from '@/db/client'
 import { auditLogs, hackathonEvents, hackathonJudgeAssignments, hackathonRegistrations, hackathonScores, hackathonSubmissions, hackathonTeams, users } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow } from '@/server/auth/guards'
 import { notify } from '@/server/notifications/send'
-import { absoluteUrl } from '@/lib/site-url'
+import { judgeAssignedTemplate } from '@/server/notifications/templates'
 import { assignJudge, getHackathonLeaderboard, hackathonProblem } from './admin'
 
 export type ConsoleResult<T = object> = ({ ok: true } & T) | { ok: false; error: string }
@@ -277,7 +277,7 @@ export async function assignJudgeByEmail(hackathonId: string, email: unknown): P
 }
 
 /** Tells a judge where to mark: an in-app notice and an email, both linking to their scoring screen. Never fails the assignment. */
-async function tellJudge(hackathonId: string, judgeId: string, projects: number) {
+async function tellJudge(hackathonId: string, judgeId: string, projects: number, added = false) {
   const event = await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { slug: true, title: true } })
   if (!event) return
   const href = `/dashboard/judging/${event.slug}`
@@ -285,10 +285,10 @@ async function tellJudge(hackathonId: string, judgeId: string, projects: number)
   await notify({
     userId: judgeId,
     type: 'notice',
-    title: `You are judging ${event.title}`,
-    body: `${what} to mark. Open your judging screen to score each one against the rubric.`,
+    title: added ? `${projects} more ${projects === 1 ? 'project' : 'projects'} to judge for ${event.title}` : `You are judging ${event.title}`,
+    body: `${added ? `${projects} more ${projects === 1 ? 'project' : 'projects'}` : what} to mark. Open your judging screen to score each one against the rubric.`,
     href,
-    email: { subject: `You are judging ${event.title}`, text: `You have ${what} to mark for ${event.title}.\n\nOpen your judging screen to score each one against the rubric:\n${absoluteUrl(href)}` },
+    email: judgeAssignedTemplate({ event: event.title, slug: event.slug, projects, added }),
   }).catch((error) => console.error('hackathon_judge_notify_failed', error instanceof Error ? error.message : error))
 }
 
@@ -306,7 +306,7 @@ export async function syncJudges(hackathonId: string): Promise<ConsoleResult<{ a
     const result = await assignJudge(hackathonId, judge.id, missing)
     if (!result.ok) return result
     added += missing.length
-    await tellJudge(hackathonId, judge.id, missing.length)
+    await tellJudge(hackathonId, judge.id, missing.length, true)
   }
   await db.insert(auditLogs).values({ actorUserId: actor.id, action: 'hackathon_judges_synced', entityType: 'hackathon', entityId: hackathonId, before: null, after: { added } })
   return { ok: true, added }

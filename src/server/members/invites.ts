@@ -50,9 +50,9 @@ async function requireLiveSuperAdmin(tx: Pick<typeof db, 'query'>, actorId: stri
 }
 
 async function deliver(input: { to: string; role: StaffRole; inviterName: string; note: string | null; token: string }): Promise<void> {
-  const { subject, text } = staffInviteTemplate(linkFor(input.token), roleLabel(input.role), input.inviterName, input.note)
+  const { subject, text, html } = staffInviteTemplate(linkFor(input.token), roleLabel(input.role), input.inviterName, input.note, input.to)
   // Sending never fails the invitation: the row is stored, and the inviter is also shown the link to pass on by hand.
-  await sendEmail({ to: input.to, subject, text }, { ttlMs: INVITE_TTL_MS }).catch((error) =>
+  await sendEmail({ to: input.to, subject, text, html }, { ttlMs: INVITE_TTL_MS }).catch((error) =>
     console.error('staff_invite_mail_failed', error instanceof Error ? error.message : error),
   )
 }
@@ -97,7 +97,7 @@ export async function createInvite(input: { email: unknown; role: unknown; note?
   })
   if (!outcome.ok) return outcome
 
-  await deliver({ to: email.data, role, inviterName: actor.name?.trim() || actor.email || 'A KNEST admin', note, token })
+  await deliver({ to: email.data, role, inviterName: actor.name?.trim() || 'A KNEST administrator', note, token })
   return { ok: true, id: outcome.id, link: linkFor(token) }
 }
 
@@ -116,7 +116,7 @@ export async function resendInvite(id: string): Promise<Result<{ link: string }>
     return { ok: true, email: row.email, role: row.staffRole, note: row.note }
   })
   if (!outcome.ok) return outcome
-  await deliver({ to: outcome.email, role: outcome.role, inviterName: actor.name?.trim() || actor.email || 'A KNEST admin', note: outcome.note, token })
+  await deliver({ to: outcome.email, role: outcome.role, inviterName: actor.name?.trim() || 'A KNEST administrator', note: outcome.note, token })
   return { ok: true, link: linkFor(token) }
 }
 

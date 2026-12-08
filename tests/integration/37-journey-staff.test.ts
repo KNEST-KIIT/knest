@@ -216,6 +216,8 @@ describe('an administrator reviews applications', () => {
 
     const short = applicantA.applicationId.slice(0, 8)
     const rows = adminPage.getByRole('listitem').filter({ hasText: short })
+    // The list streams in after navigation; wait for it before counting.
+    await rows.first().waitFor()
     expect(await rows.count()).toBe(4)
     const accepted = rows.filter({ hasText: 'status: accepted' })
     expect(await accepted.count()).toBe(1)
@@ -290,7 +292,9 @@ describe('an administrator answers a visitor’s enquiry', () => {
     expect(await handled.getByRole('button', { name: 'Mark handled' }).count()).toBe(0)
 
     await adminPage.goto(`${BASE()}/admin/audit?action=enquiry_handled`)
-    expect(await adminPage.getByRole('listitem').filter({ hasText: enquiryId.slice(0, 8) }).filter({ hasText: 'status: handled' }).count()).toBe(1)
+    const handledRow = adminPage.getByRole('listitem').filter({ hasText: enquiryId.slice(0, 8) }).filter({ hasText: 'status: handled' })
+    await handledRow.first().waitFor()
+    expect(await handledRow.count()).toBe(1)
   })
 })
 

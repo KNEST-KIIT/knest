@@ -121,6 +121,7 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
         toAddress: anonymisedEmail(userId),
         subject: '',
         body: '',
+        html: null,
         lastError: null,
         status: sql`case when ${emailOutbox.status} = 'pending' then 'expired'::app.email_status else ${emailOutbox.status} end`,
       })

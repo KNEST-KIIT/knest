@@ -118,19 +118,56 @@ export function readMail(): CapturedMail[] {
     .map((line) => JSON.parse(line) as CapturedMail)
 }
 
-/** Decodes the text part of a captured MIME message (quoted-printable or base64). */
-export function decodeMailText(raw: string): string {
+/** Splits a MIME entity into its headers and body. */
+function mimeParts(raw: string): { headers: string; body: string } {
   const crlf2 = String.fromCharCode(13, 10, 13, 10)
   const split = raw.indexOf(crlf2)
-  const headers = split === -1 ? raw : raw.slice(0, split)
-  const body = split === -1 ? '' : raw.slice(split + 4)
-  if (/content-transfer-encoding:\s*base64/i.test(headers)) {
-    return Buffer.from(body.replace(/\s+/g, ''), 'base64').toString('utf8')
-  }
+  return { headers: split === -1 ? raw : raw.slice(0, split), body: split === -1 ? '' : raw.slice(split + 4) }
+}
+
+/** Decodes one part's body by its transfer encoding, as UTF-8. */
+function decodePart(headers: string, body: string): string {
+  if (/content-transfer-encoding:\s*base64/i.test(headers)) return Buffer.from(body.replace(/\s+/g, ''), 'base64').toString('utf8')
   if (/content-transfer-encoding:\s*quoted-printable/i.test(headers)) {
-    return body
-      .replace(/=\r?\n/g, '')
-      .replace(/=([0-9A-Fa-f]{2})/g, (_m, h: string) => String.fromCharCode(parseInt(h, 16)))
+    const joined = body.replace(/=\r?\n/g, '')
+    const bytes: number[] = []
+    for (let i = 0; i < joined.length; i++) {
+      const hex = joined[i] === '=' ? joined.slice(i + 1, i + 3) : ''
+      if (/^[0-9A-Fa-f]{2}$/.test(hex)) {
+        bytes.push(parseInt(hex, 16))
+        i += 2
+      } else bytes.push(...Buffer.from(joined[i]!, 'utf8'))
+    }
+    return Buffer.from(bytes).toString('utf8')
   }
   return body
+}
+
+/** Finds the part of a captured message with the given content type, looking inside multipart messages. */
+function findPart(raw: string, type: 'text/plain' | 'text/html'): string | null {
+  const { headers, body } = mimeParts(raw)
+  const boundary = headers.match(/boundary="?([^";\r\n]+)"?/i)?.[1]
+  if (/content-type:\s*multipart\//i.test(headers) && boundary) {
+    for (const part of body.split(`--${boundary}`)) {
+      const trimmed = part.replace(/^\r?\n/, '')
+      if (!trimmed || trimmed.startsWith('--')) continue
+      const found = findPart(trimmed, type)
+      if (found !== null) return found
+    }
+    return null
+  }
+  const isType = new RegExp(`content-type:\\s*${type.replace('/', '\\/')}`, 'i').test(headers)
+  // A single-part message with no content type is plain text.
+  if (isType || (type === 'text/plain' && !/content-type:/i.test(headers))) return decodePart(headers, body)
+  return null
+}
+
+/** Decodes the plain-text part of a captured MIME message (single-part, or the text part of multipart mail). */
+export function decodeMailText(raw: string): string {
+  return findPart(raw, 'text/plain') ?? mimeParts(raw).body
+}
+
+/** Decodes the HTML part of a captured MIME message, or null when it has none. */
+export function decodeMailHtml(raw: string): string | null {
+  return findPart(raw, 'text/html')
 }

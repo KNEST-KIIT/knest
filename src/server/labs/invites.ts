@@ -25,12 +25,12 @@ function stateOf(row: { acceptedAt: Date | null; revokedAt: Date | null; expires
 }
 
 async function deliver(input: { to: string; labName: string; role: string; inviterName: string; token: string }) {
-  const { subject, text } = labStaffInviteTemplate(linkFor(input.token), input.labName, labRoleLabel(input.role), input.inviterName)
+  const { subject, text, html } = labStaffInviteTemplate(linkFor(input.token), input.labName, labRoleLabel(input.role), input.inviterName)
   // The invitation is stored first; a slow or failed mail never loses it, and the inviter can resend.
-  await sendEmail({ to: input.to, subject, text }, { ttlMs: LAB_INVITE_TTL_MS }).catch((error) => console.error('lab_invite_mail_failed', error instanceof Error ? error.message : error))
+  await sendEmail({ to: input.to, subject, text, html }, { ttlMs: LAB_INVITE_TTL_MS }).catch((error) => console.error('lab_invite_mail_failed', error instanceof Error ? error.message : error))
 }
 
-const inviterName = (actor: LabActor, name: string | null | undefined, email: string | null | undefined) => name?.trim() || email || (actor.isAdmin ? 'A KNEST administrator' : 'A lab head')
+const inviterName = (actor: LabActor, name: string | null | undefined) => name?.trim() || (actor.isAdmin ? 'A KNEST administrator' : 'A lab head')
 
 /** Invites someone with no usable account to run a lab. Called by `addLabStaff` after it has checked who may appoint whom. */
 export async function createLabInvite(
@@ -53,7 +53,7 @@ export async function createLabInvite(
     return { ok: true }
   })
   if (!outcome.ok) return outcome
-  await deliver({ to: input.email, labName: lab.name, role: input.role, inviterName: inviterName(actor, actor.name, actor.email), token })
+  await deliver({ to: input.email, labName: lab.name, role: input.role, inviterName: inviterName(actor, actor.name), token })
   // The link goes back to the inviter too, to pass on by hand if the email is slow or filtered.
   return { ok: true, invited: true, link: linkFor(token) }
 }
@@ -93,7 +93,7 @@ export async function resendLabInvite(labId: string, inviteId: string): Promise<
     await tx.update(labStaffInvites).set({ tokenHash: hash(token), expiresAt: new Date(Date.now() + LAB_INVITE_TTL_MS), lastSentAt: new Date() }).where(eq(labStaffInvites.id, inviteId))
     await tx.insert(auditLogs).values({ actorUserId: actor.id, action: 'lab_staff_invite_resent', entityType: 'lab', entityId: labId, before: null, after: { inviteId, email: found.row.email } })
   })
-  await deliver({ to: found.row.email, labName: lab?.name ?? 'the lab', role: found.row.role, inviterName: inviterName(actor, inviter?.name, inviter?.email), token })
+  await deliver({ to: found.row.email, labName: lab?.name ?? 'the lab', role: found.row.role, inviterName: inviterName(actor, inviter?.name), token })
   return { ok: true, link: linkFor(token) }
 }
 
