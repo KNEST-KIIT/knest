@@ -19,21 +19,57 @@ export const BeforeDashboard = async () => {
     ...(canAccessArea(role, 'mentors') ? [{ title: 'Mentor profiles', href: '/admin/collections/mentors', action: 'Review mentor profiles' }] : []),
     ...(canAccessArea(role, 'programs') ? [{ title: 'Programs', href: '/admin/collections/programs', action: 'Manage programs' }] : []),
   ]
-  return <section className="knest-dashboard" style={{ marginBottom: '2rem' }}>
-    <h1>Content management</h1>
-    <p>Create drafts, check the details and publish when ready. The collections below show the content available to your role.</p>
-    <p style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
-      <Link href="/admin/overview">← Staff overview</Link>
-      {canAccessArea(role, 'enquiries') && <Link href="/admin/enquiries">Read enquiries</Link>}
-      {canAccessArea(role, 'users') && <Link href="/admin/members">Manage member access</Link>}
-      <Link href="/?public=1">View website</Link>
-    </p>
-    {tasks.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 15rem), 1fr))', gap: '1rem', marginTop: '1.5rem' }}>
-      {tasks.map((task) => <div key={task.href} style={{ border: '1px solid var(--theme-elevation-150)', padding: '1.5rem' }}>
-        <h2 style={{ fontSize: '1rem' }}>{task.title}</h2>
-        {'count' in task && <p style={{ fontSize: '2rem', margin: '0.75rem 0' }}>{task.count}</p>}
-        <Link href={task.href}>{task.action} →</Link>
-      </div>)}
-    </div>}
-  </section>
+  return (
+    <section className="knest-dashboard" aria-labelledby="knest-cms-heading">
+      <div className="knest-dashboard__header">
+        <div>
+          <p className="knest-dashboard__eyebrow">KNEST Editorial Studio</p>
+          <h1 id="knest-cms-heading">Content management</h1>
+          <p className="knest-dashboard__lead">
+            Create drafts, review details, and publish when ready. The collections below show the content available to your role.
+          </p>
+        </div>
+        <div className="knest-dashboard__actions">
+          <Link href="/admin/overview" className="btn btn--style-primary knest-dashboard__action">
+            Staff overview
+          </Link>
+          {canAccessArea(role, 'enquiries') && (
+            <Link href="/admin/enquiries" className="btn btn--style-secondary knest-dashboard__action">
+              Read enquiries
+            </Link>
+          )}
+          {canAccessArea(role, 'users') && (
+            <Link href="/admin/members" className="btn btn--style-secondary knest-dashboard__action">
+              Manage member access
+            </Link>
+          )}
+          <Link href="/?public=1" className="btn btn--style-secondary knest-dashboard__action">
+            View website
+          </Link>
+        </div>
+      </div>
+
+      {tasks.length > 0 ? (
+        <div className="knest-dashboard__grid">
+          {tasks.map((task) => (
+            <div key={task.href} className="knest-dashboard__card">
+              <h2>{task.title}</h2>
+              {'count' in task && <p className="knest-dashboard__count">{task.count}</p>}
+              <Link href={task.href} className="knest-dashboard__card-link">
+                <span>{task.action}</span>
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="knest-dashboard__arrow" fill="none" stroke="currentColor" strokeWidth="1.75">
+                  <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="knest-dashboard__empty">
+          Your current staff role focuses on operational queues in the{' '}
+          <Link href="/admin/overview">Staff overview</Link> rather than public CMS authoring.
+        </p>
+      )}
+    </section>
+  )
 }
