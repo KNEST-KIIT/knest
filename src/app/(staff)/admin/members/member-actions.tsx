@@ -63,7 +63,7 @@ export function MemberActions({ id, email, isActive, staffRole, isSelf }: { id: 
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex min-w-[11rem] flex-col items-start gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <select
           ref={selectRef}

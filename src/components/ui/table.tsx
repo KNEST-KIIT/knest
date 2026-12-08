@@ -41,7 +41,7 @@ export function Table<T>({
           <thead className="border-b border-[var(--color-line)] text-[var(--color-ink-muted)]">
             <tr>
               {columns.map((col) => (
-                <th key={col.header} scope="col" className="px-4 py-3 font-medium">
+                <th key={col.header} scope="col" className="px-[1rem] py-[0.75rem] font-medium">
                   {col.header}
                 </th>
               ))}
@@ -51,7 +51,7 @@ export function Table<T>({
             {rows.map((row) => (
               <tr key={rowKey(row)} className="border-b border-[var(--color-line)] last:border-b-0">
                 {columns.map((col) => (
-                  <td key={col.header} className={cn('px-4 py-3', col.className)}>
+                  <td key={col.header} className={cn('px-[1rem] py-[0.75rem]', col.className)}>
                     {col.cell(row)}
                   </td>
                 ))}

@@ -69,7 +69,8 @@ export async function FacultyDashboard({ user, audience = 'faculty', notificatio
         {sent.length === 0 ? (
           <EmptyState
             headingLevel="h3"
-            className="border-none shadow-none"
+            size="compact"
+            className="mt-4"
             heading="Nothing sent yet"
             body="Referrals, mentoring offers and session ideas you send appear here, with whether the team has picked them up."
             action={<ButtonLink href="/contact?topic=referral">Send a referral</ButtonLink>}

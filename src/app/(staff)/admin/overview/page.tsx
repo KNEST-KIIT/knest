@@ -87,28 +87,12 @@ export default async function AdminOverviewPage() {
         </div>
       )}
 
-      {/* Key figures: the last 30 days against the 30 before. */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {insights.signups && (
-          <StatCard label="New accounts, 30 days" value={insights.signups.total} series={insights.signups.series} change={insights.signups.change} hint="vs previous 30 days" href="/admin/members" />
-        )}
-        {insights.submissions && (
-          <StatCard label="Applications submitted, 30 days" value={insights.submissions.total} series={insights.submissions.series} change={insights.submissions.change} hint="vs previous 30 days" href="/admin/applications" tone="positive" />
-        )}
-        {overview.activeMembers !== undefined && (
-          <StatCard label="Active accounts" value={overview.activeMembers} hint={overview.inactiveMembers ? `${overview.inactiveMembers} deactivated` : undefined} href="/admin/members" tone="archive" />
-        )}
-        {overview.applicationsInProgress !== undefined && (
-          <StatCard label="Applications in progress" value={overview.applicationsInProgress} hint="Under review, shortlisted, interview, waitlisted" href="/admin/applications?status=in_progress" tone="signal" />
-        )}
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
         {/* The work queue leads: what is waiting on a person. */}
         <Panel
           title="Needs you"
-          description={waiting.length === 0 && queues.length > 0 ? 'Nothing is waiting on you right now.' : 'Biggest backlog first.'}
-          className="lg:col-span-1"
+          description={waiting.length === 0 && queues.length > 0 ? 'Nothing is waiting on you right now.' : `${waiting.reduce((n, q) => n + q.value, 0)} items waiting, biggest backlog first.`}
+          className="border-t-4 border-t-[var(--color-signal)] lg:col-span-1"
         >
           {queues.length === 0 ? (
             <p className="text-[var(--color-ink-muted)]">No queues for your role.</p>
@@ -152,7 +136,23 @@ export default async function AdminOverviewPage() {
         )}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      {/* Key figures: the last 30 days against the 30 before. */}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {insights.signups && (
+          <StatCard label="New accounts, 30 days" value={insights.signups.total} series={insights.signups.series} change={insights.signups.change} hint="vs previous 30 days" href="/admin/members" />
+        )}
+        {insights.submissions && (
+          <StatCard label="Applications submitted, 30 days" value={insights.submissions.total} series={insights.submissions.series} change={insights.submissions.change} hint="vs previous 30 days" href="/admin/applications" tone="positive" />
+        )}
+        {overview.activeMembers !== undefined && (
+          <StatCard label="Active accounts" value={overview.activeMembers} hint={overview.inactiveMembers ? `${overview.inactiveMembers} deactivated` : undefined} href="/admin/members" tone="archive" />
+        )}
+        {overview.applicationsInProgress !== undefined && (
+          <StatCard label="Applications in progress" value={overview.applicationsInProgress} hint="Under review, shortlisted, interview, waitlisted" href="/admin/applications?status=in_progress" tone="signal" />
+        )}
+      </div>
+
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
         {healthRows.length > 0 && (
           <Panel title="System health" description="Mail and document screening.">
             <ul className="flex flex-col divide-y divide-[var(--color-line)]">

@@ -73,16 +73,20 @@
    * "local" layers cover the two "scroll" shadows once the content has been scrolled to that edge.
    */
   .scroll-region {
-    background-color: var(--color-paper-raised);
+    --scroll-surface: var(--color-paper-raised);
+    background-color: var(--scroll-surface);
     background-image:
-      linear-gradient(to right, var(--color-paper-raised) 30%, transparent),
-      linear-gradient(to left, var(--color-paper-raised) 30%, transparent),
+      linear-gradient(to right, var(--scroll-surface) 30%, transparent),
+      linear-gradient(to left, var(--scroll-surface) 30%, transparent),
       linear-gradient(to right, color-mix(in srgb, var(--color-ink) 22%, transparent), transparent),
       linear-gradient(to left, color-mix(in srgb, var(--color-ink) 22%, transparent), transparent);
     background-position: left center, right center, left center, right center;
     background-size: 2rem 100%, 2rem 100%, 0.75rem 100%, 0.75rem 100%;
     background-repeat: no-repeat;
     background-attachment: local, local, scroll, scroll;
+  }
+  .scroll-region[data-surface='page'] {
+    --scroll-surface: var(--color-paper);
   }
 
   /*

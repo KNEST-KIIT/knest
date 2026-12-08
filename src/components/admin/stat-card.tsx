@@ -38,15 +38,15 @@ export function StatCard({
   const changeTone: StatusTone = good === null ? 'neutral' : good ? 'positive' : 'critical'
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[length:var(--text-small)] font-medium text-[var(--color-ink-soft)]">{label}</p>
+      <p className="text-[length:var(--text-small)] font-medium text-[var(--color-ink-soft)]">{label}</p>
+      <div className="mt-2 flex items-end justify-between gap-3">
+        <p className="font-[family-name:var(--font-display)] text-[length:var(--text-title)] font-semibold leading-none tabular-nums text-[var(--color-ink)]">{value}</p>
         {series && series.length > 0 && (
           <span className={TONE_TEXT[tone]}>
             <Sparkline values={series} label={seriesLabel ?? `${label}, recent trend`} />
           </span>
         )}
       </div>
-      <p className="mt-1 font-[family-name:var(--font-display)] text-[length:var(--text-title)] font-semibold leading-none tabular-nums text-[var(--color-ink)]">{value}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
         {hasChange && (
           <span className={cn('inline-flex items-center gap-1 font-semibold', TONE_TEXT[changeTone])}>

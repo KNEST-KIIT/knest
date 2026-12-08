@@ -2,7 +2,7 @@ import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DownloadLink } from '@/components/staff/download-link'
-import { EmptyState } from '@/components/ui'
+import { Button, EmptyState } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
@@ -88,9 +88,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           To
           <input type="date" name="to" defaultValue={to ?? ''} className={control} />
         </label>
-        <button type="submit" className="min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-[var(--color-paper)]">
+        <Button type="submit" variant="secondary">
           Apply filters
-        </button>
+        </Button>
         {hasFilters && (
           <Link href="/admin/audit" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
             Clear filters

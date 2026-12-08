@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { formRequest } from '@/lib/form-request'
 
 import { useState } from 'react'
@@ -47,9 +48,9 @@ export function CreateLab() {
         People at a time
         <input name="capacity" type="number" min={1} max={500} defaultValue={1} required className={`${FIELD} w-28`} />
       </label>
-      <button type="submit" disabled={pending} className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-white">
-        {pending ? 'Creating…' : 'Create lab'}
-      </button>
+      <Button type="submit" loading={pending}>
+        Create lab
+      </Button>
       {error && (
         <p role="alert" className="w-full text-xs text-[var(--color-critical)]">
           {error}

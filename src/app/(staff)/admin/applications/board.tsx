@@ -21,7 +21,11 @@ const DAY_MS = 86_400_000
 /** The queue by stage. Each column states its true total, so a long stage is clear at a glance and links to its full list. */
 export function ApplicationsBoard({ columns, carried }: { columns: Column[]; carried: URLSearchParams }) {
   return (
-    <ScrollRegion label="Applications by stage" className="mt-6 border-0">
+    <>
+    <p className="mt-6 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+      {columns.length} stages. Scroll sideways to see them all.
+    </p>
+    <ScrollRegion label="Applications by stage" surface="page" className="mt-2 border-0">
       <ol className="flex gap-4 pb-2">
         {columns.map((column) => {
           const style = COLUMN_STYLE[column.status] ?? { label: column.status, tone: 'neutral' as StatusTone }
@@ -71,5 +75,6 @@ export function ApplicationsBoard({ columns, carried }: { columns: Column[]; car
         })}
       </ol>
     </ScrollRegion>
+    </>
   )
 }

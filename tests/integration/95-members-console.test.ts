@@ -62,7 +62,7 @@ describe('filters', () => {
 
   it('shows the columns an operator needs on the screen', async () => {
     const html = await (await get(`/admin/members?q=${stamp}&school=${encodeURIComponent(SCHOOL)}`, superAdmin)).text()
-    for (const text of ['Role and stage', 'School', 'Joined', 'Last active', 'Never signed in', SCHOOL, 'Email not verified', 'Export as CSV']) expect(html).toContain(text)
+    for (const text of ['Role and stage', 'School', 'Activity', 'Joined', 'Never signed in', SCHOOL, 'Email not verified', 'Export as CSV']) expect(html).toContain(text)
     expect(html).toContain('Erase data')
   })
 

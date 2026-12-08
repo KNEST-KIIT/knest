@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/admin'
+import { Button } from '@/components/ui/button'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -33,9 +34,9 @@ export default async function AdminLabReportPage({ searchParams }: { searchParam
           To
           <input name="to" type="date" defaultValue={end} className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2" />
         </label>
-        <button type="submit" className="h-[var(--control-height-md)] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-white">
+        <Button type="submit" variant="secondary">
           Show
-        </button>
+        </Button>
         <a href={`/api/labs/report.csv?from=${from}&to=${end}`} className="text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
           Download as a spreadsheet
         </a>

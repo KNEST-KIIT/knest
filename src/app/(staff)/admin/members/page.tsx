@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader, Tabs } from '@/components/admin'
 import { Avatar } from '@/components/ui/avatar'
-import { ButtonLink, EmptyState, Table, Tag } from '@/components/ui'
+import { Button, ButtonLink, EmptyState, Input, Select, Table, Tag } from '@/components/ui'
 import { DownloadLink } from '@/components/staff/download-link'
 import { Pagination } from '@/components/ui/pagination'
 import { journeyStage, platformRole } from '@/db/schema'
@@ -16,8 +16,6 @@ import { memberTabs } from './tabs'
 
 export const metadata: Metadata = { title: 'Members — Admin' }
 export const dynamic = 'force-dynamic'
-
-const selectClass = 'min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
 
 type Params = { q?: string; staff?: string; inactive?: string; role?: string; stage?: string; school?: string; verified?: string; page?: string }
 
@@ -79,66 +77,68 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         ))}
       </nav>
 
-      <form key={carried.toString()} method="get" role="search" aria-label="Find members" className="mt-6 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+      <form key={carried.toString()} method="get" role="search" aria-label="Find members" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Name or email
-          <input name="q" type="search" defaultValue={filters.q ?? ''} className={`${selectClass} min-w-[14rem]`} />
+          <Input name="q" type="search" defaultValue={filters.q ?? ''} />
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Role
-          <select name="role" defaultValue={filters.role ?? ''} className={selectClass}>
+          <Select name="role" defaultValue={filters.role ?? ''}>
             <option value="">Any role</option>
             {platformRole.enumValues.map((v) => (
               <option key={v} value={v}>
                 {humanize(v)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Stage
-          <select name="stage" defaultValue={filters.stage ?? ''} className={selectClass}>
+          <Select name="stage" defaultValue={filters.stage ?? ''}>
             <option value="">Any stage</option>
             {journeyStage.enumValues.map((v) => (
               <option key={v} value={v}>
                 {humanize(v)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           School
-          <select name="school" defaultValue={filters.school ?? ''} className={selectClass}>
+          <Select name="school" defaultValue={filters.school ?? ''}>
             <option value="">Any school</option>
             {schools.map((v) => (
               <option key={v} value={v}>
                 {v}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Email
-          <select name="verified" defaultValue={filters.verified ?? ''} className={selectClass}>
-            <option value="">Verified or not</option>
+          <Select name="verified" defaultValue={filters.verified ?? ''}>
+            <option value="">Any</option>
             <option value="yes">Verified</option>
             <option value="no">Not verified</option>
-          </select>
+          </Select>
         </label>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-full">
         <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
           <input type="checkbox" name="staff" value="1" defaultChecked={filters.staffOnly} className="size-5" /> Staff only
         </label>
         <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
           <input type="checkbox" name="inactive" value="1" defaultChecked={filters.inactiveOnly} className="size-5" /> Deactivated only
         </label>
-        <button type="submit" className="min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-[var(--color-paper)]">
+        <Button type="submit" variant="secondary">
           Apply filters
-        </button>
+        </Button>
         {hasFilters && (
           <Link href="/admin/members" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
             Clear filters
           </Link>
         )}
+        </div>
       </form>
 
       <p className="mt-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)]" aria-live="polite">
@@ -174,6 +174,12 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                       </p>
                       <p className="text-[var(--color-ink-muted)]">{m.email}</p>
                       {!m.emailVerified && <p className="text-[var(--color-ink-muted)]">Email not verified</p>}
+                      {/* Active is the normal case, so only a deactivated account is marked; it saves a whole column. */}
+                      {!m.isActive && (
+                        <Tag tone="critical" className="mt-1">
+                          Deactivated
+                        </Tag>
+                      )}
                     </div>
                   </div>
                 ),
@@ -184,14 +190,20 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                   <div>
                     <p>{humanize(m.platformRole)}</p>
                     <p className="text-[var(--color-ink-muted)]">{m.journeyStage ? humanize(m.journeyStage) : 'No stage'}</p>
-                    {m.staffRole && <Tag tone="signal" className="mt-1">Staff: {humanize(m.staffRole)}</Tag>}
+                    {m.staffRole && <Tag tone="signal" className="mt-1 whitespace-nowrap">Staff: {humanize(m.staffRole)}</Tag>}
                   </div>
                 ),
               },
               { header: 'School', cell: (m) => m.school ?? <span className="text-[var(--color-ink-muted)]">Not given</span> },
-              { header: 'Joined', cell: (m) => formatDate(m.createdAt) },
-              { header: 'Last active', cell: (m) => (m.lastActiveAt ? formatDate(m.lastActiveAt) : <span className="text-[var(--color-ink-muted)]">Never signed in</span>) },
-              { header: 'Status', cell: (m) => (m.isActive ? 'Active' : <Tag tone="critical">Deactivated</Tag>) },
+              {
+                header: 'Activity',
+                cell: (m) => (
+                  <div className="whitespace-nowrap">
+                    <p>Joined {formatDate(m.createdAt)}</p>
+                    <p className="text-[var(--color-ink-muted)]">{m.lastActiveAt ? `Last active ${formatDate(m.lastActiveAt)}` : 'Never signed in'}</p>
+                  </div>
+                ),
+              },
               { header: 'Actions', cell: (m) => <MemberActions id={m.id} email={m.email} isActive={m.isActive} staffRole={m.staffRole} isSelf={m.id === me.id} /> },
             ]}
             renderCard={(m) => (

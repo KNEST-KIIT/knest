@@ -1,7 +1,7 @@
 import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Table } from '@/components/ui'
+import { EmptyState, Input, Select, Table } from '@/components/ui'
 import type { Column } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
@@ -159,7 +159,7 @@ export default async function AdminApplicationsPage({
 
       <form
         key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}-${params.sort ?? ''}`}
-        className="mt-6 flex flex-wrap gap-4 max-w-full"
+        className="mt-6 grid max-w-full gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]"
         method="get"
         role="search"
         aria-label="Filter applications"
@@ -168,24 +168,22 @@ export default async function AdminApplicationsPage({
         <label className="sr-only" htmlFor="q">
           Search by applicant name or email
         </label>
-        <input
+        <Input
           id="q"
           name="q"
           key={`q-${params.q ?? ''}`}
           type="search"
           defaultValue={params.q ?? ''}
           placeholder="Name or email"
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 sm:w-auto sm:min-w-[14rem]"
         />
         <label className="sr-only" htmlFor="program">
           Program
         </label>
-        <select
+        <Select
           id="program"
           name="program"
           key={`program-${params.program ?? ''}`}
           defaultValue={params.program ?? ''}
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
         >
           <option value="">All programs</option>
           {programs.docs.map((p) => (
@@ -193,16 +191,15 @@ export default async function AdminApplicationsPage({
               {p.title}
             </option>
           ))}
-        </select>
+        </Select>
         <label className="sr-only" htmlFor="status">
           Status
         </label>
-        <select
+        <Select
           id="status"
           name="status"
           key={`status-${params.status ?? ''}`}
           defaultValue={params.status ?? ''}
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
         >
           <option value="">All statuses</option>
           <option value="in_progress">All in-progress applications</option>
@@ -211,27 +208,23 @@ export default async function AdminApplicationsPage({
               {label}
             </option>
           ))}
-        </select>
+        </Select>
         <label className="sr-only" htmlFor="sort">
           Sort order
         </label>
-        <select
+        <Select
           id="sort"
           name="sort"
           key={`sort-${params.sort ?? ''}`}
           defaultValue={params.sort ?? ''}
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto max-w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
         >
           <option value="">Default order</option>
           <option value="oldest">Oldest first</option>
           <option value="newest">Newest first</option>
-        </select>
-        <button
-          type="submit"
-          className="h-[var(--control-height-lg)] min-h-[44px] w-full sm:w-auto rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-white"
-        >
-          Filter
-        </button>
+        </Select>
+        <Button type="submit" variant="secondary">
+          Apply filters
+        </Button>
       </form>
 
       {board && boardColumns ? (

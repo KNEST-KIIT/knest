@@ -27,10 +27,12 @@ const variants: Record<Variant, string> = {
   link: 'font-medium text-[var(--color-signal)] underline underline-offset-4 hover:text-[var(--color-signal-deep)] !px-1 !shadow-none',
 }
 
+// Three real tiers. The spacing unit is 0.5rem, so padding is set in rem directly; a `py-2` here would add
+// 16px a side and make every size the same height. Small stays 44px tall on touch screens.
 const sizes: Record<Size, string> = {
-  sm: 'min-h-[44px] py-2 px-4 text-sm rounded-[var(--radius-md)]',
-  md: 'min-h-[44px] py-2 px-6 text-sm rounded-[var(--radius-md)]',
-  lg: 'min-h-[48px] py-2.5 px-8 text-base rounded-[var(--radius-md)]',
+  sm: 'min-h-[2.25rem] pointer-coarse:min-h-[44px] py-[0.375rem] px-[0.875rem] text-sm rounded-[var(--radius-md)]',
+  md: 'min-h-[44px] py-[0.5rem] px-[1.25rem] text-sm rounded-[var(--radius-md)]',
+  lg: 'min-h-[48px] py-[0.625rem] px-[1.75rem] text-base rounded-[var(--radius-md)]',
 }
 
 type CommonProps = { variant?: Variant; size?: Size; fullWidth?: boolean; iconAfter?: IconName }

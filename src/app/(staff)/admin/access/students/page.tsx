@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader, Tabs } from '@/components/admin'
-import { EmptyState } from '@/components/ui'
+import { Button, EmptyState, Input, Select } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
@@ -12,8 +12,6 @@ import { accessTabs } from '../tabs'
 
 export const metadata: Metadata = { title: 'Students — Admin' }
 export const dynamic = 'force-dynamic'
-
-const selectClass = 'min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
 
 export default async function StudentsAccessPage({ searchParams }: { searchParams: Promise<{ q?: string; level?: string; page?: string }> }) {
   await requireAdminArea('access')
@@ -49,14 +47,14 @@ export default async function StudentsAccessPage({ searchParams }: { searchParam
         </p>
       )}
 
-      <form key={carried.toString()} method="get" role="search" aria-label="Find students" className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+      <form key={carried.toString()} method="get" role="search" aria-label="Find students" className="grid items-end gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Name or email
-          <input name="q" type="search" defaultValue={q ?? ''} className={`${selectClass} min-w-[14rem]`} />
+          <Input name="q" type="search" defaultValue={q ?? ''} />
         </label>
-        <label className="flex flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Incubation room
-          <select name="level" defaultValue={level ?? ''} className={selectClass}>
+          <Select name="level" defaultValue={level ?? ''}>
             <option value="">Any</option>
             <option value="none">Not placed yet</option>
             {levels.map((l) => (
@@ -65,11 +63,11 @@ export default async function StudentsAccessPage({ searchParams }: { searchParam
                 {l.isActive ? '' : ' (off)'}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <button type="submit" className="min-h-[44px] rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-[var(--color-paper)]">
+        <Button type="submit" variant="secondary">
           Apply filters
-        </button>
+        </Button>
         {hasFilters && (
           <Link href="/admin/access/students" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
             Clear filters
