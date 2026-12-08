@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Heading, LinkCard, Tag } from '@/components/ui'
+import { BackLink, Heading, LinkCard, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
 import { formatDate } from '@/lib/dates'
 import { getProgramBySlug, listProgramCohortsWithStartups } from '@/server/content/programs'
-import { track } from '@/server/analytics/track'
+import { trackPageView } from '@/server/analytics/track'
 import { deadlineInstant } from '@/server/applications/availability'
 import { ApplyCta } from './apply-cta'
 import { ProgramStatusBadge } from '../program-status-badge'
@@ -28,7 +28,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params
   const program = await getProgramBySlug(slug)
   if (!program) notFound()
-  await track('program_view', { programId: program.id })
+  await trackPageView('program_view', { programId: program.id })
 
   const cohortsWithStartups = await listProgramCohortsWithStartups(program.id)
   const allStartups = cohortsWithStartups.flatMap((c) => c.startups)
@@ -36,7 +36,8 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const faqs = program.faqs ?? []
 
   return (
-    <div className="mx-auto w-full max-w-160 px-6 py-16 md:px-10">
+    <div className="mx-auto w-full max-w-160 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <BackLink href="/programs" className="mb-6">All programs</BackLink>
       <div className="max-w-[68ch]">
         <div className="flex items-center gap-3">
           <ProgramStatusBadge status={program.applicationStatus} deadline={program.applicationDeadline} />
@@ -60,8 +61,8 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="flex min-w-0 flex-col gap-12 [overflow-wrap:anywhere]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-8 md:gap-10 [overflow-wrap:anywhere]">
           <section>
             <Heading as="h2" size="heading">
               Who this is for
@@ -185,7 +186,7 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-24 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-[var(--shadow-raised)]">
+          <div className="sticky top-[6rem] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-[var(--shadow-raised)]">
             <ApplyCta program={program} />
           </div>
         </aside>

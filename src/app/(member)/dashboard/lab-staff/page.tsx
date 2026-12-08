@@ -9,7 +9,7 @@ import { requireOnboardedUser } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
 import { isLabAttendanceQrEnabled, isLabBookingEnabled } from '@/server/features'
 import { isLabAdmin, labsRunBy } from '@/server/labs/access'
-import { listActiveLabs, listRoster } from '@/server/labs/service'
+import { listAllLabs, listRoster } from '@/server/labs/service'
 
 export const metadata = { title: 'Your labs' }
 export const dynamic = 'force-dynamic'
@@ -22,12 +22,12 @@ export default async function LabStaffHome() {
   if (!admin && mine.length === 0) notFound()
 
   const roles = new Map(mine.map((m) => [m.labId, m.role]))
-  const rows = admin ? await listActiveLabs() : await db.select().from(labs).where(inArray(labs.id, mine.map((m) => m.labId)))
+  const rows = admin ? await listAllLabs() : await db.select().from(labs).where(inArray(labs.id, mine.map((m) => m.labId)))
   const roster = await listRoster(user.id)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10 pb-12">
-      <Heading as="h1" size="title">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-10">
+      <Heading as="h1" size="page">
         Your labs
       </Heading>
 
@@ -36,7 +36,7 @@ export default async function LabStaffHome() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {rows.map((lab) => (
-            <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+            <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
               <p className="font-semibold">{lab.name}</p>
               <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                 {admin ? 'Lab administrator' : roles.get(lab.id) === 'head' ? 'Lab head' : 'Lab assistant'}
@@ -65,7 +65,7 @@ export default async function LabStaffHome() {
         {roster.length === 0 ? (
           <p className="mt-3 text-[var(--color-ink-muted)]">No bookings are assigned to you.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
             {roster.map(({ booking, labName, labSlug, memberName }) => (
               <li key={booking.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[length:var(--text-small)]">
                 <span>

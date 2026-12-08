@@ -12,6 +12,8 @@ import { toLoggedSearch } from '@/lib/search-query-log'
 export const metadata: Metadata = {
   title: 'Search',
   description: 'Search programs, startups, mentors, events and resources.',
+  // Result pages are unbounded query combinations; links through them are still worth following.
+  robots: { index: false, follow: true },
 }
 
 const TYPE_LABELS: Record<SearchResultType, string> = {
@@ -59,7 +61,7 @@ async function SearchResults({ query }: { query: string }) {
         {results.map((result) => (
           <LinkCard key={`${result.type}-${result.id}`} href={result.href} label={`${TYPE_LABELS[result.type]}: ${result.title}`}>
             <Tag tone="archive">{TYPE_LABELS[result.type]}</Tag>
-            <Heading as="h3" size="heading" className="mt-4">
+            <Heading as="h2" size="heading" className="mt-4">
               {result.title}
             </Heading>
             <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{result.summary}</p>
@@ -80,7 +82,7 @@ export default async function SearchPage({
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Search.
       </Heading>
       <p className="mt-4 max-w-[52ch] text-[var(--color-ink-soft)]">

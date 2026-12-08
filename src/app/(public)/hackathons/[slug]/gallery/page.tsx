@@ -6,6 +6,7 @@ import {
   listGallerySubmissions,
 } from '@/server/hackathons/actions'
 import { HackathonVoteButton } from './vote-button'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({
   params,
@@ -38,7 +39,7 @@ export default async function HackathonGalleryPage({
       {/* Header */}
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
-          ← Back to Hackathon
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathon
         </ButtonLink>
         <span>/</span>
         <span className="font-semibold text-[var(--color-ink)]">Project Showcase</span>
@@ -64,7 +65,7 @@ export default async function HackathonGalleryPage({
       </div>
 
       {submissions.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[var(--color-line)] bg-white p-12 text-center">
+        <div className="mt-10 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-12 text-center">
           <p className="text-xs text-[var(--color-ink-muted)]">
             Submissions are still in progress. Once hackers lock their projects and the gallery opens,
             they will appear here.
@@ -73,12 +74,10 @@ export default async function HackathonGalleryPage({
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {submissions.map((sub) => {
-            const hasVoted = false // Will be hydrated or checked via vote button
-
             return (
               <div
                 key={sub.id}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-xs transition-all hover:border-[var(--color-signal)]/60 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-xs transition-all hover:border-[var(--color-signal)]/60 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
@@ -90,7 +89,7 @@ export default async function HackathonGalleryPage({
                       hackathonId={hackathon.id}
                       submissionId={sub.id}
                       initialCount={sub.communityVotes.length}
-                      initialVoted={hasVoted}
+                      initialVoted={sub.viewerHasVoted}
                       enabled={hackathon.communityVotingEnabled}
                     />
                   </div>
@@ -139,7 +138,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      GitHub Repo ↗
+                      GitHub Repo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                   {sub.demoUrl && (
@@ -149,7 +148,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      Live Demo ↗
+                      Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                   {sub.videoUrl && (
@@ -159,7 +158,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      Watch Demo ↗
+                      Watch Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                 </div>

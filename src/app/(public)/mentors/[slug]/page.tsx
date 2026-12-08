@@ -1,9 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Avatar, Heading, Tag } from '@/components/ui'
+import { Avatar, BackLink, ButtonLink, Heading, Tag } from '@/components/ui'
+import { getSessionUser } from '@/server/auth/guards'
+import { getMentorStanding } from '@/server/mentors/standing'
+import { openRequestSlugs } from '@/server/mentors/requests'
 import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
 import { getMentorBySlug } from '@/server/content/mentors'
 import { AvailabilityBadge } from '../availability-badge'
+import { RequestForm } from './request-form'
 
 export async function generateMetadata({
   params,
@@ -29,9 +33,18 @@ export default async function MentorDetailPage({ params }: { params: Promise<{ s
   const mentor = await getMentorBySlug(slug)
   if (!mentor) notFound()
 
+  // Asking is offered only when this profile is linked to a vetted account that is taking requests; otherwise the
+  // visitor is sent to the team, who make the introduction by hand. Nobody reaches a dead end.
+  const user = await getSessionUser()
+  const takesRequests = Boolean(mentor.userId) && mentor.availability !== 'unavailable' && (await getMentorStanding(mentor.userId as string, mentor)).vetted
+  const isSelf = Boolean(user && mentor.userId === user.id)
+  const alreadyAsked = user && takesRequests ? (await openRequestSlugs(user.id)).includes(mentor.slug) : false
+  const askTheTeam = `/contact?topic=mentor&mentor=${encodeURIComponent(mentor.slug)}`
+
   return (
-    <div className="mx-auto w-full max-w-90 px-6 py-16 md:px-10">
-      <div className="flex items-start gap-6">
+    <div className="mx-auto w-full max-w-90 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <BackLink href="/mentors" className="mb-6">All mentors</BackLink>
+      <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-6">
         <Avatar name={mentor.name} src={typeof mentor.photo === 'object' ? mentor.photo?.url : null} size="lg" />
         <div>
           <Heading as="h1" size="title">
@@ -56,14 +69,51 @@ export default async function MentorDetailPage({ params }: { params: Promise<{ s
         ))}
       </div>
 
+      <section aria-labelledby="ask-heading" className="mt-12 max-w-[60ch] border-t border-[var(--color-line)] pt-8">
+        <Heading as="h2" size="heading" uppercase={false} id="ask-heading">
+          Ask {mentor.name} for an introduction
+        </Heading>
+        {isSelf ? (
+          <p className="mt-3 text-[var(--color-ink-soft)]">This is your public profile. Requests from members appear on your dashboard.</p>
+        ) : !takesRequests ? (
+          <>
+            <p className="mt-3 text-[var(--color-ink-soft)]">
+              {mentor.availability === 'unavailable' ? `${mentor.name} is not taking requests right now.` : `${mentor.name} is introduced through the KNEST team.`} Tell us what you need and we will find a fit.
+            </p>
+            <p className="mt-4">
+              <ButtonLink href={askTheTeam}>Ask the KNEST team</ButtonLink>
+            </p>
+          </>
+        ) : !user ? (
+          <>
+            <p className="mt-3 text-[var(--color-ink-soft)]">Sign in to ask {mentor.name} for an introduction. The mentor answers within 14 days and the KNEST team can see every request.</p>
+            <p className="mt-4 flex flex-wrap gap-3">
+              <ButtonLink href={`/login?next=${encodeURIComponent(`/mentors/${mentor.slug}`)}`}>Sign in to ask</ButtonLink>
+              <ButtonLink href={`/signup?next=${encodeURIComponent(`/mentors/${mentor.slug}`)}`} variant="secondary">Create an account</ButtonLink>
+            </p>
+          </>
+        ) : alreadyAsked ? (
+          <>
+            <p className="mt-3 text-[var(--color-ink-soft)]">You already asked {mentor.name}. You will be notified when they answer.</p>
+            <p className="mt-4">
+              <ButtonLink href="/dashboard/mentor-requests" variant="secondary">Follow your requests</ButtonLink>
+            </p>
+          </>
+        ) : (
+          <div className="mt-4">
+            <RequestForm slug={mentor.slug} mentorName={mentor.name} needs={mentor.expertise.map((value) => ({ value, label: expertiseLabel(value) }))} defaultNeed="" />
+          </div>
+        )}
+      </section>
+
       {mentor.linkedinUrl && (
         <a
           href={mentor.linkedinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 inline-flex h-14 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal)] px-6 font-medium text-white hover:bg-[var(--color-signal-deep)]"
+          className="mt-6 inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-5 font-medium text-[var(--color-paper-raised)] transition-colors hover:bg-[var(--color-signal-deep)]"
         >
-          Connect on LinkedIn
+          Connect on LinkedIn<span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
     </div>

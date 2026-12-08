@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { EmptyState, Heading, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
+import { ButtonLink, EmptyState, Heading, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 import { formatEventTime } from '@/lib/dates'
 import { resultSummary } from '@/lib/result-summary'
 import { EVENTS_EMPTY } from '@/lib/empty-state-copy'
 import { listUpcomingEvents, type EventFilters as Filters } from '@/server/content/events'
 import { EventFilters } from './filters'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Events',
@@ -35,7 +36,11 @@ async function EventsList({ filters }: { filters: Filters }) {
     return (
       <>
         <LiveRegion message={summary} />
-        <EmptyState heading="No matches" body="No events match that combination yet. Try widening one filter." />
+        <EmptyState
+          heading="No matches"
+          body="No events match that combination yet. Try widening one filter."
+          action={<ButtonLink href="/events" variant="secondary">Clear filters</ButtonLink>}
+        />
       </>
     )
   }
@@ -62,26 +67,26 @@ async function EventsList({ filters }: { filters: Filters }) {
               <Tag tone="archive">{TYPE_LABELS[event.eventType ?? 'workshop']}</Tag>
               {event.format && (
                 <span className="font-mono text-xs uppercase tracking-wider text-[var(--color-ink-muted)]">
-                  {event.format}
+                  {EVENT_FORMAT_LABELS[event.format] ?? event.format.replace(/_/g, ' ').toLowerCase()}
                 </span>
               )}
             </div>
 
-            <Heading as="h2" size="heading" className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
+            <Heading as="h2" size="heading" uppercase={false} className="mt-4 text-[var(--color-ink)]">
               {event.title}
             </Heading>
             
-            <p className="mt-2 text-sm text-[var(--color-ink-soft)] font-light leading-relaxed line-clamp-2">
+            <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)] leading-relaxed line-clamp-2">
               {event.summary}
             </p>
 
-            <div className="mt-6 flex flex-col gap-1 border-t border-[var(--color-line)]/60 pt-4 text-xs font-mono text-[var(--color-ink-muted)]">
+            <div className="mt-6 flex flex-col gap-1 border-t border-[var(--color-line)]/60 pt-4 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
               <span className="text-[var(--color-ink)] font-semibold">{formatEventTime(event.startsAt)}</span>
               {event.location && <span>{event.location}</span>}
             </div>
 
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              Event Details &amp; RSVP →
+            <span className="mt-4 inline-flex items-center gap-1 text-[length:var(--text-micro)] font-bold uppercase tracking-widest text-[var(--color-signal)]">
+              Event Details &amp; RSVP <Icon name="arrow-right" className="inline size-[1rem] align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}
@@ -89,6 +94,8 @@ async function EventsList({ filters }: { filters: Filters }) {
     </>
   )
 }
+
+const EVENT_FORMAT_LABELS: Record<string, string> = { IN_PERSON: 'In person', ONLINE: 'Online', HYBRID: 'Hybrid', in_person: 'In person', online: 'Online', hybrid: 'Hybrid' }
 
 export default async function EventsPage({
   searchParams,

@@ -12,11 +12,11 @@ import { limitByUser } from '@/server/security/route-limits'
  * e-mail address back as confirmation, the way a destructive action in the console asks you to type the name.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const limited = await limitByUser('staffAction')
-  if (limited) return limited
   const { id } = await params
 
   try {
+    const limited = await limitByUser('staffAction')
+    if (limited) return limited
     // Permission first: nothing below may reveal to anyone else whether an account or an address exists.
     await requireStaffOrThrow('users')
 

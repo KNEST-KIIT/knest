@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Heading, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
-  title: 'Admissions — KNEST',
+  title: 'Admissions',
   description: 'Admissions at a Glance for KNEST venture cohorts. Cohort start: 13 July 2027. Download the official brochure.',
 }
 
@@ -34,15 +35,15 @@ export default function AdmissionsPage() {
           <a
             href="/knest-brochure.pdf"
             download="KNEST-Official-Brochure.pdf"
-            className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-3 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors shrink-0"
+            className="inline-flex min-h-[2.75rem] items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-4 py-2 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors shrink-0"
           >
-            Download Brochure (PDF) ↓
+            Download Brochure (PDF) <Icon name="arrow-down" className="inline size-[1rem]" />
           </a>
         </div>
       </Section>
 
       {/* Admissions at a Glance Table / Grid */}
-      <Section className="border-b border-[var(--color-line)] bg-white py-12 md:py-16">
+      <Section className="border-b border-[var(--color-line)] bg-[var(--color-paper-raised)] py-8 md:py-12">
         <div className="max-w-3xl">
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
             Cohort Key Dates &amp; Parameters
@@ -77,7 +78,7 @@ export default function AdmissionsPage() {
                 Awaiting Confirmation · TBD
               </span>
               <p className="mt-2 text-xs text-[var(--color-ink-soft)]">
-                The prior tentative deadline (16 February 2027) is outdated. The finalized deadline schedule will be published here upon institutional confirmation.
+                The application deadline will be published here once SIEL confirms it.
               </p>
             </div>
           </div>
@@ -107,15 +108,15 @@ export default function AdmissionsPage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   href="/programs"
-                  className="inline-flex items-center gap-1.5 border border-[var(--color-line)] bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
+                  className="inline-flex min-h-[2.75rem] items-center gap-1.5 border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-3 py-2 text-xs font-bold uppercase tracking-widest text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
                 >
-                  Browse Programs →
+                  Browse Programs <Icon name="arrow-right" className="inline size-[1rem]" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-1.5 border border-[var(--color-line)] bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
+                  className="inline-flex min-h-[2.75rem] items-center gap-1.5 border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-3 py-2 text-xs font-bold uppercase tracking-widest text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
                 >
-                  Contact Admissions →
+                  Contact Admissions <Icon name="arrow-right" className="inline size-[1rem]" />
                 </Link>
               </div>
             </div>

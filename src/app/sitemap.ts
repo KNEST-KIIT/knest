@@ -6,12 +6,16 @@ import { listMentors } from '@/server/content/mentors'
 import { listPrograms } from '@/server/content/programs'
 import { listResources } from '@/server/content/resources'
 import { listStartups } from '@/server/content/startups'
+import { listPublicHackathons } from '@/server/hackathons/actions'
+import { db } from '@/db/client'
+import { publicProfiles, users, ventures } from '@/db/schema'
+import { and, eq } from 'drizzle-orm'
 
 /** Generated when requested, so a newly published page appears without a rebuild. */
 export const dynamic = 'force-dynamic'
 
 /** Public pages, including the owner-confirmed policy documents. Indexing remains controlled site-wide. */
-const STATIC_PATHS = ['/', '/about', '/admissions', '/programs', '/events', '/mentors', '/startups', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/disclaimer']
+const STATIC_PATHS = ['/', '/about', '/admissions', '/programs', '/events', '/hackathons', '/mentors', '/startups', '/ventures', '/resources', '/blog', '/ecosystem', '/invest', '/get-involved', '/contact', '/privacy', '/terms', '/terms/facilities', '/disclaimer']
 
 async function safely<T>(label: string, load: () => Promise<T[]>): Promise<T[]> {
   try {
@@ -24,13 +28,17 @@ async function safely<T>(label: string, load: () => Promise<T[]>): Promise<T[]> 
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [programs, events, mentors, startups, resources, articles] = await Promise.all([
+  const [programs, events, mentors, startups, resources, articles, hackathons, studentVentures, studentProfiles] = await Promise.all([
     safely('programs', () => listPrograms()),
     safely('events', () => listEvents()),
     safely('mentors', () => listMentors()),
     safely('startups', () => listStartups()),
     safely('resources', () => listResources()),
     safely('articles', () => listArticles(500)),
+    // Drafts and archived hackathons are already excluded by the loader.
+    safely('hackathons', () => listPublicHackathons()),
+    safely('student ventures', () => db.select({ slug: ventures.slug, updatedAt: ventures.updatedAt }).from(ventures).innerJoin(users, eq(users.id, ventures.ownerId)).where(and(eq(ventures.status, 'published'), eq(users.isActive, true))).limit(2000)),
+    safely('student profiles', () => db.select({ handle: publicProfiles.handle, updatedAt: publicProfiles.updatedAt }).from(publicProfiles).innerJoin(users, eq(users.id, publicProfiles.userId)).where(and(eq(publicProfiles.isPublished, true), eq(users.isActive, true))).limit(2000)),
   ])
 
   const dated = (path: string, updatedAt?: string | null) => ({
@@ -45,6 +53,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...mentors.map((m) => dated(`/mentors/${m.slug}`, m.updatedAt)),
     ...startups.map((s) => dated(`/startups/${s.slug}`, s.updatedAt)),
     ...resources.filter((r) => r.body).map((r) => dated(`/resources/${r.slug}`, r.updatedAt)),
+    ...hackathons.map((h) => ({ url: absoluteUrl(`/hackathons/${h.slug}`) })),
     ...articles.map((a) => dated(`/blog/${a.slug}`, a.updatedAt)),
+    ...studentVentures.map((v) => dated(`/v/${v.slug}`, v.updatedAt.toISOString())),
+    ...studentProfiles.map((p) => dated(`/u/${p.handle}`, p.updatedAt.toISOString())),
   ]
 }

@@ -1,8 +1,8 @@
-import { SiteFooter } from '@/components/layout/site-footer'
-import { SiteHeader } from '@/components/layout/site-header'
+import { headers } from 'next/headers'
+import { AppShell } from '@/components/shell/app-shell'
 import { SkipLink } from '@/components/layout/skip-link'
 import { requireUser } from '@/server/auth/guards'
-import { countUnread } from '@/server/notifications/actions'
+import { memberShellProps } from '@/server/shell/member-shell'
 
 /**
  * Only requireUser() here, not requireOnboardedUser(): applying (/apply)
@@ -12,17 +12,22 @@ import { countUnread } from '@/server/notifications/actions'
  * status — a dead end this shell must not create. The root /dashboard page
  * is the one screen that genuinely needs onboarding data to render a
  * personalised next step, so it enforces completion itself.
+ *
+ * The chrome is the product shell, not the marketing header and footer: once signed in, the
+ * member is inside the platform, and the public site is one account-menu link away.
  */
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireUser('/dashboard')
-  const unreadCount = await countUnread(user.id)
+  // Send a signed-out visitor back to the page they asked for, not always to /dashboard.
+  const path = (await headers()).get('x-pathname')
+  const user = await requireUser(path?.startsWith('/dashboard') ? path : '/dashboard')
+  const shell = await memberShellProps(user)
 
   return (
     <>
       <SkipLink />
-      <SiteHeader signedIn unreadCount={unreadCount} />
-      <main id="main">{children}</main>
-      <SiteFooter />
+      <AppShell user={user} {...shell}>
+        {children}
+      </AppShell>
     </>
   )
 }

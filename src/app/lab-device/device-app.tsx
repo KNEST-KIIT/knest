@@ -221,14 +221,34 @@ export function DeviceApp() {
         </section>
 
         {showScan && (
-          <div role="tablist" aria-label="Lab attendance" className="flex gap-2">
+          <div
+            role="tablist"
+            aria-label="Lab attendance"
+            className="flex gap-2"
+            onKeyDown={(event) => {
+              // The tab pattern: arrows (and Home and End) move between tabs; Tab itself leaves the list.
+              const order = ['pass', 'scan'] as const
+              const at = order.indexOf(tab)
+              let next: (typeof order)[number] | null = null
+              if (event.key === 'ArrowRight') next = order[(at + 1) % order.length] ?? null
+              else if (event.key === 'ArrowLeft') next = order[(at - 1 + order.length) % order.length] ?? null
+              else if (event.key === 'Home') next = order[0]
+              else if (event.key === 'End') next = order[order.length - 1] ?? null
+              if (!next) return
+              event.preventDefault()
+              setTab(next)
+              document.getElementById(`tab-${next}`)?.focus()
+            }}
+          >
             {(['pass', 'scan'] as const).map((t) => (
               <button
                 key={t}
+                type="button"
                 role="tab"
                 id={`tab-${t}`}
                 aria-selected={tab === t}
                 aria-controls={`panel-${t}`}
+                tabIndex={tab === t ? 0 : -1}
                 className={tab === t ? primaryButtonClass : buttonClass}
                 onClick={() => setTab(t)}
               >

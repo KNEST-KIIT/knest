@@ -39,12 +39,15 @@ export default buildConfig({
   // Payload owns a separate root document, so its own title suffix is applied once.
   admin: {
     user: Staff.slug,
+    // The admin stylesheet dresses the light theme only; an automatic dark theme would show Payload's unstyled look.
+    theme: 'light',
     components: {
       graphics: {
         Logo: '@/payload/components/Branding#Logo',
         Icon: '@/payload/components/Branding#Icon',
       },
       beforeDashboard: ['@/payload/components/BeforeDashboard#BeforeDashboard'],
+      afterNavLinks: ['@/payload/components/StaffConsoleLink#StaffConsoleLink'],
     },
     meta: {
       titleSuffix: ' — KNEST',

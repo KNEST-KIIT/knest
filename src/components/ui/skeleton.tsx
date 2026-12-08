@@ -13,11 +13,11 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function SkeletonCard() {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6">
-      <Skeleton className="h-5 w-24" />
-      <Skeleton className="mt-4 h-6 w-3/4" />
-      <Skeleton className="mt-2 h-4 w-full" />
-      <Skeleton className="mt-1 h-4 w-2/3" />
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-6">
+      <Skeleton className="h-[1.25rem] w-[6rem]" />
+      <Skeleton className="mt-4 h-[1.5rem] w-3/4" />
+      <Skeleton className="mt-2 h-[1rem] w-full" />
+      <Skeleton className="mt-1 h-[1rem] w-2/3" />
     </div>
   )
 }

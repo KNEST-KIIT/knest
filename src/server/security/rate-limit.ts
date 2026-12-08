@@ -20,15 +20,30 @@ export const RATE_LIMITS = {
   passwordResetRequest: { capacity: 5, refillIntervalSeconds: 60 * 60 },
   applicationStart: { capacity: 10, refillIntervalSeconds: 60 * 60 },
   fileUpload: { capacity: 20, refillIntervalSeconds: 60 * 60 },
+  // Every accepted upload is scanned at a per-GB and per-object price. One bucket for the whole site bounds the cost of
+  // many accounts uploading at once; it is far above a deadline rush, so ordinary use never meets it.
+  fileUploadAll: { capacity: 1200, refillIntervalSeconds: 60 * 60 },
   fileDownload: { capacity: 120, refillIntervalSeconds: 60 * 60 },
+  // The upload form asks "is it checked yet?" every few seconds while a file is waiting for its verdict.
+  documentStatus: { capacity: 900, refillIntervalSeconds: 60 * 60 },
   // Fire-and-forget selector clicks: far above what a person produces, far below flooding.
   analyticsTrack: { capacity: 60, refillIntervalSeconds: 10 * 60 },
   // Public contact form: a person sends a few, a bot sends hundreds.
   // Public site search fans out to five collections per request, so it is bounded per address.
   search: { capacity: 40, refillIntervalSeconds: 10 * 60 },
+  // Anonymous reads of the CMS REST API (S-08). The site itself reads the CMS in-process, so only outside callers land
+  // here; signed-in staff are never counted.
+  cmsRead: { capacity: 120, refillIntervalSeconds: 10 * 60 },
   enquirySubmit: { capacity: 3, refillIntervalSeconds: 60 * 60 },
   // Sends an e-mail: bounded per address as well as per connection.
   verifySend: { capacity: 5, refillIntervalSeconds: 60 * 60 },
+  // Verification mail per mailbox, from any number of connections (S-05).
+  verifySendAddress: { capacity: 3, refillIntervalSeconds: 60 * 60 },
+  // Second-factor codes (S-03): per account and per address. Six digits are guessable without a ceiling.
+  mfaAttempt: { capacity: 8, refillIntervalSeconds: 15 * 60 },
+  mfaAttemptIp: { capacity: 30, refillIntervalSeconds: 15 * 60 },
+  // Auth.js's own POST routes (sign-out and the like), which do not pass the Google start limiter (S-06).
+  authjsPost: { capacity: 60, refillIntervalSeconds: 15 * 60 },
   // Guessing a 256-bit token is hopeless; this stops hammering anyway.
   tokenConfirm: { capacity: 20, refillIntervalSeconds: 60 * 60 },
   // Autosave while typing: generous, but not unlimited.
@@ -41,12 +56,37 @@ export const RATE_LIMITS = {
   // Staff and administrator writes (review decisions, member changes, enquiries, lab management):
   // a reviewer clears a queue quickly, a stolen session should not be able to churn the system.
   staffAction: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Staff invitations send mail to outside addresses, so they are held well below ordinary staff writes.
+  staffInvite: { capacity: 30, refillIntervalSeconds: 60 * 60 },
+  // Accepting an invitation by token: a guess at a link is worth nothing, but the endpoint is still bounded.
+  inviteAccept: { capacity: 20, refillIntervalSeconds: 60 * 60 },
   // Lab decisions, cancellations, responses, attendance and management changes by a signed-in member.
   labAction: { capacity: 120, refillIntervalSeconds: 60 * 60 },
   // Availability reads while a person browses dates; far above human use.
   labAvailability: { capacity: 240, refillIntervalSeconds: 60 * 60 },
   // QR attendance: scan batches, key registration, roster and state reads from one signed-in person.
   labScan: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Community (docs/community/COMMUNITY-SPEC.md section 5). A new member gets half the posts of an established one.
+  communityPost: { capacity: 6, refillIntervalSeconds: 60 * 60 },
+  communityPostNewMember: { capacity: 3, refillIntervalSeconds: 60 * 60 },
+  communityReply: { capacity: 30, refillIntervalSeconds: 60 * 60 },
+  communityReaction: { capacity: 120, refillIntervalSeconds: 60 * 60 },
+  communityReport: { capacity: 10, refillIntervalSeconds: 24 * 60 * 60 },
+  communityDirectory: { capacity: 120, refillIntervalSeconds: 10 * 60 },
+  // Co-founder intros and messages. An intro is a request on someone else's attention, so it is scarce; messages are
+  // generous for a real conversation but cannot be a flood. Polling a thread or the inbox has its own, larger bucket.
+  communityIntro: { capacity: 5, refillIntervalSeconds: 24 * 60 * 60 },
+  communityMessage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
+  communityPoll: { capacity: 900, refillIntervalSeconds: 60 * 60 },
+  // Reads of channels and threads, and the small writes (join, block, card setting): far above human use.
+  communityRead: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  communityManage: { capacity: 60, refillIntervalSeconds: 60 * 60 },
+  // One bucket for the whole site bounds what many accounts posting at once can cost.
+  communityPostAll: { capacity: 600, refillIntervalSeconds: 60 * 60 },
+  // Mentor introduction requests (PM-04): a request spends a mentor's attention, so it is scarce per person.
+  mentorRequest: { capacity: 5, refillIntervalSeconds: 24 * 60 * 60 },
+  // Answering, withdrawing and the small affiliation and review writes by a signed-in member.
+  memberAction: { capacity: 60, refillIntervalSeconds: 60 * 60 },
 } as const satisfies Record<string, RateLimitConfig>
 
 /**

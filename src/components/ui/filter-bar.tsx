@@ -60,7 +60,7 @@ export function FilterBar({
         <button
           type="button"
           onClick={() => router.push(basePath)}
-          className="h-12 self-end text-[length:var(--text-small)] text-[var(--color-ink-muted)] underline"
+          className="inline-flex min-h-[var(--control-height-lg)] items-center self-end rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] font-medium text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[var(--color-signal)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]"
         >
           Clear all
         </button>

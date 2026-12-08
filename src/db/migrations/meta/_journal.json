@@ -106,6 +106,111 @@
       "when": 1793556489173,
       "tag": "0014_0014_hackathon_module",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793600000000,
+      "tag": "0015_document_malware_screening",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796188896379,
+      "tag": "0016_builder_card_photo",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796198416932,
+      "tag": "0017_community",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796317811458,
+      "tag": "0018_community_cofounder",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796560919092,
+      "tag": "0019_member_journeys",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796572010529,
+      "tag": "0020_staff_mfa",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796900000000,
+      "tag": "0021_missing_indexes_and_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796900100000,
+      "tag": "0022_staff_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796900200000,
+      "tag": "0023_access_rooms_and_types",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796900300000,
+      "tag": "0024_incubation_room_perks",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796900400000,
+      "tag": "0025_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796900500000,
+      "tag": "0026_lab_oversight",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796900600000,
+      "tag": "0027_ai_evaluation",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796900700000,
+      "tag": "0028_ventures_and_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796900800000,
+      "tag": "0029_email_outbox_html",
+      "breakpoints": true
     }
   ]
 }

@@ -4,8 +4,8 @@ import { formRequest } from '@/lib/form-request'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { BackLink, Heading } from '@/components/ui'
 import { Button } from '@/components/ui/button'
-import { Heading } from '@/components/ui'
 import type { ApplicationQuestion } from '@/server/applications/types'
 
 /**
@@ -19,6 +19,7 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
   const [error, setError] = useState<string | null>(null)
 
   async function start() {
+    if (pending) return
     setPending(true)
     setError(null)
     const res = await formRequest('/api/applications/start', {
@@ -37,6 +38,9 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
 
   return (
     <section>
+      <BackLink href={`/programs/${programSlug}`} className="mb-2">
+        Back to {programTitle}
+      </BackLink>
       <Heading as="h1" size="title">
         Apply to {programTitle}
       </Heading>
@@ -45,10 +49,10 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
       </p>
       <p className="mt-4 text-[var(--color-ink-soft)]">{questions.length} questions · {questions.filter((question) => question.required !== false).length} required. Your progress is saved when you continue.</p>
       {questions.some((question) => question.fieldType === 'file') && (
-        <div className="mt-5 rounded-lg border border-[var(--color-line)] p-4">
+        <div className="mt-5 rounded-[var(--radius-md)] border border-[var(--color-line)] p-4">
           <p className="font-semibold">Have these documents ready</p>
           <ul className="mt-2 list-disc pl-5">{questions.filter((question) => question.fieldType === 'file').map((question) => <li key={question.id}>{question.label}{question.required === false ? ' (optional)' : ' (required)'}</li>)}</ul>
-          <p className="mt-2 text-sm">PDF, DOC or PPT · up to 10 MB per file.</p>
+          <p className="mt-2 text-sm">PDF, DOCX or PPTX · up to 10 MB per file. Each file is checked for malware before it can be submitted.</p>
         </div>
       )}
       {error && (
@@ -57,7 +61,7 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
         </p>
       )}
       <div className="mt-8">
-        <Button onClick={start} disabled={pending} aria-busy={pending}>
+        <Button onClick={start} loading={pending}>
           {pending ? 'Starting…' : 'Start application'}
         </Button>
       </div>

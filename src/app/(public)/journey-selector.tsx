@@ -3,6 +3,7 @@
 import { useRef, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ButtonLink, Heading, LiveRegion } from '@/components/ui'
+import { Icon } from '@/components/ui/icon'
 
 const OPTIONS = [
   {
@@ -173,7 +174,7 @@ export function JourneySelector({ signedIn }: { signedIn: boolean }) {
                   }`}
                   aria-hidden="true"
                 >
-                  →
+                  <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                 </span>
               </button>
             )
@@ -210,7 +211,7 @@ export function JourneySelector({ signedIn }: { signedIn: boolean }) {
                     className="rounded-[var(--radius-sm)] bg-[var(--color-signal)] hover:bg-[var(--color-signal-deep)] text-white font-medium text-sm px-6 py-3 transition-colors inline-flex items-center gap-2"
                   >
                     <span>{option.cta}</span>
-                    <span aria-hidden="true">→</span>
+                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </ButtonLink>
                 </div>
               </motion.div>

@@ -1,14 +1,17 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Heading } from '@/components/ui'
+import { BackLink, Heading } from '@/components/ui'
 import { nowMs } from '@/lib/clock'
 import { rangeLabel, STATUS_LABELS } from '@/lib/lab-format'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import { actorFor, canManage, canStaff } from '@/server/labs/access'
-import { formatEventTime } from '@/lib/dates'
+import { formatDate, formatEventTime } from '@/lib/dates'
 import { listDepartments } from '@/server/labs/department-admin'
+import { listLabInvites } from '@/server/labs/invites'
+import { listLabMessages, listLabTasks } from '@/server/labs/oversight'
 import { orderTree } from '@/server/labs/departments'
 import { getLabForStaffBySlug, listDecisionHistory, listLabBookings, listLabStaff } from '@/server/labs/service'
+import { LabMessages, LabTasks } from './oversight-controls'
 import { AttendanceControls, BlackoutManager, CancelControls, DecisionControls, HoursEditor, SettingsForm, StaffManager } from './controls'
 
 export const metadata = { title: 'Lab console' }
@@ -16,7 +19,7 @@ export const dynamic = 'force-dynamic'
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+    <section aria-labelledby={id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
       <Heading as="h2" size="heading">
         <span id={id}>{title}</span>
       </Heading>
@@ -37,13 +40,16 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
 
   // An assistant sees only the bookings assigned to them, never the other people who booked the lab.
   const onlyMine = manager ? undefined : actor.id
-  const [open, upcoming, past, staff, history, departments] = await Promise.all([
+  const [open, upcoming, past, staff, history, departments, tasks, messages, invites] = await Promise.all([
     manager ? listLabBookings(lab.id, 'open') : Promise.resolve([]),
     listLabBookings(lab.id, 'upcoming', onlyMine),
     listLabBookings(lab.id, 'past', onlyMine),
     listLabStaff(lab.id),
     manager ? listDecisionHistory(lab.id, 30) : Promise.resolve([]),
     actor.isAdmin ? listDepartments() : Promise.resolve([]),
+    listLabTasks(lab.id),
+    listLabMessages(lab.id),
+    manager ? listLabInvites(lab.id) : Promise.resolve([]),
   ])
   const departmentOptions = orderTree(departments).map((d) => ({ id: d.id, label: `${'— '.repeat(d.depth)}${d.name}` }))
   const ACTION_LABELS: Record<string, string> = {
@@ -55,16 +61,35 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
     lab_attendance_no_show: 'Marked no-show',
   }
   const staffOptions = staff.map((s) => ({ userId: s.userId, label: s.name ?? s.email }))
+  // Whether this person may tick a task is decided here, on the server, and passed down as plain data.
+  const taskRows = tasks.map((t) => ({
+    id: t.id,
+    title: t.title,
+    details: t.details,
+    dueOn: t.dueOn,
+    assignedTo: t.assignedTo,
+    assigneeName: t.assigneeName,
+    done: t.doneAt !== null,
+    doneBy: t.doneByName,
+    doneOn: t.doneAt ? formatDate(t.doneAt) : null,
+    overdue: t.overdue,
+    canComplete: manager || !t.assignedTo || t.assignedTo === actor.id,
+  }))
+  const openTasks = taskRows.filter((t) => !t.done).length
+  const overdueTasks = taskRows.filter((t) => t.overdue).length
+  const messageRows = messages.map((m) => ({ id: m.id, kind: m.kind, message: m.message, sentAt: formatDate(m.sentAt), recipientCount: m.recipientCount, sentBy: m.sentByName }))
   const now = nowMs()
   const who = (name: string | null, email: string) => (name ? `${name} (${email})` : email)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8 pb-12">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-8">
       <div>
-        <Link href="/dashboard/lab-staff" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-          ← Your labs
-        </Link>
-        <Heading as="h1" size="title" className="mt-4">
+        {actor.isAdmin ? (
+          <BackLink href="/admin/labs">Back to admin labs</BackLink>
+        ) : (
+          <BackLink href="/dashboard/lab-staff">Your labs</BackLink>
+        )}
+        <Heading as="h1" size="page" className="mt-2">
           {lab.name}
         </Heading>
         <p className="text-[var(--color-ink-muted)]">
@@ -207,7 +232,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
             <BlackoutManager slug={lab.slug} blackouts={blackouts.map((b) => ({ id: b.id, startsOn: b.startsOn, endsOn: b.endsOn, reason: b.reason }))} />
           </Section>
           <Section id="staff" title="Head and assistants">
-            <StaffManager slug={lab.slug} isAdmin={actor.isAdmin} staff={staff.map((s) => ({ id: s.id, role: s.role, label: s.name ?? s.email }))} />
+            <StaffManager slug={lab.slug} isAdmin={actor.isAdmin} staff={staff.map((s) => ({ id: s.id, role: s.role, label: s.name ?? s.email }))} invites={invites.map((i) => ({ id: i.id, email: i.email, role: i.role, expired: i.state === 'expired' }))} />
           </Section>
           <p>
             <Link href={`/dashboard/lab-staff/${lab.slug}/report`} className="font-semibold text-[var(--color-signal)] underline underline-offset-4">
@@ -216,6 +241,13 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
           </p>
         </>
       )}
+
+      <Section id="tasks" title={`Tasks${openTasks ? ` (${openTasks} open${overdueTasks ? `, ${overdueTasks} overdue` : ''})` : ''}`}>
+        <LabTasks slug={lab.slug} tasks={taskRows} staff={staffOptions} isAdmin={actor.isAdmin} />
+      </Section>
+      <Section id="messages" title="Reminders and warnings">
+        <LabMessages slug={lab.slug} messages={messageRows} isAdmin={actor.isAdmin} />
+      </Section>
     </div>
   )
 }

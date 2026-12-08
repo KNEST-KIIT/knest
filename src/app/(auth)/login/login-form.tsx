@@ -5,7 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { safeNext } from '@/lib/safe-next'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Field, Input, PasswordInput } from '@/components/ui'
+import { Alert, Field, Heading, Input, PasswordInput } from '@/components/ui'
 import { GoogleButton } from '@/components/auth/google-button'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
@@ -22,6 +22,11 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
   const [pending, setPending] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [captchaReset, setCaptchaReset] = useState(0)
+  // Staff with a second factor answer a challenge after the password step (S-03).
+  const [challenge, setChallenge] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
+  const codeRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
   const captchaPending = Boolean(turnstileSiteKey) && !captchaToken
   // Auth.js sends a failed Google sign-in back here as ?error=<code>. Say what happened and what to do.
   const providerError = searchParams.get('error')
@@ -45,14 +50,32 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setPending(true)
-    setError(null)
+    // The button stays enabled while signing in (loading is not disabled), so Enter could submit twice.
+    if (pending) return
 
     const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') ?? '').trim()
+    const password = String(form.get('password') ?? '')
+    const nextFieldErrors: { email?: string; password?: string } = {}
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextFieldErrors.email = 'Enter a valid email address.'
+    if (!password) nextFieldErrors.password = 'Enter your password.'
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors)
+      setError(null)
+      if (nextFieldErrors.email) emailRef.current?.focus()
+      else if (nextFieldErrors.password) passwordRef.current?.focus()
+      return
+    }
+
+    setPending(true)
+    setError(null)
+    setFieldErrors({})
+
     const res = await formRequest('/api/auth/password/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: form.get('email'), password: form.get('password'), turnstileToken: captchaToken }),
+      body: JSON.stringify({ email, password, turnstileToken: captchaToken }),
     })
     const data = await res.json().catch(() => ({}))
 
@@ -68,21 +91,73 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
       return
     }
 
+    if (data.mfaRequired && typeof data.challenge === 'string') {
+      setChallenge(data.challenge)
+      setPending(false)
+      return
+    }
+
     router.push(next ?? '/auth/complete')
     router.refresh()
+  }
+
+  async function onCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending || !challenge) return
+    setPending(true)
+    setError(null)
+    const form = new FormData(event.currentTarget)
+    const res = await formRequest('/api/auth/password/login/mfa', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ challenge, code: form.get('code') }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      setError(data.error ?? 'Something went wrong. Try again.')
+      setPending(false)
+      codeRef.current?.focus()
+      return
+    }
+    router.push(next ?? '/auth/complete')
+    router.refresh()
+  }
+
+  if (challenge) {
+    return (
+      <div>
+        <Heading as="h1" size="page">
+          Enter your code.
+        </Heading>
+        <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)]">
+          Open your authenticator app and enter the six-digit code for KNEST. Lost your phone? Use one of your recovery codes instead.
+        </p>
+        <form onSubmit={onCode} className="mt-4 flex flex-col gap-3" noValidate>
+          <Field label="Code">
+            {(fieldProps) => (
+              <Input {...fieldProps} ref={codeRef} name="code" inputMode="text" autoComplete="one-time-code" autoFocus required maxLength={32} />
+            )}
+          </Field>
+          {error && <Alert tone="error">{error}</Alert>}
+          <Button type="submit" size="lg" fullWidth loading={pending} className="text-sm font-semibold">
+            {pending ? 'Checking…' : 'Verify and sign in'}
+          </Button>
+          <Button type="button" variant="link" onClick={() => { setChallenge(null); setError(null) }}>
+            Start again
+          </Button>
+        </form>
+      </div>
+    )
   }
 
   return (
     <div>
       {searchParams.get('reset') === 'success' && <p role="status" className="mb-6 text-sm text-[var(--color-positive)]">Your password is updated. Log in to continue.</p>}
-      <div className="mb-8">
-        <span className="inline-block text-[length:var(--text-micro)] font-bold uppercase tracking-[0.2em] text-[var(--color-signal)] mb-2">
-          Your KNEST account
-        </span>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-ink)]">
+      <div className="mb-3">
+        <Heading as="h1" size="page">
           Welcome back.
-        </h1>
-        <p className="mt-2 text-sm text-[var(--color-ink-soft)] leading-relaxed">
+        </Heading>
+        <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)] [@media(max-height:700px)]:hidden">
           Sign in to access your venture dashboard and resources.
         </p>
       </div>
@@ -92,16 +167,16 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
         <>
         <GoogleButton label="Continue with Google" next={next} />
       
-        <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-[var(--color-ink-muted)] font-medium">
+        <div className="my-3 flex items-center gap-3 text-xs text-[var(--color-ink-muted)]">
           <span className="h-px flex-1 bg-[var(--color-line)]" />
-          or with email
+          or continue with email
           <span className="h-px flex-1 bg-[var(--color-line)]" />
         </div>
         </>
       )}
 
-      <form method="post" action="/api/auth/password/login" onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
-        <Field label="Email address">
+      <form method="post" action="/api/auth/password/login" onSubmit={onSubmit} className="mt-3 flex flex-col gap-3" noValidate>
+        <Field label="Email address" error={fieldErrors.email}>
           {(fieldProps) => (
             <Input 
               {...fieldProps} 
@@ -109,46 +184,42 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
               name="email" 
               type="email" 
               autoComplete="email" 
-              placeholder="you@kiit.ac.in" 
+              placeholder="you@example.com" 
               required 
               disabled={!ready}
+              onChange={() => fieldErrors.email && setFieldErrors((p) => ({ ...p, email: undefined }))}
             />
           )}
         </Field>
 
         <div>
-          <Field label="Password">
+          <Field
+            label="Password"
+            error={fieldErrors.password}
+            labelAction={
+              <a
+                href={next ? `/reset?next=${encodeURIComponent(next)}` : '/reset'}
+                className="inline-flex min-h-[2.75rem] items-center text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
+              >
+                Forgot password?
+              </a>
+            }
+          >
             {(fieldProps) => (
               <PasswordInput 
                 {...fieldProps} 
+                ref={passwordRef}
                 name="password" 
                 autoComplete="current-password" 
-                placeholder="••••••••••••" 
                 required 
                 disabled={!ready}
+                onChange={() => fieldErrors.password && setFieldErrors((p) => ({ ...p, password: undefined }))}
               />
             )}
           </Field>
-          <div className="mt-1.5 flex justify-end">
-            <a 
-              href={next ? `/reset?next=${encodeURIComponent(next)}` : '/reset'}
-              className="text-[length:var(--text-micro)] font-medium text-[var(--color-signal)] hover:underline hover:text-[var(--color-signal-deep)] transition-colors"
-            >
-              Forgot password?
-            </a>
-          </div>
         </div>
 
-        {error && (
-          <div role="alert" className="p-3 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] flex items-start gap-2">
-            <svg className="size-4 shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <Alert tone="error">{error}</Alert>}
 
         <TurnstileWidget siteKey={turnstileSiteKey} action="login" onToken={setCaptchaToken} resetSignal={captchaReset} />
 
@@ -156,32 +227,23 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
           type="submit" 
           size="lg" 
           fullWidth 
-          disabled={!ready || pending || captchaPending}
-          aria-busy={pending}
-          className={`${pending ? 'disabled:opacity-100 disabled:cursor-progress ' : ''}mt-2 text-sm font-semibold tracking-wide uppercase`}
+          loading={pending}
+          disabled={!ready || captchaPending}
+          className="text-sm font-semibold"
         >
-          {pending ? (
-            <span className="inline-flex items-center gap-2">
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Authenticating…
-            </span>
-          ) : (
-            ready ? 'Log In →' : 'Loading sign-in…'
-          )}
+          {pending ? 'Signing in…' : ready ? 'Log in' : 'Loading sign-in…'}
         </Button>
+        {captchaPending && !pending && (
+          <p role="status" className="text-center text-sm text-[var(--color-ink-muted)]">Checking you are human…</p>
+        )}
       </form>
 
-      <div className="mt-8 pt-6 border-t border-[var(--color-line)]/50 text-center">
-        <p className="text-sm text-[var(--color-ink-soft)]">
-          New to KNEST?{' '}
-          <a href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="font-semibold text-[var(--color-signal)] hover:underline hover:text-[var(--color-signal-deep)] transition-all">
-            Start your journey →
-          </a>
-        </p>
-      </div>
+      <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">
+        New to KNEST?{' '}
+        <a href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="inline-flex min-h-[2.75rem] items-center font-semibold text-[var(--color-signal)] underline-offset-4 hover:underline">
+          Create an account
+        </a>
+      </p>
     </div>
   )
 }

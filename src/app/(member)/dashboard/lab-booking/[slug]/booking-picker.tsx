@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
+import { Alert, Field, Input, Textarea } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { daysAgo } from '@/lib/clock'
 import { timeLabel, todayIst } from '@/lib/lab-format'
@@ -40,7 +41,9 @@ export function BookingPicker({
   const [selected, setSelected] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [purposeError, setPurposeError] = useState<string | undefined>(undefined)
   const [pending, setPending] = useState(false)
+  const purposeRef = useRef<HTMLTextAreaElement>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [captchaReset, setCaptchaReset] = useState(0)
   const captchaPending = Boolean(turnstileSiteKey) && !captchaToken
@@ -89,13 +92,22 @@ export function BookingPicker({
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
     if (!slots || selected.length === 0) {
       setMessage({ kind: 'error', text: 'Pick a time first.' })
       return
     }
+    const form = new FormData(event.currentTarget)
+    const purpose = String(form.get('purpose') ?? '').trim()
+    if (purpose.length < 5) {
+      setPurposeError('Write at least 5 characters describing what you will do.')
+      setMessage({ kind: 'error', text: 'Check the highlighted field and try again.' })
+      purposeRef.current?.focus()
+      return
+    }
+    setPurposeError(undefined)
     const first = slots[Math.min(...selected)]!
     const last = slots[Math.max(...selected)]!
-    const form = new FormData(event.currentTarget)
     setPending(true)
     setMessage(null)
     const res = await formRequest(`/api/labs/${slug}/request`, {
@@ -104,7 +116,7 @@ export function BookingPicker({
       body: JSON.stringify({
         startsAt: first.startsAt,
         endsAt: last.endsAt,
-        purpose: form.get('purpose'),
+        purpose,
         headcount: Number(form.get('headcount')),
         equipment: form.get('equipment'),
         turnstileToken: captchaToken,
@@ -125,24 +137,30 @@ export function BookingPicker({
     router.refresh()
   }
 
-  const field = 'w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 py-2 text-base'
   return (
-    <form method="post" onSubmit={submit} noValidate aria-busy={pending}>
-      <fieldset disabled={!ready || pending} className="flex min-w-0 flex-col gap-6">
-      <div>
-        <label htmlFor="date" className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-soft)]">
-          Date
-        </label>
-        <input id="date" type="date" disabled={pending} min={today} max={latest} value={date} onChange={(e) => setDate(e.target.value)} className={`${field} mt-1 max-w-[14rem]`} />
-      </div>
+    <form method="post" onSubmit={submit} noValidate aria-busy={pending} className="flex min-w-0 flex-col gap-6">
+      <Field id="date" label="Date">
+        {(props) => (
+          <Input
+            {...props}
+            type="date"
+            disabled={pending}
+            min={today}
+            max={latest}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="max-w-[14rem]"
+          />
+        )}
+      </Field>
 
       <div aria-live="polite">
         {!date && !loading && <p className="text-[var(--color-ink-muted)]">Choose a date to see the times that are open. Bookings open up to {horizonDays} days ahead.</p>}
         {loading && <p className="text-[var(--color-ink-muted)]">Loading times…</p>}
         {!loading && date && slots && slots.length === 0 && <p className="text-[var(--color-ink-muted)]">Nothing can be booked on that day: the lab is closed, or it is too soon or too far ahead.</p>}
         {!loading && slots && slots.length > 0 && (
-          <fieldset>
-            <legend className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-soft)]">Times (India Standard Time). You can pick up to {maxConsecutive} in a row.</legend>
+          <fieldset className="border-0 p-0">
+            <legend className="text-[length:var(--text-small)] font-medium text-[var(--color-ink)]">Times (India Standard Time). You can pick up to {maxConsecutive} in a row.</legend>
             <ul className="mt-2 flex flex-wrap gap-2">
               {slots.map((slot, i) => {
                 const on = selected.includes(i)
@@ -153,7 +171,7 @@ export function BookingPicker({
                       aria-pressed={on}
                       disabled={pending || !slot.free}
                       onClick={() => toggle(i)}
-                      className={`min-h-11 rounded-[var(--radius-sm)] border px-3 py-2 text-[length:var(--text-small)] font-medium ${on ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white' : 'border-[var(--color-line-strong)] bg-white'} ${!slot.free ? 'cursor-not-allowed opacity-60 line-through' : ''}`}
+                      className={`min-h-[var(--control-height-lg)] rounded-[var(--radius-sm)] border px-3 py-2 text-[length:var(--text-small)] font-medium ${on ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white' : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)]'} ${!slot.free ? 'cursor-not-allowed opacity-60 line-through' : ''}`}
                     >
                       {timeLabel(slot.startsAt)}–{timeLabel(slot.endsAt)}
                       {!slot.free && <span className="sr-only"> (taken)</span>}
@@ -162,7 +180,7 @@ export function BookingPicker({
                 )
               })}
             </ul>
-            <p className="mt-2 text-xs text-[var(--color-ink-muted)]">A struck-through time is already taken.</p>
+            <p className="mt-2 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">A struck-through time is already taken.</p>
           </fieldset>
         )}
       </div>
@@ -173,34 +191,34 @@ export function BookingPicker({
         </p>
       )}
 
-      <div>
-        <label htmlFor="purpose" className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-soft)]">
-          What will you do?
-        </label>
-        <textarea id="purpose" name="purpose" required minLength={5} maxLength={500} rows={3} className={`${field} mt-1`} />
-      </div>
+      <Field label="What will you do?" error={purposeError}>
+        {(props) => (
+          <Textarea
+            {...props}
+            ref={purposeRef}
+            name="purpose"
+            required
+            minLength={5}
+            maxLength={500}
+            rows={3}
+            onChange={() => purposeError && setPurposeError(undefined)}
+          />
+        )}
+      </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="headcount" className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-soft)]">
-            How many people? (up to {capacity})
-          </label>
-          <input id="headcount" name="headcount" type="number" min={1} max={capacity} defaultValue={1} required className={`${field} mt-1`} />
-        </div>
-        <div>
-          <label htmlFor="equipment" className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-soft)]">
-            Equipment you need <span className="font-normal normal-case">(optional)</span>
-          </label>
-          <input id="equipment" name="equipment" maxLength={300} className={`${field} mt-1`} />
-        </div>
+        <Field label={`How many people? (up to ${capacity})`}>
+          {(props) => <Input {...props} name="headcount" type="number" min={1} max={capacity} defaultValue={1} required />}
+        </Field>
+        <Field label="Equipment you need" optional>
+          {(props) => <Input {...props} name="equipment" maxLength={300} />}
+        </Field>
       </div>
 
       {message && (
         <div className="space-y-2">
-          <p role={message.kind === 'error' ? 'alert' : 'status'} className={`text-sm ${message.kind === 'error' ? 'text-[var(--color-critical)]' : 'font-semibold text-[var(--color-ink)]'}`}>
-            {message.text}
-          </p>
+          <Alert tone={message.kind === 'error' ? 'error' : 'success'}>{message.text}</Alert>
           {message.kind === 'ok' && (
-            <Link href="/dashboard/lab-booking#mine" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+            <Link href="/dashboard/lab-booking#mine" className="inline-flex min-h-[var(--control-height-lg)] items-center text-[length:var(--text-small)] font-semibold underline underline-offset-4">
               View your bookings
             </Link>
           )}
@@ -210,14 +228,13 @@ export function BookingPicker({
       <TurnstileWidget siteKey={turnstileSiteKey} action="lab-booking" onToken={setCaptchaToken} resetSignal={captchaReset} />
 
       <div>
-        <Button type="submit" size="lg" disabled={!ready || pending || captchaPending || selected.length === 0} aria-busy={pending} aria-describedby="send-hint">
+        <Button type="submit" size="lg" loading={pending} disabled={!ready || captchaPending || selected.length === 0} aria-describedby="send-hint">
           {pending ? 'Sending…' : 'Send request'}
         </Button>
-        <p id="send-hint" className="mt-2 text-xs text-[var(--color-ink-muted)]">
+        <p id="send-hint" className="mt-2 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
           {selected.length === 0 ? 'Pick a time above to send your request.' : captchaPending ? 'Waiting for the security check to finish.' : 'Track the lab head’s reply in Your bookings and by email.'}
         </p>
       </div>
-      </fieldset>
     </form>
   )
 }

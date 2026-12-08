@@ -248,3 +248,25 @@ describe('module 35: analytics reconciles events with records', () => {
     expect(html).toContain('Onboarding completed')
   })
 })
+
+describe('profile save does not wipe what onboarding collected', () => {
+  it('keeps saved interests when the profile screen saves without sending them, and still updates them when sent', async () => {
+    const email = `profile-${stamp}@keep.test`
+    await createUser({ email, platformRole: 'student' })
+    const who = (await login(email))!
+    await db().query('update app.users set interests = $1 where email = $2', [['fintech', 'health'], email])
+    const patch = (body: Record<string, unknown>) =>
+      fetch(`${BASE()}/api/profile`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': uniqueIp(), cookie: who.cookie },
+        body: JSON.stringify(body),
+      })
+    const interests = async () => (await db().query('select interests from app.users where email = $1', [email])).rows[0].interests as string[]
+
+    expect((await patch({ name: 'Profile Saver', skills: ['CAD'] })).status).toBe(200)
+    expect(await interests()).toEqual(['fintech', 'health'])
+
+    expect((await patch({ name: 'Profile Saver', skills: ['CAD'], interests: ['edtech'] })).status).toBe(200)
+    expect(await interests()).toEqual(['edtech'])
+  })
+})

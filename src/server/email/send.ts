@@ -11,13 +11,14 @@ import nodemailer from 'nodemailer'
  *    reset links are visible during local development without a mailbox.
  */
 
-type Message = { to: string; subject: string; text: string }
+/** `html` is the designed version (src/server/email/layout.ts); `text` is always sent alongside it as the plain-text part. */
+export type Message = { to: string; subject: string; text: string; html?: string | null }
 
 const DEFAULT_FROM = 'KNEST <no-reply@knest.kiit.ac.in>'
 
 export type SesLikeClient = { send: (command: unknown) => Promise<unknown> }
 
-/** Sends one plain-text message through an SES v2 client. Exported so it can be tested with a stand-in client. */
+/** Sends one message (plain text, plus HTML when there is one) through an SES v2 client. Exported so it can be tested with a stand-in client. */
 export async function sendViaSes(client: SesLikeClient, message: Message, from: string, configurationSet?: string): Promise<void> {
   const { SendEmailCommand } = await import('@aws-sdk/client-sesv2')
   await client.send(
@@ -27,7 +28,10 @@ export async function sendViaSes(client: SesLikeClient, message: Message, from: 
       Content: {
         Simple: {
           Subject: { Data: message.subject, Charset: 'UTF-8' },
-          Body: { Text: { Data: message.text, Charset: 'UTF-8' } },
+          Body: {
+            Text: { Data: message.text, Charset: 'UTF-8' },
+            ...(message.html ? { Html: { Data: message.html, Charset: 'UTF-8' } } : {}),
+          },
         },
       },
       ...(configurationSet ? { ConfigurationSetName: configurationSet } : {}),
@@ -98,5 +102,5 @@ export async function sendEmailDirect(input: Message): Promise<void> {
     return
   }
 
-  await smtpTransporter.sendMail({ from, to: input.to, subject: input.subject, text: input.text })
+  await smtpTransporter.sendMail({ from, to: input.to, subject: input.subject, text: input.text, ...(input.html ? { html: input.html } : {}) })
 }

@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import { Reveal, RevealHeading } from '@/components/ui'
 import { TripleHelix } from '@/components/content/triple-helix'
+import { Icon } from '@/components/ui/icon'
 
 export async function TheEcosystem() {
   return (
     <section className="relative pt-10 md:pt-14 pb-8 md:pb-10 px-6 md:px-10 mx-auto max-w-7xl">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--color-paper-soft)] to-transparent opacity-50 pointer-events-none -z-10 rounded-[var(--radius-xl)]"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--color-paper-soft)] to-transparent opacity-50 pointer-events-none -z-10 rounded-[var(--radius-lg)]"></div>
       
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-8">
@@ -25,9 +26,9 @@ export async function TheEcosystem() {
         <Reveal delay={0.3} className="mt-6">
           <Link
             href="/ecosystem"
-            className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-2.5 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
+            className="inline-flex min-h-[2.75rem] items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-4 py-2 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
           >
-            Explore Complete Ecosystem Architecture →
+            Explore Complete Ecosystem Architecture <Icon name="arrow-right" className="inline size-[1rem]" />
           </Link>
         </Reveal>
       </div>

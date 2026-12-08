@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Heading, Section } from '@/components/ui'
+import { Heading, ScrollRegion, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 import { Directors } from '@/components/content/directors'
+import { SIEL } from '@/content/siel'
+import { SielAdmissions } from './siel-admissions'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'About KNEST',
@@ -63,10 +66,10 @@ const PILLARS_SIEL = [
 
 const INSTITUTIONAL_ROLES = [
   {
-    group: 'School of Innovation & Entrepreneurial Leadership',
+    group: SIEL.name,
     role: 'Entrepreneurial leadership, venture development, innovation education, and bespoke startup mentorship.',
-    program: 'AICTE-approved MBA - IEV Program',
-    link: 'https://siel.kiit.ac.in/mba',
+    program: SIEL.programmeName,
+    link: SIEL.programmeUrl,
   },
   {
     group: 'KIIT Kareer School',
@@ -139,7 +142,7 @@ export default function AboutPage() {
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
             Core Mandate
           </p>
-          <Heading as="h2" size="display" className="mt-2 text-3xl md:text-4xl text-[var(--color-ink)]">
+          <Heading as="h2" size="title" className="mt-2 text-[var(--color-ink)]">
             Objectives of the Ecosystem
           </Heading>
           <p className="mt-3 text-base md:text-lg text-[var(--color-ink-soft)] font-light">
@@ -176,8 +179,8 @@ export default function AboutPage() {
             <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
               Academic Anchor
             </p>
-            <Heading as="h2" size="display" className="mt-2 text-[var(--color-ink)] text-3xl md:text-4xl">
-              School of Innovation &amp; Entrepreneurial Leadership
+            <Heading as="h2" size="title" className="mt-2 text-[var(--color-ink)]">
+              {SIEL.name}
             </Heading>
             <p className="mt-3 text-base text-[var(--color-ink-soft)] font-light leading-relaxed">
               Prepares future founders, innovators, and transformational leaders to explore possibilities
@@ -185,12 +188,12 @@ export default function AboutPage() {
             </p>
             <div className="mt-6">
               <a
-                href="https://siel.kiit.ac.in/mba"
+                href={SIEL.programmeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-2.5 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
               >
-                Explore MBA - IEV Program ↗
+                Explore MBA - IEV Program<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
               </a>
             </div>
           </div>
@@ -208,6 +211,7 @@ export default function AboutPage() {
             ))}
           </div>
         </div>
+        <SielAdmissions />
       </Section>
 
       {/* Institutional Support Table */}
@@ -224,17 +228,17 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-6 overflow-x-auto border border-[var(--color-line)] bg-white">
+        <ScrollRegion label="Institutional support architecture" className="mt-6">
           <table className="w-full min-w-80 border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--color-line)] bg-[var(--color-paper-soft)]">
-                <th className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
+                <th scope="col" className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
                   Institutional Body
                 </th>
-                <th className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
+                <th scope="col" className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
                   Core Mandate
                 </th>
-                <th className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
+                <th scope="col" className="py-3 px-5 font-bold uppercase tracking-wider text-xs text-[var(--color-ink)]">
                   Programs &amp; Access
                 </th>
               </tr>
@@ -251,7 +255,7 @@ export default function AboutPage() {
                   <td className="py-4 px-5 text-[var(--color-signal)] font-medium align-top">
                     {row.link ? (
                       <a href={row.link} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                        {row.program} ↗
+                        {row.program}<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                       </a>
                     ) : (
                       row.program
@@ -261,7 +265,7 @@ export default function AboutPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </Section>
 
       {/* Expected 5-Year Outcomes */}
@@ -270,7 +274,7 @@ export default function AboutPage() {
           <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal-on-ink)]">
             Our five-year goals
           </p>
-          <Heading as="h2" size="display" className="mt-2 text-white text-3xl md:text-4xl">
+          <Heading as="h2" size="title" className="mt-2 text-white">
             What we are working towards
           </Heading>
           <p className="mt-3 text-base text-[var(--color-paper)]/70 font-light">
@@ -302,7 +306,7 @@ export default function AboutPage() {
             <p className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
               Direct Inquiries
             </p>
-            <Heading as="h2" size="display" className="mt-2 text-3xl md:text-4xl text-[var(--color-ink)]">
+            <Heading as="h2" size="title" className="mt-2 text-[var(--color-ink)]">
               Connect with KNEST Leadership
             </Heading>
             <p className="mt-3 text-base text-[var(--color-ink-soft)] font-light leading-relaxed">

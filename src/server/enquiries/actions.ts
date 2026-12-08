@@ -3,7 +3,8 @@ import { db } from '@/db/client'
 import { auditLogs, enquiries } from '@/db/schema'
 import { requireStaffOrThrow } from '@/server/auth/guards'
 import { sendEmail } from '@/server/email/send'
-import { enquirySchema } from './validation'
+import { staffEnquiryAlertTemplate } from '@/server/notifications/templates'
+import { ENQUIRY_TOPICS, enquirySchema } from './validation'
 
 export type SubmitResult = { ok: true } | { ok: false; error: string }
 
@@ -25,11 +26,9 @@ export async function submitEnquiry(input: unknown, context: { userId?: string |
 
   const notifyTo = process.env.ENQUIRY_NOTIFY_EMAIL
   if (notifyTo && row) {
-    await sendEmail({
-      to: notifyTo,
-      subject: `New KNEST enquiry (${data.topic})`,
-      text: `A message arrived through the contact form.\n\nFrom: ${data.name} <${data.email}>\nTopic: ${data.topic}\n\n${data.message}\n\nReference: ${row.id}`,
-    }).catch((error) => console.error('Failed to send enquiry notification:', error))
+    // The topic is shown by its label, not its stored code, and the email links straight to the inbox.
+    const topic = ENQUIRY_TOPICS.find((t) => t.value === data.topic)?.label ?? data.topic
+    await sendEmail({ to: notifyTo, ...staffEnquiryAlertTemplate({ name: data.name, email: data.email, topic, message: data.message, reference: row.id }) }).catch((error) => console.error('Failed to send enquiry notification:', error))
   }
   return { ok: true }
 }

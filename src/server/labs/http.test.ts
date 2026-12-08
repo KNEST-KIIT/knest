@@ -9,9 +9,9 @@ afterEach(() => {
 })
 
 describe('labRoute', () => {
-  it('answers 404 to everything while the feature is off, without running the handler', async () => {
+  it('answers 404 to everything while the feature is switched off with "false", without running the handler', async () => {
     let ran = false
-    for (const value of [undefined, 'false', '', '1', 'TRUE']) {
+    for (const value of ['false']) {
       if (value === undefined) delete process.env.FEATURE_LAB_BOOKING
       else process.env.FEATURE_LAB_BOOKING = value
       const res = await labRoute(async () => {
@@ -23,7 +23,12 @@ describe('labRoute', () => {
     expect(ran).toBe(false)
   })
 
-  it('runs the handler when the feature is on, and maps a failed permission check to its status', async () => {
+  it('runs the handler when the feature is on (unset, empty or anything but "false"), and maps a failed permission check to its status', async () => {
+    for (const value of [undefined, '', 'true']) {
+      if (value === undefined) delete process.env.FEATURE_LAB_BOOKING
+      else process.env.FEATURE_LAB_BOOKING = value
+      expect((await labRoute(async () => Response.json({ ok: true }) as never)).status, String(value)).toBe(200)
+    }
     process.env.FEATURE_LAB_BOOKING = 'true'
     expect((await labRoute(async () => Response.json({ ok: true }) as never)).status).toBe(200)
     expect((await labRoute(async () => { throw new UnauthorizedError(401) })).status).toBe(401)

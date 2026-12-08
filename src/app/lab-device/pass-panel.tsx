@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { nowMs } from '@/lib/clock'
 import { STEP_MS, type Action } from '@/lib/lab-qr/constants'
 import { makePass, scanLabCode, type StudentScanProblem } from '@/lib/lab-qr/client/flows'
@@ -31,6 +31,7 @@ export function PassPanel() {
   const [message, setMessage] = useState<{ tone: 'good' | 'warn' | 'bad' | 'info'; text: string } | null>(null)
   const [checks, setChecks] = useState<Record<string, { in: string; out: string; reviewPending: boolean }>>({})
   const [pending, setPending] = useState(0)
+  const scanningRef = useRef(false)
 
   const reload = useCallback(async () => {
     const loaded = await loadPassEntries(store, userId, fetch)
@@ -57,6 +58,7 @@ export function PassPanel() {
       try {
         next = await makePass(device, selected, action, now)
       } catch (error) {
+        if (!cancelled) setToken('')
         if (!cancelled) setMessage({ tone: 'bad', text: `This device could not make a pass (${error instanceof Error ? error.message : 'unknown error'}). Ask the lab to record you by hand.` })
         return
       }
@@ -110,16 +112,26 @@ export function PassPanel() {
 
   async function onLabCode(text: string) {
     if (!current) return
-    const at = nowMs()
-    const offline = await probeOffline()
-    const res = await scanLabCode({ scanned: text, booking: { id: current.bookingId, labId: current.labId }, staffKeys: current.staffKeys, action, device, outbox, nowMs: at, offline })
-    if (!res.ok) {
-      setMessage({ tone: 'bad', text: PROBLEMS[res.problem] })
-      return
+    // Each scan is signed with its own id, so two overlapping calls would be two attendance events: take one at a time.
+    if (scanningRef.current) return
+    scanningRef.current = true
+    try {
+      const at = nowMs()
+      const offline = await probeOffline()
+      const res = await scanLabCode({ scanned: text, booking: { id: current.bookingId, labId: current.labId }, staffKeys: current.staffKeys, action, device, outbox, nowMs: at, offline })
+      if (!res.ok) {
+        setMessage({ tone: 'bad', text: PROBLEMS[res.problem] })
+        return
+      }
+      setMessage({ tone: 'info', text: offline ? 'Scan saved on this device. It will be sent when you are back online.' : 'Scan saved. Sending it now.' })
+      await syncNow()
+      await reload()
+    } catch {
+      // Signing or saving on the device failed: say so, because a silent failure is a student who thinks they were recorded.
+      setMessage({ tone: 'bad', text: 'That scan could not be saved on this device. Scan again, and if it keeps happening, ask the lab to record you by hand.' })
+    } finally {
+      scanningRef.current = false
     }
-    setMessage({ tone: 'info', text: offline ? 'Scan saved on this device. It will be sent when you are back online.' : 'Scan saved. Sending it now.' })
-    await syncNow()
-    await reload()
   }
 
   if (passes === null) return <p role="status">Loading your passes.</p>

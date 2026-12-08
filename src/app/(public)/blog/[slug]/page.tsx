@@ -1,16 +1,30 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Heading, Tag } from '@/components/ui'
+import { BackLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
 import { formatDate } from '@/lib/dates'
 import { getArticleBySlug } from '@/server/content/articles'
+import { breadcrumbs, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const article = await getArticleBySlug(slug)
   if (!article) return {}
-  return { title: article.seo?.title || article.title, description: article.seo?.description || article.summary }
+  const title = article.seo?.title || article.title
+  const description = article.seo?.description || article.summary
+  const urls = pageUrls(`/blog/${slug}`)
+  return {
+    title,
+    description,
+    alternates: urls.alternates,
+    openGraph: {
+      ...urls.openGraph,
+      title,
+      description,
+      type: 'article',
+      ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
+    },
+  }
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,11 +32,29 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const article = await getArticleBySlug(slug)
   if (!article) notFound()
 
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Article',
+        headline: article.title,
+        description: article.summary,
+        mainEntityOfPage: pageUrls(`/blog/${slug}`).alternates.canonical,
+        ...(article.publishedAt ? { datePublished: article.publishedAt } : {}),
+        ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
+        author: article.author ? { '@type': 'Person', name: article.author } : organizationRef(),
+        publisher: organizationRef(),
+      },
+      breadcrumbs([
+        ['Blog', '/blog'],
+        [article.title, `/blog/${slug}`],
+      ]),
+    ],
+  })
+
   return (
-    <article className="mx-auto w-full max-w-90 px-6 py-16 md:px-10">
-      <Link href="/blog" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-        ← All articles
-      </Link>
+    <article className="mx-auto w-full max-w-90 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
+      <BackLink href="/blog">All articles</BackLink>
       <div className="mt-6">
         <Tag tone="signal">Article</Tag>
       </div>

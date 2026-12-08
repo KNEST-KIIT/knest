@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { EmptyState, Heading, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
+import { ButtonLink, EmptyState, Heading, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
+import { stageLabel } from '@/components/shell/nav-config'
 import { resultSummary } from '@/lib/result-summary'
 import { STARTUPS_EMPTY } from '@/lib/empty-state-copy'
 import { listStartups, type StartupFilters as Filters } from '@/server/content/startups'
 import { StartupFilters } from './filters'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Startups',
@@ -21,7 +23,11 @@ async function StartupsList({ filters }: { filters: Filters }) {
     return (
       <>
         <LiveRegion message={summary} />
-        <EmptyState heading="No matches" body="No startups match that combination yet. Try widening one filter." />
+        <EmptyState
+          heading="No matches"
+          body="No startups match that combination yet. Try widening one filter."
+          action={<ButtonLink href="/startups" variant="secondary">Clear filters</ButtonLink>}
+        />
       </>
     )
   }
@@ -46,27 +52,27 @@ async function StartupsList({ filters }: { filters: Filters }) {
           <LinkCard key={startup.id} href={`/startups/${startup.slug}`} label={`View ${startup.name}`}>
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-3">
               {startup.stage ? (
-                <Tag tone="signal">{startup.stage}</Tag>
+                <Tag tone="signal">{stageLabel(startup.stage) ?? startup.stage}</Tag>
               ) : (
-                <span className="font-mono text-xs text-[var(--color-ink-muted)]">Active</span>
+                <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">Active</span>
               )}
               {startup.sectors && startup.sectors.length > 0 && (
-                <span className="text-xs uppercase tracking-wider font-semibold text-[var(--color-ink-muted)]">
+                <span className="text-[length:var(--text-micro)] uppercase tracking-wider font-semibold text-[var(--color-ink-muted)]">
                   {startup.sectors[0]}
                 </span>
               )}
             </div>
 
-            <Heading as="h2" size="heading" className="mt-4 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-ink)]">
+            <Heading as="h2" size="heading" uppercase={false} className="mt-4 text-[var(--color-ink)]">
               {startup.name}
             </Heading>
             
-            <p className="mt-2 text-sm text-[var(--color-ink-soft)] font-light leading-relaxed line-clamp-2">
+            <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)] leading-relaxed line-clamp-2">
               {startup.tagline}
             </p>
 
-            <span className="mt-6 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              Venture Profile →
+            <span className="mt-6 inline-flex items-center gap-1 text-[length:var(--text-micro)] font-bold uppercase tracking-widest text-[var(--color-signal)]">
+              Venture Profile <Icon name="arrow-right" className="inline size-[1rem] align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}

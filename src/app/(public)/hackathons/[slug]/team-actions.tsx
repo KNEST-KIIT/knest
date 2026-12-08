@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Input, Textarea } from '@/components/ui'
+import { Alert, Button, ConfirmDialog, Field, Input, Select, Textarea } from '@/components/ui'
+import { Icon } from '@/components/ui/icon'
 import {
   createTeam,
   disbandTeam,
@@ -12,6 +13,68 @@ import {
   transferLeadership,
 } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
+
+function FormDialog({
+  open,
+  title,
+  description,
+  pending,
+  onClose,
+  children,
+}: {
+  open: boolean
+  title: string
+  description?: string
+  pending?: boolean
+  onClose: () => void
+  children: React.ReactNode
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (open && !dialog.open) {
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      dialog.showModal()
+    } else if (!open && dialog.open) {
+      dialog.close()
+    }
+    if (!open) {
+      const opener = openerRef.current
+      openerRef.current = null
+      if (opener && opener.isConnected) opener.focus()
+    }
+  }, [open])
+
+  return (
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault()
+        if (!pending) onClose()
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current && !pending) onClose()
+      }}
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-0 text-[var(--color-ink)] shadow-[var(--shadow-floating)] backdrop:bg-[var(--color-ink)]/50"
+    >
+      {open && (
+        <div className="p-4 sm:p-6">
+          <h3 className="font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold text-[var(--color-ink)]">
+            {title}
+          </h3>
+          {description && (
+            <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{description}</p>
+          )}
+          <div className="mt-4">{children}</div>
+        </div>
+      )}
+    </dialog>
+  )
+}
 
 export function HackathonTeamActions({
   hackathonId,
@@ -37,10 +100,10 @@ export function HackathonTeamActions({
   canCreateTeam: boolean
 }) {
   const router = useRouter()
-  const [modal, setModal] = useState<
-    'create' | 'join' | 'register' | 'transfer' | 'disband' | null
-  >(null)
+  const [modal, setModal] = useState<'create' | 'join' | 'register' | 'transfer' | 'disband' | null>(null)
   const [loading, setLoading] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [dialogError, setDialogError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [copiedCode, setCopiedCode] = useState(false)
@@ -66,8 +129,13 @@ export function HackathonTeamActions({
         myTeam.members.find((m) => m.user.id === currentUserId)?.role === 'leader'),
   )
 
-  const otherMembers =
-    myTeam?.members.filter((m) => m.user.id !== currentUserId) ?? []
+  const otherMembers = myTeam?.members.filter((m) => m.user.id !== currentUserId) ?? []
+
+  function openModal(next: 'create' | 'join' | 'register' | 'transfer' | 'disband') {
+    setDialogError(null)
+    setError(null)
+    setModal(next)
+  }
 
   async function handleCopyCode() {
     if (!myTeam?.joinCode) return
@@ -82,18 +150,21 @@ export function HackathonTeamActions({
 
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
     setLoading(true)
-    setError(null)
+    setDialogError(null)
 
     const skillsArray = regSkills
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
 
-    const res = await safely(() => registerForHackathon(hackathonId, {
-      lookingForTeam: regLookingForTeam,
-      skills: skillsArray,
-    }))
+    const res = await safely(() =>
+      registerForHackathon(hackathonId, {
+        lookingForTeam: regLookingForTeam,
+        skills: skillsArray,
+      }),
+    )
 
     setLoading(false)
     if (res.ok) {
@@ -101,26 +172,33 @@ export function HackathonTeamActions({
       setModal(null)
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   async function handleCreateTeam(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
+    if (!teamName.trim()) {
+      setDialogError('Enter a team name.')
+      return
+    }
     setLoading(true)
-    setError(null)
+    setDialogError(null)
 
     const stackArray = teamStack
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
 
-    const res = await safely(() => createTeam(hackathonId, {
-      name: teamName,
-      selectedTracks: teamTracks,
-      techStack: stackArray,
-      recruitmentPitch,
-    }))
+    const res = await safely(() =>
+      createTeam(hackathonId, {
+        name: teamName.trim(),
+        selectedTracks: teamTracks,
+        techStack: stackArray,
+        recruitmentPitch,
+      }),
+    )
 
     setLoading(false)
     if (res.ok) {
@@ -128,16 +206,21 @@ export function HackathonTeamActions({
       setModal(null)
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   async function handleJoinTeam(e: React.FormEvent) {
     e.preventDefault()
+    if (loading) return
+    if (!joinCode.trim()) {
+      setDialogError('Enter a 6-character join code.')
+      return
+    }
     setLoading(true)
-    setError(null)
+    setDialogError(null)
 
-    const res = await safely(() => joinTeamByCode(hackathonId, joinCode))
+    const res = await safely(() => joinTeamByCode(hackathonId, joinCode.trim()))
 
     setLoading(false)
     if (res.ok) {
@@ -145,45 +228,47 @@ export function HackathonTeamActions({
       setModal(null)
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   async function handleLeaveTeam() {
-    if (!confirm('Are you sure you want to leave this team?')) return
+    if (loading) return
     setLoading(true)
-    setError(null)
+    setDialogError(null)
 
     const res = await safely(() => leaveTeam(hackathonId))
     setLoading(false)
     if (res.ok) {
+      setConfirmLeave(false)
       setSuccess('Left team.')
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   async function handleDisbandTeam() {
+    if (loading) return
     setLoading(true)
-    setError(null)
+    setDialogError(null)
 
     const res = await safely(() => disbandTeam(hackathonId))
     setLoading(false)
     if (res.ok) {
-      setSuccess('Team disbanded successfully.')
       setModal(null)
+      setSuccess('Team disbanded successfully.')
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   async function handleTransferLeadership(e: React.FormEvent) {
     e.preventDefault()
-    if (!targetLeaderId) return
+    if (loading || !targetLeaderId) return
     setLoading(true)
-    setError(null)
+    setDialogError(null)
 
     const res = await safely(() => transferLeadership(hackathonId, targetLeaderId))
     setLoading(false)
@@ -192,37 +277,29 @@ export function HackathonTeamActions({
       setModal(null)
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {error && (
-        <div className="rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
-          {success}
-        </div>
-      )}
+      {error && <Alert tone="error">{error}</Alert>}
+      {success && <Alert tone="success">{success}</Alert>}
 
       {/* Action Buttons Bar when not in a team */}
       {!myTeam && (
         <div className="flex flex-wrap items-center gap-3">
           {!isRegistered ? (
-            <Button onClick={() => setModal('register')} size="sm">
-              ✨ Register for Hackathon
+            <Button onClick={() => openModal('register')} size="sm">
+              Register for Hackathon
             </Button>
           ) : canCreateTeam ? (
             <>
-              <Button onClick={() => setModal('create')} size="sm">
-                🚀 Create a Team
+              <Button onClick={() => openModal('create')} size="sm">
+                Create a Team
               </Button>
-              <Button onClick={() => setModal('join')} variant="secondary" size="sm">
-                🔑 Join with 6-Digit Code
+              <Button onClick={() => openModal('join')} variant="secondary" size="sm">
+                Join with a team code
               </Button>
             </>
           ) : null}
@@ -231,20 +308,19 @@ export function HackathonTeamActions({
 
       {/* Institutional Squad Card when member is in a team */}
       {myTeam && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)]/60 pb-4">
+        <div className="flex flex-col gap-4 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-5 shadow-[var(--shadow-raised)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-4">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--color-signal-wash)] text-lg">
-                🛡️
+              <div className="flex size-[2.5rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal-wash)]">
+                <Icon name="users" className="size-[1.25rem] text-[var(--color-signal)]" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
                     {myTeam.name}
                   </span>
                   <span className="rounded-full bg-[var(--color-positive-wash)] px-2.5 py-0.5 text-[length:var(--text-micro)] font-bold text-[var(--color-positive)]">
-                    {myTeam.members.length}{' '}
-                    {myTeam.members.length === 1 ? 'member' : 'members'}
+                    {myTeam.members.length} {myTeam.members.length === 1 ? 'member' : 'members'}
                   </span>
                   {isLeader && (
                     <span className="rounded-full bg-[var(--color-signal-wash)] px-2.5 py-0.5 text-[length:var(--text-micro)] font-bold text-[var(--color-signal)]">
@@ -259,21 +335,24 @@ export function HackathonTeamActions({
             </div>
 
             {/* Join Code Badge with 1-click Copy */}
-            <div className="flex items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-1.5 pl-3">
+            <div className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-1.5 pl-3">
               <span className="text-[length:var(--text-micro)] font-medium text-[var(--color-ink-muted)]">
                 Invite Code:
               </span>
-              <span className="font-mono text-xs font-bold tracking-wider text-[var(--color-ink)]">
+              <span className="font-mono text-[length:var(--text-small)] font-bold tracking-wider text-[var(--color-ink)]">
                 {myTeam.joinCode}
               </span>
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="rounded-lg border border-[var(--color-line)] bg-white px-2 py-1 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
-                title="Copy Join Code"
+                className="inline-flex min-h-[2.75rem] items-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
+                aria-label={`Copy join code ${myTeam.joinCode}`}
               >
-                {copiedCode ? '✓ Copied' : 'Copy'}
+                {copiedCode ? 'Copied' : 'Copy'}
               </button>
+              <span role="status" className="sr-only">
+                {copiedCode ? 'Join code copied' : ''}
+              </span>
             </div>
           </div>
 
@@ -286,25 +365,23 @@ export function HackathonTeamActions({
               {myTeam.members.map((m) => (
                 <span
                   key={m.user.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-1 text-xs text-[var(--color-ink)]"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-1 text-[length:var(--text-small)] text-[var(--color-ink)]"
                 >
-                  <span>{m.user.name || 'Anonymous Hacker'}</span>
+                  <span>{m.user.name || 'Member'}</span>
                   {m.role === 'leader' && (
-                    <span className="rounded bg-[var(--color-signal)] px-1 py-0.2 text-[length:var(--text-micro)] font-bold text-white">
+                    <span className="rounded bg-[var(--color-signal)] px-1.5 py-0.5 text-[length:var(--text-micro)] font-bold text-white">
                       Captain
                     </span>
                   )}
                   {m.user.id === currentUserId && (
-                    <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
-                      (You)
-                    </span>
+                    <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">(You)</span>
                   )}
                 </span>
               ))}
             </div>
 
             {/* Squad Management Action Buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {isLeader ? (
                 <>
                   {otherMembers.length > 0 && (
@@ -314,7 +391,7 @@ export function HackathonTeamActions({
                       size="sm"
                       onClick={() => {
                         setTargetLeaderId(otherMembers[0]?.user.id ?? '')
-                        setModal('transfer')
+                        openModal('transfer')
                       }}
                       disabled={loading}
                     >
@@ -325,7 +402,7 @@ export function HackathonTeamActions({
                     type="button"
                     variant="danger"
                     size="sm"
-                    onClick={() => setModal('disband')}
+                    onClick={() => openModal('disband')}
                     disabled={loading}
                   >
                     Disband Squad
@@ -336,7 +413,10 @@ export function HackathonTeamActions({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={handleLeaveTeam}
+                  onClick={() => {
+                    setDialogError(null)
+                    setConfirmLeave(true)
+                  }}
                   disabled={loading}
                 >
                   Leave Squad
@@ -347,279 +427,245 @@ export function HackathonTeamActions({
         </div>
       )}
 
-      {/* Register Modal */}
-      {modal === 'register' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-            Register for Hackathon
-          </h3>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
-            One-click RSVP using your KNEST verified profile.
-          </p>
-
-          <form onSubmit={handleRegister} className="mt-4 flex flex-col gap-4">
-            <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Skills / Expertise (comma separated)
-              </label>
+      {/* Register Dialog */}
+      <FormDialog
+        open={modal === 'register'}
+        title="Register for Hackathon"
+        description="One-click RSVP using your KNEST verified profile."
+        pending={loading}
+        onClose={() => setModal(null)}
+      >
+        <form onSubmit={handleRegister} noValidate className="flex flex-col gap-4">
+          <Field label="Skills / Expertise (comma separated)" optional>
+            {(f) => (
               <Input
+                {...f}
                 placeholder="e.g. Next.js, Rust, IoT, Product Design"
                 value={regSkills}
                 onChange={(e) => setRegSkills(e.target.value)}
-                className="mt-1"
               />
-            </div>
+            )}
+          </Field>
 
-            <label className="flex items-center gap-2 text-xs text-[var(--color-ink)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={regLookingForTeam}
-                onChange={(e) => setRegLookingForTeam(e.target.checked)}
-                className="accent-[var(--color-signal)]"
-              />
-              <span>List me on the Team Directory (looking for teammates)</span>
-            </label>
+          <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[length:var(--text-small)] text-[var(--color-ink)]">
+            <input
+              type="checkbox"
+              checked={regLookingForTeam}
+              onChange={(e) => setRegLookingForTeam(e.target.checked)}
+              className="size-[1.125rem] accent-[var(--color-signal)]"
+            />
+            <span>List me on the Team Directory (looking for teammates)</span>
+          </label>
 
-            <div className="flex items-center gap-2 justify-end">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setModal(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={loading}>
-                {loading ? 'Confirming...' : 'Complete RSVP'}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+          {dialogError && <Alert tone="error">{dialogError}</Alert>}
 
-      {/* Create Team Modal */}
-      {modal === 'create' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-            Create Your Hackathon Team
-          </h3>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
-            You will become the Team Leader. You can invite members using a unique 6-character code.
-          </p>
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModal(null)} disabled={loading}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" loading={loading}>
+              {loading ? 'Confirming…' : 'Complete RSVP'}
+            </Button>
+          </div>
+        </form>
+      </FormDialog>
 
-          <form onSubmit={handleCreateTeam} className="mt-4 flex flex-col gap-4">
-            <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Team Name *
-              </label>
+      {/* Create Team Dialog */}
+      <FormDialog
+        open={modal === 'create'}
+        title="Create Your Hackathon Team"
+        description="You will become the Team Leader. You can invite members using a unique 6-character code."
+        pending={loading}
+        onClose={() => setModal(null)}
+      >
+        <form onSubmit={handleCreateTeam} noValidate className="flex flex-col gap-4">
+          <Field label="Team Name *">
+            {(f) => (
               <Input
+                {...f}
                 placeholder="e.g. NeuralVoyagers"
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
                 required
-                className="mt-1"
               />
-            </div>
+            )}
+          </Field>
 
-            <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Tech Stack (comma separated)
-              </label>
+          <Field label="Tech Stack (comma separated)" optional>
+            {(f) => (
               <Input
+                {...f}
                 placeholder="e.g. Python, PyTorch, React, WebSockets"
                 value={teamStack}
                 onChange={(e) => setTeamStack(e.target.value)}
-                className="mt-1"
               />
-            </div>
-
-            {availableTracks.length > 0 && (
-              <div>
-                <label className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
-                  Target Tracks
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {availableTracks.map((track) => (
-                    <label
-                      key={track.id}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs cursor-pointer ${
-                        teamTracks.includes(track.id)
-                          ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal)] font-medium'
-                          : 'border-[var(--color-line)] bg-white text-[var(--color-ink-soft)]'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={teamTracks.includes(track.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setTeamTracks([...teamTracks, track.id])
-                          } else {
-                            setTeamTracks(teamTracks.filter((t) => t !== track.id))
-                          }
-                        }}
-                        className="sr-only"
-                      />
-                      <span>{track.name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
             )}
+          </Field>
 
+          {availableTracks.length > 0 && (
             <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Recruitment Pitch (What roles are you looking for?)
-              </label>
+              <span id="team-tracks" className="mb-1.5 block text-[length:var(--text-small)] font-medium text-[var(--color-ink)]">
+                Target Tracks
+              </span>
+              <div role="group" aria-labelledby="team-tracks" className="flex flex-wrap gap-2">
+                {availableTracks.map((track) => (
+                  <label
+                    key={track.id}
+                    className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-[length:var(--text-small)] focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--color-signal)] focus-within:ring-offset-2 ${
+                      teamTracks.includes(track.id)
+                        ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] font-medium text-[var(--color-signal)]'
+                        : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink-soft)]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={teamTracks.includes(track.id)}
+                      onChange={(e) => {
+                        if (e.target.checked) setTeamTracks([...teamTracks, track.id])
+                        else setTeamTracks(teamTracks.filter((t) => t !== track.id))
+                      }}
+                      className="sr-only"
+                    />
+                    <span>{track.name}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Field label="Recruitment Pitch (What roles are you looking for?)" optional>
+            {(f) => (
               <Textarea
-                placeholder="Looking for a frontend designer who loves Framer or Tailwind..."
+                {...f}
+                placeholder="Looking for a frontend designer or hardware builder…"
                 value={recruitmentPitch}
                 onChange={(e) => setRecruitmentPitch(e.target.value)}
                 rows={2}
-                className="mt-1"
               />
-            </div>
+            )}
+          </Field>
 
-            <div className="flex items-center gap-2 justify-end">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setModal(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={loading}>
-                {loading ? 'Creating...' : 'Create Team & Generate Join Code'}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+          {dialogError && <Alert tone="error">{dialogError}</Alert>}
 
-      {/* Join Team Modal */}
-      {modal === 'join' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-            Join Team with Join Code
-          </h3>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
-            Enter the 6-character code provided by your team leader.
-          </p>
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModal(null)} disabled={loading}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" loading={loading}>
+              {loading ? 'Creating…' : 'Create Team & Generate Join Code'}
+            </Button>
+          </div>
+        </form>
+      </FormDialog>
 
-          <form onSubmit={handleJoinTeam} className="mt-4 flex flex-col gap-4">
-            <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Join Code
-              </label>
+      {/* Join Team Dialog */}
+      <FormDialog
+        open={modal === 'join'}
+        title="Join Team with Join Code"
+        description="Enter the 6-character code provided by your team leader."
+        pending={loading}
+        onClose={() => setModal(null)}
+      >
+        <form onSubmit={handleJoinTeam} noValidate className="flex flex-col gap-4">
+          <Field label="Join Code">
+            {(f) => (
               <Input
+                {...f}
                 placeholder="e.g. 7X8K2M"
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                 required
                 maxLength={6}
-                className="mt-1 font-mono tracking-widest uppercase text-base"
+                className="font-mono text-base uppercase tracking-widest"
               />
-            </div>
+            )}
+          </Field>
 
-            <div className="flex items-center gap-2 justify-end">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setModal(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={loading}>
-                {loading ? 'Joining...' : 'Join Team'}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+          {dialogError && <Alert tone="error">{dialogError}</Alert>}
 
-      {/* Disband Team Modal */}
-      {modal === 'disband' && (
-        <div className="rounded-2xl border border-[var(--color-critical)]/40 bg-[var(--color-paper-raised)] p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-[var(--color-critical)]">
-            <span className="text-lg">⚠️</span>
-            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold">
-              Disband Squad &quot;{myTeam?.name}&quot;?
-            </h3>
-          </div>
-          <p className="mt-2 text-xs text-[var(--color-ink-soft)] leading-relaxed">
-            This action cannot be undone. Any draft project submission will be deleted, and all members
-            will be released to join other teams or register a new squad.
-          </p>
-
-          <div className="mt-6 flex items-center gap-2 justify-end">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setModal(null)}
-            >
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModal(null)} disabled={loading}>
               Cancel
             </Button>
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              onClick={handleDisbandTeam}
-              disabled={loading}
-            >
-              {loading ? 'Disbanding...' : 'Confirm Disband'}
+            <Button type="submit" size="sm" loading={loading}>
+              {loading ? 'Joining…' : 'Join Team'}
             </Button>
           </div>
-        </div>
-      )}
+        </form>
+      </FormDialog>
 
-      {/* Transfer Leadership Modal */}
-      {modal === 'transfer' && (
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-          <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
-            Delegate Squad Captain Role
-          </h3>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
-            Select an active squad member to become the new Team Captain. You will remain on the team as a member.
-          </p>
-
-          <form onSubmit={handleTransferLeadership} className="mt-4 flex flex-col gap-4">
-            <div>
-              <label className="text-xs font-semibold text-[var(--color-ink)]">
-                Select New Captain
-              </label>
-              <select
+      {/* Transfer Leadership Dialog */}
+      <FormDialog
+        open={modal === 'transfer'}
+        title="Delegate Squad Captain Role"
+        description="Select an active squad member to become the new Team Captain. You will remain on the team as a member."
+        pending={loading}
+        onClose={() => setModal(null)}
+      >
+        <form onSubmit={handleTransferLeadership} noValidate className="flex flex-col gap-4">
+          <Field label="Select New Captain">
+            {(f) => (
+              <Select
+                {...f}
                 value={targetLeaderId}
                 onChange={(e) => setTargetLeaderId(e.target.value)}
-                className="mt-1 block w-full rounded-xl border border-[var(--color-line)] bg-white px-3 py-2 text-xs text-[var(--color-ink)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-signal)]"
                 required
               >
                 {otherMembers.map((m) => (
                   <option key={m.user.id} value={m.user.id}>
-                    {m.user.name || 'Anonymous Hacker'} ({m.user.id.slice(0, 8)})
+                    {m.user.name || 'Team member'}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            )}
+          </Field>
 
-            <div className="flex items-center gap-2 justify-end">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setModal(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" size="sm" disabled={loading || !targetLeaderId}>
-                {loading ? 'Transferring...' : 'Confirm Transfer'}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+          {dialogError && <Alert tone="error">{dialogError}</Alert>}
+
+          <div className="flex items-center justify-end gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => setModal(null)} disabled={loading}>
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" loading={loading} disabled={!targetLeaderId}>
+              {loading ? 'Transferring…' : 'Confirm Transfer'}
+            </Button>
+          </div>
+        </form>
+      </FormDialog>
+
+      <ConfirmDialog
+        open={modal === 'disband'}
+        title={`Disband squad "${myTeam?.name ?? ''}"?`}
+        description="This action cannot be undone. Any draft project submission will be deleted, and all members will be released to join other teams or register a new squad."
+        confirmLabel="Confirm Disband"
+        tone="danger"
+        pending={loading}
+        error={dialogError}
+        onConfirm={() => void handleDisbandTeam()}
+        onCancel={() => {
+          if (!loading) {
+            setDialogError(null)
+            setModal(null)
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmLeave}
+        title="Leave this team?"
+        description="You will be taken off this team and its project submission."
+        confirmLabel="Leave team"
+        tone="danger"
+        pending={loading}
+        error={dialogError}
+        onConfirm={() => void handleLeaveTeam()}
+        onCancel={() => {
+          if (!loading) {
+            setDialogError(null)
+            setConfirmLeave(false)
+          }
+        }}
+      />
     </div>
   )
 }

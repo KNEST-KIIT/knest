@@ -111,7 +111,7 @@ describe('password-reset links', () => {
     const other = `cross-${stamp}@tokens.test`
     await createUser({ email: other, platformRole: 'student' })
     await db().query('update app.users set email_verified = null where email = $1', [other])
-    expect((await post('/api/auth/password/verify/send', { email: other })).status).toBe(200)
+    expect((await post('/api/auth/password/verify/send', { email: other, turnstileToken: 'valid-token:verify-send' })).status).toBe(200)
     const token = await emailedToken(other, 'verify')
     const misuse = await post('/api/auth/password/reset/confirm', { email: other, token, password: 'Should-not-work-44' })
     expect(misuse.status).toBe(400)
@@ -124,7 +124,7 @@ describe('e-mail verification links', () => {
     const mail = `verify-${stamp}@tokens.test`
     await createUser({ email: mail, platformRole: 'student' })
     await db().query('update app.users set email_verified = null where email = $1', [mail])
-    expect((await post('/api/auth/password/verify/send', { email: mail })).status).toBe(200)
+    expect((await post('/api/auth/password/verify/send', { email: mail, turnstileToken: 'valid-token:verify-send' })).status).toBe(200)
     const token = await emailedToken(mail, 'verify')
     expect(await storedFor(`verify-email:${mail}`)).toEqual([sha256(token)])
 

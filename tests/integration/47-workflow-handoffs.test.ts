@@ -44,9 +44,9 @@ describe('remaining workflow handoffs', () => {
     const email = `resend-context-${stamp}@journey.test`
     expect((await post('/api/auth/password/signup', { email, name: 'Fictional Journey', password: PASSWORD, next: '/events/local-demo' })).status).toBe(202)
     expect(latestLink(email, 'verify').searchParams.get('next')).toBe('/events/local-demo')
-    expect((await post('/api/auth/password/verify/send', { email, next: '/apply/local-demo' })).status).toBe(200)
+    expect((await post('/api/auth/password/verify/send', { email, next: '/apply/local-demo', turnstileToken: 'valid-token:verify-send' })).status).toBe(200)
     expect(latestLink(email, 'verify').searchParams.get('next')).toBe('/apply/local-demo')
-    expect((await post('/api/auth/password/verify/send', { email, next: '//outside.example' })).status).toBe(200)
+    expect((await post('/api/auth/password/verify/send', { email, next: '//outside.example', turnstileToken: 'valid-token:verify-send' })).status).toBe(200)
     expect(latestLink(email, 'verify').searchParams.has('next')).toBe(false)
   })
 

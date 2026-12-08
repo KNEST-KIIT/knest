@@ -11,9 +11,10 @@ import {
   bookingAlternativeTemplate,
   bookingCancelledTemplate,
   bookingDecidedTemplate,
-  bookingRequestedTemplate,
+  bookingRequestedTemplate, bookingSuggestionAnsweredTemplate,
 } from '@/server/notifications/templates'
 import { actorFor, canManage, isLabAdmin, labRoleFor, requireManager, requireStaffOfLab } from './access'
+import { lockLabBookings } from './booking-lock'
 import {
   canTransition,
   generateSlots,
@@ -59,6 +60,11 @@ class LimitError extends Error {}
 
 export async function listActiveLabs() {
   return db.select().from(labs).where(eq(labs.isActive, true)).orderBy(asc(labs.department), asc(labs.name))
+}
+
+/** Every lab, open or closed, for the people who run them: a lab just created is closed until its hours are set. */
+export async function listAllLabs() {
+  return db.select().from(labs).orderBy(asc(labs.department), asc(labs.name))
 }
 
 export async function getLabBySlug(slug: string) {
@@ -147,6 +153,7 @@ export async function requestBooking(slug: string, input: unknown, now = new Dat
   let created: { id: string; notices: NotifyInput[] }
   try {
     created = await db.transaction(async (tx) => {
+      await lockLabBookings(tx, lab.id)
       // One person's requests are checked and inserted one at a time, so two tabs cannot both slip under the limits.
       await tx.select({ id: users.id }).from(users).where(eq(users.id, sessionUser.id)).for('update')
 
@@ -169,14 +176,16 @@ export async function requestBooking(slug: string, input: unknown, now = new Dat
         .values({ labId: lab.id, userId: sessionUser.id, startsAt, endsAt, purpose: data.purpose, headcount: data.headcount, equipment: data.equipment || null })
         .returning({ id: labBookings.id })
       const heads = await tx.select({ userId: labStaff.userId }).from(labStaff).where(and(eq(labStaff.labId, lab.id), eq(labStaff.role, 'head')))
-      const { subject, text } = bookingRequestedTemplate({
+      const mail = bookingRequestedTemplate({
         lab: lab.name,
         who: person.name ?? person.email,
         when: `${formatEventTime(startsAt)} to ${formatEventTime(endsAt)}`,
         purpose: data.purpose,
+        people: data.headcount,
+        equipment: data.equipment || null,
         path: `/dashboard/lab-staff/${lab.slug}`,
       })
-      const notices = heads.map((h) => ({ userId: h.userId, type: 'booking_requested' as const, title: subject, body: `${person.name ?? person.email}: ${formatEventTime(startsAt)}`, href: `/dashboard/lab-staff/${lab.slug}`, email: { subject, text } }))
+      const notices = heads.map((h) => ({ userId: h.userId, type: 'booking_requested' as const, title: mail.subject, body: `${person.name ?? person.email}: ${formatEventTime(startsAt)}`, href: `/dashboard/lab-staff/${lab.slug}`, email: mail }))
       await notifyMany(notices, tx)
       return { id: row!.id, notices }
     })
@@ -315,8 +324,10 @@ export async function respondToProposal(bookingId: string, accept: boolean, now 
     if (problem) return fail(`That suggested time no longer works: ${problem} Ask the lab for another.`, 'invalid')
   }
 
+  let answered: NotifyInput[] = []
   try {
     const done = await db.transaction(async (tx) => {
+      if (accept) await lockLabBookings(tx, lab.id)
       const updated = await tx
         .update(labBookings)
         .set(
@@ -328,14 +339,19 @@ export async function respondToProposal(bookingId: string, accept: boolean, now 
         .returning({ id: labBookings.id })
       if (updated.length === 0) return false
       const heads = await tx.select({ userId: labStaff.userId }).from(labStaff).where(and(eq(labStaff.labId, lab.id), eq(labStaff.role, 'head')))
-      const t = bookingCancelledTemplate({ lab: lab.name, when: formatEventTime(booking.startsAt), by: row.memberName ?? row.memberEmail, note: 'They declined the suggested time.', path: `/dashboard/lab-staff/${lab.slug}` })
-      if (!accept) await notifyMany(heads.map((h) => ({ userId: h.userId, type: 'booking_cancelled' as const, title: t.subject, body: `${row.memberName ?? row.memberEmail} declined the suggested time`, href: `/dashboard/lab-staff/${lab.slug}`, email: t })), tx)
-      if (accept) {
-        // The head asked for this time; being told it is now confirmed closes that loop.
-        const when = `${formatEventTime(booking.proposedStartsAt!)} to ${formatEventTime(booking.proposedEndsAt!)}`
-        const confirmed = bookingRequestedTemplate({ lab: lab.name, who: row.memberName ?? row.memberEmail, when, purpose: 'They accepted the suggested time, so the booking is confirmed.', path: `/dashboard/lab-staff/${lab.slug}` })
-        await notifyMany(heads.map((h) => ({ userId: h.userId, type: 'booking_requested' as const, title: confirmed.subject, body: `${row.memberName ?? row.memberEmail} accepted ${when}`, href: `/dashboard/lab-staff/${lab.slug}`, email: confirmed })), tx)
-      }
+      // The head asked for this time; being told the answer closes that loop.
+      const who = row.memberName ?? row.memberEmail
+      const when = accept ? `${formatEventTime(booking.proposedStartsAt!)} to ${formatEventTime(booking.proposedEndsAt!)}` : formatEventTime(booking.startsAt)
+      const mail = bookingSuggestionAnsweredTemplate({ lab: lab.name, who, when, accepted: accept, path: `/dashboard/lab-staff/${lab.slug}` })
+      answered = heads.map((h) => ({
+        userId: h.userId,
+        type: accept ? ('booking_requested' as const) : ('booking_cancelled' as const),
+        title: mail.subject,
+        body: accept ? `${who} accepted ${when}` : `${who} declined the suggested time`,
+        href: `/dashboard/lab-staff/${lab.slug}`,
+        email: mail,
+      }))
+      await notifyMany(answered, tx)
       await tx.insert(auditLogs).values({ actorUserId: sessionUser.id, action: accept ? 'lab_booking_proposal_accepted' : 'lab_booking_proposal_declined', entityType: 'lab_booking', entityId: bookingId, before: { status: 'alternative_proposed' }, after: { status: accept ? 'approved' : 'cancelled' } })
       return true
     })
@@ -344,6 +360,8 @@ export async function respondToProposal(bookingId: string, accept: boolean, now 
     if (isOverlapRefusal(error)) return fail('That suggested time has been taken in the meantime. Ask the lab for another.', 'conflict')
     throw error
   }
+  // E-mails go out after the transaction has committed, never inside it.
+  await emailMany(answered)
   return { ok: true }
 }
 
@@ -369,7 +387,7 @@ export async function cancelBooking(bookingId: string, note?: string | null, now
   const byName = isBooker ? row.memberName ?? row.memberEmail : 'the lab'
   const heads = await headsOf(lab.id)
   const recipients = isBooker ? heads.map((h) => h.userId) : [booking.userId]
-  const t = bookingCancelledTemplate({ lab: lab.name, when, by: byName, note: trimmed || null, path: isBooker ? `/dashboard/lab-staff/${lab.slug}` : '/dashboard/lab-booking' })
+  const t = bookingCancelledTemplate({ lab: lab.name, when, by: byName, note: trimmed || null, path: isBooker ? `/dashboard/lab-staff/${lab.slug}` : '/dashboard/lab-booking', toStaff: isBooker })
   const notices: NotifyInput[] = recipients.map((userId) => ({ userId, type: 'booking_cancelled', title: t.subject, body: `${when}${trimmed ? `: ${trimmed}` : ''}`, href: isBooker ? `/dashboard/lab-staff/${lab.slug}` : '/dashboard/lab-booking', email: t }))
 
   const done = await db.transaction(async (tx) => {

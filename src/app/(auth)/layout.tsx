@@ -6,83 +6,71 @@ import SiteDocument from '@/components/layout/site-document'
 export { metadata } from '@/components/layout/site-document'
 
 /**
- * Premium Split-Screen Auth Portal
+ * The sign-in, sign-up and recovery screens: the form on the left, a framed photograph on the right.
+ * The left column is brand at the top, the form centred in what is left, and a legal line at the bottom,
+ * so each screen fits one viewport on a laptop with nothing to scroll.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <SiteDocument>
       <SkipLink />
-      <main id="main" className="flex min-h-dvh bg-white">
-        {/* Left Side: Auth Forms */}
-        <div className="flex min-w-0 flex-1 flex-col justify-center px-4 py-12 sm:px-6 lg:flex-none lg:w-1/2 lg:px-20 xl:px-24">
-          <div className="mx-auto w-full max-w-sm">
-            {/* Brand Header */}
-            <div className="mb-10">
+      <main id="main" className="grid min-h-dvh bg-[var(--color-paper)] lg:grid-cols-2">
+        <div className="relative flex min-w-0 flex-col px-3 py-2 sm:px-5 lg:px-8 xl:px-10">
+          <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
+            <header className="flex items-center">
               <Link
                 href="/"
-                className="group inline-flex items-center gap-3 transition-transform duration-200 hover:scale-[1.02] focus-visible:outline-[var(--color-signal)]"
-                aria-label="KNEST Home"
+                aria-label="Back to site"
+                title="Back to site"
+                className="group mr-2 flex size-[var(--control-height-lg)] shrink-0 items-center justify-center rounded-full border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] transition-colors duration-200 hover:border-[var(--color-ink-muted)] hover:bg-[var(--color-paper-soft)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] motion-reduce:transition-none xl:absolute xl:left-10 xl:top-[1.125rem] xl:mr-0 xl:size-[var(--control-height-lg)]"
+              >
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[1rem] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none">
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+              </Link>
+              <Link
+                href="/"
+                aria-label="KNEST home"
+                className="-ml-1 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-signal)]"
               >
                 <Logo size="md" />
-                <div className="flex flex-col">
-                  <span className="text-xl font-[family-name:var(--font-display)] font-bold tracking-tight text-[var(--color-ink)]">
-                    KNEST
-                  </span>
-                  <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-[0.2em] text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)] transition-colors">
-                    Student Talent &amp; Ventures
-                  </span>
-                </div>
               </Link>
-            </div>
+            </header>
 
-            {/* Auth Content */}
-            <div className="relative z-10 w-full">
+            <div className="relative z-10 my-auto w-full py-1">
               {children}
             </div>
 
-            {/* Footer Trust Markers */}
-            <div className="mt-12 flex items-center gap-3 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
-              <Link href="/" className="hover:text-[var(--color-signal)] transition-colors font-medium">
-                ← Back to homepage
-              </Link>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <svg className="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                Secure Environment
-              </span>
-            </div>
+            <footer className="flex items-center gap-3 text-[length:var(--text-micro)] text-[var(--color-ink-muted)] [@media(max-height:700px)]:hidden">
+              <span>KIIT University</span>
+              <Link href="/privacy" className="underline-offset-4 hover:text-[var(--color-signal)] hover:underline">Privacy</Link>
+              <Link href="/terms" className="underline-offset-4 hover:text-[var(--color-signal)] hover:underline">Terms</Link>
+            </footer>
           </div>
         </div>
 
-        {/* Right Side: Cinematic Image */}
-        <div className="relative hidden w-0 flex-1 lg:block bg-[var(--color-ink)]">
-          <Image
-            className="absolute inset-0 h-full w-full object-cover opacity-90"
-            src="/auth-cover.jpg"
-            alt="KNEST · KIIT University"
-            width={1200}
-            height={1600}
-            priority
-          />
-          {/* Overlay Gradient for contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-ink)] via-[var(--color-ink)]/20 to-transparent mix-blend-multiply" />
-          
-          {/* Right Side Overlay Content */}
-          <div className="absolute bottom-12 left-12 right-12 z-10">
-            <div className="max-w-xl">
-              <p className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl font-bold leading-tight text-white">
+        {/* The photograph sits in a rounded frame with a margin, so it reads as a picture and not a wall. */}
+        <div className="hidden p-2 lg:block">
+          <div className="relative size-full overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-ink)]">
+            <Image
+              className="absolute inset-0 size-full object-cover object-[55%_50%]"
+              src="/auth-cover.jpg"
+              alt=""
+              width={1024}
+              height={1024}
+              sizes="50vw"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-ink)] via-[var(--color-ink)]/25 to-transparent" />
+            <div className="absolute inset-x-6 bottom-6 z-10 max-w-lg text-white">
+              <span aria-hidden className="mb-3 block h-0.5 w-8 bg-[var(--color-signal)]" />
+              <p className="font-[family-name:var(--font-display)] text-3xl font-semibold leading-tight">
                 What if you actually built it?
               </p>
-              <p className="mt-2 text-sm text-white/80 leading-relaxed">
+              <p className="mt-2 text-sm leading-relaxed text-white/80">
                 Structured support from first prototype to funded venture.
               </p>
-              <div className="mt-4 flex items-center gap-2 text-xs uppercase tracking-widest text-[var(--color-paper-soft)] font-mono font-medium">
-                <span>School of Innovation &amp; Entrepreneurship</span>
-                <span>·</span>
-                <span>KIIT</span>
-              </div>
             </div>
           </div>
         </div>

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { Avatar, EmptyState, Heading, LinkCard, LiveRegion, Section } from '@/components/ui'
+import { Avatar, ButtonLink, Card, EmptyState, Heading, LinkCard, LiveRegion, Section } from '@/components/ui'
+import { PageHeader } from '@/components/layout/page-header'
 import { resultSummary } from '@/lib/result-summary'
 import { MENTORS_EMPTY } from '@/lib/empty-state-copy'
 import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
@@ -35,6 +36,7 @@ async function MentorsList({ filters }: { filters: Filters }) {
         <EmptyState
           heading="No matches yet"
           body={`Nobody in the directory covers ${expertiseLabel(filters.expertise)} yet. Try another area, or check back soon.`}
+          action={<ButtonLink href="/mentors" variant="secondary">Show all areas</ButtonLink>}
         />
       </>
     )
@@ -82,40 +84,37 @@ export default async function MentorsPage({
   const filters: Filters = { expertise: params.expertise }
 
   return (
-    <Section>
-      <Heading as="h1" size="display">
-        Find who can help.
-      </Heading>
-      <p className="mt-4 max-w-[52ch] text-[var(--color-ink-soft)]">
-        You already know what you&rsquo;re stuck on. Start there, not with a directory of photos.
-      </p>
+    <div>
+      <PageHeader
+        kicker="Advisory Network"
+        title="Find who can help."
+        description="You already know what you’re stuck on. Start with what you need help with, not a wall of profiles."
+      />
 
-      <div className="mt-6 max-w-52.5">
-        <Suspense>
-          <NeedSelect />
-        </Suspense>
-      </div>
+      <Section className="py-8 md:py-10">
+        <div className="max-w-120">
+          <Suspense>
+            <NeedSelect />
+          </Suspense>
+        </div>
 
-      <div className="mt-6">
-        <MentorsList filters={filters} />
-      </div>
+        <div className="mt-6">
+          <MentorsList filters={filters} />
+        </div>
 
-      <div
-        id="become-a-mentor"
-        className="mt-10 scroll-mt-24 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-6 md:p-8"
-      >
-        <Heading as="h2" size="heading">
-          Are you a mentor?
-        </Heading>
-        <p className="mt-3 max-w-[52ch] text-[var(--color-ink-soft)]">
-          Mentor profiles are added by KNEST, not self-serve — every mentor here is someone the
-          team has vouched for. If you&rsquo;d like to be one,{' '}
-          <Link href="/contact" className="underline underline-offset-2">
-            get in touch
-          </Link>
-          .
-        </p>
-      </div>
-    </Section>
+        <Card id="become-a-mentor" variant="flat" padding="lg" className="mt-10 scroll-mt-[6rem] bg-[var(--color-paper-soft)]">
+          <Heading as="h2" size="heading">
+            Are you a mentor?
+          </Heading>
+          <p className="mt-3 max-w-[56ch] text-[var(--color-ink-soft)]">
+            Every mentor profile in the directory is reviewed by the KNEST team before it goes live. Sign up and choose Mentor during onboarding, or{' '}
+            <Link href="/contact?topic=mentor" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
+              get in touch
+            </Link>
+            .
+          </p>
+        </Card>
+      </Section>
+    </div>
   )
 }

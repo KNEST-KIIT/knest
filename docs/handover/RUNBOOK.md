@@ -9,7 +9,7 @@ After reading this you will know how a release is meant to go out, how to undo i
 - **Nothing is deployed.** The CloudFormation templates in `infra/cfn/` and the release workflow `.github/workflows/release-image.yml` are written. They are checked statically (tests, and a `cfn-lint` run reported clean in commit `fac5d49`). CloudFormation itself has not validated them. No AWS resource, DNS record or production database exists for KNEST. Sources: the headers of each template, `docs/delivery/AWS-NATIVE-ARCHITECTURE.md`, `docs/delivery/DNS-MIGRATION.md`, `docs/delivery/TRACKER.md`.
 - **Public production today is a maintenance page on Vercel.**
 - **Every procedure below is derived from the templates and scripts.** None was rehearsed. Where a step is my inference and not written in the repository, it says so.
-- The first rehearsal is the planned hosting spike ("S-1", `docs/delivery/S-1-SPEC.md`). It has not started. It waits on owner decisions (`docs/delivery/S-1-PREFLIGHT.md`).
+- The first rehearsal is the planned hosting spike ("S-1", `docs/delivery/S-1-SPEC.md`). It has not started. It waits on owner decisions (`docs/delivery/S-1-PREFLIGHT.md`); its exact create and verify sequence is `docs/delivery/S-1-CREATE-RUNBOOK.md`.
 - There is one production environment. There is no staging. This was a decision of the owner on 2026-10-09.
 
 ## 1. People and contacts
@@ -64,7 +64,7 @@ All items need the owner's approval at the time. Do not start without it.
 4. **Set up the GitHub Environment `production`.** In GitHub, Settings, Environments, add required reviewers, so a person approves every production deploy. Add these variables: `AWS_REGION` (`ap-south-1`), `AWS_PUSH_ROLE_ARN` and `AWS_DEPLOY_ROLE_ARN` (outputs of the `ci` stack), `ECR_REPOSITORY` (`knest-app`). They are not secrets. That the reviewers rule is on cannot be checked from the repository. [PLACEHOLDER: who confirmed required reviewers are set, and when]
 5. **Verify SES.** Verify the sending domain identity with DKIM. The existing SPF record is not edited. Confirm a test message shows `dkim=pass` and `dmarc=pass`. Steps: `DNS-MIGRATION.md` phase B. A new SES account starts in a sandbox that only sends to verified addresses. Ask AWS for production access before launch. [PLACEHOLDER: date SES production access was granted]
 6. **Open decision: origin TLS.** `edge.yaml` refuses a production deployment unless the origin protocol is `https-only`. The container serves plain HTTP. A TLS-terminating proxy or load balancer in front of it is not designed. Choose and test it first. Options and costs: `AWS-PRODUCTION-BUDGET.md` section 4.
-7. **Create the first super admin.** See section 5.4.
+7. **Create the first super admin.** See section 5.4 (sign up, then one parameterised update through SSM, section 5.5).
 
 ## 4. Deploy
 
@@ -159,15 +159,71 @@ Drizzle has no "down" step. Rolling the container back does not roll the databas
 
 ### 5.4 Create the first super admin
 
-The seed script creates the first super admin. There is no documented production procedure, and the image tooling for it has not been tried. This is my reading of the Dockerfile and `src/db/seed.ts`:
+Use the sign-up flow plus one parameterised update. It needs no password in any command, no seed run, and no secret on disk. (The old seed route, `pnpm db:seed` with `SEED_ADMIN_EMAIL` and `SEED_PASSWORD`, still works from the `migrate` image but forces a password through a shell, so it is the fallback, not the procedure.)
 
-- The `migrate` image is the full build stage, so it contains `tsx` and the seed script. Its default command is `pnpm migrate`.
-- Run it once with the command `pnpm db:seed` and these inputs: `DATABASE_URL`, the database TLS settings, `PAYLOAD_SECRET`, `SEED_ADMIN_EMAIL`, and `SEED_PASSWORD` (at least 12 characters, not the published default). In production the seed refuses to run without `SEED_PASSWORD`.
-- The deploy script deletes its environment file when it ends, so you must supply these values yourself, in a one-off command through SSM Session Manager. Do not write them to disk, to chat or to a ticket.
-- The seed also writes the default homepage copy if the homepage is empty. It never overwrites an existing account or existing homepage text.
-- After sign-in, change the password. Create the other staff through the Members screen.
+Prerequisites: the production stack is deployed and healthy, and you can open a Session Manager shell on the host (`aws ssm start-session --target <instance-id>` as the scoped operator, MFA on). Nothing below was rehearsed on the hosted image; step 4 is the only part that can fail for environmental reasons and it fails closed (zero rows updated).
 
-[PLACEHOLDER: who ran the first-admin seed, and when]
+1. **The future admin signs up normally** at `/signup` with their work address, verifies the e-mail link, sets a password of at least 12 characters, and finishes onboarding. Their account now exists as a member with no staff role.
+2. **Check the account exists** (read only, exact address):
+
+   ```
+   export STAFF_EMAIL='first.admin@example.org'     # the real address, in the shell only
+   export STAFF_ROLE='super_admin'
+   ```
+
+3. **Open the helper** (see 5.5 below for the full block; it is the same for the first admin and for every later staff change).
+4. **Confirm** the answer prints `1 row updated` and the role you asked for. Then the person signs out and in again: role changes end existing sessions. Open `/admin`; the account page shows an Admin access card with the role.
+5. **Create everyone else** from `/admin/members`. Only a super admin can change roles there. Keep at least two super admins; the console refuses to demote or deactivate the last one.
+
+Record who did it and when: [PLACEHOLDER: who created the first super admin, and when]
+
+### 5.5 Assign a staff role by SQL through SSM (break-glass)
+
+Use this only when `/admin/members` cannot be used (the first admin, or no super admin can sign in). It changes one column for one exact address, writes an audit row, and prints what it did. It uses the application's own runtime database role (the one the website runs as), read from Secrets Manager by the host's instance role, so the operator never sees the password and nothing is written to disk. Valid roles are `super_admin`, `program_manager`, `reviewer`, `content_admin`, `startup_manager`, `mentor_manager`, `lab_admin`, or `none` to remove staff access.
+
+Run these in an SSM Session Manager shell on the production host (`sudo -i` first). Replace only the two exported values.
+
+```
+export STAFF_EMAIL='person@example.org'
+export STAFF_ROLE='super_admin'          # or reviewer, content_admin, ..., or none
+
+REGION=ap-south-1
+IMAGE=$(cat /opt/knest/current)           # the app image digest that is running now
+PGHOST=$(aws ssm get-parameter --region $REGION --name /knest-production/config/db-endpoint --query Parameter.Value --output text)
+SECRET_ARN=$(aws ssm get-parameter --region $REGION --name /knest-production/config/db-runtime-secret-arn --query Parameter.Value --output text)
+SECRET=$(aws secretsmanager get-secret-value --region $REGION --secret-id "$SECRET_ARN" --query SecretString --output text)
+export PGHOST PGUSER=$(echo "$SECRET" | jq -er .username) PGPASSWORD=$(echo "$SECRET" | jq -er .password)
+
+docker run --rm --network host --entrypoint node \
+  -v /opt/knest/rds-global-bundle.pem:/ca.pem:ro \
+  -e PGHOST -e PGUSER -e PGPASSWORD -e STAFF_EMAIL -e STAFF_ROLE "$IMAGE" -e '
+const { Client } = require("pg");
+const fs = require("fs");
+const roles = ["super_admin","program_manager","reviewer","content_admin","startup_manager","mentor_manager","lab_admin","none"];
+const email = (process.env.STAFF_EMAIL || "").trim().toLowerCase();
+const role = process.env.STAFF_ROLE;
+if (!email.includes("@") || !roles.includes(role)) { console.error("bad STAFF_EMAIL or STAFF_ROLE"); process.exit(2); }
+const next = role === "none" ? null : role;
+(async () => {
+  const c = new Client({ database: "knest", ssl: { ca: fs.readFileSync("/ca.pem", "utf8") } });
+  await c.connect();
+  await c.query("begin");
+  const r = await c.query("update app.users set staff_role = $2, updated_at = now() where lower(email) = $1 and is_active and email_verified is not null returning id, staff_role", [email, next]);
+  if (r.rowCount === 1) {
+    await c.query("delete from app.sessions where user_id = $1", [r.rows[0].id]);
+    await c.query("insert into app.audit_logs (id, actor_user_id, action, entity_type, entity_id, before, after) values (gen_random_uuid()::text, $1, $2, $3, $1, null, $4)", [r.rows[0].id, "staff_role_set_by_ssm", "user", JSON.stringify({ staffRole: next })]);
+  }
+  await c.query(r.rowCount === 1 ? "commit" : "rollback");
+  console.log(r.rowCount + " row updated", r.rows[0] ? "role=" + r.rows[0].staff_role : "(no active, verified account with that address; nothing changed)");
+  await c.end();
+})().catch((e) => { console.error(e.message); process.exit(1); });
+'
+unset PGPASSWORD SECRET
+```
+
+Expected output: `1 row updated role=super_admin`. `0 row updated (no active, verified account ...)` means the address is wrong or the person has not verified their e-mail; nothing was changed. The audit table requires an actor, so the row names the account itself as actor and uses the action `staff_role_set_by_ssm`; that action name is what marks a break-glass change in the audit view. If the insert is refused (the audit table's columns differ in your release), the whole change rolls back and the error is printed; fall back to the seed route above.
+
+Rollback: run the same block with `STAFF_ROLE='none'`.
 
 ## 6. Roll back
 

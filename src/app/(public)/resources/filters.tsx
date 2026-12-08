@@ -54,7 +54,7 @@ export function ResourceFilters() {
         <button
           type="button"
           onClick={() => router.push('/resources')}
-          className="h-12 self-end text-[length:var(--text-small)] text-[var(--color-ink-muted)] underline"
+          className="inline-flex min-h-[var(--control-height-lg)] items-center self-end px-2 text-[length:var(--text-small)] text-[var(--color-ink-muted)] underline underline-offset-4 hover:text-[var(--color-ink)]"
         >
           Clear all
         </button>

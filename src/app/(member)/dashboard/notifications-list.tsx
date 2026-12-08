@@ -39,10 +39,16 @@ export function cleanNotificationBody(body: string): string {
     .trim()
 }
 
-export function NotificationsList({ notifications }: { notifications: NotificationRow[] }) {
+export function NotificationsList({
+  notifications,
+  initialExpanded = false,
+}: {
+  notifications: NotificationRow[]
+  initialExpanded?: boolean
+}) {
   const router = useRouter()
   const [items, setItems] = useState(notifications)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(initialExpanded)
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -51,6 +57,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
   const visibleItems = expanded ? items : items.slice(0, MAX_COMPACT)
 
   async function markRead(id: string) {
+    if (pendingId === id) return
     setPendingId(id)
     setError(null)
     const res = await formRequest(`/api/notifications/${id}/read`, { method: 'POST' })
@@ -70,8 +77,8 @@ export function NotificationsList({ notifications }: { notifications: Notificati
   if (items.length === 0) return null
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-5 sm:p-6 shadow-sm">
-      <div className="flex items-center justify-between">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-6 shadow-[var(--shadow-raised)]">
+      <div className="flex items-center justify-between gap-2">
         <Heading as="h2" size="heading" uppercase={false}>
           Notifications
         </Heading>
@@ -106,8 +113,8 @@ export function NotificationsList({ notifications }: { notifications: Notificati
               <button
                 type="button"
                 onClick={() => markRead(n.id)}
-                disabled={pendingId === n.id}
-                className="shrink-0 text-[length:var(--text-small)] font-medium text-[var(--color-signal)] disabled:opacity-50"
+                aria-busy={pendingId === n.id || undefined}
+                className="inline-flex min-h-[44px] shrink-0 items-center px-2 text-[length:var(--text-small)] font-medium text-[var(--color-signal)] hover:underline"
               >
                 {pendingId === n.id ? 'Marking…' : 'Mark read'}
               </button>
@@ -121,7 +128,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="text-[length:var(--text-small)] font-medium text-[var(--color-signal)] hover:underline"
+            className="inline-flex min-h-[44px] items-center px-2 text-[length:var(--text-small)] font-medium text-[var(--color-signal)] hover:underline"
           >
             {expanded ? 'Show fewer notifications' : `View all ${items.length} notifications`}
           </button>

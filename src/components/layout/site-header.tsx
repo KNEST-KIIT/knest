@@ -7,16 +7,32 @@ import { ButtonLink, Logo } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { LogoutButton } from './logout-button'
 
-const NAV = [
+export type NavItem = { href: string; label: string; exact?: boolean }
+
+const NAV: NavItem[] = [
   { href: '/programs', label: 'Programs' },
   { href: '/startups', label: 'Startups' },
-  { href: '/ecosystem', label: 'Ecosystem' },
+  { href: '/mentors', label: 'Mentors' },
   { href: '/events', label: 'Events' },
-  { href: '/resources', label: 'Resources' },
+  { href: '/ecosystem', label: 'Ecosystem' },
   { href: '/about', label: 'About' },
 ]
 
-export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: boolean; unreadCount?: number }) {
+/** Segment-aware, so /events matches /events/x but never /events-archive. */
+function isActive(pathname: string, item: NavItem) {
+  return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)
+}
+
+export function SiteHeader({
+  signedIn = false,
+  unreadCount = 0,
+  nav = NAV,
+}: {
+  signedIn?: boolean
+  unreadCount?: number
+  /** Signed-in members get their own destinations instead of the marketing links. */
+  nav?: NavItem[]
+}) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const pathname = usePathname()
@@ -98,15 +114,15 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-3 2xl:gap-5 xl:flex">
-            {NAV.map((item) => {
-              const active = pathname.startsWith(item.href)
+            {nav.map((item) => {
+              const active = isActive(pathname, item)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex items-center h-9 px-1 text-sm font-medium transition-colors whitespace-nowrap',
+                    'relative inline-flex items-center min-h-[2.25rem] px-1 text-sm font-medium transition-colors whitespace-nowrap',
                     active
                       ? 'text-[var(--color-ink)] font-semibold after:absolute after:bottom-0 after:inset-x-0 after:h-0.5 after:bg-[var(--color-signal)]'
                       : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]',
@@ -127,6 +143,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                 <ButtonLink
                   href="/dashboard"
                   size="sm"
+                  className="whitespace-nowrap"
                   aria-label={unreadCount > 0 ? `Dashboard — ${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}` : undefined}
                 >
                   Dashboard
@@ -134,20 +151,26 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                 {unreadCount > 0 && (
                   <span
                     aria-hidden
-                    className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-[var(--color-signal)] text-[length:var(--text-micro)] font-medium text-white"
+                    className="absolute -right-1.5 -top-1.5 flex size-[1.125rem] items-center justify-center rounded-full bg-[var(--color-signal)] text-[length:var(--text-micro)] font-medium text-white"
                   >
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </div>
               <Link href="/dashboard/account" className="px-2 text-sm font-medium text-[var(--color-ink-soft)] hover:underline">Account</Link>
-              <LogoutButton className="inline-flex h-9 items-center whitespace-nowrap rounded-lg px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-black/[0.04] hover:text-[var(--color-ink)]" />
+              <LogoutButton className="inline-flex min-h-[2.25rem] items-center whitespace-nowrap rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-ink)]/[0.04] hover:text-[var(--color-ink)]" />
             </>
           ) : (
             <>
               <Link
+                href="/contact"
+                className="inline-flex items-center min-h-[2.25rem] px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-[var(--color-ink)]/[0.04] whitespace-nowrap shrink-0"
+              >
+                Contact
+              </Link>
+              <Link
                 href="/login"
-                className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-lg hover:bg-black/[0.04] whitespace-nowrap shrink-0"
+                className="inline-flex items-center min-h-[2.25rem] px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-[var(--color-ink)]/[0.04] whitespace-nowrap shrink-0"
               >
                 Log in
               </Link>
@@ -161,13 +184,13 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
         <button
           ref={toggleRef}
           type="button"
-          className="-mr-1 flex min-h-[44px] min-w-[44px] size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-ink)] hover:bg-black/[0.04] transition-colors xl:hidden"
+          className="-mr-1 flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-[var(--color-ink)]/[0.04] transition-colors xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
         >
           <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-          <span aria-hidden className="flex w-6 flex-col gap-1.5">
+          <span aria-hidden className="flex w-[1.5rem] flex-col gap-[0.375rem]">
             <span
               className={cn(
                 'h-0.5 w-full bg-[var(--color-ink)] transition-transform',
@@ -194,15 +217,25 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
           className="absolute inset-x-0 top-full z-50 flex h-[calc(100dvh-4.5rem)] flex-col bg-[var(--color-paper)] xl:hidden"
         >
           <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto px-6 py-6">
-            {NAV.map((item) => (
+            {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive(pathname, item) ? 'page' : undefined}
                 className="border-b border-[var(--color-line)] py-4 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold"
               >
                 {item.label}
               </Link>
             ))}
+            {!signedIn && (
+              <Link
+                href="/contact"
+                aria-current={pathname === '/contact' ? 'page' : undefined}
+                className="border-b border-[var(--color-line)] py-4 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold"
+              >
+                Contact
+              </Link>
+            )}
           </nav>
           {/* Pinned inside the safe area so it clears the home indicator. */}
           <div className="flex flex-col gap-3 border-t border-[var(--color-line)] px-6 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -217,7 +250,7 @@ export function SiteHeader({ signedIn = false, unreadCount = 0 }: { signedIn?: b
                   Dashboard{unreadCount > 0 && ` (${unreadCount > 9 ? '9+' : unreadCount})`}
                 </ButtonLink>
                 <Link href="/dashboard/account" className="py-2 text-center font-medium">Account</Link>
-                <LogoutButton className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-[var(--color-line-strong)] text-base font-medium text-[var(--color-ink)]" />
+                <LogoutButton className="inline-flex h-12 w-full items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] text-base font-medium text-[var(--color-ink)]" />
               </>
             ) : (
               <>

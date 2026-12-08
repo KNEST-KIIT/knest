@@ -26,7 +26,7 @@ export const BeforeDashboard = async () => {
       <Link href="/admin/overview">← Staff overview</Link>
       {canAccessArea(role, 'enquiries') && <Link href="/admin/enquiries">Read enquiries</Link>}
       {canAccessArea(role, 'users') && <Link href="/admin/members">Manage member access</Link>}
-      <Link href="/">View website</Link>
+      <Link href="/?public=1">View website</Link>
     </p>
     {tasks.length > 0 && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 15rem), 1fr))', gap: '1rem', marginTop: '1.5rem' }}>
       {tasks.map((task) => <div key={task.href} style={{ border: '1px solid var(--theme-elevation-150)', padding: '1.5rem' }}>

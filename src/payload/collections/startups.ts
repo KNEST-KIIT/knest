@@ -3,6 +3,7 @@ import { canWrite, readPublished } from '../access'
 import { SECTOR_OPTIONS, STAGE_OPTIONS } from '../fields/taxonomy'
 import { seoField } from '../fields/seo'
 import { slugField } from '../fields/slug'
+import { validateHttpUrlField } from '@/lib/safe-http-url'
 
 /**
  * A startup's PUBLIC profile.
@@ -78,7 +79,7 @@ export const Startups: CollectionConfig = {
     { name: 'founders', type: 'relationship', relationTo: 'founders', hasMany: true },
     { name: 'school', type: 'text', admin: { description: 'KIIT school or department.' } },
     { name: 'foundedYear', type: 'number', min: 2000, max: 2100 },
-    { name: 'websiteUrl', type: 'text' },
+    { name: 'websiteUrl', type: 'text', validate: validateHttpUrlField },
 
     {
       name: 'achievements',

@@ -19,6 +19,7 @@ const ALL_ROLES: PlatformRole[] = [
   'investor',
   'alumni',
   'partner',
+  'faculty',
   'other',
 ]
 
@@ -37,6 +38,24 @@ describe('recommend', () => {
     for (const stage of [...ALL_STAGES, null]) {
       expect(recommend('mentor', stage).path).toBe('MENTOR')
     }
+  })
+
+  it('routes faculty to REFER regardless of stage, never to the student path', () => {
+    for (const stage of [...ALL_STAGES, null]) {
+      expect(recommend('faculty', stage).path).toBe('REFER')
+    }
+  })
+
+  it('does not claim a mentor profile is complete or live before the team has reviewed it', () => {
+    const result = recommend('mentor', 'idea')
+    expect(result.headline).toMatch(/with the KNEST team/i)
+    expect(result.cta).not.toMatch(/complete profile/i)
+  })
+
+  it('mentions the Community for an idea-stage student only when it is switched on', () => {
+    expect(recommend('student', 'idea').reason).not.toMatch(/community/i)
+    expect(recommend('student', 'idea', { community: true }).reason).toMatch(/community/i)
+    expect(recommend('student', 'mvp', { community: true }).reason).not.toMatch(/community/i)
   })
 
   it('routes investors and partners to CONNECT regardless of stage', () => {
@@ -86,6 +105,6 @@ describe('recommend', () => {
     }
     // Six distinct paths were actually reached, not a function that always
     // returns the same one.
-    expect(seen.size).toBe(6)
+    expect(seen.size).toBe(7)
   })
 })

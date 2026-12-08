@@ -1,22 +1,30 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { ButtonLink, Heading, Section, Reveal, RevealHeading } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { enabledSections, getHomepage } from '@/server/content/homepage'
 import { listPrograms } from '@/server/content/programs'
 import { track } from '@/server/analytics/track'
+import { isCommunityEnabled } from '@/server/features'
 import { getEcosystemCounts } from '@/server/content/ecosystem-counts'
 import { buildEcosystemGroups } from '@/server/content/ecosystem-groups'
 import { EcosystemSection } from './ecosystem-section'
 import { Hero } from './hero'
 import { JourneySelector } from './journey-selector'
 import { TheJourney } from './the-journey'
-import { KnestSection, PersonSection, ProblemSection } from './narrative'
+import { Narrative } from './narrative'
+import { absoluteUrl } from '@/lib/site-url'
+import { jsonLd } from '@/lib/seo'
+import { Icon } from '@/components/ui/icon'
+
+const HOME_DESCRIPTION =
+  "KIIT's university-wide innovation and entrepreneurship ecosystem. Programs, mentors, space and a community of people building things, at every stage."
 
 export const metadata: Metadata = {
-  title: 'KNEST — What if you actually built it?',
-  description:
-    "KIIT's university-wide innovation and entrepreneurship ecosystem. Programs, mentors, space and a community of people building things, at every stage.",
+  // Absolute: the layout template would otherwise append a second "KNEST" to this title.
+  title: { absolute: 'KNEST — What if you actually built it?' },
+  description: HOME_DESCRIPTION,
 }
 
 const OFFER_ITEMS = [
@@ -27,10 +35,14 @@ const OFFER_ITEMS = [
   { label: 'Community', body: 'Other people building things. This turns out to matter more than anyone expects.', href: '/about' },
 ]
 
-export default async function HomePage() {
-  const [homepage, user, programsResult, counts] = await Promise.all([
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ public?: string }> }) {
+  // A signed-in member belongs in the product, not on the front door. `?public=1` (the account menu's
+  // "View public site") is the way to see the landing page while signed in.
+  const [{ public: viewPublic }, user] = await Promise.all([searchParams, getSessionUser()])
+  if (user && viewPublic !== '1') redirect('/dashboard')
+
+  const [homepage, programsResult, counts] = await Promise.all([
     getHomepage(),
-    getSessionUser(),
     // The front door must survive a CMS outage, and say so honestly: the journey
     // section shows "unavailable", never an empty or invented programs list.
     listPrograms({}).then(
@@ -44,26 +56,61 @@ export default async function HomePage() {
     track('landing_view'),
   ])
   const sections = enabledSections(homepage)
+  const hasProblem = sections.includes('problem')
+  const hasPerson = sections.includes('person')
+  const hasKnest = sections.includes('knest')
+  const firstNarrativeKey = sections.find((k) => k === 'problem' || k === 'person' || k === 'knest')
+
+  // Only facts the site states about itself. No address, rating, contact point or social profile is asserted.
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': absoluteUrl('/#organization'),
+        name: 'KNEST',
+        url: absoluteUrl('/'),
+        logo: absoluteUrl('/logo.png'),
+        description: HOME_DESCRIPTION,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': absoluteUrl('/#website'),
+        name: 'KNEST',
+        url: absoluteUrl('/'),
+        publisher: { '@id': absoluteUrl('/#organization') },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: { '@type': 'EntryPoint', urlTemplate: `${absoluteUrl('/search')}?q={search_term_string}` },
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  })
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       {sections.map((key) => {
         switch (key) {
           case 'hero':
             return <Hero key={key} homepage={homepage} />
 
           case 'problem':
-            return <ProblemSection key={key} homepage={homepage} />
-
           case 'person':
-            return <PersonSection key={key} homepage={homepage} />
-
           case 'knest':
-            return <KnestSection key={key} homepage={homepage} />
+            return key === firstNarrativeKey ? (
+              <Narrative
+                key="narrative"
+                homepage={homepage}
+                showProblem={hasProblem}
+                showPerson={hasPerson}
+                showKnest={hasKnest}
+              />
+            ) : null
 
           case 'journey_selector':
             return (
-              <Section key={key} className="!py-6 md:!py-8">
+              <Section id="where-are-you" key={key} className="scroll-mt-24 !py-6 md:!py-8">
                 <JourneySelector signedIn={Boolean(user)} />
               </Section>
             )
@@ -81,7 +128,7 @@ export default async function HomePage() {
                         What KNEST offers
                       </p>
                     </Reveal>
-                    <RevealHeading as="h2" size="display" className="tracking-tight text-3xl lg:text-4xl font-bold text-[var(--color-ink)] leading-[1.1]">
+                    <RevealHeading as="h2" size="title" className="tracking-tight text-[var(--color-ink)]">
                       What KNEST actually gives you.
                     </RevealHeading>
                   </div>
@@ -91,13 +138,13 @@ export default async function HomePage() {
                   {OFFER_ITEMS.map((item, i) => (
                     <Reveal key={item.label} delay={i * 0.05}>
                       <Link
-                        href={item.href}
+                        href={item.label === 'Community' && isCommunityEnabled() ? '/dashboard/community' : item.href}
                         className="group relative flex flex-col md:flex-row md:items-center py-5 sm:py-7 px-6 sm:px-8 overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] hover:bg-[var(--color-paper)]/50"
                       >
                         <div className="absolute inset-0 bg-gradient-to-r from-[var(--color-signal)]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]" />
                         <div className="absolute left-0 top-0 bottom-0 w-1 bg-[var(--color-signal)] scale-y-0 group-hover:scale-y-100 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] origin-top" />
                         
-                        <div className="relative w-14 shrink-0 font-mono text-lg sm:text-xl font-bold text-[var(--color-signal)]/30 group-hover:text-[var(--color-signal)] group-hover:translate-x-2 transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)]">
+                        <div className="relative w-14 shrink-0 font-mono text-lg sm:text-xl font-bold text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)] group-hover:translate-x-2 transition-all duration-300 ease-[cubic-bezier(0.19,1,0.22,1)]">
                           {String(i + 1).padStart(2, '0')}
                         </div>
                         
@@ -115,7 +162,7 @@ export default async function HomePage() {
 
                         <div className="relative shrink-0 pl-4 text-right hidden md:block">
                           <span className="font-mono text-xl font-bold text-[var(--color-signal)] opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] inline-block">
-                            →
+                            <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                           </span>
                         </div>
                       </Link>
@@ -143,21 +190,21 @@ export default async function HomePage() {
               <div key={key} className="bg-[var(--color-ink)] py-10 md:py-14 border-t border-[var(--color-signal)] relative overflow-hidden">
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--color-signal)_0%,_transparent_70%)] mix-blend-screen pointer-events-none"></div>
                 <Section inverted className="text-center relative z-10 !py-0">
-                <Heading as="h2" size="display" className="text-white text-3xl lg:text-4xl">
+                <Heading as="h2" size="display" className="text-white text-[length:var(--text-display)] leading-[1.05]">
                   {homepage.closingHeading}
                 </Heading>
                 {homepage.closingBody && (
-                  <p className="mt-4 text-lg font-light text-[var(--color-paper)]/80 max-w-2xl mx-auto">
+                  <p className="mt-4 text-lg text-[var(--color-paper)]/85 max-w-2xl mx-auto">
                     {homepage.closingBody}
                   </p>
                 )}
                 <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-6">
-                  <ButtonLink href="/signup" size="lg" className="rounded-none uppercase tracking-widest text-sm px-8 border border-white hover:bg-white hover:text-[var(--color-ink)]">
+                  <ButtonLink href="/signup" size="lg" variant="secondary">
                     {homepage.closingCta ?? 'Start your journey'}
                   </ButtonLink>
                   <Link
                     href="/programs"
-                    className="text-sm uppercase tracking-widest font-bold text-[var(--color-paper)]/70 hover:text-white border-b border-[var(--color-paper)]/30 hover:border-white transition-colors"
+                    className="inline-flex min-h-[44px] items-center text-base font-medium text-[var(--color-paper)]/85 underline underline-offset-4 decoration-[var(--color-paper)]/40 hover:text-white hover:decoration-white transition-colors"
                   >
                     Browse programs
                   </Link>

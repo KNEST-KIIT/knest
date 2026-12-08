@@ -59,14 +59,14 @@ export async function registerForEvent(eventId: number): Promise<ActionResult> {
   // twice, or two tabs, must not send two e-mails. The registration is already safely stored, so a
   // failure to notify never undoes it.
   if (outcome === 'registered') {
-    const { subject, text } = eventRegisteredTemplate({ title: event.title, when: formatEventTime(event.startsAt), location: event.location, path: `/events/${event.slug}` })
+    const { subject, text, html } = eventRegisteredTemplate({ title: event.title, when: formatEventTime(event.startsAt), location: event.location, path: `/events/${event.slug}` })
     await notify({
       userId: user.id,
       type: 'event_registered',
       title: subject,
       body: `${formatEventTime(event.startsAt)}${event.location ? ` · ${event.location}` : ''}`,
       href: `/events/${event.slug}`,
-      email: { subject, text },
+      email: { subject, text, html },
     }).catch((error) => console.error('Failed to send event confirmation:', error))
     // Counted once, for a registration that was actually created.
     await track('event_register', { eventId })

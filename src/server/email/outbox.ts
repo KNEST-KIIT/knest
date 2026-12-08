@@ -1,7 +1,7 @@
 import { and, eq, inArray, lt, lte, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { auditLogs, emailOutbox } from '@/db/schema'
-import { sendEmailDirect } from './send'
+import { sendEmailDirect, type Message } from './send'
 
 /**
  * Durable delivery for outgoing mail (see src/db/schema/email-outbox.ts).
@@ -35,8 +35,6 @@ export function describeError(error: unknown): string {
   return raw.replace(/\s+/g, ' ').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<address>').slice(0, 300)
 }
 
-type Message = { to: string; subject: string; text: string }
-
 async function attempt(id: string, message: Message): Promise<'sent' | 'retry' | 'dead'> {
   try {
     await sendEmailDirect(message)
@@ -52,7 +50,7 @@ async function attempt(id: string, message: Message): Promise<'sent' | 'retry' |
     if (failed >= MAX_ATTEMPTS || expired) {
       await db
         .update(emailOutbox)
-        .set(expired ? { status: 'expired', body: '' } : { status: 'dead' })
+        .set(expired ? { status: 'expired', body: '', html: null } : { status: 'dead' })
         .where(eq(emailOutbox.id, id))
       console.error(`email_outbox_dead id=${id} attempts=${failed} reason=${expired ? 'expired' : 'attempts'} error=${description}`)
       return 'dead'
@@ -67,7 +65,7 @@ async function attempt(id: string, message: Message): Promise<'sent' | 'retry' |
   // The message has gone. Recording that is bookkeeping: if it fails the row stays pending until its
   // lease runs out, but it must never be counted as a failed send, or the person gets the mail twice.
   const markSent = () =>
-    db.update(emailOutbox).set({ status: 'sent', sentAt: new Date(), body: '', lastError: null }).where(eq(emailOutbox.id, id))
+    db.update(emailOutbox).set({ status: 'sent', sentAt: new Date(), body: '', html: null, lastError: null }).where(eq(emailOutbox.id, id))
   try {
     await markSent()
   } catch {
@@ -86,6 +84,7 @@ export async function sendDurably(message: Message, ttlMs = DEFAULT_TTL_MS): Pro
         toAddress: message.to,
         subject: message.subject,
         body: message.text,
+        html: message.html ?? null,
         // Leased for the immediate attempt below.
         nextAttemptAt: new Date(Date.now() + LEASE_MS),
         expiresAt: new Date(Date.now() + ttlMs),
@@ -142,7 +141,7 @@ export async function requeue(id: string, actorUserId: string): Promise<RequeueR
       before: { status: row.status, attempts: row.attempts },
       after: { status: 'pending' },
     })
-    return { to: row.toAddress, subject: row.subject, text: row.body }
+    return { to: row.toAddress, subject: row.subject, text: row.body, html: row.html }
   })
   if (typeof message === 'string') return message
   await attempt(id, message)
@@ -153,8 +152,8 @@ export async function requeue(id: string, actorUserId: string): Promise<RequeueR
 export async function processDue(limit = 20): Promise<number> {
   await db
     .update(emailOutbox)
-    .set({ body: '' })
-    .where(and(eq(emailOutbox.status, 'dead'), lt(emailOutbox.createdAt, new Date(Date.now() - DEAD_BODY_RETENTION_MS))))
+    .set({ body: '', html: null })
+    .where(and(eq(emailOutbox.status, 'dead'), sql`${emailOutbox.body} <> ''`, lt(emailOutbox.createdAt, new Date(Date.now() - DEAD_BODY_RETENTION_MS))))
   const claimed = await db.transaction(async (tx) => {
     const due = await tx
       .select({ id: emailOutbox.id })
@@ -168,17 +167,39 @@ export async function processDue(limit = 20): Promise<number> {
       .update(emailOutbox)
       .set({ nextAttemptAt: new Date(Date.now() + LEASE_MS) })
       .where(inArray(emailOutbox.id, due.map((r) => r.id)))
-      .returning({ id: emailOutbox.id, to: emailOutbox.toAddress, subject: emailOutbox.subject, text: emailOutbox.body, expiresAt: emailOutbox.expiresAt })
+      .returning({ id: emailOutbox.id, to: emailOutbox.toAddress, subject: emailOutbox.subject, text: emailOutbox.body, html: emailOutbox.html, expiresAt: emailOutbox.expiresAt, lease: emailOutbox.nextAttemptAt })
   })
   for (const row of claimed) {
     if (row.expiresAt.getTime() <= Date.now()) {
-      await db.update(emailOutbox).set({ status: 'expired', body: '' }).where(eq(emailOutbox.id, row.id))
+      await db.update(emailOutbox).set({ status: 'expired', body: '', html: null }).where(eq(emailOutbox.id, row.id))
       console.error(`email_outbox_dead id=${row.id} reason=expired`)
       continue
     }
-    await attempt(row.id, { to: row.to, subject: row.subject, text: row.text })
+    // A batch of slow sends can outlast the claim's lease, and another process may then claim the rows still
+    // waiting. Renew this row's lease only if it is still the one we set; if someone else holds it, skip it.
+    const [mine] = await db
+      .update(emailOutbox)
+      .set({ nextAttemptAt: new Date(Date.now() + LEASE_MS) })
+      .where(and(eq(emailOutbox.id, row.id), eq(emailOutbox.status, 'pending'), eq(emailOutbox.nextAttemptAt, row.lease)))
+      .returning({ id: emailOutbox.id })
+    if (!mine) continue
+    await attempt(row.id, { to: row.to, subject: row.subject, text: row.text, html: row.html })
   }
   return claimed.length
+}
+
+const WORKER_BATCH = 20
+const WORKER_MAX_BATCHES_PER_TICK = 6
+
+/** Sends due messages in batches until one comes back short or the cap is reached. Returns how many were attempted. */
+export async function drainDue(batch = WORKER_BATCH, maxBatches = WORKER_MAX_BATCHES_PER_TICK): Promise<number> {
+  let total = 0
+  for (let i = 0; i < maxBatches; i++) {
+    const n = await processDue(batch)
+    total += n
+    if (n < batch) break
+  }
+  return total
 }
 
 let timer: ReturnType<typeof setInterval> | undefined
@@ -190,7 +211,9 @@ export function startOutboxWorker(intervalMs = 30_000): void {
   timer = setInterval(() => {
     if (running) return
     running = true
-    processDue()
+    // A full batch means more is waiting (a bulk notice), so carry on for a few more batches this tick, then rest.
+    // One batch per tick would take half an hour to send a thousand messages.
+    drainDue(WORKER_BATCH, WORKER_MAX_BATCHES_PER_TICK)
       .catch((error) => console.error('email_outbox_worker', describeError(error)))
       .finally(() => {
         running = false

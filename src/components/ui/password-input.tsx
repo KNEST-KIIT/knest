@@ -27,12 +27,12 @@ export function PasswordInput({
         id={id}
         type={visible ? 'text' : 'password'}
         className={cn(
-          'w-full bg-white/80 backdrop-blur-md border border-[var(--color-line)]/70 rounded-lg',
-          'h-10 px-3.5 pr-14 text-sm text-[var(--color-ink)] transition-all duration-200 ease-out shadow-[0_1px_2px_rgba(0,0,0,0.03)]',
-          'hover:border-[var(--color-archive)]/60 hover:bg-white',
-          'focus:border-[var(--color-signal)] focus:ring-2 focus:ring-[var(--color-signal)]/15 focus:outline-none focus:bg-white',
+          'w-full bg-[var(--color-paper-raised)] border border-[var(--color-line-strong)] rounded-[var(--radius-md)]',
+          'h-[var(--control-height-lg)] px-[0.875rem] pr-[4.5rem] text-sm text-[var(--color-ink)] transition-[border-color,box-shadow] duration-200 ease-out',
+          'hover:border-[var(--color-ink)]',
+          'focus:border-[var(--color-signal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]',
           'placeholder:text-[var(--color-ink-muted)]',
-          'aria-[invalid=true]:border-[var(--color-critical)] aria-[invalid=true]:ring-[var(--color-critical)]/20',
+          'aria-[invalid=true]:border-[var(--color-critical)] aria-[invalid=true]:outline-[var(--color-critical)]',
           'disabled:bg-[var(--color-paper-soft)] disabled:cursor-not-allowed',
           className,
         )}
@@ -41,8 +41,9 @@ export function PasswordInput({
       <button
         id={toggleId}
         type="button"
+        aria-pressed={visible}
         onClick={() => setVisible((v) => !v)}
-        className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] hover:text-[var(--color-signal)] transition-colors"
+        className="absolute inset-y-0 right-0 flex min-w-[4rem] items-center justify-center rounded-r-[var(--radius-md)] px-2 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] hover:text-[var(--color-signal)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-signal)] transition-colors"
       >
         <span className="sr-only">{visible ? 'Hide password' : 'Show password'}</span>
         <span aria-hidden>{visible ? 'Hide' : 'Show'}</span>

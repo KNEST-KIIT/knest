@@ -1,8 +1,8 @@
-﻿'use client'
+'use client'
 
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Heading } from './heading'
+import { useArmedReveal } from './reveal'
 
 export function RevealHeading({
   children,
@@ -17,9 +17,7 @@ export function RevealHeading({
   as?: 'h1' | 'h2' | 'h3' | 'h4'
   delay?: number
 }) {
-  const ref = useRef(null)
-  const isInView = useInView(ref, { once: true, margin: '-10% 0px' })
-  
+  const { ref, hidden } = useArmedReveal<HTMLSpanElement>()
   const lines = children.split('\n')
 
   return (
@@ -29,9 +27,13 @@ export function RevealHeading({
           <span key={i} className="block overflow-hidden">
             <motion.span
               className="block"
-              initial={{ y: '100%' }}
-              animate={isInView ? { y: '0%' } : { y: '100%' }}
-              transition={{ duration: 0.8, delay: delay + i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+              initial={false}
+              animate={{ y: hidden ? '100%' : '0%' }}
+              transition={
+                hidden
+                  ? { duration: 0 }
+                  : { duration: 0.3, delay: Math.min(delay + i * 0.06, 0.2), ease: [0.16, 1, 0.3, 1] }
+              }
             >
               {line}
             </motion.span>

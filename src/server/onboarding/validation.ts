@@ -15,6 +15,7 @@ export const PLATFORM_ROLES = [
   'investor',
   'alumni',
   'partner',
+  'faculty',
   'other',
 ] as const
 

@@ -1,0 +1,164 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  KNEST customer-view uptime signal (audit O-03). DEPLOY IN us-east-1: Route 53 health checks publish their
+  CloudWatch metrics only there, and a CloudWatch alarm can notify only an SNS topic in its own region, so this
+  stack owns a small topic of its own. A Route 53 health check requests the PUBLIC address from several regions
+  on the internet (through DNS, CloudFront, the web ACL and the load balancer, exactly as a visitor does), and
+  two alarms watch it: the health check itself, and the CloudFront 5xx rate. The existing alarms in app.yaml and
+  origin.yaml see only the application behind CloudFront and cannot see a WAF block, an expired viewer
+  certificate, a CloudFront fault or a DNS fault. STATUS: written and linted; not deployed.
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [s1, production]
+    Default: production
+  Hostname:
+    Type: String
+    Default: kiitnest.com
+    AllowedPattern: '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?\.[A-Za-z]{2,}$'
+    Description: The public host to probe. Use the address visitors use (the canonical apex), not the origin name.
+  ProbePath:
+    Type: String
+    Default: /api/health
+    AllowedPattern: '^/[A-Za-z0-9/_.-]*$'
+    Description: >-
+      Path requested over HTTPS. /api/health is one cheap database query and answers 200 {"status":"ok"}; a path that
+      returns the maintenance page or a 5xx fails the check. Keep it shallow so a third-party outage never trips it.
+  SearchString:
+    Type: String
+    Default: '"status":"ok"'
+    Description: Text the response body must contain, so a cached or foreign page that answers 200 still counts as down. Empty disables the body check.
+  DistributionId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([A-Z0-9]{10,16})?$'
+    Description: CloudFront distribution id (output DistributionId of edge.yaml). Empty skips the CloudFront 5xx alarm.
+  AlertEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([^\s@]+@[^\s@]+\.[^\s@]+)?$'
+    Description: >-
+      Address subscribed to this stack's topic. AWS emails a confirmation link that someone must click; until then
+      nothing is delivered. Empty creates the topic without a subscriber (add one by hand, or use SecondAlertEmail).
+  SecondAlertEmail:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([^\s@]+@[^\s@]+\.[^\s@]+)?$'
+    Description: A second person, so one unmonitored mailbox is not the only way to learn the site is down (audit A-08).
+  CloudFrontErrorRatePercent:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    MaxValue: 100
+    Description: Alarm when more than this percentage of requests the distribution answers are 5xx, over two consecutive 5 minute periods.
+
+Conditions:
+  HasDistribution: !Not [!Equals [!Ref DistributionId, '']]
+  HasAlertEmail: !Not [!Equals [!Ref AlertEmail, '']]
+  HasSecondAlertEmail: !Not [!Equals [!Ref SecondAlertEmail, '']]
+  HasSearchString: !Not [!Equals [!Ref SearchString, '']]
+
+Resources:
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub 'knest-${Environment}-uptime-alerts'
+      DisplayName: KNEST uptime
+
+  AlertTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref AlertTopic]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: CloudWatchAlarmsInThisAccountMayPublish
+            Effect: Allow
+            Principal: { Service: cloudwatch.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref AlertTopic
+            Condition: { StringEquals: { 'AWS:SourceAccount': !Ref 'AWS::AccountId' } }
+
+  AlertSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasAlertEmail
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  SecondAlertSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasSecondAlertEmail
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref SecondAlertEmail
+
+  # HTTPS GET from Route 53's checker fleet every 30 seconds (standard price), three failures in a row to fail.
+  SiteHealthCheck:
+    Type: AWS::Route53::HealthCheck
+    Properties:
+      HealthCheckConfig:
+        Type: !If [HasSearchString, HTTPS_STR_MATCH, HTTPS]
+        FullyQualifiedDomainName: !Ref Hostname
+        ResourcePath: !Ref ProbePath
+        Port: 443
+        RequestInterval: 30
+        FailureThreshold: 3
+        EnableSNI: true
+        MeasureLatency: false
+        SearchString: !If [HasSearchString, !Ref SearchString, !Ref 'AWS::NoValue']
+      HealthCheckTags:
+        - { Key: Name, Value: !Sub 'knest-${Environment}-public-site' }
+
+  # The metric is 1 when the checkers consider the site healthy and 0 when not. Missing data is breaching: if the
+  # health check stops reporting, that is itself something a person should look at.
+  SiteDownAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'knest-${Environment}-public-site-down'
+      AlarmDescription: !Sub >-
+        The public site failed Route 53 health checks from outside AWS: DNS, CloudFront, the web ACL, the certificate
+        or the origin. Check https://${Hostname}${ProbePath} from a phone on mobile data before anything else.
+      Namespace: AWS/Route53
+      MetricName: HealthCheckStatus
+      Dimensions:
+        - { Name: HealthCheckId, Value: !Ref SiteHealthCheck }
+      Statistic: Minimum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+  # Catches the failures a health check can miss because they are partial: some pages or some regions answering 5xx.
+  CloudFrontErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Condition: HasDistribution
+    Properties:
+      AlarmName: !Sub 'knest-${Environment}-cloudfront-5xx-rate'
+      AlarmDescription: A sustained share of the responses CloudFront sends to visitors are 5xx (origin down, WAF or function failure).
+      Namespace: AWS/CloudFront
+      MetricName: 5xxErrorRate
+      Dimensions:
+        - { Name: DistributionId, Value: !Ref DistributionId }
+        - { Name: Region, Value: Global }
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: !Ref CloudFrontErrorRatePercent
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlertTopic]
+      OKActions: [!Ref AlertTopic]
+
+Outputs:
+  AlertTopicArn:
+    Description: Test the whole chain with `aws sns publish --topic-arn <this> --message test` and confirm it reaches every subscriber's inbox.
+    Value: !Ref AlertTopic
+  HealthCheckId:
+    Value: !Ref SiteHealthCheck

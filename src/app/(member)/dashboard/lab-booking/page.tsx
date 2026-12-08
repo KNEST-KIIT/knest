@@ -18,9 +18,9 @@ export default async function LabBookingPage() {
   const now = nowMs()
 
   return (
-    <div className="mx-auto max-w-4xl space-y-12 pb-12">
+    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-12">
       <div>
-        <Heading as="h1" size="title">
+        <Heading as="h1" size="page">
           Lab booking
         </Heading>
         <p className="mt-2 text-[var(--color-ink-soft)]">Request time in a lab. The lab head approves each request, and you hear back by email and here.</p>
@@ -37,7 +37,7 @@ export default async function LabBookingPage() {
         ) : (
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {labs.map((lab) => (
-              <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+              <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
                 <p className="font-semibold">{lab.name}</p>
                 <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                   {lab.department ? `${lab.department} · ` : ''}up to {lab.capacity} {lab.capacity === 1 ? 'person' : 'people'}
@@ -77,7 +77,7 @@ export default async function LabBookingPage() {
               const live = ['requested', 'approved', 'alternative_proposed'].includes(booking.status)
               const upcoming = booking.endsAt.getTime() >= now
               return (
-                <li key={booking.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+                <li key={booking.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">

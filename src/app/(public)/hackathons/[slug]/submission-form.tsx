@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Input, Textarea } from '@/components/ui'
+import { Alert, Button, ConfirmDialog, ExternalLink, Field, Input, Textarea } from '@/components/ui'
 import { saveSubmissionDraft, submitProject } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
 
@@ -49,12 +49,37 @@ export function HackathonSubmissionForm({
 
   const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [dialogError, setDialogError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  const dirty =
+    title !== (initialSubmission?.projectTitle ?? '') ||
+    tagline !== (initialSubmission?.tagline ?? '') ||
+    description !== (initialSubmission?.description ?? '') ||
+    repoUrl !== (initialSubmission?.repoUrl ?? '') ||
+    demoUrl !== (initialSubmission?.demoUrl ?? '') ||
+    videoUrl !== (initialSubmission?.videoUrl ?? '') ||
+    figmaUrl !== (initialSubmission?.figmaUrl ?? '') ||
+    techStack !== (initialSubmission?.techStack?.join(', ') ?? '') ||
+    JSON.stringify(tracks) !== JSON.stringify(initialSubmission?.selectedTracks ?? [])
+
+  useEffect(() => {
+    if (!dirty || !isSubmissionsOpen || isSubmitted) return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [dirty, isSubmissionsOpen, isSubmitted])
+
   async function handleSaveDraft() {
+    if (saving || submitting) return
     setSaving(true)
     setError(null)
+    setSuccess(null)
 
     const stackArray = techStack
       .split(',')
@@ -75,21 +100,26 @@ export function HackathonSubmissionForm({
 
     setSaving(false)
     if (res.ok) {
-      setSuccess('Draft autosaved successfully.')
+      setSuccess('Draft saved to your team workspace.')
       router.refresh()
     } else {
       setError(res.error)
     }
   }
 
-  async function handleSubmitFinal(e: React.FormEvent) {
+  // The form asks first, in the product's own dialog; the submit itself runs once the person confirms.
+  function handleSubmitFinal(e: React.FormEvent) {
     e.preventDefault()
-    if (!confirm('Are you ready to submit your project? Once submitted, it will be locked for judging.')) {
-      return
-    }
+    if (saving || submitting) return
+    setDialogError(null)
+    setConfirming(true)
+  }
 
+  async function submitFinal() {
+    if (submitting || saving) return
     setSubmitting(true)
     setError(null)
+    setDialogError(null)
 
     // Save current values first
     const stackArray = techStack
@@ -111,7 +141,7 @@ export function HackathonSubmissionForm({
 
     if (!saveRes.ok) {
       setSubmitting(false)
-      setError(saveRes.error)
+      setDialogError(saveRes.error)
       return
     }
 
@@ -119,59 +149,45 @@ export function HackathonSubmissionForm({
     setSubmitting(false)
 
     if (res.ok) {
+      setConfirming(false)
       setSuccess('Project submitted successfully! Good luck in the judging round!')
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
   if (isSubmitted) {
     return (
-      <div className="rounded-2xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-[var(--color-positive)]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-positive)]">
-            Project Submitted &amp; Locked for Evaluation
+          <span className="size-[0.5rem] rounded-full bg-[var(--color-positive)]" />
+          <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-positive)]">
+            Project submitted and locked for evaluation
           </span>
         </div>
-        <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-ink)]">
+        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold text-[var(--color-ink)]">
           {initialSubmission?.projectTitle}
         </h3>
-        <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
           {initialSubmission?.tagline}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-4 text-xs text-[var(--color-ink-muted)]">
+        <div className="mt-4 flex flex-wrap gap-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
           {initialSubmission?.repoUrl && (
-            <a
-              href={initialSubmission.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--color-signal)] underline underline-offset-4"
-            >
-              GitHub Repository ↗
-            </a>
+            <ExternalLink href={initialSubmission.repoUrl} className="text-[var(--color-signal)]">
+              GitHub Repository
+            </ExternalLink>
           )}
           {initialSubmission?.demoUrl && (
-            <a
-              href={initialSubmission.demoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--color-signal)] underline underline-offset-4"
-            >
-              Live Demo ↗
-            </a>
+            <ExternalLink href={initialSubmission.demoUrl} className="text-[var(--color-signal)]">
+              Live Demo
+            </ExternalLink>
           )}
           {initialSubmission?.videoUrl && (
-            <a
-              href={initialSubmission.videoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--color-signal)] underline underline-offset-4"
-            >
-              Demo Video ↗
-            </a>
+            <ExternalLink href={initialSubmission.videoUrl} className="text-[var(--color-signal)]">
+              Demo Video
+            </ExternalLink>
           )}
         </div>
       </div>
@@ -179,7 +195,7 @@ export function HackathonSubmissionForm({
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
       <div className="flex items-center justify-between border-b border-[var(--color-line)]/60 pb-4">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)]">
@@ -194,149 +210,142 @@ export function HackathonSubmissionForm({
             type="button"
             variant="secondary"
             size="sm"
+            loading={saving}
             onClick={handleSaveDraft}
-            disabled={saving || !isSubmissionsOpen}
+            disabled={!isSubmissionsOpen}
           >
-            {saving ? 'Autosaving...' : '💾 Save Draft'}
+            {saving ? 'Saving…' : 'Save Draft'}
           </Button>
         </div>
       </div>
 
-      {error && (
-        <div className="mt-4 rounded-xl border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-3 text-xs text-[var(--color-critical)]">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="mt-4 rounded-xl border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs text-[var(--color-positive)]">
-          {success}
-        </div>
-      )}
+      {error && <Alert tone="error" className="mt-4">{error}</Alert>}
+      {success && <Alert tone="success" className="mt-4">{success}</Alert>}
 
       <form onSubmit={handleSubmitFinal} className="mt-6 flex flex-col gap-5">
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            Project Title *
-          </label>
-          <Input
+          <Field label="Project Title *">
+{(f) => (
+<Input {...f}
             placeholder="e.g. MedVision AI"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            One-line Pitch / Tagline *
-          </label>
-          <Input
+          <Field label="One-line Pitch / Tagline *">
+{(f) => (
+<Input {...f}
             placeholder="e.g. Autonomous diagnostics for rural clinics with offline LLMs"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
             required
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            Problem &amp; Solution Overview
-          </label>
-          <Textarea
+          <Field label="Problem &amp; Solution Overview">
+{(f) => (
+<Textarea {...f}
             placeholder="Describe what you built, how it works, challenges overcome, and future roadmap..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Source Code Repository (GitHub / GitLab) *
-            </label>
-            <Input
+            <Field label="Source Code Repository (GitHub / GitLab) *">
+{(f) => (
+<Input {...f}
               placeholder="https://github.com/..."
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
               required
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Live Demo / Deployed URL
-            </label>
-            <Input
+            <Field label="Live Demo / Deployed URL">
+{(f) => (
+<Input {...f}
               placeholder="https://my-project.vercel.app"
               value={demoUrl}
               onChange={(e) => setDemoUrl(e.target.value)}
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Video Demonstration (YouTube / Loom)
-            </label>
-            <Input
+            <Field label="Video Demonstration (YouTube / Loom)">
+{(f) => (
+<Input {...f}
               placeholder="https://youtube.com/watch?v=..."
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)]">
-              Design Prototype (Figma)
-            </label>
-            <Input
+            <Field label="Design Prototype (Figma)">
+{(f) => (
+<Input {...f}
               placeholder="https://figma.com/file/..."
               value={figmaUrl}
               onChange={(e) => setFigmaUrl(e.target.value)}
               disabled={!isSubmissionsOpen}
-              className="mt-1"
             />
+)}
+</Field>
           </div>
         </div>
 
         <div>
-          <label className="text-xs font-semibold text-[var(--color-ink)]">
-            Technologies Used (comma separated)
-          </label>
-          <Input
+          <Field label="Technologies Used (comma separated)">
+{(f) => (
+<Input {...f}
             placeholder="e.g. Next.js, PostgreSQL, TailwindCSS, PyTorch, ESP32"
             value={techStack}
             onChange={(e) => setTechStack(e.target.value)}
             disabled={!isSubmissionsOpen}
-            className="mt-1"
           />
+)}
+</Field>
         </div>
 
         {availableTracks.length > 0 && (
           <div>
-            <label className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
+            <span id="submission-tracks" className="text-xs font-semibold text-[var(--color-ink)] mb-1 block">
               Participating Prize Tracks &amp; Bounties
-            </label>
-            <div className="flex flex-wrap gap-2">
+            </span>
+            <div role="group" aria-labelledby="submission-tracks" className="flex flex-wrap gap-2">
               {availableTracks.map((track) => (
                 <label
                   key={track.id}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-[length:var(--text-small)] cursor-pointer focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--color-signal)] focus-within:ring-offset-2 ${
                     tracks.includes(track.id)
                       ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal)] font-medium'
-                      : 'border-[var(--color-line)] bg-white text-[var(--color-ink-soft)]'
+                      : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink-soft)]'
                   }`}
                 >
                   <input
@@ -359,18 +368,35 @@ export function HackathonSubmissionForm({
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-[var(--color-line)]/60 pt-4">
-          <p className="text-xs text-[var(--color-ink-muted)]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)]/60 pt-4">
+          <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
             {!isSubmissionsOpen
               ? 'Submissions are currently locked.'
-              : 'Draft is saved automatically to the team workspace.'}
+              : dirty
+                ? 'You have unsaved changes — click Save Draft before leaving.'
+                : 'Save your draft before leaving — drafts are not saved automatically.'}
           </p>
 
-          <Button type="submit" disabled={submitting || !isSubmissionsOpen} size="sm">
-            {submitting ? 'Submitting...' : '🚀 Final Submit Project'}
+          <Button type="submit" loading={submitting} disabled={!isSubmissionsOpen} size="sm">
+            {submitting ? 'Submitting…' : 'Final Submit Project'}
           </Button>
         </div>
       </form>
+      <ConfirmDialog
+        open={confirming}
+        title="Submit your project for judging?"
+        description="Once submitted, your project is locked and the judges can see it. You cannot edit it after this."
+        confirmLabel="Submit project"
+        pending={submitting}
+        error={dialogError}
+        onConfirm={() => void submitFinal()}
+        onCancel={() => {
+          if (!submitting) {
+            setDialogError(null)
+            setConfirming(false)
+          }
+        }}
+      />
     </div>
   )
 }
