@@ -77,12 +77,13 @@ export const Programs: CollectionConfig = {
           fields: [
             {
               name: 'whoItsFor',
+              label: 'Who it’s for',
               type: 'richText',
               required: true,
               admin: { description: 'First section on the page. Who should apply — and who should not.' },
             },
-            { name: 'whatYoullBuild', type: 'richText' },
-            { name: 'whatYoullGet', type: 'richText' },
+            { name: 'whatYoullBuild', label: 'What you’ll build', type: 'richText' },
+            { name: 'whatYoullGet', label: 'What you’ll get', type: 'richText' },
             {
               name: 'timeline',
               type: 'array',
@@ -96,6 +97,8 @@ export const Programs: CollectionConfig = {
             { name: 'requirements', type: 'richText', label: 'What we ask of you' },
             {
               name: 'faqs',
+              label: 'FAQs',
+              labels: { singular: 'FAQ', plural: 'FAQs' },
               type: 'array',
               fields: [
                 { name: 'question', type: 'text', required: true },

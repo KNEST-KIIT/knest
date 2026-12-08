@@ -6,8 +6,8 @@
 @import '../styles/tokens.css';
 
 html[data-theme='light'] {
+  /* Payload reads --font-body; --font-display already comes from the shared tokens. Setting it to itself here was a cycle. */
   --font-body: var(--font-text) !important;
-  --font-display: var(--font-display) !important;
 
   --theme-elevation-0: var(--color-paper);
   --theme-elevation-50: var(--color-paper-soft);
@@ -146,10 +146,16 @@ html[data-theme='light'] {
   background-color: var(--color-paper-raised) !important;
 }
 
+/* Tile titles are small labels, so they take the body face like the staff console; the display serif is for page titles. */
 .card *,
 .card__title {
   color: var(--color-ink) !important;
-  font-family: var(--font-display) !important;
+  font-family: var(--font-text) !important;
+}
+
+.card__title {
+  font-size: var(--text-small);
+  font-weight: 600;
 }
 
 /* Tables: quiet headers in the console's style (sentence case, muted, medium weight) */
@@ -168,9 +174,58 @@ table th * {
   color: var(--color-ink);
 }
 
-.knest-dashboard h1,
-.knest-dashboard h2,
-.knest-dashboard h3 {
+.knest-dashboard h1 {
   font-family: var(--font-display) !important;
   color: var(--color-ink) !important;
+}
+
+/* The summary cards' titles are small labels: body face, like the tiles below them. */
+.knest-dashboard h2,
+.knest-dashboard h3 {
+  font-family: var(--font-text) !important;
+  font-weight: 600;
+  color: var(--color-ink) !important;
+}
+
+/* Payload's "Create New" pill next to a list title matches the console's secondary button. */
+.btn--style-pill {
+  background-color: var(--color-paper-raised) !important;
+  border: 1px solid var(--color-line-strong) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--color-ink) !important;
+  font-family: var(--font-text) !important;
+  font-weight: 500;
+}
+
+.btn--style-pill:hover {
+  border-color: var(--color-ink) !important;
+  background-color: var(--color-paper-soft) !important;
+}
+
+/* On a phone the document's "Last modified / Created" line is wider than the screen and made the whole page
+ * scroll sideways. Let it wrap, and let its bar grow to fit instead of holding a fixed height. */
+@media (max-width: 768px) {
+  .doc-controls__wrapper {
+    height: auto;
+    min-height: var(--doc-controls-height);
+  }
+  .doc-controls__meta {
+    flex-wrap: wrap;
+    min-width: 0;
+    row-gap: 0;
+  }
+  .doc-controls__value {
+    white-space: normal;
+  }
+  /* The account page's settings block draws its divider lines wider than the screen; keep them inside it. */
+  .payload-settings::before,
+  .payload-settings::after {
+    width: calc(100% + var(--gutter-h) * 2);
+  }
+}
+
+/* The rich-text editor asks for Payload's serif; content is edited in the same face it is read in on the site. */
+.editor-container {
+  font-family: var(--font-text);
+  letter-spacing: normal;
 }
