@@ -78,6 +78,9 @@
   --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.125rem);
   --text-small: 0.875rem;
   --text-micro: 0.75rem;
+  /* Tailwind's two smallest utilities are aliases of the tokens above, so the ~400 `text-xs` / `text-sm` uses follow the scale. */
+  --text-xs: var(--text-micro);
+  --text-sm: var(--text-small);
 
   /* --- Spacing scale (established 0.5rem scale) --- */
   --spacing: 0.5rem;

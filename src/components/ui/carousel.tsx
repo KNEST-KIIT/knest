@@ -43,7 +43,9 @@ export function Carousel({ label, children, className }: { label: string; childr
 
   if (slides.length === 0) return null
 
-  const button = 'inline-flex size-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink-soft)] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]'
+  // aria-disabled, not disabled: a disabled button drops keyboard focus to the page top when it reaches an end.
+
+  const button = 'inline-flex size-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink-soft)] aria-disabled:cursor-not-allowed aria-disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)]'
 
   return (
     <section aria-roledescription="carousel" aria-label={label} className={cn('relative', className)}>
@@ -70,10 +72,10 @@ export function Carousel({ label, children, className }: { label: string; childr
 
       {slides.length > 1 && (
         <div className="mt-2 flex items-center justify-end gap-1">
-          <button type="button" onClick={() => slide(-1)} disabled={edges.start} aria-label={`Previous in ${label}`} className={button}>
+          <button type="button" onClick={() => !edges.start && slide(-1)} aria-disabled={edges.start || undefined} aria-label={`Previous in ${label}`} className={button}>
             <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" />
           </button>
-          <button type="button" onClick={() => slide(1)} disabled={edges.end} aria-label={`Next in ${label}`} className={button}>
+          <button type="button" onClick={() => !edges.end && slide(1)} aria-disabled={edges.end || undefined} aria-label={`Next in ${label}`} className={button}>
             <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
           </button>
         </div>

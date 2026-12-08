@@ -6,7 +6,7 @@ import { requireAdminArea } from '@/server/auth/guards'
 import { AddRoom, RoomRowControls } from '../rooms-manager'
 import { accessTabs } from '../tabs'
 
-export const metadata: Metadata = { title: 'Spaces — Admin' }
+export const metadata: Metadata = { title: 'Room spaces — Admin' }
 export const dynamic = 'force-dynamic'
 
 export default async function RoomsPage() {
@@ -19,12 +19,12 @@ export default async function RoomsPage() {
       <Tabs label="Incubation rooms" current="/admin/access/rooms" items={accessTabs({ types: levels.length, rooms: rooms.length })} />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Spaces" description={rooms.length === 0 ? 'None yet.' : `${rooms.filter((r) => r.isActive).length} on, ${rooms.filter((r) => !r.isActive).length} off.`} className="lg:col-span-2" bodyClassName="p-0">
+        <Panel title="Room spaces" description={rooms.length === 0 ? 'None yet.' : `${rooms.filter((r) => r.isActive).length} on, ${rooms.filter((r) => !r.isActive).length} off.`} className="lg:col-span-2" bodyClassName="p-0">
           {rooms.length === 0 ? (
             <p className="p-4 text-[var(--color-ink-muted)]">No spaces yet. Add the first one with the form.</p>
           ) : (
             <Table
-              label="Spaces"
+              label="Room spaces"
               rows={rooms}
               rowKey={(r) => r.id}
               columns={[

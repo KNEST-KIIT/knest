@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Alert, Button, Field, Input, Textarea } from '@/components/ui'
+import { Alert, Button, ConfirmDialog, Field, Input, Textarea } from '@/components/ui'
 import { Icon } from '@/components/ui/icon'
 import {
   createTeam,
@@ -42,6 +42,7 @@ export function HackathonTeamActions({
     'create' | 'join' | 'register' | 'transfer' | 'disband' | null
   >(null)
   const [loading, setLoading] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [copiedCode, setCopiedCode] = useState(false)
@@ -151,7 +152,7 @@ export function HackathonTeamActions({
   }
 
   async function handleLeaveTeam() {
-    if (!confirm('Are you sure you want to leave this team?')) return
+    setConfirmLeave(false)
     setLoading(true)
     setError(null)
 
@@ -330,7 +331,7 @@ export function HackathonTeamActions({
                   type="button"
                   variant="secondary"
                   size="sm"
-                  onClick={handleLeaveTeam}
+                  onClick={() => setConfirmLeave(true)}
                   disabled={loading}
                 >
                   Leave Squad
@@ -616,6 +617,16 @@ export function HackathonTeamActions({
           </form>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmLeave}
+        title="Leave this team?"
+        description="You will be taken off this team and its project submission."
+        confirmLabel="Leave team"
+        tone="danger"
+        pending={loading}
+        onConfirm={() => void handleLeaveTeam()}
+        onCancel={() => setConfirmLeave(false)}
+      />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Alert, Button, Field, Input, Textarea } from '@/components/ui'
+import { Alert, Button, ConfirmDialog, Field, Input, Textarea } from '@/components/ui'
 import { saveSubmissionDraft, submitProject } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
 import { Icon } from '@/components/ui/icon'
@@ -50,6 +50,7 @@ export function HackathonSubmissionForm({
 
   const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
@@ -83,12 +84,14 @@ export function HackathonSubmissionForm({
     }
   }
 
-  async function handleSubmitFinal(e: React.FormEvent) {
+  // The form asks first, in the product's own dialog; the submit itself runs once the person confirms.
+  function handleSubmitFinal(e: React.FormEvent) {
     e.preventDefault()
-    if (!confirm('Are you ready to submit your project? Once submitted, it will be locked for judging.')) {
-      return
-    }
+    setConfirming(true)
+  }
 
+  async function submitFinal() {
+    setConfirming(false)
     setSubmitting(true)
     setError(null)
 
@@ -364,6 +367,15 @@ export function HackathonSubmissionForm({
           </Button>
         </div>
       </form>
+      <ConfirmDialog
+        open={confirming}
+        title="Submit your project for judging?"
+        description="Once submitted, your project is locked and the judges can see it. You cannot edit it after this."
+        confirmLabel="Submit project"
+        pending={submitting}
+        onConfirm={() => void submitFinal()}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   )
 }

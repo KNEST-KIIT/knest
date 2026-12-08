@@ -14,6 +14,8 @@ import { getMyIncubationRoom } from '@/server/access/member'
 import { IdentityStrip } from './identity-strip'
 import { IncubationRoomCard } from './incubation-room-card'
 import { LabsYouRun } from './labs-you-run'
+import { MyHackathons } from './my-hackathons'
+import { listMyHackathons } from '@/server/hackathons/mine'
 import { listMyLabs } from '@/server/labs/my-labs'
 import { WelcomeNote } from './welcome-note'
 import { NotificationsList } from './notifications-list'
@@ -60,7 +62,7 @@ export default async function DashboardPage() {
 
   const notifications = await listNotificationsForUser(user.id)
   const incubationRoom = user.platformRole === 'student' && !user.staffRole ? await getMyIncubationRoom(user.id) : null
-  const myLabs = await listMyLabs(user.id)
+  const [myLabs, myHackathons] = await Promise.all([listMyLabs(user.id), listMyHackathons(user.id)])
   const profile = await db.query.users.findFirst({
     where: eq(users.id, user.id),
     columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true, email: true, emailVerified: true, affiliation: true },
@@ -98,6 +100,7 @@ export default async function DashboardPage() {
         />
       )}
       {myLabs.length > 0 && <LabsYouRun labs={myLabs} />}
+      {myHackathons.length > 0 && <MyHackathons hackathons={myHackathons} />}
       {incubationRoom && <IncubationRoomCard room={incubationRoom} />}
       {justOnboarded && !user.staffRole && <WelcomeNote firstName={firstName ?? null} />}
 
@@ -115,7 +118,7 @@ export default async function DashboardPage() {
             {notificationsSlot && <div className="mt-8">{notificationsSlot}</div>}
           </>
         ) : user.platformRole === 'faculty' || user.platformRole === 'other' ? (
-          <FacultyDashboard user={user} audience={user.platformRole} notificationsSlot={notificationsSlot} />
+          <FacultyDashboard user={user} audience={user.platformRole} notificationsSlot={notificationsSlot} runsLab={myLabs.length > 0} />
         ) : (
           <StudentDashboard user={user} notificationsSlot={notificationsSlot} />
         )}

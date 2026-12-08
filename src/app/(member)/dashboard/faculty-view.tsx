@@ -32,17 +32,20 @@ const ACTIONS = [
  * "start with events" line. Every action here goes through the contact form, which the team reads, and the list
  * below shows what the faculty member has sent and whether it has been picked up.
  */
-export async function FacultyDashboard({ user, audience = 'faculty', notificationsSlot }: { user: SessionUser; audience?: 'faculty' | 'other'; notificationsSlot?: React.ReactNode }) {
+export async function FacultyDashboard({ user, audience = 'faculty', notificationsSlot, runsLab = false }: { user: SessionUser; audience?: 'faculty' | 'other'; notificationsSlot?: React.ReactNode; runsLab?: boolean }) {
   const [sent, events] = await Promise.all([listMyEnquiries(user.id), listUpcomingEvents()])
   return (
     <div className="flex flex-col gap-10">
-      <NextStepCard
-        eyebrow={audience === 'faculty' ? 'For faculty' : 'For collaborators'}
-        heading="Bring your students and their ideas to KNEST."
-        body="You see who is building before anyone else does. Refer a team, offer to mentor, or host a session; the team follows up with you by email."
-        actionLabel="Refer a student or team"
-        actionHref="/contact?topic=referral"
-      />
+      {/* Someone who runs a lab already has their lab card on top; the referral pitch stays below under Ways to help. */}
+      {!runsLab && (
+        <NextStepCard
+          eyebrow={audience === 'faculty' ? 'For faculty' : 'For collaborators'}
+          heading="Bring your students and their ideas to KNEST."
+          body="You see who is building before anyone else does. Refer a team, offer to mentor, or host a session; the team follows up with you by email."
+          actionLabel="Refer a student or team"
+          actionHref="/contact?topic=referral"
+        />
+      )}
 
       {notificationsSlot}
 

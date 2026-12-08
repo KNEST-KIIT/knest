@@ -44,13 +44,30 @@ export function VentureForm({ initial }: { initial: VentureFormValues }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'name' | 'slug' | 'websiteUrl' | 'contactEmail', string>>>({})
   const set = <K extends keyof VentureFormValues>(key: K, value: VentureFormValues[K]) => {
     setSaved(false)
     setV((current) => ({ ...current, [key]: value }))
   }
 
+  // The same rules the server applies, checked first so each problem is shown beside its own field.
+  function check() {
+    const found: typeof fieldErrors = {}
+    if (v.name.trim().length < 2) found.name = 'Give the venture a name of at least 2 characters.'
+    if (!v.addressLocked && (v.slug.length < 3 || v.slug.length > 50 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v.slug))) found.slug = 'Use 3 to 50 lowercase letters or numbers, with single hyphens between words.'
+    if (v.websiteUrl.trim() && !/^https?:\/\/\S+\.\S+/.test(v.websiteUrl.trim())) found.websiteUrl = 'Enter the full address, starting with https://.'
+    if (v.template === 'contact' && v.contactEmail && !/^\S+@\S+\.\S+$/.test(v.contactEmail)) found.contactEmail = 'Enter the email address people should write to.'
+    return found
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
+    const found = check()
+    setFieldErrors(found)
+    if (Object.keys(found).length > 0) {
+      setError('Fix the marked fields, then save again.')
+      return
+    }
     setBusy(true)
     setError(null)
     setSaved(false)
@@ -74,7 +91,7 @@ export function VentureForm({ initial }: { initial: VentureFormValues }) {
 
   return (
     <form onSubmit={submit} className="flex max-w-[44rem] flex-col gap-5" noValidate>
-      <Field label="Name">
+      <Field label="Name" error={fieldErrors.name}>
         {(props) => (
           <Input
             {...props}
@@ -122,7 +139,7 @@ export function VentureForm({ initial }: { initial: VentureFormValues }) {
         </Field>
       )}
       {v.template === 'contact' && (
-        <Field label="Public contact email" hint="Anyone who opens the page will see this address.">
+        <Field label="Public contact email" hint="Anyone who opens the page will see this address." error={fieldErrors.contactEmail}>
           {(props) => <Input {...props} type="email" value={v.contactEmail} onChange={(event) => set('contactEmail', event.target.value)} />}
         </Field>
       )}
@@ -130,10 +147,10 @@ export function VentureForm({ initial }: { initial: VentureFormValues }) {
       <Field label="Description" optional hint="Plain text. Up to 4,000 characters. Line breaks are kept.">
         {(props) => <Textarea {...props} rows={8} maxLength={4000} value={v.story} onChange={(event) => set('story', event.target.value)} />}
       </Field>
-      <Field label="Website" optional hint="If you already have one. It must start with https://.">
+      <Field label="Website" optional hint="If you already have one. It must start with https://." error={fieldErrors.websiteUrl}>
         {(props) => <Input {...props} type="url" maxLength={300} value={v.websiteUrl} onChange={(event) => set('websiteUrl', event.target.value)} />}
       </Field>
-      <Field label="Page address" hint={v.addressLocked ? 'Fixed, because the page has been public.' : `kiitnest.com/v/${v.slug || 'your-address'}`}>
+      <Field label="Page address" hint={v.addressLocked ? 'Fixed, because the page has been public.' : `kiitnest.com/v/${v.slug || 'your-address'}`} error={fieldErrors.slug}>
         {(props) => (
           <Input
             {...props}

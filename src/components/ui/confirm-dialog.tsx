@@ -139,11 +139,12 @@ function DialogBody({
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-reason`} className="text-sm font-medium">
             {reason.label}
-            {!reason.required && <span className="ml-1 font-normal text-[var(--color-ink-muted)]">(optional)</span>}
+            <span className="ml-1 font-normal text-[var(--color-ink-muted)]">{reason.required ? '(required)' : '(optional)'}</span>
           </label>
           <Textarea
             id={`${id}-reason`}
             value={reasonText}
+            aria-required={reason.required || undefined}
             maxLength={reason.maxLength ?? 500}
             rows={3}
             aria-describedby={reason.hint ? `${id}-reason-hint` : undefined}
@@ -175,6 +176,12 @@ function DialogBody({
       {error && (
         <p role="alert" className="text-sm font-medium text-[var(--color-critical)]">
           {error}
+        </p>
+      )}
+      {/* Say why the confirm button is not available yet, instead of leaving it greyed out without a reason. */}
+      {!ok && !pending && (
+        <p className="text-sm text-[var(--color-ink-muted)]">
+          {reason?.required && !reasonText.trim() ? `Fill in “${reason.label}” to continue.` : 'Type the phrase above exactly to continue.'}
         </p>
       )}
       <div className="flex flex-wrap justify-end gap-3">
