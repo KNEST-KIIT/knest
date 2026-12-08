@@ -90,41 +90,44 @@ export function ResetForm({ turnstileSiteKey, next }: { turnstileSiteKey: string
       </div>
 
       <form method="post" onSubmit={onSubmit} className="mt-4 flex min-w-0 flex-col gap-4" noValidate aria-busy={pending}>
-        <Field label="Institutional email" hint="Enter the email address linked to your KNEST account." error={emailError}>
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              ref={emailRef}
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              required
-              disabled={!ready}
-              onChange={() => emailError && setEmailError(undefined)}
-            />
+        {/* Inert until hydrated and while sending: one disabled fieldset covers every control (tested in 47-workflow-handoffs). */}
+        <fieldset disabled={!ready || pending} className="contents">
+          <Field label="Institutional email" hint="Enter the email address linked to your KNEST account." error={emailError}>
+            {(fieldProps) => (
+              <Input
+                {...fieldProps}
+                ref={emailRef}
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+                disabled={!ready}
+                onChange={() => emailError && setEmailError(undefined)}
+              />
+            )}
+          </Field>
+
+          {error && (
+            <p role="alert" className="rounded-[var(--radius-md)] border border-[var(--color-critical)]/30 bg-[var(--color-critical-wash)] px-4 py-3 text-[length:var(--text-small)] font-medium text-[var(--color-critical)]">
+              {error}
+            </p>
           )}
-        </Field>
 
-        {error && (
-          <p role="alert" className="rounded-[var(--radius-md)] border border-[var(--color-critical)]/30 bg-[var(--color-critical-wash)] px-4 py-3 text-[length:var(--text-small)] font-medium text-[var(--color-critical)]">
-            {error}
-          </p>
-        )}
+          <TurnstileWidget siteKey={turnstileSiteKey} action="password-reset" onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-        <TurnstileWidget siteKey={turnstileSiteKey} action="password-reset" onToken={setCaptchaToken} resetSignal={captchaReset} />
-
-        <Button
-          type="submit"
-          size="lg"
-          fullWidth
-          loading={pending}
-          disabled={!ready || captchaPending}
-          iconAfter="arrow-right"
-          className="mt-2 text-sm font-semibold"
-        >
-          {pending ? 'Sending link…' : 'Send recovery link'}
-        </Button>
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            loading={pending}
+            disabled={!ready || captchaPending}
+            iconAfter="arrow-right"
+            className="mt-2 text-sm font-semibold"
+          >
+            {pending ? 'Sending link…' : 'Send recovery link'}
+          </Button>
+        </fieldset>
       </form>
 
       <div className="mt-6 border-t border-[var(--color-line)] pt-4 text-center">

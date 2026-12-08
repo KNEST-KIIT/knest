@@ -58,33 +58,36 @@ export function ResetConfirmForm({ email, token, next }: { email: string; token:
       </Heading>
 
       <form method="post" onSubmit={onSubmit} className="mt-6 flex min-w-0 flex-col gap-5" noValidate aria-busy={pending}>
-        <Field label="New password" hint="At least 12 characters." error={passwordError}>
-          {(fieldProps) => (
-            <PasswordInput
-              {...fieldProps}
-              ref={passwordRef}
-              name="password"
-              autoComplete="new-password"
-              minLength={12}
-              required
-              disabled={!ready}
-              onChange={() => passwordError && setPasswordError(undefined)}
-            />
+        {/* Inert until hydrated and while sending: one disabled fieldset covers every control (tested in 47-workflow-handoffs). */}
+        <fieldset disabled={!ready || pending} className="contents">
+          <Field label="New password" hint="At least 12 characters." error={passwordError}>
+            {(fieldProps) => (
+              <PasswordInput
+                {...fieldProps}
+                ref={passwordRef}
+                name="password"
+                autoComplete="new-password"
+                minLength={12}
+                required
+                disabled={!ready}
+                onChange={() => passwordError && setPasswordError(undefined)}
+              />
+            )}
+          </Field>
+
+          {error && (
+            <Alert tone="error">
+              {error}{' '}
+              <a href={resetHref} className="font-medium text-[var(--color-signal)] underline underline-offset-4">
+                Request a new link.
+              </a>
+            </Alert>
           )}
-        </Field>
 
-        {error && (
-          <Alert tone="error">
-            {error}{' '}
-            <a href={resetHref} className="font-medium text-[var(--color-signal)] underline underline-offset-4">
-              Request a new link.
-            </a>
-          </Alert>
-        )}
-
-        <Button type="submit" size="lg" fullWidth loading={pending} disabled={!ready}>
-          {pending ? 'Saving…' : 'Save new password'}
-        </Button>
+          <Button type="submit" size="lg" fullWidth loading={pending} disabled={!ready}>
+            {pending ? 'Saving…' : 'Save new password'}
+          </Button>
+        </fieldset>
       </form>
     </div>
   )

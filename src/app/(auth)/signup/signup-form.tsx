@@ -117,68 +117,71 @@ export function SignupForm({ googleEnabled, turnstileSiteKey }: { googleEnabled:
       )}
 
       <form method="post" onSubmit={onSubmit} className="mt-3 flex min-w-0 flex-col gap-3" noValidate aria-busy={pending}>
-        <Field label="Full name" error={fieldErrors.name}>
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              ref={nameRef}
-              name="name"
-              type="text"
-              autoComplete="name"
-              placeholder="Aarav Sharma"
-              required
-              disabled={!ready}
-              onChange={() => {
-                if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }))
-              }}
-            />
-          )}
-        </Field>
+        {/* Inert until hydrated and while sending: one disabled fieldset covers every control (tested in 47-workflow-handoffs). */}
+        <fieldset disabled={!ready || pending} className="contents">
+          <Field label="Full name" error={fieldErrors.name}>
+            {(fieldProps) => (
+              <Input
+                {...fieldProps}
+                ref={nameRef}
+                name="name"
+                type="text"
+                autoComplete="name"
+                placeholder="Aarav Sharma"
+                required
+                disabled={!ready}
+                onChange={() => {
+                  if (fieldErrors.name) setFieldErrors((prev) => ({ ...prev, name: undefined }))
+                }}
+              />
+            )}
+          </Field>
 
-        <Field label="Email address" error={fieldErrors.email}>
-          {(fieldProps) => (
-            <Input
-              {...fieldProps}
-              ref={emailRef}
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              required
-              disabled={!ready}
-              onChange={() => {
-                if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))
-              }}
-            />
-          )}
-        </Field>
+          <Field label="Email address" error={fieldErrors.email}>
+            {(fieldProps) => (
+              <Input
+                {...fieldProps}
+                ref={emailRef}
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+                disabled={!ready}
+                onChange={() => {
+                  if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }))
+                }}
+              />
+            )}
+          </Field>
 
-        {error && <Alert tone="error">{error}</Alert>}
+          {error && <Alert tone="error">{error}</Alert>}
 
-        <TurnstileWidget siteKey={turnstileSiteKey} action="signup" onToken={setCaptchaToken} resetSignal={captchaReset} />
+          <TurnstileWidget siteKey={turnstileSiteKey} action="signup" onToken={setCaptchaToken} resetSignal={captchaReset} />
 
-        <p className="text-[length:var(--text-micro)] leading-snug text-[var(--color-ink-soft)]">
-          We email you a link to set your password. By continuing you accept our{' '}
-          <Link href="/privacy" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
-            privacy policy
-          </Link>{' '}
-          and{' '}
-          <Link href="/terms" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
-            Terms and Conditions
-          </Link>
-          .
-        </p>
+          <p className="text-[length:var(--text-micro)] leading-snug text-[var(--color-ink-soft)]">
+            We email you a link to set your password. By continuing you accept our{' '}
+            <Link href="/privacy" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
+              privacy policy
+            </Link>{' '}
+            and{' '}
+            <Link href="/terms" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
+              Terms and Conditions
+            </Link>
+            .
+          </p>
 
-        <Button
-          type="submit"
-          size="lg"
-          fullWidth
-          loading={pending}
-          disabled={!ready || captchaPending}
-          className="text-sm font-semibold"
-        >
-          {pending ? 'Sending activation link…' : 'Continue with email'}
-        </Button>
+          <Button
+            type="submit"
+            size="lg"
+            fullWidth
+            loading={pending}
+            disabled={!ready || captchaPending}
+            className="text-sm font-semibold"
+          >
+            {pending ? 'Sending activation link…' : 'Continue with email'}
+          </Button>
+        </fieldset>
       </form>
 
       <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">
