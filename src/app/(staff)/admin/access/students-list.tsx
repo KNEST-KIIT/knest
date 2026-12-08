@@ -55,7 +55,7 @@ export function StudentsList({ students, levels }: { students: StudentItem[]; le
     <div>
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-3 py-2">
         <label className="flex min-h-[2.75rem] items-center gap-2 text-[length:var(--text-small)] font-medium">
-          <input type="checkbox" className="size-5" checked={allChosen} onChange={() => setChosen(allChosen ? [] : students.map((s) => s.id))} />
+          <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={allChosen} onChange={() => setChosen(allChosen ? [] : students.map((s) => s.id))} />
           Select this page
         </label>
         <span className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]" aria-live="polite">
@@ -95,7 +95,7 @@ export function StudentsList({ students, levels }: { students: StudentItem[]; le
       <ul className="mt-3 divide-y divide-[var(--color-line)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
         {students.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-3">
-            <input type="checkbox" className="size-5" aria-label={`Select ${s.name ?? s.email}`} checked={chosen.includes(s.id)} onChange={() => toggle(s.id)} />
+            <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" aria-label={`Select ${s.name ?? s.email}`} checked={chosen.includes(s.id)} onChange={() => toggle(s.id)} />
             <Avatar name={s.name ?? s.email} size="xs" />
             <div className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">
               <p className="text-[length:var(--text-small)] font-semibold">

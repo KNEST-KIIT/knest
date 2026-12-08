@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 type Row = Awaited<ReturnType<typeof listApplicationsForReview>>['rows'][number]
 
-const COMPARE_BOX = 'size-5 accent-[var(--color-signal)]'
+const COMPARE_BOX = 'size-[1.125rem] accent-[var(--color-signal)]'
 
 const COLUMNS: Column<Row>[] = [
   {
@@ -158,8 +158,8 @@ export default async function AdminApplicationsPage({
       </nav>
 
       <form
-        key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}-${params.sort ?? ''}`}
-        className="mt-6 grid max-w-full gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]"
+        key={`${params.q ?? ''}-${params.program ?? ''}-${params.status ?? ''}-${params.sort ?? ''}-${board ? 'board' : 'list'}`}
+        className={`mt-6 grid max-w-full gap-3 sm:grid-cols-2 ${board ? 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]' : 'lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]'}`}
         method="get"
         role="search"
         aria-label="Filter applications"
@@ -192,39 +192,53 @@ export default async function AdminApplicationsPage({
             </option>
           ))}
         </Select>
-        <label className="sr-only" htmlFor="status">
-          Status
-        </label>
-        <Select
-          id="status"
-          name="status"
-          key={`status-${params.status ?? ''}`}
-          defaultValue={params.status ?? ''}
-        >
-          <option value="">All statuses</option>
-          <option value="in_progress">All in-progress applications</option>
-          {Object.entries(STATUS_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
-        <label className="sr-only" htmlFor="sort">
-          Sort order
-        </label>
-        <Select
-          id="sort"
-          name="sort"
-          key={`sort-${params.sort ?? ''}`}
-          defaultValue={params.sort ?? ''}
-        >
-          <option value="">Default order</option>
-          <option value="oldest">Oldest first</option>
-          <option value="newest">Newest first</option>
-        </Select>
-        <Button type="submit" variant="secondary">
-          Apply filters
-        </Button>
+        {!board && (
+          <>
+            <label className="sr-only" htmlFor="status">
+              Status
+            </label>
+            <Select
+              id="status"
+              name="status"
+              key={`status-${params.status ?? ''}`}
+              defaultValue={params.status ?? ''}
+            >
+              <option value="">All statuses</option>
+              <option value="in_progress">All in-progress applications</option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+            <label className="sr-only" htmlFor="sort">
+              Sort order
+            </label>
+            <Select
+              id="sort"
+              name="sort"
+              key={`sort-${params.sort ?? ''}`}
+              defaultValue={params.sort ?? ''}
+            >
+              <option value="">Default order</option>
+              <option value="oldest">Oldest first</option>
+              <option value="newest">Newest first</option>
+            </Select>
+          </>
+        )}
+        <div className="flex items-center gap-3">
+          <Button type="submit" variant="secondary">
+            Apply filters
+          </Button>
+          {(params.q || params.program || (!board && (params.status || params.sort))) && (
+            <Link
+              href={board ? '/admin/applications?view=board' : '/admin/applications'}
+              className="inline-flex min-h-[2.75rem] items-center whitespace-nowrap text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4"
+            >
+              Clear filters
+            </Link>
+          )}
+        </div>
       </form>
 
       {board && boardColumns ? (

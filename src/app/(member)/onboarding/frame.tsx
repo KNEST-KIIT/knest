@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { HomeLink } from '@/components/layout/home-link'
 import { Heading } from '@/components/ui'
@@ -17,8 +18,8 @@ export type SummaryItem = { label: string; value: string }
  */
 function Wordmark() {
   return (
-    <HomeLink href="/" className="inline-flex items-center gap-1 font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight">
-      <span aria-hidden="true" className="size-2 rounded-full bg-[var(--color-signal-on-ink)]" />
+    <HomeLink href="/" className="inline-flex items-center gap-1.5 font-[family-name:var(--font-display)] text-lg font-semibold tracking-tight">
+      <span aria-hidden="true" className="size-[0.5rem] rounded-full bg-[var(--color-signal-on-ink)]" />
       KNEST
     </HomeLink>
   )
@@ -68,19 +69,19 @@ function Rail({ steps, index, summary }: { steps: RailStep[]; index: number; sum
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'relative mt-0.5 flex size-3 shrink-0 items-center justify-center rounded-full border-2 text-[length:var(--text-micro)]',
+                      'relative mt-0.5 flex size-[1.375rem] shrink-0 items-center justify-center rounded-full border-2 text-[length:var(--text-micro)]',
                       done && 'border-[var(--color-signal-on-ink)] bg-[var(--color-signal-on-ink)] text-[var(--color-ink)]',
                       current && 'border-[var(--color-signal-on-ink)] bg-[var(--color-ink)]',
                       !done && !current && 'border-[var(--color-paper)]/40 bg-[var(--color-ink)]',
                     )}
                   >
                     {done ? (
-                      <svg className="size-2" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
+                      <svg className="size-[0.75rem]" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6L5 8.5L9.5 3.5" /></svg>
                     ) : current ? (
-                      <span className="size-1 rounded-full bg-[var(--color-signal-on-ink)]" />
+                      <span className="size-[0.375rem] rounded-full bg-[var(--color-signal-on-ink)]" />
                     ) : null}
                   </span>
-                  <span className={cn('text-[length:var(--text-small)]', current ? 'font-semibold text-[var(--color-paper)]' : done ? 'text-[var(--color-paper)]/85' : 'text-[var(--color-paper)]/60')}>
+                  <span className={cn('text-[length:var(--text-small)]', current ? 'font-semibold text-[var(--color-paper)]' : done ? 'text-[var(--color-paper)]/85' : 'text-[var(--color-paper)]/75')}>
                     <span className="sr-only">{done ? 'Done: ' : current ? 'Current: ' : 'To do: '}</span>
                     {step.label}
                   </span>
@@ -93,16 +94,16 @@ function Rail({ steps, index, summary }: { steps: RailStep[]; index: number; sum
         <div className="shrink-0">
           {summary.length > 0 && (
             <dl className="mb-3 border-t border-[var(--color-paper)]/20 pt-3">
-              <dt className="font-mono text-[length:var(--text-micro)] uppercase tracking-widest text-[var(--color-paper)]/60">So far</dt>
+              <dt className="text-[length:var(--text-micro)] font-semibold uppercase tracking-widest text-[var(--color-paper)]/75">So far</dt>
               {summary.map((item) => (
                 <motion.div key={item.label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="mt-1.5">
-                  <dt className="text-[length:var(--text-micro)] text-[var(--color-paper)]/60">{item.label}</dt>
+                  <dt className="text-[length:var(--text-micro)] text-[var(--color-paper)]/75">{item.label}</dt>
                   <dd className="font-[family-name:var(--font-display)] text-base leading-snug">{item.value}</dd>
                 </motion.div>
               ))}
             </dl>
           )}
-          <p className="max-w-[34ch] text-[length:var(--text-micro)] leading-relaxed text-[var(--color-paper)]/60">
+          <p className="max-w-[34ch] text-[length:var(--text-micro)] leading-relaxed text-[var(--color-paper)]/75">
             Your answers are saved as you go. You can change any of them later.
           </p>
         </div>
@@ -123,6 +124,8 @@ export function OnboardingFrame({
   canContinue = true,
   pending = false,
   skip,
+  cancelHref,
+  cancelLabel = 'Back to account',
   children,
 }: {
   steps: RailStep[]
@@ -136,6 +139,8 @@ export function OnboardingFrame({
   canContinue?: boolean
   pending?: boolean
   skip?: () => void
+  cancelHref?: string | null
+  cancelLabel?: string
   children: React.ReactNode
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -151,19 +156,31 @@ export function OnboardingFrame({
       </aside>
 
       <main id="main" className="flex min-w-0 flex-col">
-        <motion.div
+        <motion.form
           key={index}
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (canContinue && !pending) onContinue()
+          }}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.18, ease: 'easeOut' }}
           className="mx-auto flex w-full max-w-xl flex-1 flex-col px-3 py-4 sm:px-4 lg:py-8"
         >
+          {cancelHref && (
+            <div className="mb-2">
+              <Link href={cancelHref} className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4">
+                {cancelLabel}
+              </Link>
+            </div>
+          )}
           <Heading ref={headingRef} tabIndex={-1} as="h1" size="title" className="text-[var(--color-ink)] outline-none">
             {heading}
           </Heading>
           {subhead && <p className="mt-1.5 max-w-prose text-[length:var(--text-body)] leading-relaxed text-[var(--color-ink-soft)]">{subhead}</p>}
 
-          <fieldset disabled={pending} className="mt-4 min-w-0 flex-1 border-0 p-0">
+          <fieldset className="mt-4 min-w-0 flex-1 border-0 p-0">
             <legend className="sr-only">{heading}</legend>
             {children}
           </fieldset>
@@ -182,12 +199,12 @@ export function OnboardingFrame({
                   Skip for now
                 </button>
               )}
-              <Button onClick={onContinue} disabled={!canContinue || pending} size="lg">
-                {pending ? 'Saving...' : continueLabel}
+              <Button type="submit" loading={pending} disabled={!canContinue} size="lg">
+                {pending ? 'Saving…' : continueLabel}
               </Button>
             </div>
           </div>
-        </motion.div>
+        </motion.form>
       </main>
     </div>
   )

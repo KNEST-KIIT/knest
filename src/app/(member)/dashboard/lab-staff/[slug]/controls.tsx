@@ -4,10 +4,11 @@ import { formRequest } from '@/lib/form-request'
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { ConfirmDialog } from '@/components/ui'
 import { minuteLabel, WEEKDAYS } from '@/lib/lab-format'
 
-const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
-const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
+const BUTTON = 'inline-flex min-h-[var(--control-height-md)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
+const FIELD = 'min-h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
 
 /** One small helper for every control here: POST JSON, show the server's own message on failure, refresh on success. */
 function useCall() {
@@ -46,14 +47,16 @@ const Error_ = ({ text }: { text: string | null }) =>
 export function DecisionControls({ id, staff, requiresAssistant }: { id: string; staff: { userId: string; label: string }[]; requiresAssistant: boolean }) {
   const { pending, error, call } = useCall()
   const [mode, setMode] = useState<'none' | 'reject' | 'propose'>('none')
+  const [assistant, setAssistant] = useState('')
+  const [approveNote, setApproveNote] = useState('')
   const endpoint = `/api/labs/bookings/${id}/decide`
 
   return (
-    <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2 text-[length:var(--text-small)]">
           Assistant{requiresAssistant ? '' : ' (optional)'}
-          <select id={`assistant-${id}`} className={FIELD} defaultValue="">
+          <select id={`assistant-${id}`} className={FIELD} value={assistant} onChange={(e) => setAssistant(e.target.value)} disabled={pending}>
             <option value="">None</option>
             {staff.map((s) => (
               <option key={s.userId} value={s.userId}>
@@ -65,18 +68,17 @@ export function DecisionControls({ id, staff, requiresAssistant }: { id: string;
         <button
           type="button"
           className={BUTTON}
-          disabled={pending}
+          aria-busy={pending || undefined}
           onClick={() => {
-            const assistant = (document.getElementById(`assistant-${id}`) as HTMLSelectElement).value || null
-            const note = (document.getElementById(`approve-note-${id}`) as HTMLInputElement).value
-            void call(endpoint, { action: 'approve', assistantUserId: assistant, note })
+            if (pending) return
+            void call(endpoint, { action: 'approve', assistantUserId: assistant || null, note: approveNote })
           }}
         >
           Approve
         </button>
         <label className="flex items-center gap-2 text-[length:var(--text-small)]">
           Note to the person (optional)
-          <input id={`approve-note-${id}`} maxLength={500} className={`${FIELD} min-w-[12rem]`} />
+          <input id={`approve-note-${id}`} maxLength={500} value={approveNote} onChange={(e) => setApproveNote(e.target.value)} disabled={pending} className={`${FIELD} min-w-[12rem]`} />
         </label>
         <button type="button" className={BUTTON} onClick={() => setMode(mode === 'reject' ? 'none' : 'reject')} aria-expanded={mode === 'reject'}>
           Decline…
@@ -99,7 +101,7 @@ export function DecisionControls({ id, staff, requiresAssistant }: { id: string;
             Reason (the person will read this)
             <input name="note" required minLength={3} maxLength={500} className={`${FIELD} min-w-[18rem]`} />
           </label>
-          <button type="submit" className={BUTTON} disabled={pending}>
+          <button type="submit" className={BUTTON} aria-busy={pending || undefined} onClick={(e) => { if (pending) e.preventDefault() }}>
             Send decision
           </button>
         </form>
@@ -128,13 +130,13 @@ export function DecisionControls({ id, staff, requiresAssistant }: { id: string;
             Note (optional)
             <input name="note" maxLength={500} className={FIELD} />
           </label>
-          <button type="submit" className={BUTTON} disabled={pending}>
+          <button type="submit" className={BUTTON} aria-busy={pending || undefined} onClick={(e) => { if (pending) e.preventDefault() }}>
             Send suggestion
           </button>
         </form>
       )}
       <Error_ text={error} />
-    </fieldset>
+    </div>
   )
 }
 
@@ -363,7 +365,12 @@ export function HoursEditor({ slug, initial }: { slug: string; initial: Window[]
             <input aria-label="Opens" type="time" value={minuteLabel(w.opensMinute)} onChange={(e) => update(i, { opensMinute: toMinutes(e.target.value) })} className={FIELD} />
             <span>to</span>
             <input aria-label="Closes" type="time" value={w.closesMinute === 1440 ? '23:59' : minuteLabel(w.closesMinute)} onChange={(e) => update(i, { closesMinute: toMinutes(e.target.value) })} className={FIELD} />
-            <button type="button" className={BUTTON} onClick={() => setWindows((all) => all.filter((_, idx) => idx !== i))}>
+            <button
+              type="button"
+              className={BUTTON}
+              aria-label={`Remove ${WEEKDAYS[w.weekday]} ${minuteLabel(w.opensMinute)} to ${w.closesMinute === 1440 ? '23:59' : minuteLabel(w.closesMinute)} window`}
+              onClick={() => setWindows((all) => all.filter((_, idx) => idx !== i))}
+            >
               Remove
             </button>
           </li>
@@ -388,31 +395,43 @@ export function HoursEditor({ slug, initial }: { slug: string; initial: Window[]
 
 export function BlackoutManager({ slug, blackouts }: { slug: string; blackouts: { id: string; startsOn: string; endsOn: string; reason: string }[] }) {
   const { pending, error, call } = useCall()
+  const [confirmRemove, setConfirmRemove] = useState<{ id: string; label: string } | null>(null)
   return (
     <div className="flex flex-col gap-3">
       {blackouts.length === 0 ? (
         <p className="text-[var(--color-ink-muted)]">No closed dates.</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {blackouts.map((b) => (
-            <li key={b.id} className="flex flex-wrap items-center gap-3 text-[length:var(--text-small)]">
-              <span>
-                {b.startsOn === b.endsOn ? b.startsOn : `${b.startsOn} to ${b.endsOn}`}
-                {b.reason ? `: ${b.reason}` : ''}
-              </span>
-              <button type="button" className={BUTTON} disabled={pending} onClick={() => call(`/api/labs/${slug}/manage`, { action: 'blackout-remove', blackoutId: b.id })}>
-                Remove
-              </button>
-            </li>
-          ))}
+          {blackouts.map((b) => {
+            const label = b.startsOn === b.endsOn ? b.startsOn : `${b.startsOn} to ${b.endsOn}`
+            return (
+              <li key={b.id} className="flex flex-wrap items-center gap-3 text-[length:var(--text-small)]">
+                <span>
+                  {label}
+                  {b.reason ? `: ${b.reason}` : ''}
+                </span>
+                <button
+                  type="button"
+                  className={BUTTON}
+                  aria-label={`Remove closed date ${label}`}
+                  onClick={() => setConfirmRemove({ id: b.id, label })}
+                >
+                  Remove
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
       <form
         className="flex flex-wrap items-end gap-2"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault()
-          const f = new FormData(e.currentTarget)
-          void call(`/api/labs/${slug}/manage`, { action: 'blackout-add', blackout: { startsOn: f.get('from'), endsOn: f.get('to') || f.get('from'), reason: f.get('reason') } })
+          if (pending) return
+          const formEl = e.currentTarget
+          const f = new FormData(formEl)
+          const ok = await call(`/api/labs/${slug}/manage`, { action: 'blackout-add', blackout: { startsOn: f.get('from'), endsOn: f.get('to') || f.get('from'), reason: f.get('reason') } })
+          if (ok) formEl.reset()
         }}
       >
         <label className="flex flex-col text-[length:var(--text-small)]">
@@ -427,11 +446,28 @@ export function BlackoutManager({ slug, blackouts }: { slug: string; blackouts: 
           Reason
           <input name="reason" maxLength={200} className={FIELD} />
         </label>
-        <button type="submit" className={BUTTON} disabled={pending}>
+        <button type="submit" className={BUTTON} aria-busy={pending || undefined}>
           Close these dates
         </button>
       </form>
       <Error_ text={error} />
+      <ConfirmDialog
+        open={confirmRemove !== null}
+        title="Reopen these closed dates?"
+        description={`Members will be able to book slots during ${confirmRemove?.label ?? 'this period'} according to regular hours.`}
+        confirmLabel="Remove closed dates"
+        tone="danger"
+        pending={pending}
+        error={error}
+        onConfirm={async () => {
+          if (!confirmRemove || pending) return
+          const ok = await call(`/api/labs/${slug}/manage`, { action: 'blackout-remove', blackoutId: confirmRemove.id })
+          if (ok) setConfirmRemove(null)
+        }}
+        onCancel={() => {
+          if (!pending) setConfirmRemove(null)
+        }}
+      />
     </div>
   )
 }
@@ -455,9 +491,11 @@ export function StaffManager({
   const [notice, setNotice] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
+  const [confirmTarget, setConfirmTarget] = useState<{ kind: 'staff' | 'invite'; id: string; label: string } | null>(null)
 
   // Adding is its own request because the answer matters: an existing account is added, anyone else is invited.
   async function add(form: HTMLFormElement) {
+    if (adding) return
     const f = new FormData(form)
     const email = String(f.get('email') ?? '')
     setAdding(true)
@@ -484,7 +522,12 @@ export function StaffManager({
               {s.label} <strong>({s.role})</strong>
             </span>
             {(isAdmin || s.role !== 'head') && (
-              <button type="button" className={BUTTON} disabled={pending} onClick={() => call(`/api/labs/${slug}/manage`, { action: 'staff-remove', staffId: s.id })}>
+              <button
+                type="button"
+                className={BUTTON}
+                aria-label={`Remove ${s.label} from lab staff`}
+                onClick={() => setConfirmTarget({ kind: 'staff', id: s.id, label: s.label })}
+              >
                 Remove
               </button>
             )}
@@ -507,7 +550,12 @@ export function StaffManager({
                     <button type="button" className={BUTTON} disabled={pending} onClick={() => call(`/api/labs/${slug}/manage`, { action: 'invite-resend', inviteId: i.id })}>
                       Resend
                     </button>
-                    <button type="button" className={BUTTON} disabled={pending} onClick={() => call(`/api/labs/${slug}/manage`, { action: 'invite-revoke', inviteId: i.id })}>
+                    <button
+                      type="button"
+                      className={BUTTON}
+                      aria-label={`Cancel invitation for ${i.email}`}
+                      onClick={() => setConfirmTarget({ kind: 'invite', id: i.id, label: i.email })}
+                    >
                       Cancel
                     </button>
                   </>
@@ -517,6 +565,31 @@ export function StaffManager({
           </ul>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmTarget !== null}
+        title={confirmTarget?.kind === 'invite' ? 'Cancel this lab invitation?' : 'Remove this staff member?'}
+        description={
+          confirmTarget?.kind === 'invite'
+            ? `The invitation link sent to ${confirmTarget.label} will stop working.`
+            : `${confirmTarget?.label ?? 'This person'} will lose access to this lab console immediately.`
+        }
+        confirmLabel={confirmTarget?.kind === 'invite' ? 'Cancel invitation' : 'Remove staff'}
+        tone="danger"
+        pending={pending}
+        error={error}
+        onConfirm={async () => {
+          if (!confirmTarget || pending) return
+          const ok = await call(`/api/labs/${slug}/manage`, {
+            action: confirmTarget.kind === 'invite' ? 'invite-revoke' : 'staff-remove',
+            ...(confirmTarget.kind === 'invite' ? { inviteId: confirmTarget.id } : { staffId: confirmTarget.id }),
+          })
+          if (ok) setConfirmTarget(null)
+        }}
+        onCancel={() => {
+          if (!pending) setConfirmTarget(null)
+        }}
+      />
 
       <form
         className="flex flex-wrap items-end gap-2"

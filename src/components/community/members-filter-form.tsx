@@ -9,7 +9,7 @@ import { COMMITMENT_LABELS, COMMITMENTS, type DirectoryFilters } from '@/lib/com
  */
 export function MembersFilterForm({ filters, filtered }: { filters: DirectoryFilters; filtered: boolean }) {
   return (
-  <form method="get" className="mt-3 grid gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Filter members">
+  <form method="get" className="mt-3 grid gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Filter members">
     <Field label="Skill or focus area" optional>
       {(field) => <Input {...field} name="skill" defaultValue={filters.skill ?? ''} maxLength={60} className="min-w-0" />}
     </Field>

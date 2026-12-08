@@ -5,7 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { safeNext } from '@/lib/safe-next'
 import { useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Alert, Field, Input, PasswordInput } from '@/components/ui'
+import { Alert, Field, Heading, Input, PasswordInput } from '@/components/ui'
 import { GoogleButton } from '@/components/auth/google-button'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
@@ -24,7 +24,9 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
   const [captchaReset, setCaptchaReset] = useState(0)
   // Staff with a second factor answer a challenge after the password step (S-03).
   const [challenge, setChallenge] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const codeRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
   const captchaPending = Boolean(turnstileSiteKey) && !captchaToken
   // Auth.js sends a failed Google sign-in back here as ?error=<code>. Say what happened and what to do.
   const providerError = searchParams.get('error')
@@ -50,14 +52,30 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
     event.preventDefault()
     // The button stays enabled while signing in (loading is not disabled), so Enter could submit twice.
     if (pending) return
-    setPending(true)
-    setError(null)
 
     const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') ?? '').trim()
+    const password = String(form.get('password') ?? '')
+    const nextFieldErrors: { email?: string; password?: string } = {}
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextFieldErrors.email = 'Enter a valid email address.'
+    if (!password) nextFieldErrors.password = 'Enter your password.'
+
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors)
+      setError(null)
+      if (nextFieldErrors.email) emailRef.current?.focus()
+      else if (nextFieldErrors.password) passwordRef.current?.focus()
+      return
+    }
+
+    setPending(true)
+    setError(null)
+    setFieldErrors({})
+
     const res = await formRequest('/api/auth/password/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: form.get('email'), password: form.get('password'), turnstileToken: captchaToken }),
+      body: JSON.stringify({ email, password, turnstileToken: captchaToken }),
     })
     const data = await res.json().catch(() => ({}))
 
@@ -108,9 +126,9 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
   if (challenge) {
     return (
       <div>
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[var(--color-ink)]">
+        <Heading as="h1" size="page">
           Enter your code.
-        </h1>
+        </Heading>
         <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)]">
           Open your authenticator app and enter the six-digit code for KNEST. Lost your phone? Use one of your recovery codes instead.
         </p>
@@ -136,9 +154,9 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
     <div>
       {searchParams.get('reset') === 'success' && <p role="status" className="mb-6 text-sm text-[var(--color-positive)]">Your password is updated. Log in to continue.</p>}
       <div className="mb-3">
-        <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-tight tracking-tight text-[var(--color-ink)]">
+        <Heading as="h1" size="page">
           Welcome back.
-        </h1>
+        </Heading>
         <p className="mt-1 text-sm leading-snug text-[var(--color-ink-soft)] [@media(max-height:700px)]:hidden">
           Sign in to access your venture dashboard and resources.
         </p>
@@ -158,7 +176,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
       )}
 
       <form method="post" action="/api/auth/password/login" onSubmit={onSubmit} className="mt-3 flex flex-col gap-3" noValidate>
-        <Field label="Email address">
+        <Field label="Email address" error={fieldErrors.email}>
           {(fieldProps) => (
             <Input 
               {...fieldProps} 
@@ -169,6 +187,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
               placeholder="you@example.com" 
               required 
               disabled={!ready}
+              onChange={() => fieldErrors.email && setFieldErrors((p) => ({ ...p, email: undefined }))}
             />
           )}
         </Field>
@@ -176,10 +195,11 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
         <div>
           <Field
             label="Password"
+            error={fieldErrors.password}
             labelAction={
               <a
                 href={next ? `/reset?next=${encodeURIComponent(next)}` : '/reset'}
-                className="text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
+                className="inline-flex min-h-[2.75rem] items-center text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
               >
                 Forgot password?
               </a>
@@ -188,11 +208,12 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
             {(fieldProps) => (
               <PasswordInput 
                 {...fieldProps} 
+                ref={passwordRef}
                 name="password" 
                 autoComplete="current-password" 
-                
                 required 
                 disabled={!ready}
+                onChange={() => fieldErrors.password && setFieldErrors((p) => ({ ...p, password: undefined }))}
               />
             )}
           </Field>
@@ -219,7 +240,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
 
       <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">
         New to KNEST?{' '}
-        <a href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="font-semibold text-[var(--color-signal)] underline-offset-4 hover:underline">
+        <a href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="inline-flex min-h-[2.75rem] items-center font-semibold text-[var(--color-signal)] underline-offset-4 hover:underline">
           Create an account
         </a>
       </p>

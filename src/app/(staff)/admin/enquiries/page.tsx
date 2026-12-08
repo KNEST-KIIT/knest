@@ -1,6 +1,5 @@
-import { PageHeader } from '@/components/admin'
+import { PageHeader, Tabs } from '@/components/admin'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { EmptyState } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
@@ -31,17 +30,17 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
   return (
     <div>
       <PageHeader title="Enquiries" />
-      <nav aria-label="Filter" className="mt-4 flex gap-4 text-[length:var(--text-small)]">
-        <Link href="/admin/enquiries" aria-current={!status ? 'page' : undefined} className={!status ? 'font-bold underline' : ''}>
-          All
-        </Link>
-        <Link href="/admin/enquiries?status=new" aria-current={status === 'new' ? 'page' : undefined} className={status === 'new' ? 'font-bold underline' : ''}>
-          New
-        </Link>
-        <Link href="/admin/enquiries?status=handled" aria-current={status === 'handled' ? 'page' : undefined} className={status === 'handled' ? 'font-bold underline' : ''}>
-          Handled
-        </Link>
-      </nav>
+      <div className="mt-4">
+        <Tabs
+          label="Enquiry status"
+          current={status ? `/admin/enquiries?status=${status}` : '/admin/enquiries'}
+          items={[
+            { href: '/admin/enquiries', label: 'All' },
+            { href: '/admin/enquiries?status=new', label: 'New' },
+            { href: '/admin/enquiries?status=handled', label: 'Handled' },
+          ]}
+        />
+      </div>
 
       {result.rows.length === 0 ? (
         <div className="mt-8">
@@ -49,9 +48,9 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
         </div>
       ) : (
         <>
-          <ul className="mt-6 flex flex-col gap-4">
+          <ul className="mt-4 flex flex-col gap-3">
             {result.rows.map((e) => (
-              <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
+              <li key={e.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{e.name}</p>

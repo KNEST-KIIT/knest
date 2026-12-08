@@ -1,11 +1,13 @@
 import { PageHeader } from '@/components/admin'
 import { Button } from '@/components/ui/button'
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import { notFound } from 'next/navigation'
 
 import { ReportTable } from '@/components/labs/report-table'
 import { daysAgo } from '@/lib/clock'
 import { todayIst } from '@/lib/lab-format'
+import { requireAdminArea } from '@/server/auth/guards'
+import { isLabBookingEnabled } from '@/server/features'
 import { isValidDateString } from '@/server/labs/rules'
 import { labReport } from '@/server/labs/reports'
 
@@ -13,6 +15,8 @@ export const metadata: Metadata = { title: 'Lab utilisation — Admin' }
 export const dynamic = 'force-dynamic'
 
 export default async function AdminLabReportPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
+  await requireAdminArea('infrastructure')
+  if (!isLabBookingEnabled()) notFound()
   const q = await searchParams
   const to = q.to && isValidDateString(q.to) ? q.to : todayIst()
   const from = q.from && isValidDateString(q.from) ? q.from : todayIst(daysAgo(30))
@@ -21,10 +25,7 @@ export default async function AdminLabReportPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/labs" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-        ← Labs
-      </Link>
-      <PageHeader title="Lab utilisation" />
+      <PageHeader crumbs={[{ label: 'Labs', href: '/admin/labs' }, { label: 'Lab utilisation' }]} title="Lab utilisation" />
       <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Choose dates">
         <label className="flex flex-col text-[length:var(--text-small)]">
           From

@@ -1,4 +1,4 @@
-import { ButtonLink, EmptyState, Heading, LinkCard, StatusBadge } from '@/components/ui'
+import { ButtonLink, Card, EmptyState, Heading, LinkCard, StatusBadge } from '@/components/ui'
 import type { StatusTone } from '@/components/ui'
 import { formatDate, formatEventTime } from '@/lib/dates'
 import { listUpcomingEvents } from '@/server/content/events'
@@ -56,23 +56,23 @@ export async function FacultyDashboard({ user, audience = 'faculty', notificatio
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
           {ACTIONS.map((action) => (
             <li key={action.href} className="flex">
-              <LinkCard href={action.href} label={action.title} className="w-full !p-5">
+              <LinkCard href={action.href} label={action.title} variant="panel" className="w-full">
                 <p className="font-semibold text-[var(--color-ink)]">{action.title}</p>
-                <p className="mt-1 text-sm text-[var(--color-ink-soft)]">{action.body}</p>
+                <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{action.body}</p>
               </LinkCard>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="faculty-sent" className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+      <Card variant="panel" padding="md">
         <Heading as="h2" size="heading" uppercase={false} id="faculty-sent">
           What you have sent
         </Heading>
         {sent.length === 0 ? (
           <EmptyState
             headingLevel="h3"
-            size="compact"
+            size="inline"
             className="mt-4"
             heading="Nothing sent yet"
             body="Referrals, mentoring offers and session ideas you send appear here, with whether the team has picked them up."
@@ -81,20 +81,20 @@ export async function FacultyDashboard({ user, audience = 'faculty', notificatio
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
             {sent.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4">
+              <li key={row.id} className="flex flex-wrap items-start justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/60 p-3 sm:p-4">
                 <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <p className="text-sm font-semibold text-[var(--color-ink)]">{TOPIC_LABEL[row.topic] ?? 'Message'}</p>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-[var(--color-ink-soft)]">{row.message}</p>
-                  <p className="mt-1 text-xs text-[var(--color-ink-muted)]">Sent {formatDate(row.createdAt)}</p>
+                  <p className="text-[length:var(--text-small)] font-semibold text-[var(--color-ink)]">{TOPIC_LABEL[row.topic] ?? 'Message'}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{row.message}</p>
+                  <p className="mt-1 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">Sent {formatDate(row.createdAt)}</p>
                 </div>
                 <StatusBadge status={row.status} config={STATUS_CONFIG} />
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </Card>
 
-      <section aria-labelledby="faculty-events" className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+      <Card variant="panel" padding="md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Heading as="h2" size="heading" uppercase={false} id="faculty-events">
             Upcoming on campus
@@ -104,18 +104,18 @@ export async function FacultyDashboard({ user, audience = 'faculty', notificatio
           </ButtonLink>
         </div>
         {events.length === 0 ? (
-          <EmptyState headingLevel="h3" className="border-none shadow-none" heading="No events scheduled" body="Workshops and demo days appear here once they are announced." action={<ButtonLink href="/contact?topic=partnership" variant="secondary">Propose a session</ButtonLink>} />
+          <EmptyState headingLevel="h3" size="inline" heading="No events scheduled" body="Workshops and demo days appear here once they are announced." action={<ButtonLink href="/contact?topic=partnership" variant="secondary">Propose a session</ButtonLink>} />
         ) : (
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {events.slice(0, 3).map((event) => (
-              <LinkCard key={event.id} href={`/events/${event.slug}`} label={`View ${event.title}`} className="!p-4">
-                <p className="text-sm font-semibold text-[var(--color-ink)] line-clamp-1">{event.title}</p>
-                <p className="mt-1 text-xs text-[var(--color-ink-muted)]">{formatEventTime(event.startsAt)}</p>
+              <LinkCard key={event.id} href={`/events/${event.slug}`} label={`View ${event.title}`} variant="panel">
+                <p className="text-[length:var(--text-small)] font-semibold text-[var(--color-ink)] line-clamp-1">{event.title}</p>
+                <p className="mt-1 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">{formatEventTime(event.startsAt)}</p>
               </LinkCard>
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </div>
   )
 }

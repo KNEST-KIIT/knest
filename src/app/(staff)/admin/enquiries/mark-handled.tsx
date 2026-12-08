@@ -11,6 +11,7 @@ export function MarkHandled({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null)
 
   async function mark() {
+    if (pending) return
     setPending(true)
     setError(null)
     const res = await formRequest(`/api/admin/enquiries/${id}/handled`, { method: 'POST' }).catch(() => null)
@@ -27,9 +28,8 @@ export function MarkHandled({ id }: { id: string }) {
       <button
         type="button"
         onClick={mark}
-        disabled={pending}
         aria-busy={pending}
-        className="h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium"
+        className="inline-flex min-h-[var(--control-height-md)] items-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium hover:border-[var(--color-ink)]"
       >
         {pending ? 'Saving…' : 'Mark handled'}
       </button>

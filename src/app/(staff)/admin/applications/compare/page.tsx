@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ButtonLink, EmptyState, Heading } from '@/components/ui'
 import { formatApplicationAnswer } from '@/lib/application-progress'
 import { humanize } from '@/lib/humanize'
+import { requireAdminArea } from '@/server/auth/guards'
 import { compareApplications } from '@/server/applications/review'
 import { ProfileCard } from '../profile-card'
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: 'Compare applications — Admin' }
 export const dynamic = 'force-dynamic'
 
 export default async function CompareApplicationsPage({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {
+  await requireAdminArea('applications')
   const params = await searchParams
   const ids = [params.id ?? []].flat().filter((v) => typeof v === 'string' && v.length > 0 && v.length <= 64)
 

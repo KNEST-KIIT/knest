@@ -3,14 +3,13 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Field, PasswordInput } from '@/components/ui'
+import { Alert, Card, Field, PasswordInput, Tag } from '@/components/ui'
 import { formRequest } from '@/lib/form-request'
 import { useClientReady } from '@/lib/use-client-ready'
-import { Icon } from '@/components/ui/icon'
 
 function GoogleIcon() {
   return (
-    <svg className="size-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="size-[1rem] shrink-0" viewBox="0 0 24 24" aria-hidden="true">
       {/* ds-allow-hardcode: official Google brand identity logo */}
       <path
         fill="#4285F4" /* ds-allow-hardcode */
@@ -43,7 +42,7 @@ export function AccountMethods({
 }) {
   const ready = useClientReady()
   const params = useSearchParams()
-  const [pending, setPending] = useState(false)
+  const [pendingAction, setPendingAction] = useState<'setup' | 'google' | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(
     params.get('error') === 'GoogleLinkRequired'
@@ -54,7 +53,8 @@ export function AccountMethods({
 
   async function connect(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setPending(true)
+    if (pendingAction) return
+    setPendingAction('google')
     setError(null)
     const form = new FormData(event.currentTarget)
     const response = await formRequest('/api/auth/google/link', {
@@ -65,7 +65,7 @@ export function AccountMethods({
     const data = await response.json().catch(() => ({}))
     if (!response.ok || typeof data.url !== 'string') {
       setError(data.error ?? 'Google could not connect. Try again.')
-      setPending(false)
+      setPendingAction(null)
       passwordRef.current?.focus()
       return
     }
@@ -73,7 +73,8 @@ export function AccountMethods({
   }
 
   async function sendSetup() {
-    setPending(true)
+    if (pendingAction) return
+    setPendingAction('setup')
     setError(null)
     const response = await formRequest('/api/auth/password/setup', { method: 'POST' })
     const data = await response.json().catch(() => ({}))
@@ -84,75 +85,55 @@ export function AccountMethods({
     } else {
       setError(data.error ?? 'We could not send the email. Try again.')
     }
-    setPending(false)
+    setPendingAction(null)
   }
 
   return (
     <div className="mt-8 space-y-6">
-      {error && (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-critical)]/30 bg-[var(--color-critical)]/10 p-4 text-sm text-[var(--color-critical)]">
-          {error}
-        </div>
-      )}
-      {message && (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-4 text-sm text-[var(--color-positive)]">
-          {message}
-        </div>
-      )}
+      {error && <Alert tone="error">{error}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
 
       {/* Email & Password Card */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+      <Card variant="panel" padding="md">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <h3 className="font-semibold text-[var(--color-ink)]">Email &amp; Password</h3>
-          </div>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[length:var(--text-micro)] font-semibold tracking-wide uppercase border ${
-              hasPassword
-                ? 'bg-[var(--color-positive-wash)] text-[var(--color-positive)] border-[var(--color-positive)]/30'
-                : 'bg-[var(--color-paper-soft)] text-[var(--color-caution)] border-[var(--color-line)]'
-            }`}
-          >
-            {hasPassword ? 'Enabled' : 'Not Set'}
-          </span>
+          <h3 className="font-semibold text-[var(--color-ink)]">Email &amp; Password</h3>
+          <Tag tone={hasPassword ? 'positive' : 'caution'}>{hasPassword ? 'Enabled' : 'Not Set'}</Tag>
         </div>
-        <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
+        <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
           {hasPassword
             ? 'Active. You can sign in using your email address and personal KNEST password.'
             : 'Add a password to enable direct email & password authentication alongside institutional Google SSO.'}
         </p>
         <div className="mt-4">
-          <Button onClick={sendSetup} disabled={!ready || pending} variant="secondary" size="sm">
-            {pending
+          <Button
+            onClick={sendSetup}
+            loading={pendingAction === 'setup'}
+            disabled={!ready}
+            variant="secondary"
+            size="sm"
+          >
+            {pendingAction === 'setup'
               ? 'Sending link…'
               : hasPassword
                 ? 'Email Password Reset Link'
                 : 'Email Password Setup Link'}
           </Button>
         </div>
-      </section>
+      </Card>
 
       {/* Google SSO Card */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+      <Card variant="panel" padding="md">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <GoogleIcon />
             <h3 className="font-semibold text-[var(--color-ink)]">Google Authentication</h3>
           </div>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[length:var(--text-micro)] font-semibold tracking-wide uppercase border ${
-              googleLinked
-                ? 'bg-[var(--color-positive-wash)] text-[var(--color-positive)] border-[var(--color-positive)]/30'
-                : googleEnabled
-                  ? 'bg-[var(--color-paper-soft)] text-[var(--color-signal)] border-[var(--color-signal)]/30'
-                  : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-muted)] border-[var(--color-line)]'
-            }`}
-          >
+          <Tag tone={googleLinked ? 'positive' : googleEnabled ? 'signal' : 'neutral'}>
             {googleLinked ? 'Connected' : googleEnabled ? 'Available' : 'Disabled'}
-          </span>
+          </Tag>
         </div>
 
-        <p className="mt-2 text-sm text-[var(--color-ink-soft)]">
+        <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
           {googleLinked
             ? 'Connected. "Continue with Google" signs directly into this KNEST account.'
             : googleEnabled
@@ -163,20 +144,20 @@ export function AccountMethods({
         </p>
 
         {!googleLinked && googleEnabled && !hasPassword && (
-          <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-3 text-xs text-[var(--color-ink-soft)]">
+          <Alert tone="info" className="mt-4">
             Please set up a password in the section above before linking Google to confirm ownership of this account.
-          </div>
+          </Alert>
         )}
 
         {googleLinked && params.get('google') === 'connected' && (
-          <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-3 text-xs font-medium text-[var(--color-positive)]">
-            <Icon name="check" className="inline size-4 align-[-0.2em]" /> Google is now linked to your profile.
-          </div>
+          <Alert tone="success" className="mt-3">
+            Google is now linked to your profile.
+          </Alert>
         )}
 
         {!googleLinked && googleEnabled && hasPassword && (
-          <form method="post" onSubmit={connect} className="mt-5 border-t border-[var(--color-line)]/60 pt-4" aria-busy={pending}>
-            <fieldset disabled={!ready || pending} className="min-w-0 space-y-4 max-w-md">
+          <form method="post" onSubmit={connect} className="mt-5 border-t border-[var(--color-line)] pt-4" aria-busy={pendingAction === 'google'}>
+            <div className="min-w-0 max-w-md space-y-4">
               <Field label="Current KNEST password">
                 {(props) => (
                   <PasswordInput
@@ -188,14 +169,14 @@ export function AccountMethods({
                   />
                 )}
               </Field>
-              <Button type="submit" disabled={!ready || pending} className="flex items-center gap-2">
+              <Button type="submit" loading={pendingAction === 'google'} disabled={!ready} className="flex items-center gap-2">
                 <GoogleIcon />
-                <span>{pending ? 'Connecting Google…' : 'Authorize & Connect Google'}</span>
+                <span>{pendingAction === 'google' ? 'Connecting Google…' : 'Authorize & Connect Google'}</span>
               </Button>
-            </fieldset>
+            </div>
           </form>
         )}
-      </section>
+      </Card>
     </div>
   )
 }

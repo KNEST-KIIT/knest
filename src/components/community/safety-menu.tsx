@@ -38,6 +38,7 @@ export function SafetyMenu({ targetType, targetId, memberId, memberName, mine }:
   }
 
   async function send(kind: 'report' | 'block' | 'delete') {
+    if (busy) return
     setBusy(kind)
     setError(undefined)
     const res =
@@ -75,9 +76,9 @@ export function SafetyMenu({ targetType, targetId, memberId, memberName, mine }:
         aria-label={`More actions for ${targetType === 'post' ? 'this post' : targetType === 'message' ? 'this message' : memberName}`}
         className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer list-none items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-signal)] [&::-webkit-details-marker]:hidden"
       >
-        <EllipsisIcon className="size-5" />
+        <EllipsisIcon className="size-[1.25rem]" />
       </summary>
-      <div className="absolute right-0 z-10 mt-1 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line-strong)] bg-white p-3 shadow-[var(--shadow-floating)]">
+      <div className="absolute right-0 z-10 mt-1 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] p-3 shadow-[var(--shadow-floating)]">
         {done ? (
           <p role="status" className="text-[length:var(--text-small)]">
             {done}

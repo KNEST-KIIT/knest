@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { users } from '@/db/schema'
-import { ButtonLink, Heading, Tag } from '@/components/ui'
+import { ButtonLink, Card, Heading, Tag } from '@/components/ui'
 import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
 import type { MentorStandingStatus } from '@/lib/mentors/standing'
 import type { SessionUser } from '@/server/auth/guards'
@@ -27,8 +27,8 @@ export async function MentorPending({ user, status }: { user: SessionUser; statu
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="mentor-status" className="rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm md:p-8">
-        <p className="font-mono text-[length:var(--text-micro)] uppercase tracking-widest text-[var(--color-ink-muted)]">Mentor profile</p>
+      <Card variant="panel" padding="lg">
+        <p className="text-[length:var(--text-micro)] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)]">Mentor profile</p>
         <Heading as="h2" size="heading" uppercase={false} id="mentor-status" className="mt-1">
           {declined ? 'The team could not approve your profile for now' : 'Your profile is with the team'}
         </Heading>
@@ -40,7 +40,7 @@ export async function MentorPending({ user, status }: { user: SessionUser; statu
         <ol className="mt-6 flex flex-col gap-3" aria-label="Review steps">
           {steps.map((step, index) => (
             <li key={step.label} aria-current={step.state === 'current' ? 'step' : undefined} className="flex items-start gap-3">
-              <span aria-hidden="true" className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-[var(--color-line-strong)] text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)]">
+              <span aria-hidden="true" className="mt-0.5 flex size-[1.5rem] shrink-0 items-center justify-center rounded-full border border-[var(--color-line-strong)] text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)]">
                 {index + 1}
               </span>
               <span className="text-[var(--color-ink)]">
@@ -54,13 +54,13 @@ export async function MentorPending({ user, status }: { user: SessionUser; statu
           <ButtonLink href="/contact?topic=mentor" variant={declined ? 'primary' : 'secondary'}>
             Contact the mentor team
           </ButtonLink>
-          <ButtonLink href="/dashboard/account" variant="secondary">
-            Review your answers
+          <ButtonLink href="/onboarding?step=mentor-profile&next=/dashboard" variant="secondary">
+            Update mentor answers
           </ButtonLink>
         </div>
-      </section>
+      </Card>
 
-      <section aria-labelledby="mentor-answers" className="rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
+      <Card variant="panel" padding="md">
         <Heading as="h2" size="heading" uppercase={false} id="mentor-answers">
           What you told us
         </Heading>
@@ -92,7 +92,7 @@ export async function MentorPending({ user, status }: { user: SessionUser; statu
             </dd>
           </div>
         </dl>
-      </section>
+      </Card>
 
       <section aria-labelledby="mentor-meanwhile">
         <Heading as="h2" size="heading" uppercase={false} id="mentor-meanwhile">

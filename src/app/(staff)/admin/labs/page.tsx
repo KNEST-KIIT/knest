@@ -1,11 +1,14 @@
 import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { asc } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { labs } from '@/db/schema'
 import { EmptyState, Heading, Tag } from '@/components/ui'
 import { rangeLabel } from '@/lib/lab-format'
+import { requireAdminArea } from '@/server/auth/guards'
+import { isLabBookingEnabled } from '@/server/features'
 import { listDepartments } from '@/server/labs/department-admin'
 import { orderTree } from '@/server/labs/departments'
 import { formatDate } from '@/lib/dates'
@@ -18,6 +21,8 @@ export const metadata: Metadata = { title: 'Labs — Admin' }
 export const dynamic = 'force-dynamic'
 
 export default async function AdminLabsPage() {
+  await requireAdminArea('infrastructure')
+  if (!isLabBookingEnabled()) notFound()
   const [rows, escalations, departments, oversight] = await Promise.all([
     db.select().from(labs).orderBy(asc(labs.department), asc(labs.name)),
     listEscalations(),

@@ -391,7 +391,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
                   setFormError(null)
                   setIndex(i)
                 }}
-                className="shrink-0 text-[length:var(--text-small)] font-medium text-[var(--color-signal)]"
+                className="inline-flex min-h-[2.75rem] shrink-0 items-center px-2 text-[length:var(--text-small)] font-medium text-[var(--color-signal)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]"
               >
                 Edit
               </button>
@@ -401,7 +401,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
         {formError && (
           <div ref={alertRef} tabIndex={-1} role="alert" className="mt-4 p-3.5 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] outline-none flex items-start gap-2">
-            <svg className="size-4 shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <svg className="size-[1rem] shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -424,7 +424,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
             type="button"
             disabled={pending}
             onClick={() => router.push(`/dashboard/applications/${applicationId}`)}
-            className="mt-3 text-sm underline text-[var(--color-ink-soft)] hover:text-[var(--color-signal)]"
+            className="mt-3 inline-flex min-h-[2.75rem] items-center text-[length:var(--text-small)] underline text-[var(--color-ink-soft)] hover:text-[var(--color-signal)]"
           >
             Check current application status
           </button>
@@ -440,12 +440,12 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
                 setFieldError(null)
                 setFormError(null)
               }}
-              className="text-[length:var(--text-small)] font-medium"
+              className="inline-flex min-h-[2.75rem] items-center gap-1.5 pr-3 text-[length:var(--text-small)] font-medium hover:text-[var(--color-signal)]"
             >
-              <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back
+              <Icon name="arrow-left" className="size-[1rem]" /> Back
             </button>
           )}
-          <Button onClick={submit} disabled={pending || captchaPending || blockers.waiting.length > 0 || blockers.rejected.length > 0}>
+          <Button onClick={submit} loading={pending} disabled={captchaPending || blockers.waiting.length > 0 || blockers.rejected.length > 0}>
             {pending ? 'Submitting…' : 'Submit application'}
           </Button>
           <Button variant="secondary" disabled={pending} onClick={saveAndLeave}>Save and exit</Button>
@@ -467,7 +467,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 sm:max-w-[45%] sm:justify-end">
           <p role="status" className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">{dirty ? 'Unsaved changes' : lastSaved || Object.keys(savedAnswers).length || Object.keys(documents).length ? 'Draft saved' : 'Save each answer to keep your progress'}</p>
-          <button type="button" disabled={pending} onClick={saveAndLeave} className="text-sm font-semibold text-[var(--color-signal)] underline">Save and exit</button>
+          <button type="button" disabled={pending} onClick={saveAndLeave} className="inline-flex min-h-[2.75rem] items-center px-2 text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">Save and exit</button>
         </div>
       </div>
       {/* Announced separately from the visible indicator above: the visible
@@ -482,7 +482,14 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
       </div>
 
       {question && (
-        <div className="mt-8">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (canContinue && !pending) void next()
+          }}
+          noValidate
+          className="mt-8"
+        >
           <Heading ref={headingRef} tabIndex={-1} as="h1" size="title" className="outline-none">
             {question.label}
           </Heading>
@@ -575,7 +582,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
                       type="button"
                       disabled={pending}
                       onClick={() => removeFile(question.id)}
-                      className="inline-flex min-h-11 items-center text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
+                      className="inline-flex min-h-[2.75rem] items-center text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
                     >
                       Remove file
                     </button>
@@ -593,7 +600,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
           {formError && (
             <div ref={alertRef} tabIndex={-1} role="alert" className="mt-4 p-3.5 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] flex items-start gap-2 outline-none">
-              <svg className="size-4 shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <svg className="size-[1rem] shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10" />
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -604,17 +611,17 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
 
           <div className="mt-10 flex items-center justify-between">
             {index > 0 ? (
-              <button type="button" disabled={pending} onClick={back} className="text-[length:var(--text-small)] font-medium">
-                <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back
+              <button type="button" disabled={pending} onClick={back} className="inline-flex min-h-[2.75rem] items-center gap-1.5 pr-3 text-[length:var(--text-small)] font-medium hover:text-[var(--color-signal)]">
+                <Icon name="arrow-left" className="size-[1rem]" /> Back
               </button>
             ) : (
               <span />
             )}
-            <Button onClick={next} disabled={!canContinue || pending}>
+            <Button type="submit" loading={pending} disabled={!canContinue}>
               {pending ? 'Saving…' : returnToReview ? 'Save and return to review' : 'Save & continue'}
             </Button>
           </div>
-        </div>
+        </form>
       )}
     </div>
   )

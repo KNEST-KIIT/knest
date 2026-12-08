@@ -9,7 +9,7 @@ import { countUnread } from '@/server/notifications/actions'
 import { listMyJudging } from '@/server/hackathons/console'
 
 /** Public pages a signed-in member legitimately uses; they render inside the product shell for them. */
-const MEMBER_USEFUL_PREFIXES = ['/programs', '/mentors', '/events', '/hackathons', '/startups', '/resources', '/ecosystem', '/blog', '/contact', '/search']
+const MEMBER_USEFUL_PREFIXES = ['/programs', '/mentors', '/events', '/hackathons', '/startups', '/resources', '/ecosystem', '/invest', '/ventures', '/blog', '/contact', '/search']
 
 export function isMemberUsefulPath(pathname: string | null): boolean {
   if (!pathname) return false

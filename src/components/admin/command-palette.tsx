@@ -20,6 +20,8 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
   const router = useRouter()
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const openerRef = useRef<HTMLElement | null>(null)
+  const navigatingRef = useRef(false)
   const listId = useId()
   const [query, setQuery] = useState('')
   // The groups the last finished search returned, and which query they answer. Anything else is stale.
@@ -30,7 +32,11 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
   const [active, setActive] = useState(0)
 
   function open() {
-    if (!dialog.current?.open) dialog.current?.showModal()
+    navigatingRef.current = false
+    if (!dialog.current?.open) {
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      dialog.current?.showModal()
+    }
     input.current?.focus()
   }
   function close() {
@@ -82,8 +88,10 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
     return [...(screens.length ? [{ label: 'Screens', items: screens }] : []), ...records]
   }, [links, q, searching, settled])
   const flat = groups.flatMap((g) => g.items)
+  const clampedActive = flat.length === 0 ? 0 : Math.min(active, flat.length - 1)
 
   function go(href: string) {
+    navigatingRef.current = true
     close()
     router.push(href)
   }
@@ -95,9 +103,15 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setActive((i) => Math.max(0, i - 1))
-    } else if (event.key === 'Enter' && flat[active]) {
+    } else if (event.key === 'Home') {
       event.preventDefault()
-      go(flat[active].href)
+      setActive(0)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setActive(Math.max(0, flat.length - 1))
+    } else if (event.key === 'Enter' && flat[clampedActive]) {
+      event.preventDefault()
+      go(flat[clampedActive].href)
     }
   }
 
@@ -121,6 +135,10 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
         onClose={() => {
           setQuery('')
           setActive(0)
+          if (!navigatingRef.current && openerRef.current?.isConnected) {
+            openerRef.current.focus()
+          }
+          openerRef.current = null
         }}
         onClick={(event) => {
           if (event.target === dialog.current) close()
@@ -135,7 +153,7 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
               role="combobox"
               aria-expanded="true"
               aria-controls={listId}
-              aria-activedescendant={flat[active] ? `${listId}-${active}` : undefined}
+              aria-activedescendant={flat[clampedActive] ? `${listId}-${clampedActive}` : undefined}
               aria-label="Search screens, people, applications and enquiries"
               value={query}
               onChange={(event) => {
@@ -146,7 +164,7 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
               autoComplete="off"
               className="min-h-[3.25rem] flex-1 bg-transparent text-[length:var(--text-body)] outline-none placeholder:text-[var(--color-ink-muted)]"
             />
-            <button type="button" onClick={close} className="rounded px-2 py-1 text-[length:var(--text-micro)] text-[var(--color-ink-muted)] hover:bg-[var(--color-paper-soft)]">
+            <button type="button" onClick={close} className="inline-flex min-h-[2.75rem] items-center rounded-[var(--radius-md)] px-2.5 text-[length:var(--text-micro)] text-[var(--color-ink-muted)] hover:bg-[var(--color-paper-soft)]">
               Esc
             </button>
           </div>
@@ -162,10 +180,10 @@ export function CommandPalette({ links }: { links: PaletteLink[] }) {
                       key={item.key}
                       id={`${listId}-${index}`}
                       role="option"
-                      aria-selected={index === active}
+                      aria-selected={index === clampedActive}
                       onMouseMove={() => setActive(index)}
                       onClick={() => go(item.href)}
-                      className={`flex cursor-pointer flex-col rounded-[var(--radius-md)] px-2 py-2 ${index === active ? 'bg-[var(--color-signal-wash)]' : ''}`}
+                      className={`flex cursor-pointer flex-col rounded-[var(--radius-md)] px-2 py-2 ${index === clampedActive ? 'bg-[var(--color-signal-wash)]' : ''}`}
                     >
                       <span className="text-[length:var(--text-small)] font-medium [overflow-wrap:anywhere]">{item.title}</span>
                       <span className="text-[length:var(--text-micro)] text-[var(--color-ink-muted)] [overflow-wrap:anywhere]">{item.subtitle}</span>

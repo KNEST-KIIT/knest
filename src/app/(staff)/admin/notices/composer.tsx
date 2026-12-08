@@ -154,7 +154,7 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
         )}
 
         <label className="flex min-h-[2.75rem] items-center gap-3 text-[length:var(--text-small)]">
-          <input type="checkbox" className="size-5" checked={sendEmail} onChange={(event) => setSendEmail(event.target.checked)} />
+          <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={sendEmail} onChange={(event) => setSendEmail(event.target.checked)} />
           Also send by email
         </label>
 

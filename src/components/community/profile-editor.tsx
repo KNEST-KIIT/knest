@@ -29,6 +29,7 @@ export function ProfileEditor({ initial }: { initial: Initial }) {
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
+    if (pending) return
     setPending(true)
     setErrors({})
     setMessage('')
@@ -49,7 +50,7 @@ export function ProfileEditor({ initial }: { initial: Initial }) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
-      <form onSubmit={save} className="flex min-w-0 flex-col gap-4" aria-label="Your co-founder card">
+      <form onSubmit={save} aria-busy={pending} className="flex min-w-0 flex-col gap-4" aria-label="Your co-founder card">
         <Field label="What you are building" hint={`${building.length}/${CARD_LIMITS.buildingMax}. No links on a card.`} error={errors.building} optional>
           {(f) => <Textarea {...f} value={building} rows={4} onChange={(e) => setBuilding(e.target.value)} />}
         </Field>

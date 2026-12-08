@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { DownloadLink } from '@/components/staff/download-link'
 import { EmptyState, Heading } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
+import { requireAdminArea } from '@/server/auth/guards'
 import { getContentClient } from '@/server/content/payload-client'
 import { listProgramInterest } from '@/server/enquiries/notify'
 
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic'
 const SHOWN_PER_PROGRAM = 25
 
 export default async function ProgramInterestPage() {
+  await requireAdminArea('interest')
   const groups = await listProgramInterest()
   const payload = await getContentClient()
   const programs = await payload.find({ collection: 'programs', limit: 200, depth: 0, overrideAccess: false })

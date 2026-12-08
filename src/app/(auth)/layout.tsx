@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 href="/"
                 aria-label="Back to site"
                 title="Back to site"
-                className="group mr-2 flex size-[var(--control-height-sm)] shrink-0 items-center justify-center rounded-full border border-[var(--color-line-strong)] bg-white text-[var(--color-ink)] transition-colors duration-200 hover:border-[var(--color-ink-muted)] hover:bg-[var(--color-paper-soft)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] motion-reduce:transition-none xl:absolute xl:left-10 xl:top-[1.125rem] xl:mr-0 xl:size-[var(--control-height-md)]"
+                className="group mr-2 flex size-[var(--control-height-lg)] shrink-0 items-center justify-center rounded-full border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] transition-colors duration-200 hover:border-[var(--color-ink-muted)] hover:bg-[var(--color-paper-soft)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] motion-reduce:transition-none xl:absolute xl:left-10 xl:top-[1.125rem] xl:mr-0 xl:size-[var(--control-height-lg)]"
               >
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[1rem] transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none">
                   <path d="M19 12H5" />
@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* The photograph sits in a rounded frame with a margin, so it reads as a picture and not a wall. */}
         <div className="hidden p-2 lg:block">
-          <div className="relative size-full overflow-hidden rounded-[1.5rem] bg-[var(--color-ink)]">
+          <div className="relative size-full overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-ink)]">
             <Image
               className="absolute inset-0 size-full object-cover object-[55%_50%]"
               src="/auth-cover.jpg"

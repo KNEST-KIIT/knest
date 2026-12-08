@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { users } from '@/db/schema'
-import { ButtonLink, EmptyState, Heading, LinkCard } from '@/components/ui'
+import { ButtonLink, Card, EmptyState, Heading, LinkCard } from '@/components/ui'
 import { formatDate, formatEventTime, monthAndDay } from '@/lib/dates'
 import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
 import { JOURNEY_STEPS, journeyStepIndex } from '@/lib/journey'
@@ -106,13 +106,13 @@ export async function StudentDashboard({
               <span className="font-medium text-[var(--color-ink)]">{JOURNEY_STEPS[activeIndex]?.label}</span>
               {profileRow?.school ? <span className="text-[var(--color-ink-muted)]"> &middot; {profileRow.school}</span> : null}
             </p>
-            <ol className="flex items-center gap-1.5" aria-label="Journey stages">
+            <ol className="flex flex-wrap items-center gap-1.5" aria-label="Journey stages">
               {JOURNEY_STEPS.map((stage, idx) => (
                 <li
                   key={stage.id}
                   aria-current={idx === activeIndex ? 'step' : undefined}
                   title={stage.label}
-                  className={`h-1.5 w-8 rounded-full ${
+                  className={`h-[0.375rem] w-[1.75rem] sm:w-[2.25rem] rounded-full ${
                     idx < activeIndex
                       ? 'bg-[var(--color-positive)]'
                       : idx === activeIndex
@@ -136,13 +136,13 @@ export async function StudentDashboard({
 
       {/* Applications / Active Drafts */}
       {applications.length > 0 && (
-        <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
+        <Card variant="panel" padding="md">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <Heading as="h2" size="heading" uppercase={false}>
                 Your applications
               </Heading>
-              <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
+              <p className="mt-0.5 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                 Track each application here. Its status changes as the team works through it.
               </p>
             </div>
@@ -154,14 +154,14 @@ export async function StudentDashboard({
             {applications.slice(0, 4).map(({ application, programTitle, programSlug }) => (
               <div
                 key={application.id}
-                className="group flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/50 hover:bg-[var(--color-paper-raised)] hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-3 sm:p-4 transition-colors duration-200 hover:border-[var(--color-line-strong)] sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <p className="font-semibold text-[var(--color-ink)]">{programTitle}</p>
                     <ApplicationStatusBadge status={application.status} />
                   </div>
-                  <p className="text-xs text-[var(--color-ink-muted)] mt-1">
+                  <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                     {application.status === 'draft'
                       ? 'Draft in progress'
                       : application.submittedAt
@@ -183,7 +183,7 @@ export async function StudentDashboard({
               </div>
             ))}
           </div>
-        </section>
+        </Card>
       )}
 
       {/* Shown only once the student has asked a mentor: the answer is somewhere to look. */}
@@ -197,26 +197,26 @@ export async function StudentDashboard({
         <ul className="mt-4 grid gap-4 sm:grid-cols-2">
           {labBookingOn && (
             <li>
-              <LinkCard href="/dashboard/lab-booking" label="Book a lab" className="!p-5">
+              <LinkCard href="/dashboard/lab-booking" label="Book a lab" variant="panel">
                 <p className="font-semibold text-[var(--color-ink)]">Book a lab</p>
-                <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+                <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                   Reserve time in a maker space or lab. The lab head approves each request.
                 </p>
               </LinkCard>
             </li>
           )}
           <li>
-            <LinkCard href="/mentors" label="Mentors" className="!p-5">
+            <LinkCard href="/mentors" label="Mentors" variant="panel">
               <p className="font-semibold text-[var(--color-ink)]">Mentors</p>
-              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+              <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                 Find someone who has done it before and ask for an introduction.
               </p>
             </LinkCard>
           </li>
           <li>
-            <LinkCard href="/hackathons" label="Hackathons" className="!p-5">
+            <LinkCard href="/hackathons" label="Hackathons" variant="panel">
               <p className="font-semibold text-[var(--color-ink)]">Hackathons</p>
-              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+              <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                 Form a squad, build over a weekend, and present to judges.
               </p>
             </LinkCard>
@@ -225,13 +225,13 @@ export async function StudentDashboard({
       </section>
 
       {/* Events & Masterclasses */}
-      <section className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
+      <Card variant="panel" padding="md">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div>
             <Heading as="h2" size="heading" uppercase={false}>
               Upcoming events
             </Heading>
-            <p className="mt-0.5 text-xs text-[var(--color-ink-soft)]">
+            <p className="mt-0.5 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
               Workshops, pitch clinics, and founder firesides matching your journey stage.
             </p>
           </div>
@@ -261,26 +261,26 @@ export async function StudentDashboard({
                   key={event.id}
                   href={`/events/${event.slug}`}
                   label={`View ${event.title}`}
-                  className="group !p-4 hover:border-[var(--color-signal)]/60 hover:shadow-xs transition-all"
+                  variant="panel"
                 >
-                  <div className="flex items-start gap-4">
-                    <div className="flex min-w-[3.25rem] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-2 text-center">
+                  <div className="flex items-start gap-3">
+                    <div className="flex min-w-[3.25rem] flex-col items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-2.5 py-2 text-center">
                       <span className="text-[length:var(--text-micro)] font-bold uppercase text-[var(--color-signal)] leading-none">
                         {month}
                       </span>
-                      <span className="text-lg font-bold leading-none mt-1 text-[var(--color-ink)] font-[family-name:var(--font-display)]">
+                      <span className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold leading-none text-[var(--color-ink)]">
                         {day}
                       </span>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-sm text-[var(--color-ink)] line-clamp-1 group-hover:text-[var(--color-signal)] transition-colors">
+                      <p className="font-semibold text-[length:var(--text-small)] text-[var(--color-ink)] line-clamp-1 group-hover:text-[var(--color-signal)] transition-colors">
                         {event.title}
                       </p>
-                      <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+                      <p className="mt-1 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
                         {formatEventTime(event.startsAt)}
                       </p>
                       {/* A recommendation says why: claim the stage only when the event is actually tagged for it. */}
-                      <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+                      <p className="mt-1 text-[length:var(--text-micro)] text-[var(--color-ink-soft)]">
                         {user.journeyStage && event.relevantStages?.includes(user.journeyStage)
                           ? `Because you are at this stage: ${stageLabel(user.journeyStage)?.toLowerCase() ?? ''}`
                           : 'Coming up on campus'}
@@ -292,7 +292,7 @@ export async function StudentDashboard({
             })}
           </div>
         )}
-      </section>
+      </Card>
     </div>
   )
 }

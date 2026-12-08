@@ -63,7 +63,7 @@ export function Table<T>({
 
       <div className="flex flex-col gap-3 sm:hidden">
         {rows.map((row) => (
-          <div key={rowKey(row)} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-4">
+          <div key={rowKey(row)} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
             {renderCard(row)}
           </div>
         ))}

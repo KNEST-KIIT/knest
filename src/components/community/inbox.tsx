@@ -32,7 +32,7 @@ export function Inbox({ initial }: { initial: InboxItem[] }) {
   }, [refresh])
 
   return (
-    <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white">
+    <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
       {items.map((c) => (
         <li key={c.id}>
           <Link href={`/dashboard/community/messages/${c.id}`} className="flex min-h-[44px] items-center justify-between gap-3 px-3 py-3 hover:bg-[var(--color-paper-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-signal)]">

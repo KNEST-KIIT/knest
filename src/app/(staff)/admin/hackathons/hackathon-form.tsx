@@ -177,7 +177,7 @@ export function HackathonForm({ initial }: { initial: HackathonFormValues }) {
         <Field label="Smallest team">{(props) => <Input {...props} type="number" min={1} max={50} value={v.minTeamSize} onChange={(event) => set('minTeamSize', Number(event.target.value))} />}</Field>
         <Field label="Largest team">{(props) => <Input {...props} type="number" min={1} max={50} value={v.maxTeamSize} onChange={(event) => set('maxTeamSize', Number(event.target.value))} />}</Field>
         <label className="flex min-h-[2.75rem] items-center gap-3 self-end text-[length:var(--text-small)]">
-          <input type="checkbox" className="size-5" checked={v.allowSolo} onChange={(event) => set('allowSolo', event.target.checked)} />
+          <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={v.allowSolo} onChange={(event) => set('allowSolo', event.target.checked)} />
           Allow solo entries
         </label>
       </section>
@@ -250,11 +250,11 @@ export function HackathonForm({ initial }: { initial: HackathonFormValues }) {
           Gallery
         </h2>
         <label className="flex min-h-[2.75rem] items-center gap-3 text-[length:var(--text-small)]">
-          <input type="checkbox" className="size-5" checked={v.galleryPublic} onChange={(event) => set('galleryPublic', event.target.checked)} />
+          <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={v.galleryPublic} onChange={(event) => set('galleryPublic', event.target.checked)} />
           Show the project gallery publicly before results are announced
         </label>
         <label className="flex min-h-[2.75rem] items-center gap-3 text-[length:var(--text-small)]">
-          <input type="checkbox" className="size-5" checked={v.communityVotingEnabled} onChange={(event) => set('communityVotingEnabled', event.target.checked)} />
+          <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={v.communityVotingEnabled} onChange={(event) => set('communityVotingEnabled', event.target.checked)} />
           Let the community vote in the gallery
         </label>
       </section>

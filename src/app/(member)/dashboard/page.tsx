@@ -117,8 +117,8 @@ export default async function DashboardPage() {
             <ContributionDashboard role={user.platformRole} />
             {notificationsSlot && <div className="mt-8">{notificationsSlot}</div>}
           </>
-        ) : user.platformRole === 'faculty' || user.platformRole === 'other' ? (
-          <FacultyDashboard user={user} audience={user.platformRole} notificationsSlot={notificationsSlot} runsLab={myLabs.length > 0} />
+        ) : user.platformRole === 'faculty' ? (
+          <FacultyDashboard user={user} audience="faculty" notificationsSlot={notificationsSlot} runsLab={myLabs.length > 0} />
         ) : (
           <StudentDashboard user={user} notificationsSlot={notificationsSlot} />
         )}
@@ -174,8 +174,8 @@ export default async function DashboardPage() {
                 Featured in the library
               </Heading>
             </div>
-            <Link href="/dashboard/library" className="inline-flex min-h-[var(--control-height-lg)] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
-              Open the library <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+            <Link href="/dashboard/library" className="inline-flex min-h-[var(--control-height-lg)] items-center gap-1.5 text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
+              Open the library <Icon name="arrow-right" className="inline size-[1rem] align-[-0.2em]" />
             </Link>
           </div>
           <Carousel label="Featured in the library">

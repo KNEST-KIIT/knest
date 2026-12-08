@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { EmptyState, Heading, LinkCard, LiveRegion, Section } from '@/components/ui'
+import { ButtonLink, EmptyState, Heading, LinkCard, LiveRegion, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
+import { stageLabel } from '@/components/shell/nav-config'
 import { formatDate } from '@/lib/dates'
 import { resultSummary } from '@/lib/result-summary'
 import { PROGRAMS_EMPTY } from '@/lib/empty-state-copy'
@@ -27,6 +28,7 @@ async function ProgramsList({ filters }: { filters: Filters }) {
         <EmptyState
           heading="No matches"
           body="No programs match that combination yet. Try widening one filter."
+          action={<ButtonLink href="/programs" variant="secondary">Clear filters</ButtonLink>}
         />
       </>
     )
@@ -53,27 +55,27 @@ async function ProgramsList({ filters }: { filters: Filters }) {
             <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-3">
               <ProgramStatusBadge status={program.applicationStatus} deadline={program.applicationDeadline} />
               {program.stage && program.stage.length > 0 && (
-                <span className="font-mono text-[length:var(--text-micro)] uppercase tracking-wider text-[var(--color-signal)] font-semibold">
-                  {program.stage[0]}
+                <span className="text-[length:var(--text-micro)] uppercase tracking-wider text-[var(--color-signal)] font-semibold">
+                  {stageLabel(program.stage[0]) ?? program.stage[0]}
                 </span>
               )}
             </div>
 
-            <Heading as="h2" size="subtitle" className="mt-4 text-[var(--color-ink)]">
+            <Heading as="h2" size="heading" uppercase={false} className="mt-4 text-[var(--color-ink)]">
               {program.title}
             </Heading>
             
-            <p className="mt-2 text-sm text-[var(--color-ink-soft)] font-light line-clamp-2 leading-relaxed">
+            <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)] line-clamp-2 leading-relaxed">
               {program.tagline}
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--color-line)]/60 pt-4 text-xs text-[var(--color-ink-muted)] font-mono">
+            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--color-line)]/60 pt-4 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
               {program.duration && <span>Duration: {program.duration}</span>}
               {program.nextCohortStart && <span>Cohort: {formatDate(program.nextCohortStart)}</span>}
             </div>
 
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              View Program Details <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+            <span className="mt-4 inline-flex items-center gap-1 text-[length:var(--text-micro)] font-bold uppercase tracking-widest text-[var(--color-signal)]">
+              View Program Details <Icon name="arrow-right" className="inline size-[1rem] align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}

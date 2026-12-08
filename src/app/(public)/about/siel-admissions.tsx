@@ -31,7 +31,7 @@ export function SielAdmissions() {
           <a
             href={brochure}
             {...(brochure.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
-            className="inline-flex min-h-11 items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[var(--color-signal-deep)]"
+            className="inline-flex min-h-[2.75rem] items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-4 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-[var(--color-signal-deep)]"
           >
             Download the brochure (PDF)
           </a>

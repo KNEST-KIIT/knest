@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { and, eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { accounts, userPhotos, users } from '@/db/schema'
@@ -7,12 +6,11 @@ import { staffRoleLabel } from '@/components/shell/nav-config'
 import { requireUser } from '@/server/auth/guards'
 import { canAccessArea } from '@/server/auth/roles'
 import { googleConfigured } from '@/server/auth/providers'
-import { ButtonLink, Heading, Section } from '@/components/ui'
+import { BackLink, ButtonLink, Card, Heading, Section } from '@/components/ui'
 import { syncAffiliation } from '@/server/members/affiliation'
 import { AccountMethods } from './account-methods'
 import { AffiliationCard } from './affiliation-card'
 import { ProfileEditor } from './profile-editor'
-import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = { title: 'Your profile and account' }
 
@@ -86,25 +84,24 @@ export default async function AccountPage() {
   return (
     <Section>
       <div className="max-w-5xl">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-signal)]">
-          <Link href="/dashboard" className="hover:underline flex items-center gap-1">
-            <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to workspace
-          </Link>
-          <span>/</span>
-          <span className="text-[var(--color-ink-muted)]">Profile &amp; Settings</span>
-        </div>
+        <BackLink href="/dashboard">Back to dashboard</BackLink>
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <Heading as="h1" size="page" className="tracking-tight">
-              Builder Profile &amp; Settings
+              Profile &amp; Settings
             </Heading>
-            <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-              Manage your campus presence, technical superpowers, and institutional sign-in methods.
+            <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
+              Manage your campus presence, skills, and sign-in methods.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <ButtonLink href="/onboarding?step=role" variant="secondary" size="sm">
+          <div className="flex flex-wrap items-center gap-2">
+            {userRow?.platformRole === 'mentor' && (
+              <ButtonLink href="/onboarding?step=mentor-profile&next=/dashboard/account" variant="secondary" size="sm">
+                Edit mentor answers
+              </ButtonLink>
+            )}
+            <ButtonLink href="/onboarding?step=role&next=/dashboard/account" variant="secondary" size="sm">
               Change platform role
             </ButtonLink>
           </div>
@@ -112,12 +109,12 @@ export default async function AccountPage() {
 
         {/* Only accounts holding a staff role see this; the screens behind it are gated again on the server. */}
         {user.staffRole && (
-          <div className="mt-8 flex flex-col gap-4 border border-[var(--color-line-strong)] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <Card variant="panel" padding="md" className="mt-6 flex flex-col gap-4 border-[var(--color-line-strong)] sm:flex-row sm:items-center sm:justify-between">
             <div>
               <Heading as="h2" size="heading">
                 Admin access
               </Heading>
-              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+              <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                 You hold the <strong className="text-[var(--color-ink)]">{staffRoleLabel(user.staffRole)}</strong> role. The staff console
                 lists only the screens this role may open.
               </p>
@@ -132,17 +129,17 @@ export default async function AccountPage() {
                 </ButtonLink>
               )}
             </div>
-          </div>
+          </Card>
         )}
 
         {/* Staff accounts manage their second factor here. A session that still owes it appears as a plain member. */}
         {user.staffMfa !== 'not-staff' && (
-          <div className="mt-4 flex flex-col gap-3 border border-[var(--color-line-strong)] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <Card variant="panel" padding="md" className="mt-4 flex flex-col gap-3 border-[var(--color-line-strong)] sm:flex-row sm:items-center sm:justify-between">
             <div>
               <Heading as="h2" size="heading">
                 Two-step verification
               </Heading>
-              <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+              <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                 {user.staffMfa === 'ok'
                   ? 'Set up an authenticator app so a stolen password cannot open the staff console.'
                   : 'The staff console is closed until you finish this step.'}
@@ -151,7 +148,7 @@ export default async function AccountPage() {
             <ButtonLink href="/dashboard/account/security" size="sm" variant={user.staffMfa === 'ok' ? 'secondary' : 'primary'}>
               Manage
             </ButtonLink>
-          </div>
+          </Card>
         )}
 
         {/* Builder Profile Studio */}

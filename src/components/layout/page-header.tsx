@@ -53,8 +53,8 @@ export function PageHeader({
               {description}
             </p>
             {badgeText && (
-              <div className="mt-4 inline-flex items-center gap-2 border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                <span className="size-1.5 rounded-full bg-[var(--color-signal)]" />
+              <div className="mt-4 inline-flex items-center gap-2 border border-[var(--color-line)] bg-[var(--color-paper-soft)] px-3 py-1 text-[length:var(--text-micro)] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                <span className="size-[0.375rem] rounded-full bg-[var(--color-signal)]" />
                 {badgeText}
               </div>
             )}
@@ -66,8 +66,8 @@ export function PageHeader({
         {imageSrc && (
           <div
             className={cn(
-              'w-full lg:w-52.5 xl:w-60 border-t lg:border-t-0 lg:border-l border-[var(--color-line)] relative overflow-hidden self-stretch',
-              imageFit === 'contain' ? 'h-40 lg:h-auto lg:min-h-44 bg-black' : 'h-27.5 lg:h-auto',
+              'w-full lg:w-[13.125rem] xl:w-[15rem] border-t lg:border-t-0 lg:border-l border-[var(--color-line)] relative overflow-hidden self-stretch',
+              imageFit === 'contain' ? 'h-40 lg:h-auto lg:min-h-[22rem] bg-[var(--color-ink)]' : 'h-[13.75rem] lg:h-auto',
             )}
           >
             {imageFit === 'cover' && <div className="absolute inset-0 bg-[var(--color-signal)]/10 mix-blend-multiply z-10" />}

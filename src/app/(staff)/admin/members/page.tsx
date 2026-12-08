@@ -125,10 +125,10 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
         </label>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 sm:col-span-full">
         <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
-          <input type="checkbox" name="staff" value="1" defaultChecked={filters.staffOnly} className="size-5" /> Staff only
+          <input type="checkbox" name="staff" value="1" defaultChecked={filters.staffOnly} className="size-[1.125rem] accent-[var(--color-signal)]" /> Staff only
         </label>
         <label className="flex min-h-[44px] items-center gap-2 text-[length:var(--text-small)]">
-          <input type="checkbox" name="inactive" value="1" defaultChecked={filters.inactiveOnly} className="size-5" /> Deactivated only
+          <input type="checkbox" name="inactive" value="1" defaultChecked={filters.inactiveOnly} className="size-[1.125rem] accent-[var(--color-signal)]" /> Deactivated only
         </label>
         <Button type="submit" variant="secondary">
           Apply filters

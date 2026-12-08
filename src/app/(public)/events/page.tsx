@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import { EmptyState, Heading, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
+import { ButtonLink, EmptyState, Heading, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 import { formatEventTime } from '@/lib/dates'
 import { resultSummary } from '@/lib/result-summary'
@@ -36,7 +36,11 @@ async function EventsList({ filters }: { filters: Filters }) {
     return (
       <>
         <LiveRegion message={summary} />
-        <EmptyState heading="No matches" body="No events match that combination yet. Try widening one filter." />
+        <EmptyState
+          heading="No matches"
+          body="No events match that combination yet. Try widening one filter."
+          action={<ButtonLink href="/events" variant="secondary">Clear filters</ButtonLink>}
+        />
       </>
     )
   }
@@ -68,21 +72,21 @@ async function EventsList({ filters }: { filters: Filters }) {
               )}
             </div>
 
-            <Heading as="h2" size="subtitle" className="mt-4 text-[var(--color-ink)]">
+            <Heading as="h2" size="heading" uppercase={false} className="mt-4 text-[var(--color-ink)]">
               {event.title}
             </Heading>
             
-            <p className="mt-2 text-sm text-[var(--color-ink-soft)] font-light leading-relaxed line-clamp-2">
+            <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)] leading-relaxed line-clamp-2">
               {event.summary}
             </p>
 
-            <div className="mt-6 flex flex-col gap-1 border-t border-[var(--color-line)]/60 pt-4 text-xs font-mono text-[var(--color-ink-muted)]">
+            <div className="mt-6 flex flex-col gap-1 border-t border-[var(--color-line)]/60 pt-4 text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">
               <span className="text-[var(--color-ink)] font-semibold">{formatEventTime(event.startsAt)}</span>
               {event.location && <span>{event.location}</span>}
             </div>
 
-            <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-[var(--color-signal)]">
-              Event Details &amp; RSVP <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+            <span className="mt-4 inline-flex items-center gap-1 text-[length:var(--text-micro)] font-bold uppercase tracking-widest text-[var(--color-signal)]">
+              Event Details &amp; RSVP <Icon name="arrow-right" className="inline size-[1rem] align-[-0.2em]" />
             </span>
           </LinkCard>
         ))}

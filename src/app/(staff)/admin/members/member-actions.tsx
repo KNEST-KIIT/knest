@@ -148,7 +148,7 @@ export function MemberActions({ id, email, isActive, staffRole, isSelf }: { id: 
         onCancel={close}
       >
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" checked={scrub} onChange={(event) => setScrub(event.target.checked)} className="mt-1 size-5" />
+          <input type="checkbox" checked={scrub} onChange={(event) => setScrub(event.target.checked)} className="mt-0.5 size-[1.125rem] accent-[var(--color-signal)]" />
           <span>Also remove their typed application answers and uploaded documents. Leave this off to keep them for the retention period.</span>
         </label>
       </ConfirmDialog>

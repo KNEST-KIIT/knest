@@ -39,12 +39,18 @@ export function IntroAction({ memberId, memberName, connection }: { memberId: st
         </ButtonLink>
       )
     }
-    return <StatusBadge status="requested" config={STATUS_CONFIG} variant="pill" />
+    return (
+      <>
+        <StatusBadge status="requested" config={STATUS_CONFIG} variant="pill" />
+        <LiveRegion message={sent ? `Intro sent to ${memberName}.` : ''} />
+      </>
+    )
   }
   if (connection?.status === 'declined') return <StatusBadge status="declined" config={STATUS_CONFIG} variant="pill" />
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
+    if (pending) return
     setPending(true)
     setError(undefined)
     const res = await formRequest('/api/community/intros', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recipientId: memberId, note }) })
@@ -71,7 +77,7 @@ export function IntroAction({ memberId, memberName, connection }: { memberId: st
   }
 
   return (
-    <form id={formId} onSubmit={send} className="flex flex-col gap-2" aria-label={`Intro to ${memberName}`}>
+    <form id={formId} onSubmit={send} noValidate aria-busy={pending} className="flex flex-col gap-2" aria-label={`Intro to ${memberName}`}>
       <Field label={`Your note to ${memberName}`} hint={`Say why you want to connect. ${note.trim().length}/${INTRO_LIMITS.noteMax}`} error={error}>
         {(field) => <Textarea {...field} value={note} rows={3} maxLength={INTRO_LIMITS.noteMax + 50} required onChange={(e) => setNote(e.target.value)} />}
       </Field>

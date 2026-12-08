@@ -24,7 +24,7 @@ export default async function EditVenturePage({ params }: { params: Promise<{ id
         meta={v.status === 'published' ? <Tag tone="positive">Public</Tag> : v.status === 'unpublished' ? <Tag tone="critical">Taken down</Tag> : <Tag tone="neutral">Draft</Tag>}
       />
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <VentureForm
             initial={{
               id: v.id,

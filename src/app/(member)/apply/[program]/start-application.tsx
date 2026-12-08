@@ -4,8 +4,8 @@ import { formRequest } from '@/lib/form-request'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { BackLink, Heading } from '@/components/ui'
 import { Button } from '@/components/ui/button'
-import { Heading } from '@/components/ui'
 import type { ApplicationQuestion } from '@/server/applications/types'
 
 /**
@@ -19,6 +19,7 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
   const [error, setError] = useState<string | null>(null)
 
   async function start() {
+    if (pending) return
     setPending(true)
     setError(null)
     const res = await formRequest('/api/applications/start', {
@@ -37,6 +38,9 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
 
   return (
     <section>
+      <BackLink href={`/programs/${programSlug}`} className="mb-2">
+        Back to {programTitle}
+      </BackLink>
       <Heading as="h1" size="title">
         Apply to {programTitle}
       </Heading>
@@ -57,7 +61,7 @@ export function StartApplication({ programSlug, programTitle, questions }: { pro
         </p>
       )}
       <div className="mt-8">
-        <Button onClick={start} disabled={pending} aria-busy={pending}>
+        <Button onClick={start} loading={pending}>
           {pending ? 'Starting…' : 'Start application'}
         </Button>
       </div>

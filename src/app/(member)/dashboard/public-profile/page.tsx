@@ -15,9 +15,9 @@ export default async function PublicProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-[64rem] px-3 py-6 sm:px-5">
-      <PageHeader title="Public profile" description="A page of your own to share: your name, skills, links and published ventures. It is off until you turn it on." />
+      <PageHeader crumbs={[{ label: 'Account', href: '/dashboard/account' }, { label: 'Public profile' }]} title="Public profile" description="A page of your own to share: your name, skills, links and published ventures. It is off until you turn it on." />
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <PublicProfileForm initial={{ handle: profile?.handle ?? suggested, headline: profile?.headline ?? '', about: profile?.about ?? '', githubUrl: profile?.githubUrl ?? '', isPublished: profile?.isPublished ?? false }} />
         </div>
         <Panel title="What people see" description="Only what is listed here.">

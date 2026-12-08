@@ -14,15 +14,17 @@ const PADDING = {
 } as const
 const VARIANT = {
   flat: 'rounded-none',
-  panel: 'rounded-[var(--radius-lg)] shadow-sm',
+  panel: 'rounded-[var(--radius-lg)] shadow-[var(--shadow-raised)]',
 } as const
 
 export function Card({
+  id,
   className,
   children,
   variant = 'flat',
   padding = 'md',
 }: {
+  id?: string
   className?: string
   children: React.ReactNode
   variant?: keyof typeof VARIANT
@@ -30,6 +32,7 @@ export function Card({
 }) {
   return (
     <div
+      id={id}
       className={cn(
         'relative border border-[var(--color-line)] bg-[var(--color-paper-raised)]',
         VARIANT[variant],
@@ -55,18 +58,24 @@ export function Card({
 export function LinkCard({
   href,
   label,
+  variant = 'flat',
+  padding = 'md',
   className,
   children,
 }: {
   href: string
   label: string
+  variant?: keyof typeof VARIANT
+  padding?: keyof typeof PADDING
   className?: string
   children: React.ReactNode
 }) {
   return (
     <div
       className={cn(
-        'group relative flex min-w-0 flex-col rounded-none border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3 [overflow-wrap:anywhere] sm:p-4 md:p-6',
+        'group relative flex min-w-0 flex-col border border-[var(--color-line)] bg-[var(--color-paper-raised)] [overflow-wrap:anywhere]',
+        VARIANT[variant],
+        PADDING[padding],
         'transition-colors duration-200 motion-reduce:transition-none',
         'hover:border-[var(--color-signal)] hover:bg-[var(--color-paper-soft)]/40',
         'focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-signal)]',

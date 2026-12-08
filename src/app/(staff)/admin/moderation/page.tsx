@@ -1,9 +1,12 @@
 import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { ButtonLink, EmptyState, Table, Tag, type Column } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { REPORT_REASON_LABELS, type ReportReason } from '@/lib/community/rules'
+import { requireAdminArea } from '@/server/auth/guards'
+import { isCommunityEnabled } from '@/server/features'
 import { listReports, parseReportStatus, reportCounts } from '@/server/community/moderation'
 import { StatusTabs } from './status-tabs'
 
@@ -23,6 +26,8 @@ function describe(row: Row): string {
 const RESOLUTION_LABELS: Record<string, string> = { hide: 'Post hidden', remove: 'Post removed', warn: 'Member warned', mute: 'Member muted', suspend: 'Member suspended', dismiss: 'Dismissed' }
 
 export default async function ModerationQueuePage({ searchParams }: { searchParams: Promise<{ status?: string; before?: string }> }) {
+  await requireAdminArea('moderation')
+  if (!isCommunityEnabled()) notFound()
   const params = await searchParams
   const status = parseReportStatus(params.status) ?? 'open'
   const [counts, list] = await Promise.all([reportCounts(), listReports(status, params.before ?? null)])

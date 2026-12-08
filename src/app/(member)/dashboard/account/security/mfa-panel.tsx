@@ -25,6 +25,7 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [resetError, setResetError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null)
   const [codes, setCodes] = useState<string[] | null>(null)
@@ -36,6 +37,7 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
   }
 
   async function start() {
+    if (pending) return
     setPending(true)
     setError(null)
     const r = await post('/api/auth/mfa/enrol')
@@ -65,13 +67,13 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
     event.preventDefault()
     if (pending) return
     setPending(true)
-    setError(null)
+    setResetError(null)
     setNotice(null)
     const form = event.currentTarget
     const email = String(new FormData(form).get('email') ?? '')
     const r = await post('/api/auth/mfa/reset', { email })
     setPending(false)
-    if (!r.ok) return setError(String(r.data.error ?? 'We couldn’t reset that account.'))
+    if (!r.ok) return setResetError(String(r.data.error ?? 'We couldn’t reset that account.'))
     form.reset()
     setNotice('Two-step verification was cleared and that person was signed out. They set it up again at their next sign-in.')
   }
@@ -99,7 +101,7 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
   return (
     <div className="flex flex-col gap-8">
       {mode === 'verify' && (
-        <form onSubmit={(e) => submitCode(e, '/api/auth/mfa/verify')} className="flex max-w-md flex-col gap-3" noValidate>
+        <form onSubmit={(e) => submitCode(e, '/api/auth/mfa/verify')} aria-busy={pending} className="flex max-w-md flex-col gap-3" noValidate>
           <Heading as="h2" size="heading">Enter your code</Heading>
           <p className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
             This sign-in needs your second step before the staff console opens. Use the six-digit code from your authenticator app, or a recovery code.
@@ -132,7 +134,7 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
       )}
 
       {mode === 'enrol' && setup && (
-        <form onSubmit={(e) => submitCode(e, '/api/auth/mfa/confirm')} className="flex max-w-xl flex-col gap-4" noValidate>
+        <form onSubmit={(e) => submitCode(e, '/api/auth/mfa/confirm')} aria-busy={pending} className="flex max-w-xl flex-col gap-4" noValidate>
           <Heading as="h2" size="heading">Add KNEST to your authenticator app</Heading>
           <ol className="list-decimal space-y-2 pl-5 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
             <li>
@@ -164,14 +166,14 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
       )}
 
       {canReset && (
-        <form onSubmit={reset} className="flex max-w-md flex-col gap-3 border-t border-[var(--color-line)] pt-6" noValidate>
+        <form onSubmit={reset} aria-busy={pending} className="flex max-w-md flex-col gap-3 border-t border-[var(--color-line)] pt-6" noValidate>
           <Heading as="h2" size="heading">Reset someone else&rsquo;s two-step verification</Heading>
           <p className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
             For a staff member who lost their phone and recovery codes. They are signed out, and the reset is recorded in the audit trail.
           </p>
           <Field label="Their email address">{(f) => <Input {...f} name="email" type="email" autoComplete="off" required />}</Field>
           {notice && <Alert tone="success">{notice}</Alert>}
-          {mode !== 'verify' && error && <Alert tone="error">{error}</Alert>}
+          {resetError && <Alert tone="error">{resetError}</Alert>}
           <div>
             <Button type="submit" variant="danger" loading={pending}>Reset two-step verification</Button>
           </div>

@@ -24,24 +24,24 @@ export default function GetInvolvedPage() {
     <>
       <PageHeader kicker="Get involved" title="Find your way in" description="Whether you are a student with an idea, a mentor, or a partner, here is where to start." />
       <Section>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2 md:gap-5">
           {/* One thing leads: most people arrive wanting to apply. */}
-          <div className="min-w-0 md:col-span-2 flex flex-col gap-6 rounded-[var(--radius-lg)] bg-[var(--color-ink)] p-6 text-[var(--color-paper)] md:flex-row md:items-center md:justify-between md:p-10">
+          <div className="min-w-0 md:col-span-2 flex flex-col gap-4 rounded-[var(--radius-md)] bg-[var(--color-ink)] p-5 text-[var(--color-paper)] md:flex-row md:items-center md:justify-between md:p-6">
             <div className="max-w-[52ch]">
               <Heading as="h2" size="title" className="text-[var(--color-paper)]">
                 {LEAD.title}
               </Heading>
-              <p className="mt-3 text-[var(--color-paper)]/80">{LEAD.body}</p>
+              <p className="mt-3 text-[var(--color-paper)]/85">{LEAD.body}</p>
             </div>
             <ButtonLink href={LEAD.href} size="lg" className="md:shrink-0">
               {LEAD.cta}
             </ButtonLink>
           </div>
           <ul className="contents">
-            {WAYS.map((way) => (
+            {WAYS.map((way, idx) => (
               <li
                 key={way.href + way.title}
-                className="min-w-0 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-6 transition-colors duration-200 motion-reduce:transition-none hover:border-[var(--color-line-strong)]"
+                className={`min-w-0 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 shadow-[var(--shadow-raised)] transition-colors duration-200 motion-reduce:transition-none hover:border-[var(--color-line-strong)] md:p-5${WAYS.length % 2 === 1 && idx === WAYS.length - 1 ? ' md:col-span-2' : ''}`}
               >
                 <Heading as="h2" size="heading">
                   {way.title}
@@ -49,7 +49,7 @@ export default function GetInvolvedPage() {
                 <p className="mt-2 text-[var(--color-ink-soft)]">{way.body}</p>
                 <Link
                   href={way.href}
-                  className="mt-4 inline-flex min-h-[44px] items-center font-semibold text-[var(--color-signal)] underline underline-offset-4"
+                  className="mt-3 inline-flex min-h-[2.75rem] items-center font-semibold text-[var(--color-signal)] underline underline-offset-4"
                 >
                   {way.cta}
                 </Link>

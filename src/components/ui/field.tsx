@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn'
  * not reach anyone who cannot distinguish it either.
  */
 export function Field({
+  id: idProp,
   label,
   hint,
   error,
@@ -18,6 +19,7 @@ export function Field({
   labelAction,
   children,
 }: {
+  id?: string
   label: string
   hint?: string
   error?: string
@@ -30,7 +32,8 @@ export function Field({
     'aria-invalid': boolean
   }) => React.ReactNode
 }) {
-  const id = useId()
+  const generatedId = useId()
+  const id = idProp ?? generatedId
   const hintId = hint ? `${id}-hint` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined
@@ -59,7 +62,7 @@ export function Field({
       {error && (
         <p id={errorId} className="flex items-start gap-1.5 text-sm text-[var(--color-critical)] font-medium">
           {/* An icon beside the colour, so the error does not rest on red alone. */}
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 size-[1rem] shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v6M12 16.5v.01" />
           </svg>
@@ -111,8 +114,8 @@ export function Select({
       >
         {children}
       </select>
-      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)] transition-colors duration-300">
-        <svg aria-hidden="true" className="w-4 h-4 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)] transition-colors duration-300">
+        <svg aria-hidden="true" className="size-[1rem] opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
         </svg>
       </div>

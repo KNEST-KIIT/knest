@@ -1,6 +1,6 @@
-import { PageHeader } from '@/components/admin'
+import { PageHeader, Panel, StatCard } from '@/components/admin'
 import type { Metadata } from 'next'
-import { Heading } from '@/components/ui'
+import { EmptyState } from '@/components/ui'
 import { requireAdminArea } from '@/server/auth/guards'
 import { reconcileFunnel } from '@/server/analytics/reconcile'
 import { FUNNEL_EVENTS, getActivatedBuildersCount, getEventCounts, getTableTruth, type FunnelStage } from '@/server/analytics/funnel'
@@ -42,81 +42,57 @@ export default async function AnalyticsPage() {
       <PageHeader title="Analytics" />
 
       {totalEvents === 0 && totalRecords === 0 ? (
-        <p className="mt-6 text-[var(--color-ink-soft)]">No activity tracked yet.</p>
+        <div className="mt-8">
+          <EmptyState heading="No activity tracked yet" body="Funnel counts and database reconciliation checks will appear once members use the site." size="compact" />
+        </div>
       ) : (
-        <>
-          <p className="mt-2 max-w-[65ch] text-[var(--color-ink-soft)]">
+        <div className="mt-4 flex flex-col gap-6">
+          <p className="max-w-[65ch] text-[var(--color-ink-soft)]">
             Each tile shows events recorded as people used the site. Where the same outcome is stored in the
             database, the records under it are the count to trust.
           </p>
 
-          <div className="mt-8 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6">
-            <p className="text-[length:var(--text-small)] font-medium uppercase tracking-[0.1em] text-[var(--color-ink-muted)]">
-              Activated Builders
-            </p>
-            <p className="mt-2 font-[family-name:var(--font-display)] text-[length:var(--text-display)]">
+          <Panel
+            title="Activated Builders"
+            description="Onboarded, with a journey stage set, and at least one of: started an application, registered for an event, or viewed a startup."
+          >
+            <p className="font-[family-name:var(--font-display)] text-[length:var(--text-display)] font-semibold leading-none tabular-nums text-[var(--color-ink)]">
               {activatedBuilders}
             </p>
-            <p className="mt-2 max-w-[52ch] text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
-              Onboarded, with a journey stage set, and at least one of: started an application,
-              registered for an event, or viewed a startup.
-            </p>
-          </div>
+          </Panel>
 
-          <div className="mt-10 flex flex-col gap-8">
-            {(Object.keys(FUNNEL_EVENTS) as FunnelStage[]).map((stage) => (
-              <div key={stage}>
-                <Heading as="h2" size="heading" uppercase={false}>
-                  {STAGE_LABELS[stage]}
-                </Heading>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {FUNNEL_EVENTS[stage].map((event) => (
-                    <div
-                      key={event}
-                      className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4"
-                    >
-                      <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-                        {EVENT_LABELS[event] ?? event}
-                      </p>
-                      <p className="mt-1 font-[family-name:var(--font-display)] text-[length:var(--text-heading)]">
-                        {counts[event] ?? 0}
-                      </p>
-                      {event in truth ? (
-                        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-                          Records in the database: {truth[event]}
-                        </p>
-                      ) : (
-                        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-                          Events only. No database table holds this.
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
+          {(Object.keys(FUNNEL_EVENTS) as FunnelStage[]).map((stage) => (
+            <Panel key={stage} title={STAGE_LABELS[stage]}>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {FUNNEL_EVENTS[stage].map((event) => (
+                  <StatCard
+                    key={event}
+                    label={EVENT_LABELS[event] ?? event}
+                    value={counts[event] ?? 0}
+                    hint={event in truth ? `Records in the database: ${truth[event]}` : 'Events only. No database table holds this.'}
+                  />
+                ))}
               </div>
-            ))}
-          </div>
+            </Panel>
+          ))}
 
-          <div className="mt-10">
-            <Heading as="h2" size="heading" uppercase={false}>
-              Events against records
-            </Heading>
+          <Panel title="Events against records">
             {reconciliation.length === 0 ? (
-              <p className="mt-3 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
+              <p className="text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
                 Every recorded event count agrees with its database records.
               </p>
             ) : (
-              <ul className="mt-3 flex flex-col gap-2 text-[length:var(--text-small)]">
+              <ul className="flex flex-col gap-2 text-[length:var(--text-small)]">
                 {reconciliation.map((row) => (
-                  <li key={row.event} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
+                  <li key={row.event} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper)] p-3">
                     <strong>{EVENT_LABELS[row.event] ?? row.event}</strong>: {row.recorded} events, {row.records} records.{' '}
                     {row.note}
                   </li>
                 ))}
               </ul>
             )}
-          </div>
-        </>
+          </Panel>
+        </div>
       )}
     </div>
   )

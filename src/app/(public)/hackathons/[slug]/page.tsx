@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ButtonLink, Heading, Section } from '@/components/ui'
@@ -214,57 +215,61 @@ export default async function HackathonDetailPage({
       </div>
 
       {/* Navigation Tabs Bar */}
-      <div className="mt-8 flex border-b border-[var(--color-line)]">
-        <a
+      <nav aria-label="Hackathon sections" className="mt-8 flex overflow-x-auto border-b border-[var(--color-line)]">
+        <Link
           href={`/hackathons/${hackathon.slug}?tab=overview`}
-          className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
+          aria-current={tab === 'overview' ? 'page' : undefined}
+          className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2 px-4 py-2 text-[length:var(--text-micro)] font-bold uppercase tracking-wider transition-colors ${
             tab === 'overview'
               ? 'border-[var(--color-signal)] text-[var(--color-signal)]'
               : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
           }`}
         >
           Overview &amp; Tracks
-        </a>
+        </Link>
 
-        <a
+        <Link
           href={`/hackathons/${hackathon.slug}?tab=teams`}
-          className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
+          aria-current={tab === 'teams' ? 'page' : undefined}
+          className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2 px-4 py-2 text-[length:var(--text-micro)] font-bold uppercase tracking-wider transition-colors ${
             tab === 'teams'
               ? 'border-[var(--color-signal)] text-[var(--color-signal)]'
               : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
           }`}
         >
           Squads &amp; Teams ({openTeams.length} Open)
-        </a>
+        </Link>
 
-        <a
+        <Link
           href={`/hackathons/${hackathon.slug}?tab=workspace`}
-          className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
+          aria-current={tab === 'workspace' ? 'page' : undefined}
+          className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2 px-4 py-2 text-[length:var(--text-micro)] font-bold uppercase tracking-wider transition-colors ${
             tab === 'workspace'
               ? 'border-[var(--color-signal)] text-[var(--color-signal)]'
               : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
           }`}
         >
           Submission Workspace
-        </a>
+        </Link>
 
-        <a
+        <Link
           href={`/hackathons/${hackathon.slug}?tab=announcements`}
-          className={`px-4 py-3 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors ${
+          aria-current={tab === 'announcements' ? 'page' : undefined}
+          className={`inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2 px-4 py-2 text-[length:var(--text-micro)] font-bold uppercase tracking-wider transition-colors ${
             tab === 'announcements'
               ? 'border-[var(--color-signal)] text-[var(--color-signal)]'
               : 'border-transparent text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
           }`}
         >
           Broadcasts ({announcements.length})
-        </a>
-      </div>
+        </Link>
+      </nav>
 
       {/* Tab 1: Overview */}
       {tab === 'overview' && (
         <div className="mt-8 flex flex-col gap-10">
           {(isFinished || hackathon.status === 'judging') && (
-            <section aria-labelledby="results-heading" className="rounded-2xl border border-[var(--color-line-strong)] bg-white p-6">
+            <section aria-labelledby="results-heading" className="rounded-[var(--radius-lg)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] p-5 shadow-[var(--shadow-raised)]">
               <Heading as="h2" size="heading" uppercase={false} id="results-heading">
                 Results
               </Heading>
@@ -292,7 +297,7 @@ export default async function HackathonDetailPage({
             </section>
           )}
           {hackathon.description && (
-            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-xs">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-[var(--shadow-raised)]">
               <Heading as="h2" size="heading" uppercase={false}>
                 About this Sprint
               </Heading>
@@ -340,7 +345,7 @@ export default async function HackathonDetailPage({
 
           {/* Judging Criteria Rubric */}
           {hackathon.judgingCriteria.length > 0 && (
-            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-xs">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-[var(--shadow-raised)]">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <Heading as="h2" size="heading" uppercase={false}>
@@ -397,8 +402,8 @@ export default async function HackathonDetailPage({
           </div>
 
           {openTeams.length === 0 ? (
-            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
-              <p className="text-xs text-[var(--color-ink-muted)]">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 text-center">
+              <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                 No squads currently recruiting. Create a squad or join using a join code above!
               </p>
             </div>
@@ -463,7 +468,7 @@ export default async function HackathonDetailPage({
       {tab === 'workspace' && (
         <div className="mt-8 flex flex-col gap-6">
           {!user ? (
-            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 text-center">
               <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
                 Sign In to Access Your Team Workspace
               </h3>
@@ -471,19 +476,28 @@ export default async function HackathonDetailPage({
                 You must be logged in and part of a registered team to edit or submit a project.
               </p>
               <div className="mt-4">
-                <ButtonLink href={`/login?next=/hackathons/${hackathon.slug}?tab=workspace`} size="sm">
-                  Sign In <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+                <ButtonLink href={`/login?next=${encodeURIComponent(`/hackathons/${hackathon.slug}?tab=workspace`)}`} size="sm" iconAfter="arrow-right">
+                  Sign In
                 </ButtonLink>
               </div>
             </div>
           ) : !myTeam ? (
-            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 sm:p-8 text-center">
               <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
                 No Team Found
               </h3>
-              <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                Create or join a team first to unlock the project submission workspace.
+              <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+                {isRegistrationsOpen || isSubmissionsOpen
+                  ? 'Create or join a team in the Squads & Teams tab to unlock the project submission workspace.'
+                  : 'Team registration and submissions are closed for this hackathon.'}
               </p>
+              {(isRegistrationsOpen || isSubmissionsOpen) && (
+                <div className="mt-4">
+                  <ButtonLink href={`/hackathons/${hackathon.slug}?tab=teams`} variant="secondary" size="sm">
+                    Go to Squads &amp; Teams
+                  </ButtonLink>
+                </div>
+              )}
             </div>
           ) : (
             <HackathonSubmissionForm
@@ -512,8 +526,8 @@ export default async function HackathonDetailPage({
           </div>
 
           {announcements.length === 0 ? (
-            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-8 text-center">
-              <p className="text-xs text-[var(--color-ink-muted)]">
+            <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 text-center">
+              <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                 No broadcasts published yet. Organizers will post key updates, checkpoints, and deadlines here.
               </p>
             </div>

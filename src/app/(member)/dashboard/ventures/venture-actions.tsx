@@ -14,6 +14,7 @@ export function VentureActions({ id, status, slug, takenDown, reason }: { id: st
   const [deleting, setDeleting] = useState(false)
 
   async function run(action: 'publish' | 'unpublish' | 'delete') {
+    if (busy) return
     setBusy(true)
     setError(null)
     const res = await formRequest(`/api/ventures/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) })
@@ -68,8 +69,10 @@ export function VentureActions({ id, status, slug, takenDown, reason }: { id: st
         error={deleting ? error : null}
         onConfirm={() => run('delete')}
         onCancel={() => {
-          setDeleting(false)
-          setError(null)
+          if (!busy) {
+            setDeleting(false)
+            setError(null)
+          }
         }}
       />
     </div>

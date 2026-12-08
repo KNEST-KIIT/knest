@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
-const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
-const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
+const FIELD = 'min-h-[var(--control-height-lg)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
+const BUTTON = 'min-h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
 
 type Row = { id: string; name: string; parentId: string | null; depth: number }
 

@@ -19,6 +19,7 @@ export function RequestActions({ id, role }: { id: string; role: 'mentor' | 'req
   const [note, setNote] = useState('')
 
   async function send(action: Action) {
+    if (pending !== null) return
     setPending(action)
     setError(null)
     const res = await formRequest(`/api/mentors/requests/${encodeURIComponent(id)}`, {

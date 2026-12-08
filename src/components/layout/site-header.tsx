@@ -122,7 +122,7 @@ export function SiteHeader({
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'relative inline-flex items-center h-9 px-1 text-sm font-medium transition-colors whitespace-nowrap',
+                    'relative inline-flex items-center min-h-[2.25rem] px-1 text-sm font-medium transition-colors whitespace-nowrap',
                     active
                       ? 'text-[var(--color-ink)] font-semibold after:absolute after:bottom-0 after:inset-x-0 after:h-0.5 after:bg-[var(--color-signal)]'
                       : 'text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]',
@@ -143,7 +143,7 @@ export function SiteHeader({
                 <ButtonLink
                   href="/dashboard"
                   size="sm"
-                  className="min-h-0 h-9 py-0"
+                  className="whitespace-nowrap"
                   aria-label={unreadCount > 0 ? `Dashboard — ${unreadCount} unread notification${unreadCount === 1 ? '' : 's'}` : undefined}
                 >
                   Dashboard
@@ -151,30 +151,30 @@ export function SiteHeader({
                 {unreadCount > 0 && (
                   <span
                     aria-hidden
-                    className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-[var(--color-signal)] text-[length:var(--text-micro)] font-medium text-white"
+                    className="absolute -right-1.5 -top-1.5 flex size-[1.125rem] items-center justify-center rounded-full bg-[var(--color-signal)] text-[length:var(--text-micro)] font-medium text-white"
                   >
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </div>
               <Link href="/dashboard/account" className="px-2 text-sm font-medium text-[var(--color-ink-soft)] hover:underline">Account</Link>
-              <LogoutButton className="inline-flex h-9 items-center whitespace-nowrap rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-black/[0.04] hover:text-[var(--color-ink)]" />
+              <LogoutButton className="inline-flex min-h-[2.25rem] items-center whitespace-nowrap rounded-[var(--radius-md)] px-3 text-sm font-medium text-[var(--color-ink-soft)] transition-colors hover:bg-[var(--color-ink)]/[0.04] hover:text-[var(--color-ink)]" />
             </>
           ) : (
             <>
               <Link
                 href="/contact"
-                className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-lg hover:bg-black/[0.04] whitespace-nowrap shrink-0"
+                className="inline-flex items-center min-h-[2.25rem] px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-[var(--color-ink)]/[0.04] whitespace-nowrap shrink-0"
               >
                 Contact
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center h-9 px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-black/[0.04] whitespace-nowrap shrink-0"
+                className="inline-flex items-center min-h-[2.25rem] px-3 text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors rounded-[var(--radius-md)] hover:bg-[var(--color-ink)]/[0.04] whitespace-nowrap shrink-0"
               >
                 Log in
               </Link>
-              <ButtonLink href="/signup" size="sm" className="min-h-0 h-9 py-0 whitespace-nowrap shrink-0">
+              <ButtonLink href="/signup" size="sm" className="whitespace-nowrap shrink-0">
                 Start building
               </ButtonLink>
             </>
@@ -184,13 +184,13 @@ export function SiteHeader({
         <button
           ref={toggleRef}
           type="button"
-          className="-mr-1 flex min-h-[44px] min-w-[44px] size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-black/[0.04] transition-colors xl:hidden"
+          className="-mr-1 flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-[var(--color-ink)]/[0.04] transition-colors xl:hidden"
           aria-expanded={open}
           aria-controls="mobile-nav"
           onClick={() => setOpen((v) => !v)}
         >
           <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-          <span aria-hidden className="flex w-6 flex-col gap-1.5">
+          <span aria-hidden className="flex w-[1.5rem] flex-col gap-[0.375rem]">
             <span
               className={cn(
                 'h-0.5 w-full bg-[var(--color-ink)] transition-transform',

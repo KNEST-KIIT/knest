@@ -37,6 +37,7 @@ export function JoinFlow() {
   }, [step])
 
   async function join() {
+    if (pending) return
     if (!adult) {
       setError('Confirm that you are 18 or older to join.')
       return
@@ -54,6 +55,7 @@ export function JoinFlow() {
   }
 
   async function postIntro() {
+    if (pending) return
     setPending(true)
     setError(undefined)
     const res = await formRequest('/api/community/channels/introductions/posts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body: intro }) })
@@ -99,7 +101,7 @@ export function JoinFlow() {
               <input type="checkbox" checked={adult} onChange={(e) => {
                   setAdult(e.target.checked)
                   if (e.target.checked) setError(undefined)
-                }} className="mt-1 size-5 shrink-0 accent-[var(--color-signal)]" aria-describedby="adult-hint" aria-invalid={Boolean(error) && !adult} />
+                }} className="mt-0.5 size-[1.125rem] shrink-0 accent-[var(--color-signal)]" aria-describedby="adult-hint" aria-invalid={Boolean(error) && !adult} />
               <span>
                 <span className="font-medium">I am 18 or older</span>
                 <span id="adult-hint" className="block text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
@@ -108,7 +110,7 @@ export function JoinFlow() {
               </span>
             </label>
             <label className="flex min-h-[var(--control-height-lg)] items-start gap-2">
-              <input type="checkbox" checked={card} onChange={(e) => setCard(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--color-signal)]" aria-describedby="card-hint" />
+              <input type="checkbox" checked={card} onChange={(e) => setCard(e.target.checked)} className="mt-0.5 size-[1.125rem] shrink-0 accent-[var(--color-signal)]" aria-describedby="card-hint" />
               <span>
                 <span className="font-medium">Let other KNEST members see my card</span>
                 <span id="card-hint" className="block text-[length:var(--text-small)] text-[var(--color-ink-muted)]">

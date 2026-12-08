@@ -19,7 +19,7 @@ export function LibraryCard({ item, className }: { item: LibraryItem; className?
           {item.external && <span className="sr-only"> (opens another site in a new tab)</span>}
         </span>
         <span aria-hidden="true" className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-signal)]">
-          <Icon name={item.external ? 'arrow-up-right' : 'arrow-right'} className="size-4" />
+          <Icon name={item.external ? 'arrow-up-right' : 'arrow-right'} className="size-[1rem]" />
         </span>
       </span>
     </>

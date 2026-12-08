@@ -75,6 +75,7 @@ export function Thread({ id, otherId, otherName, introNote, introFromMe, initial
 
   async function send(e: React.FormEvent) {
     e.preventDefault()
+    if (pending) return
     if (text.trim().length === 0) return
     setPending(true)
     setError(undefined)
@@ -100,7 +101,7 @@ export function Thread({ id, otherId, otherName, introNote, introFromMe, initial
         {messages.length === 0 && <li className="text-[var(--color-ink-soft)]">No messages yet. Say hello and say what you would like to talk about first.</li>}
         {messages.map((m) => (
           <li key={m.id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[min(34rem,90%)] min-w-0 rounded-[var(--radius-lg)] border p-3 ${m.mine ? 'border-[var(--color-signal-deep)] bg-[var(--color-signal-wash)]' : 'border-[var(--color-line)] bg-white'}`}>
+            <div className={`max-w-[min(34rem,90%)] min-w-0 rounded-[var(--radius-lg)] border p-3 ${m.mine ? 'border-[var(--color-signal-deep)] bg-[var(--color-signal-wash)]' : 'border-[var(--color-line)] bg-[var(--color-paper-raised)]'}`}>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[length:var(--text-small)] font-medium text-[var(--color-ink-soft)]">
                   {m.mine ? 'You' : m.senderName} <span className="font-normal text-[var(--color-ink-muted)]">· {timeFmt.format(new Date(m.createdAt))}</span>

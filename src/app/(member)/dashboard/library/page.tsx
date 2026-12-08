@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ButtonLink, Carousel, EmptyState, Heading, LibraryCard, Section } from '@/components/ui'
+import { BackLink, ButtonLink, Carousel, EmptyState, Heading, LibraryCard, Section } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import { buildLibrary, KIND_LABELS, type LibraryItem } from '@/server/library/items'
 import { loadLibraryItems } from '@/server/library/load'
 import { STAGE_LABELS } from '../../onboarding/copy'
-import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = { title: 'Library' }
 export const dynamic = 'force-dynamic'
@@ -47,11 +46,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   return (
     <Section>
-      <p className="text-[length:var(--text-small)]">
-        <Link href="/dashboard" className="font-medium text-[var(--color-signal)] underline underline-offset-4">
-          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Dashboard
-        </Link>
-      </p>
+      <BackLink href="/dashboard">Dashboard</BackLink>
 
       <header className="mt-3 max-w-3xl">
         <Heading as="h1" size="page">

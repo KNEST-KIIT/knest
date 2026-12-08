@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { Avatar, ButtonLink, Heading, Tag } from '@/components/ui'
+import { Avatar, BackLink, ButtonLink, Heading, Tag } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { getMentorStanding } from '@/server/mentors/standing'
 import { openRequestSlugs } from '@/server/mentors/requests'
@@ -42,8 +42,9 @@ export default async function MentorDetailPage({ params }: { params: Promise<{ s
   const askTheTeam = `/contact?topic=mentor&mentor=${encodeURIComponent(mentor.slug)}`
 
   return (
-    <div className="mx-auto w-full max-w-90 px-6 py-16 md:px-10">
-      <div className="flex items-start gap-6">
+    <div className="mx-auto w-full max-w-90 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <BackLink href="/mentors" className="mb-6">All mentors</BackLink>
+      <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-6">
         <Avatar name={mentor.name} src={typeof mentor.photo === 'object' ? mentor.photo?.url : null} size="lg" />
         <div>
           <Heading as="h1" size="title">
@@ -110,9 +111,9 @@ export default async function MentorDetailPage({ params }: { params: Promise<{ s
           href={mentor.linkedinUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 inline-flex h-14 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal)] px-6 font-medium text-white hover:bg-[var(--color-signal-deep)]"
+          className="mt-6 inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-5 font-medium text-[var(--color-paper-raised)] transition-colors hover:bg-[var(--color-signal-deep)]"
         >
-          Connect on LinkedIn
+          Connect on LinkedIn<span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
     </div>

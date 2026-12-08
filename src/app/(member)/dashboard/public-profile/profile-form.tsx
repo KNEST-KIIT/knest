@@ -19,6 +19,7 @@ export function PublicProfileForm({ initial }: { initial: { handle: string; head
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (busy) return
     setBusy(true)
     setError(null)
     const res = await formRequest('/api/profile/public', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, githubUrl: v.githubUrl || null }) })
@@ -30,7 +31,7 @@ export function PublicProfileForm({ initial }: { initial: { handle: string; head
   }
 
   return (
-    <form onSubmit={submit} className="flex max-w-[44rem] flex-col gap-5" noValidate>
+    <form onSubmit={submit} aria-busy={busy} className="flex max-w-[44rem] flex-col gap-5" noValidate>
       <Field label="Handle" hint={`Your page will be kiitnest.com/u/${v.handle || 'your-handle'}. Letters, numbers, hyphens and underscores.`}>
         {(props) => <Input {...props} required maxLength={30} value={v.handle} onChange={(event) => set('handle', event.target.value.toLowerCase())} autoComplete="off" />}
       </Field>
@@ -44,7 +45,7 @@ export function PublicProfileForm({ initial }: { initial: { handle: string; head
         {(props) => <Input {...props} type="url" maxLength={300} value={v.githubUrl} onChange={(event) => set('githubUrl', event.target.value)} />}
       </Field>
       <label className="flex min-h-[2.75rem] items-center gap-3 text-[length:var(--text-small)] font-medium">
-        <input type="checkbox" className="size-5" checked={v.isPublished} onChange={(event) => set('isPublished', event.target.checked)} />
+        <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={v.isPublished} onChange={(event) => set('isPublished', event.target.checked)} />
         Make my profile public
       </label>
       {error && <Alert tone="error">{error}</Alert>}

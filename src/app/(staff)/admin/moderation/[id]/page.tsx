@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import { Heading, Tag } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { REPORT_REASON_LABELS, type ReportReason } from '@/lib/community/rules'
+import { requireAdminArea } from '@/server/auth/guards'
+import { isCommunityEnabled } from '@/server/features'
 import { getReport } from '@/server/community/moderation'
 import { DecisionForm } from './decision-form'
 
@@ -13,6 +15,8 @@ export const dynamic = 'force-dynamic'
 type Snapshot = { kind?: string; title?: string | null; body?: string; channel?: string; authorName?: string | null; postedAt?: string; name?: string | null; school?: string | null; graduationYear?: number | null; bio?: string | null; skills?: string[]; senderName?: string | null; sentAt?: string; context?: { senderName?: string | null; body: string; sentAt?: string }[] }
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminArea('moderation')
+  if (!isCommunityEnabled()) notFound()
   const { id } = await params
   const detail = await getReport(id)
   if (!detail) notFound()

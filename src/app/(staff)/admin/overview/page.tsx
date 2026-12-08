@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FunnelBars, PageHeader, Panel, StatCard, TONE_FILL } from '@/components/admin'
 import { DownloadLink } from '@/components/staff/download-link'
+import { ButtonLink } from '@/components/ui'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import type { StatusTone } from '@/components/ui/tag'
@@ -69,18 +70,35 @@ export default async function AdminOverviewPage() {
           <>
             {canAccessArea(staff.staffRole, 'users') && <DownloadLink href="/api/admin/members/export">Export members</DownloadLink>}
             {canAccessArea(staff.staffRole, 'applications') && (
-              <Link href="/admin/applications?status=submitted" className="inline-flex min-h-[2.75rem] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-signal-deep)] bg-[var(--color-signal)] px-4 text-[length:var(--text-small)] font-medium text-white hover:bg-[var(--color-signal-deep)]">
-                Review next application <Icon name="arrow-right" className="size-[1rem]" />
-              </Link>
+              <ButtonLink href="/admin/applications?status=submitted" size="sm" iconAfter="arrow-right">
+                Review next application
+              </ButtonLink>
             )}
           </>
         }
       />
 
-      {none && (
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 text-[var(--color-ink-soft)]">
+      {none && staff.staffRole === 'lab_admin' && (
+        <div className="mb-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 text-[var(--color-ink-soft)]">
+          <p className="font-medium text-[var(--color-ink)]">Lab and room administration</p>
+          <p className="mt-1 text-[length:var(--text-small)]">
+            Manage labs, escalations, and student room access from the tools below.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <ButtonLink href="/admin/labs" size="sm">
+              Open labs &amp; escalations
+            </ButtonLink>
+            <ButtonLink href="/admin/access" variant="secondary" size="sm">
+              Incubation rooms &amp; access
+            </ButtonLink>
+          </div>
+        </div>
+      )}
+
+      {none && staff.staffRole !== 'lab_admin' && (
+        <div className="mb-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 text-[var(--color-ink-soft)]">
           Your role works in the content console. Use{' '}
-          <Link href="/admin" className="inline-flex min-h-[1.5rem] items-center font-semibold text-[var(--color-signal)] underline">
+          <Link href="/admin" className="inline-flex min-h-[2.75rem] items-center font-semibold text-[var(--color-signal)] underline">
             Full admin
           </Link>{' '}
           for programs, events, startups and mentors.

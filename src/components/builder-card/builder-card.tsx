@@ -13,6 +13,8 @@ import {
 } from '@/lib/builder-card/layout'
 
 type Side = 'front' | 'back'
+const MAX_PHOTO_UPLOAD_BYTES = 8 * 1024 * 1024
+const ACCEPTED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 /**
  * The Builder Card: a designed, printable card for a member. One drawing routine produces the preview, the PNG
@@ -82,6 +84,17 @@ export function BuilderCard({
   )
 
   async function uploadPhoto(file: File) {
+    if (busy) return
+    if (!ACCEPTED_PHOTO_TYPES.has(file.type)) {
+      setNotice({ kind: 'error', text: 'Choose a JPEG, PNG or WebP image.' })
+      if (fileRef.current) fileRef.current.value = ''
+      return
+    }
+    if (file.size > MAX_PHOTO_UPLOAD_BYTES) {
+      setNotice({ kind: 'error', text: 'That photo is over 8 MB. Try a smaller one.' })
+      if (fileRef.current) fileRef.current.value = ''
+      return
+    }
     setBusy('upload')
     setNotice(null)
     try {
@@ -105,6 +118,7 @@ export function BuilderCard({
   }
 
   async function removePhoto() {
+    if (busy) return
     setBusy('remove')
     setNotice(null)
     try {
@@ -127,6 +141,7 @@ export function BuilderCard({
   }
 
   async function download(which: Side) {
+    if (busy) return
     const canvas = render(which)
     if (!canvas) return
     setBusy('download')
@@ -150,6 +165,7 @@ export function BuilderCard({
 
   /** Prints the front and back at true size, on a page with nothing else on it. */
   async function print() {
+    if (busy) return
     const front = render('front')
     const back = render('back')
     if (!front || !back) return
@@ -268,7 +284,7 @@ export function BuilderCard({
 
       <figure className="m-0">
         <div
-          className="overflow-hidden rounded-[1.1rem] bg-[var(--color-paper-soft)] shadow-lg"
+          className="overflow-hidden rounded-[var(--radius-lg)] bg-[var(--color-paper-soft)] shadow-[var(--shadow-floating)]"
           style={{ aspectRatio: `${CARD_WIDTH_PX} / ${CARD_HEIGHT_PX}` }}
         >
           <canvas
@@ -298,29 +314,29 @@ export function BuilderCard({
             if (file) void uploadPhoto(file)
           }}
         />
-        <Button type="button" size="sm" variant="secondary" disabled={busy === 'upload'} onClick={() => fileRef.current?.click()}>
+        <Button type="button" size="sm" variant="secondary" loading={busy === 'upload'} onClick={() => !busy && fileRef.current?.click()}>
           {busy === 'upload' ? 'Uploading…' : photoVersion === null ? 'Add your photo' : 'Change photo'}
         </Button>
         {photoVersion !== null && (
-          <Button type="button" size="sm" variant="ghost" disabled={busy === 'remove'} onClick={() => void removePhoto()}>
+          <Button type="button" size="sm" variant="ghost" loading={busy === 'remove'} onClick={() => void removePhoto()}>
             Remove photo
           </Button>
         )}
       </div>
 
       <div className="flex flex-wrap gap-2 border-t border-[var(--color-line)] pt-4">
-        <Button type="button" size="sm" disabled={!ready || busy === 'download'} onClick={() => void download('front')}>
+        <Button type="button" size="sm" disabled={!ready} loading={busy === 'download'} onClick={() => void download('front')}>
           Download front
         </Button>
-        <Button type="button" size="sm" disabled={!ready || busy === 'download'} onClick={() => void download('back')}>
+        <Button type="button" size="sm" disabled={!ready} loading={busy === 'download'} onClick={() => void download('back')}>
           Download back
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={!ready || busy === 'print'} onClick={() => void print()}>
+        <Button type="button" size="sm" variant="secondary" disabled={!ready} loading={busy === 'print'} onClick={() => void print()}>
           Print card
         </Button>
       </div>
 
-      <p id={noticeId} role={notice?.kind === 'error' ? 'alert' : 'status'} className={cn('min-h-5 text-xs font-medium', notice?.kind === 'error' ? 'text-[var(--color-critical)]' : 'text-[var(--color-positive)]')}>
+      <p id={noticeId} role={notice?.kind === 'error' ? 'alert' : 'status'} className={cn('min-h-[1.25rem] text-xs font-medium', notice?.kind === 'error' ? 'text-[var(--color-critical)]' : 'text-[var(--color-positive)]')}>
         {notice?.text ?? ''}
       </p>
       <p className="text-xs text-[var(--color-ink-muted)]">

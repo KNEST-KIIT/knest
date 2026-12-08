@@ -17,27 +17,32 @@ export function RequestForm({ slug, mentorName, needs, defaultNeed }: { slug: st
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
     setPending(true)
     setError(null)
-    const form = new FormData(event.currentTarget)
-    const res = await formRequest('/api/mentors/requests', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug, need: form.get('need'), message: form.get('message') }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      setError(data?.error ?? 'That did not go through. Try again.')
+    try {
+      const form = new FormData(event.currentTarget)
+      const res = await formRequest('/api/mentors/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, need: form.get('need'), message: form.get('message') }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data?.error ?? 'That did not go through. Try again.')
+        return
+      }
+      setSent(true)
+    } catch {
+      setError('Could not send your request right now. Check your connection and try again.')
+    } finally {
       setPending(false)
-      return
     }
-    setSent(true)
-    setPending(false)
   }
 
   if (sent) {
     return (
-      <div role="status" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-6">
+      <div role="status" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4">
         <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-ink)]">Request sent to {mentorName}</h3>
         <p className="mt-2 max-w-[60ch] text-[var(--color-ink-soft)]">
           {mentorName} has {MENTOR_REQUEST_LIMITS.expiryDays} days to answer. You will get a notification either way, and the KNEST team can see the request. If they accept, the team emails you both to arrange the introduction.

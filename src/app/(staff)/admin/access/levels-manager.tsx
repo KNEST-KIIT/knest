@@ -37,7 +37,7 @@ function SpaceChecklist({ spaces, chosen, onChange }: { spaces: SpaceOption[]; c
           return (
             <li key={space.id}>
               <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] px-3 text-[length:var(--text-small)] hover:bg-[var(--color-paper-soft)]">
-                <input type="checkbox" className="size-5" checked={on} onChange={() => onChange(on ? chosen.filter((id) => id !== space.id) : [...chosen, space.id])} />
+                <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={on} onChange={() => onChange(on ? chosen.filter((id) => id !== space.id) : [...chosen, space.id])} />
                 <span className="[overflow-wrap:anywhere]">{space.name}</span>
               </label>
             </li>

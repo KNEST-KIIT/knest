@@ -28,7 +28,7 @@ export default async function ApplicationsPage() {
       ) : (
         <div className="mt-8 flex flex-col gap-4">
           {rows.map(({ application, programTitle, programSlug }) => (
-            <Card key={application.id} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <Card key={application.id} variant="panel" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 [overflow-wrap:anywhere]">
                 <Heading as="h2" size="heading">
                   {programTitle}
@@ -43,11 +43,11 @@ export default async function ApplicationsPage() {
                   <ButtonLink href={`/apply/${programSlug}`} size="sm">
                     Continue
                   </ButtonLink>
-                ) : application.status !== 'draft' ? (
+                ) : (
                   <ButtonLink href={`/dashboard/applications/${application.id}`} variant="secondary" size="sm">
-                    View application
+                    {application.status === 'draft' ? 'View draft' : 'View application'}
                   </ButtonLink>
-                ) : null}
+                )}
               </div>
             </Card>
           ))}

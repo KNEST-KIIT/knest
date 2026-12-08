@@ -26,9 +26,9 @@ export async function TheEcosystem() {
         <Reveal delay={0.3} className="mt-6">
           <Link
             href="/ecosystem"
-            className="inline-flex items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-6 py-2.5 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
+            className="inline-flex min-h-[2.75rem] items-center gap-2 border border-[var(--color-signal)] bg-[var(--color-signal)] px-4 py-2 font-bold uppercase tracking-widest text-xs text-white hover:bg-[var(--color-signal-deep)] transition-colors"
           >
-            Explore Complete Ecosystem Architecture <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+            Explore Complete Ecosystem Architecture <Icon name="arrow-right" className="inline size-[1rem]" />
           </Link>
         </Reveal>
       </div>

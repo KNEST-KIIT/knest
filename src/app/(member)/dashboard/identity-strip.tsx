@@ -11,9 +11,15 @@ export type ProfileFacts = {
   goals: string[]
 }
 
-export function profileProgress(p: ProfileFacts): { done: number; total: number } {
-  // Only fields the member can edit on /dashboard/account, so the "finish it" link can always reach the end.
-  const checks = [Boolean(p.school), Boolean(p.graduationYear), Boolean(p.bio?.trim()), p.skills.length > 0]
+export function profileProgress(p: ProfileFacts, platformRole = 'student'): { done: number; total: number } {
+  // Non-student/non-alumni roles aren't asked for a graduation year.
+  const tracksGradYear = platformRole === 'student' || platformRole === 'founder' || platformRole === 'alumni'
+  const checks = [
+    Boolean(p.school),
+    ...(tracksGradYear ? [Boolean(p.graduationYear)] : []),
+    Boolean(p.bio?.trim()),
+    p.skills.length > 0,
+  ]
   return { done: checks.filter(Boolean).length, total: checks.length }
 }
 
@@ -33,7 +39,7 @@ export function IdentityStrip({
   /** A short honest status after the role, e.g. a mentor whose profile is still in review. */
   note?: string
 }) {
-  const { done, total } = profileProgress(profile)
+  const { done, total } = profileProgress(profile, platformRole)
   const where = [profile.school, profile.graduationYear ? `Class of ${profile.graduationYear}` : null].filter(Boolean).join(' · ')
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] px-4 py-3">

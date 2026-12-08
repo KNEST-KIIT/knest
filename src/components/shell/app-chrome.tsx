@@ -99,14 +99,16 @@ function NavList({ sections, onNavigate, collapsed = false }: { sections: ShellN
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      'relative mx-2 flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] font-medium',
-                      collapsed && 'justify-center',
+                      'relative flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] text-[length:var(--text-small)] font-medium',
+                      collapsed ? 'mx-[0.375rem] justify-center px-0' : 'mx-2 px-2',
                       'text-[var(--color-paper)]/80 transition-colors duration-200 motion-reduce:transition-none',
                       'hover:bg-white/10 hover:text-[var(--color-paper)]',
                       'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
                       // The active marker is a bar and a heavier weight as well as a lighter fill, so it never rests on colour alone.
                       active &&
-                        'bg-white/15 font-semibold text-[var(--color-paper)] before:absolute before:inset-y-2 before:-left-2 before:w-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]',
+                        (collapsed
+                          ? 'bg-white/15 font-semibold text-[var(--color-paper)] before:absolute before:inset-y-2 before:-left-[0.375rem] before:w-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]'
+                          : 'bg-white/15 font-semibold text-[var(--color-paper)] before:absolute before:inset-y-2 before:-left-2 before:w-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]'),
                     )}
                   >
                     <Icon name={item.icon} />
@@ -243,7 +245,9 @@ function Drawer({ user, sections, navLabel, onClose }: { user: ShellUser; sectio
     }
     if (event.key !== 'Tab' || !panel.current) return
     // Keep focus inside the open drawer: wrap from the last focusable element to the first and back.
-    const focusable = panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+    const focusable = panel.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    )
     const first = focusable[0]
     const last = focusable[focusable.length - 1]
     if (!first || !last) return
@@ -342,7 +346,7 @@ export function AppChrome({
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto overflow-x-hidden bg-[var(--color-paper-invert)] text-[var(--color-paper)] shadow-[inset_-1px_0_0_var(--color-archive)] lg:flex">
         <div className={cn('flex h-[3.5rem] shrink-0 items-center', collapsed ? 'justify-center px-1' : 'px-3')}>
           <Link href={homeHref} aria-label="KNEST home" className="focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]">
-            {collapsed ? <Image src="/icon-192.png" alt="" width={64} height={64} className="size-[2rem] rounded-[var(--radius-md)] bg-white object-contain p-0.5" /> : <Logo inverted size="sm" />}
+            {collapsed ? <Image src="/icon-192.png" alt="" width={64} height={64} className="size-[2rem] rounded-[var(--radius-md)] bg-[var(--color-paper-raised)] object-contain p-0.5" /> : <Logo inverted size="sm" />}
           </Link>
         </div>
         <nav id="app-nav" aria-label={navLabel} className="mt-2 flex-1 pb-4">
@@ -395,7 +399,7 @@ export function AppChrome({
           <div className="ml-auto flex min-w-0 items-center gap-1">
             {headerExtra}
             <Link
-              href="/dashboard"
+              href="/dashboard/notifications"
               className="relative flex size-[2.75rem] items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)]"
             >
               <Icon name="bell" />

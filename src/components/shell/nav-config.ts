@@ -139,11 +139,15 @@ export function memberNav(flags: { labs: boolean; community: boolean; runsLabs?:
   const workspace: ShellNavItem[] = [
     { href: '/dashboard', label: 'Home', icon: 'home', exact: true, tab: true },
     ...(applies ? [{ href: '/dashboard/applications', label: 'Applications', icon: 'file' as const, tab: true }] : []),
+    ...(applies ? [{ href: '/dashboard/mentor-requests', label: 'Mentor requests', icon: 'users' as const }] : []),
     ...(role === 'mentor' ? [{ href: '/dashboard/mentor-requests', label: 'Mentoring requests', icon: 'users' as const, tab: true }] : []),
     { href: '/dashboard/library', label: 'Library', icon: 'book', tab: true },
     { href: '/dashboard/events', label: 'My events', icon: 'calendar', tab: true },
   ]
-  if (builds) workspace.push({ href: '/dashboard/ventures', label: 'My ventures', icon: 'compass' })
+  if (builds) {
+    workspace.push({ href: '/dashboard/ventures', label: 'My ventures', icon: 'compass' })
+    workspace.push({ href: '/dashboard/public-profile', label: 'Public profile', icon: 'user' })
+  }
   if (flags.judges) workspace.push({ href: '/dashboard/judging', label: 'Judging', icon: 'check' })
   if (flags.labs) workspace.push({ href: '/dashboard/lab-booking', label: 'Labs', icon: 'flask' })
   if (flags.runsLabs) workspace.push({ href: '/dashboard/lab-staff', label: 'Lab console', icon: 'flask' })

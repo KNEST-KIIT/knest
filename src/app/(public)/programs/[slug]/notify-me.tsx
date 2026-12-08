@@ -33,23 +33,29 @@ export function NotifyMe({
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (pending) return
     setPending(true)
     setError(null)
-    const form = new FormData(event.currentTarget)
-    const res = await formRequest(`/api/programs/${encodeURIComponent(slug)}/notify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: form.get('name'), email: form.get('email'), turnstileToken: captchaToken }),
-    })
-    const data = await res.json().catch(() => ({}))
-    setPending(false)
-    if (!res.ok) {
-      setError(data.error ?? 'That did not save. Try again.')
-      setCaptchaToken(null)
-      setCaptchaReset((n) => n + 1)
-      return
+    try {
+      const form = new FormData(event.currentTarget)
+      const res = await formRequest(`/api/programs/${encodeURIComponent(slug)}/notify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: form.get('name'), email: form.get('email'), turnstileToken: captchaToken }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data.error ?? 'That did not save. Try again.')
+        setCaptchaToken(null)
+        setCaptchaReset((n) => n + 1)
+        return
+      }
+      setDone((form.get('email') as string | null) || signedInEmail || 'your address')
+    } catch {
+      setError('Could not save your request right now. Check your connection and try again.')
+    } finally {
+      setPending(false)
     }
-    setDone((form.get('email') as string | null) || signedInEmail || 'your address')
   }
 
   if (done) {

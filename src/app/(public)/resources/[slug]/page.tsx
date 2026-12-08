@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ButtonLink, Heading, Tag } from '@/components/ui'
+import { BackLink, ButtonLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
 import { toVideoEmbed } from '@/lib/video-embed'
 import { getResourceBySlug } from '@/server/content/resources'
@@ -36,7 +36,10 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
   const embed = resource.format === 'video' ? toVideoEmbed(resource.externalUrl) : null
 
   return (
-    <div className="mx-auto w-full max-w-90 px-6 py-16 md:px-10">
+    <div className="mx-auto w-full max-w-90 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <div className="mb-6">
+        <BackLink href="/resources">All resources</BackLink>
+      </div>
       <Tag tone="archive">{FORMAT_LABELS[resource.format]}</Tag>
       <Heading as="h1" size="display" className="mt-4">
         {resource.title}
@@ -68,7 +71,7 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
       {resource.externalUrl && !embed && (
         <div className="mt-10">
           <ButtonLink href={resource.externalUrl} target="_blank" rel="noopener noreferrer">
-            Open resource
+            Open resource<span className="sr-only"> (opens in a new tab)</span>
           </ButtonLink>
           <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Opens another site in a new tab.</p>
         </div>
@@ -77,7 +80,7 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
       {resource.file && typeof resource.file === 'object' && resource.file.url && (
         <div className="mt-10">
           <ButtonLink href={resource.file.url} target="_blank" rel="noopener noreferrer">
-            Download template
+            Download template<span className="sr-only"> (opens in a new tab)</span>
           </ButtonLink>
         </div>
       )}

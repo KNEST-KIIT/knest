@@ -28,7 +28,7 @@ export default async function HackathonsPage() {
           Hackathons &amp; Innovation Sprints
         </Heading>
 
-        <p className="max-w-2xl text-[var(--text-body)] text-[var(--color-ink-soft)] leading-relaxed">
+        <p className="max-w-2xl text-[length:var(--text-body)] text-[var(--color-ink-soft)] leading-relaxed">
           Short build competitions for KIIT builders. Register, form or join a team, submit your
           project, and see how the judges scored it. Each hackathon page lists its own dates, team
           size, tracks and scoring rubric.
@@ -37,32 +37,32 @@ export default async function HackathonsPage() {
 
       {/* Differentiator Highlights Banner */}
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
-          <span className="font-mono text-xs font-bold text-[var(--color-signal)]">01 / REGISTER</span>
+        <div className="rounded-none border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-5">
+          <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-signal)]">01 / REGISTER</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Sign in and register
           </h2>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
+          <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)] leading-relaxed">
             Registering takes a minute. You can read every hackathon without an account; you sign in to register, join a team or submit.
           </p>
         </div>
 
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
-          <span className="font-mono text-xs font-bold text-[var(--color-archive)]">02 / TEAMS</span>
+        <div className="rounded-none border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-5">
+          <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-archive)]">02 / TEAMS</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             Create or join a team
           </h2>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
+          <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)] leading-relaxed">
             Start a team and share its 6-character code, or join one with a code from a teammate. Each hackathon sets its own team size.
           </p>
         </div>
 
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-xs">
-          <span className="font-mono text-xs font-bold text-[var(--color-positive)]">03 / JUDGING</span>
+        <div className="rounded-none border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-5">
+          <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-positive)]">03 / JUDGING</span>
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-base font-bold text-[var(--color-ink)]">
             A published rubric
           </h2>
-          <p className="mt-1 text-xs text-[var(--color-ink-soft)] leading-relaxed">
+          <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)] leading-relaxed">
             The criteria and their weights are on each hackathon page before you build. Results are announced there when judging ends.
           </p>
         </div>
@@ -111,12 +111,12 @@ export default async function HackathonsPage() {
               return (
                 <div
                   key={h.id}
-                  className="group relative flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-[var(--color-signal)]/60 hover:shadow-md"
+                  className="group relative flex flex-col justify-between rounded-none border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 sm:p-6 transition-colors duration-200 hover:border-[var(--color-signal)]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-positive-wash)] px-2.5 py-0.5 text-[length:var(--text-micro)] font-bold text-[var(--color-positive)]">
-                        <span className="size-1.5 rounded-full bg-[var(--color-positive)] animate-pulse" />
+                        <span className="size-[0.375rem] rounded-full bg-[var(--color-positive)]" />
                         {h.status.toUpperCase()}
                       </span>
                       {h.prizePoolSummary && (

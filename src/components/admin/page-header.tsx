@@ -46,7 +46,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Heading as="h1" size="title">
+            <Heading as="h1" size="page">
               {title}
             </Heading>
             {meta && <div className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">{meta}</div>}

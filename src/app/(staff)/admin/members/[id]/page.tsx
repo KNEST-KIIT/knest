@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/dates'
 import { humanize } from '@/lib/humanize'
 import { requireAdminArea } from '@/server/auth/guards'
 import { getStudentAccess } from '@/server/access/service'
+import { getContentClient } from '@/server/content/payload-client'
 import { getMemberDetail } from '@/server/members/detail'
 import { roleLabel } from '@/server/members/role-catalogue'
 import { MemberActions } from '../member-actions'
@@ -42,6 +43,17 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
   const member = await getMemberDetail(id)
   if (!member) notFound()
   const access = member.platformRole === 'student' ? await getStudentAccess(member.id) : null
+  const programIds = [...new Set(member.applications.map((a) => a.programId).filter((pid) => Number.isInteger(pid) && pid > 0))]
+  const programTitles = new Map<number, string>()
+  if (programIds.length > 0) {
+    try {
+      const payload = await getContentClient()
+      const found = await payload.find({ collection: 'programs', where: { id: { in: programIds } }, limit: programIds.length, depth: 0, overrideAccess: false })
+      for (const p of found.docs) programTitles.set(Number(p.id), p.title)
+    } catch {
+      // Fallback to Program ID label if CMS lookup is unavailable
+    }
+  }
   const display = member.name?.trim() || member.email
 
   return (
@@ -122,7 +134,7 @@ export default async function MemberDetailPage({ params }: { params: Promise<{ i
                 <li key={a.id} className="flex items-center justify-between gap-3 px-4 py-3 text-[length:var(--text-small)]">
                   <span>
                     <Link href={`/admin/applications/${a.id}`} className="font-medium text-[var(--color-signal)] underline underline-offset-4">
-                      Program {a.programId}
+                      {programTitles.get(a.programId) ?? `Program ${a.programId}`}
                     </Link>
                     <span className="block text-[length:var(--text-micro)] text-[var(--color-ink-muted)]">{a.submittedAt ? `Submitted ${formatDate(a.submittedAt)}` : `Updated ${formatDate(a.updatedAt)}`}</span>
                   </span>

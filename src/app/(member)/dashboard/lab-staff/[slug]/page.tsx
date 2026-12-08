@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Heading } from '@/components/ui'
+import { BackLink, Heading } from '@/components/ui'
 import { nowMs } from '@/lib/clock'
 import { rangeLabel, STATUS_LABELS } from '@/lib/lab-format'
 import { requireOnboardedUser } from '@/server/auth/guards'
@@ -13,7 +13,6 @@ import { orderTree } from '@/server/labs/departments'
 import { getLabForStaffBySlug, listDecisionHistory, listLabBookings, listLabStaff } from '@/server/labs/service'
 import { LabMessages, LabTasks } from './oversight-controls'
 import { AttendanceControls, BlackoutManager, CancelControls, DecisionControls, HoursEditor, SettingsForm, StaffManager } from './controls'
-import { Icon } from '@/components/ui/icon'
 
 export const metadata = { title: 'Lab console' }
 export const dynamic = 'force-dynamic'
@@ -85,10 +84,12 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
   return (
     <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-8">
       <div>
-        <Link href="/dashboard/lab-staff" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Your labs
-        </Link>
-        <Heading as="h1" size="title" className="mt-4">
+        {actor.isAdmin ? (
+          <BackLink href="/admin/labs">Back to admin labs</BackLink>
+        ) : (
+          <BackLink href="/dashboard/lab-staff">Your labs</BackLink>
+        )}
+        <Heading as="h1" size="page" className="mt-2">
           {lab.name}
         </Heading>
         <p className="text-[var(--color-ink-muted)]">

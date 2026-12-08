@@ -2,7 +2,7 @@ import { safeHttpUrl } from '@/lib/safe-http-url'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Avatar, Heading, Tag, Timeline } from '@/components/ui'
+import { Avatar, BackLink, Heading, Tag, Timeline } from '@/components/ui'
 import { formatDate } from '@/lib/dates'
 import { getStartupBySlug } from '@/server/content/startups'
 import { trackPageView } from '@/server/analytics/track'
@@ -40,7 +40,8 @@ export default async function StartupDetailPage({ params }: { params: Promise<{ 
   }))
 
   return (
-    <div className="mx-auto w-full max-w-160 px-6 py-16 md:px-10">
+    <div className="mx-auto w-full max-w-160 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <BackLink href="/startups" className="mb-6">All startups</BackLink>
       <div className="max-w-[68ch]">
         <div className="flex flex-wrap items-center gap-3">
           {startup.stage && <Tag tone="signal">{startup.stage}</Tag>}
@@ -69,15 +70,15 @@ export default async function StartupDetailPage({ params }: { params: Promise<{ 
             </span>
           )}
           {safeHttpUrl(startup.websiteUrl) && (
-            <a href={safeHttpUrl(startup.websiteUrl) ?? undefined} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-              Website<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
+            <a href={safeHttpUrl(startup.websiteUrl) ?? undefined} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
+              Website<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-[1rem]" />
             </a>
           )}
         </div>
       </div>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-col gap-12">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-8 md:gap-10 [overflow-wrap:anywhere]">
           <StoryArc story={startup.story} />
 
           {achievements.length > 0 && (
@@ -92,7 +93,7 @@ export default async function StartupDetailPage({ params }: { params: Promise<{ 
 
         {founders.length > 0 && (
           <aside>
-            <div className="sticky top-24 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-[var(--shadow-raised)]">
+            <div className="sticky top-[6rem] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-[var(--shadow-raised)]">
               <Heading as="h2" size="heading">
                 Founders
               </Heading>

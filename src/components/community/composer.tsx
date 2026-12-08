@@ -65,7 +65,7 @@ export function Composer(props: Props) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-3" id={isPost ? 'composer' : 'reply'}>
+    <form onSubmit={submit} noValidate aria-busy={pending} className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3" id={isPost ? 'composer' : 'reply'}>
       {isPost && (
         <Field label="Title" optional hint="A short line that says what this is about.">
           {(field) => <Input {...field} value={title} maxLength={LIMITS.titleMax} onChange={(e) => setTitle(e.target.value)} />}

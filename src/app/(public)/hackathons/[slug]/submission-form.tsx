@@ -1,11 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Alert, Button, ConfirmDialog, Field, Input, Textarea } from '@/components/ui'
+import { Alert, Button, ConfirmDialog, ExternalLink, Field, Input, Textarea } from '@/components/ui'
 import { saveSubmissionDraft, submitProject } from '@/server/hackathons/actions'
 import { safely } from '@/lib/safe-action'
-import { Icon } from '@/components/ui/icon'
 
 type SubmissionData = {
   id?: string
@@ -51,12 +50,36 @@ export function HackathonSubmissionForm({
   const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [dialogError, setDialogError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  const dirty =
+    title !== (initialSubmission?.projectTitle ?? '') ||
+    tagline !== (initialSubmission?.tagline ?? '') ||
+    description !== (initialSubmission?.description ?? '') ||
+    repoUrl !== (initialSubmission?.repoUrl ?? '') ||
+    demoUrl !== (initialSubmission?.demoUrl ?? '') ||
+    videoUrl !== (initialSubmission?.videoUrl ?? '') ||
+    figmaUrl !== (initialSubmission?.figmaUrl ?? '') ||
+    techStack !== (initialSubmission?.techStack?.join(', ') ?? '') ||
+    JSON.stringify(tracks) !== JSON.stringify(initialSubmission?.selectedTracks ?? [])
+
+  useEffect(() => {
+    if (!dirty || !isSubmissionsOpen || isSubmitted) return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [dirty, isSubmissionsOpen, isSubmitted])
+
   async function handleSaveDraft() {
+    if (saving || submitting) return
     setSaving(true)
     setError(null)
+    setSuccess(null)
 
     const stackArray = techStack
       .split(',')
@@ -77,7 +100,7 @@ export function HackathonSubmissionForm({
 
     setSaving(false)
     if (res.ok) {
-      setSuccess('Draft autosaved successfully.')
+      setSuccess('Draft saved to your team workspace.')
       router.refresh()
     } else {
       setError(res.error)
@@ -87,13 +110,16 @@ export function HackathonSubmissionForm({
   // The form asks first, in the product's own dialog; the submit itself runs once the person confirms.
   function handleSubmitFinal(e: React.FormEvent) {
     e.preventDefault()
+    if (saving || submitting) return
+    setDialogError(null)
     setConfirming(true)
   }
 
   async function submitFinal() {
-    setConfirming(false)
+    if (submitting || saving) return
     setSubmitting(true)
     setError(null)
+    setDialogError(null)
 
     // Save current values first
     const stackArray = techStack
@@ -115,7 +141,7 @@ export function HackathonSubmissionForm({
 
     if (!saveRes.ok) {
       setSubmitting(false)
-      setError(saveRes.error)
+      setDialogError(saveRes.error)
       return
     }
 
@@ -123,10 +149,11 @@ export function HackathonSubmissionForm({
     setSubmitting(false)
 
     if (res.ok) {
+      setConfirming(false)
       setSuccess('Project submitted successfully! Good luck in the judging round!')
       router.refresh()
     } else {
-      setError(res.error)
+      setDialogError(res.error)
     }
   }
 
@@ -134,48 +161,33 @@ export function HackathonSubmissionForm({
     return (
       <div className="rounded-[var(--radius-lg)] border border-[var(--color-positive)]/30 bg-[var(--color-positive-wash)] p-6 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-[var(--color-positive)]" />
-          <span className="text-xs font-bold uppercase tracking-wider text-[var(--color-positive)]">
+          <span className="size-[0.5rem] rounded-full bg-[var(--color-positive)]" />
+          <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-positive)]">
             Project submitted and locked for evaluation
           </span>
         </div>
-        <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold text-[var(--color-ink)]">
+        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold text-[var(--color-ink)]">
           {initialSubmission?.projectTitle}
         </h3>
-        <p className="mt-1 text-xs text-[var(--color-ink-soft)]">
+        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
           {initialSubmission?.tagline}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-4 text-xs text-[var(--color-ink-muted)]">
+        <div className="mt-4 flex flex-wrap gap-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
           {initialSubmission?.repoUrl && (
-            <a
-              href={initialSubmission.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--color-signal)] underline underline-offset-4"
-            >
-              GitHub Repository<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
-            </a>
+            <ExternalLink href={initialSubmission.repoUrl} className="text-[var(--color-signal)]">
+              GitHub Repository
+            </ExternalLink>
           )}
           {initialSubmission?.demoUrl && (
-            <a
-              href={initialSubmission.demoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--color-signal)] underline underline-offset-4"
-            >
-              Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
-            </a>
+            <ExternalLink href={initialSubmission.demoUrl} className="text-[var(--color-signal)]">
+              Live Demo
+            </ExternalLink>
           )}
           {initialSubmission?.videoUrl && (
-            <a
-              href={initialSubmission.videoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-[var(--color-signal)] underline underline-offset-4"
-            >
-              Demo Video<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
-            </a>
+            <ExternalLink href={initialSubmission.videoUrl} className="text-[var(--color-signal)]">
+              Demo Video
+            </ExternalLink>
           )}
         </div>
       </div>
@@ -198,10 +210,11 @@ export function HackathonSubmissionForm({
             type="button"
             variant="secondary"
             size="sm"
+            loading={saving}
             onClick={handleSaveDraft}
-            disabled={saving || !isSubmissionsOpen}
+            disabled={!isSubmissionsOpen}
           >
-            {saving ? 'Autosaving...' : 'Save Draft'}
+            {saving ? 'Saving…' : 'Save Draft'}
           </Button>
         </div>
       </div>
@@ -329,10 +342,10 @@ export function HackathonSubmissionForm({
               {availableTracks.map((track) => (
                 <label
                   key={track.id}
-                  className={`inline-flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-xs cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-[length:var(--text-small)] cursor-pointer focus-within:outline-none focus-within:ring-2 focus-within:ring-[var(--color-signal)] focus-within:ring-offset-2 ${
                     tracks.includes(track.id)
                       ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)] text-[var(--color-signal)] font-medium'
-                      : 'border-[var(--color-line)] bg-white text-[var(--color-ink-soft)]'
+                      : 'border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink-soft)]'
                   }`}
                 >
                   <input
@@ -355,15 +368,17 @@ export function HackathonSubmissionForm({
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-[var(--color-line)]/60 pt-4">
-          <p className="text-xs text-[var(--color-ink-muted)]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-line)]/60 pt-4">
+          <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
             {!isSubmissionsOpen
               ? 'Submissions are currently locked.'
-              : 'Draft is saved automatically to the team workspace.'}
+              : dirty
+                ? 'You have unsaved changes — click Save Draft before leaving.'
+                : 'Save your draft before leaving — drafts are not saved automatically.'}
           </p>
 
-          <Button type="submit" disabled={submitting || !isSubmissionsOpen} size="sm">
-            {submitting ? 'Submitting...' : 'Final Submit Project'}
+          <Button type="submit" loading={submitting} disabled={!isSubmissionsOpen} size="sm">
+            {submitting ? 'Submitting…' : 'Final Submit Project'}
           </Button>
         </div>
       </form>
@@ -373,8 +388,14 @@ export function HackathonSubmissionForm({
         description="Once submitted, your project is locked and the judges can see it. You cannot edit it after this."
         confirmLabel="Submit project"
         pending={submitting}
+        error={dialogError}
         onConfirm={() => void submitFinal()}
-        onCancel={() => setConfirming(false)}
+        onCancel={() => {
+          if (!submitting) {
+            setDialogError(null)
+            setConfirming(false)
+          }
+        }}
       />
     </div>
   )

@@ -40,7 +40,7 @@ type CommonProps = { variant?: Variant; size?: Size; fullWidth?: boolean; iconAf
 /** Keeps the control at full strength: loading is not the same as disabled. */
 function Spinner() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 animate-spin motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="3">
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[1rem] animate-spin motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="3">
       <circle cx="12" cy="12" r="9" opacity="0.25" />
       <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
     </svg>
@@ -65,13 +65,14 @@ export function Button({
     <button
       className={cn(base, variants[variant], sizes[size], fullWidth && 'w-full', busy && 'disabled:opacity-100', className)}
       // aria-busy, not disabled: a disabled button drops keyboard focus to <body>.
-      onClick={loading ? (e) => e.preventDefault() : onClick}
+      onClick={busy ? (e) => e.preventDefault() : onClick}
       {...props}
       aria-busy={busy || undefined}
+      aria-disabled={props['aria-disabled'] || undefined}
     >
       {busy && <Spinner />}
       {children}
-      {iconAfter && !busy && <Icon name={iconAfter} className="size-4" />}
+      {iconAfter && !busy && <Icon name={iconAfter} className="size-[1rem]" />}
     </button>
   )
 }
@@ -92,7 +93,7 @@ export function ButtonLink({
       {...props}
     >
       {children}
-      {iconAfter && <Icon name={iconAfter} className="size-4" />}
+      {iconAfter && <Icon name={iconAfter} className="size-[1rem]" />}
     </Link>
   )
 }
@@ -107,7 +108,7 @@ export function BackLink({ className, children, ...props }: React.ComponentProps
       )}
       {...props}
     >
-      <Icon name="arrow-left" className="size-4" />
+      <Icon name="arrow-left" className="size-[1rem]" />
       {children}
     </Link>
   )
@@ -123,7 +124,7 @@ export function ExternalLink({ className, children, ...props }: Omit<React.Compo
       {...props}
     >
       {children}
-      <Icon name="arrow-up-right" className="size-4" />
+      <Icon name="arrow-up-right" className="size-[1rem]" />
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   )

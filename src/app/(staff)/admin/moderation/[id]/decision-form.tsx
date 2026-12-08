@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button, Field, LiveRegion, Select, Textarea } from '@/components/ui'
+import { Alert, Button, Field, LiveRegion, Select, Textarea } from '@/components/ui'
 import { formRequest } from '@/lib/form-request'
 import { LIMITS, MODERATION_ACTION_LABELS, MODERATION_ACTIONS, type ModerationAction } from '@/lib/community/rules'
 
@@ -24,6 +24,9 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
   const [duration, setDuration] = useState('')
   const [reason, setReason] = useState('')
   const [pending, setPending] = useState(false)
+  const [actionError, setActionError] = useState<string | undefined>()
+  const [durationError, setDurationError] = useState<string | undefined>()
+  const [reasonError, setReasonError] = useState<string | undefined>()
   const [error, setError] = useState<string | undefined>()
   const [message, setMessage] = useState('')
 
@@ -34,10 +37,25 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
   async function submit(event: React.FormEvent) {
     event.preventDefault()
     if (pending) return
+
+    let invalid = false
     if (!action) {
-      setError('Choose what to do with this report.')
-      return
-    }
+      setActionError('Choose what to do with this report.')
+      invalid = true
+    } else setActionError(undefined)
+
+    if (durations && !duration) {
+      setDurationError('Choose how long this restriction lasts.')
+      invalid = true
+    } else setDurationError(undefined)
+
+    if (!reason.trim()) {
+      setReasonError('Write a short reason for the audit trail.')
+      invalid = true
+    } else setReasonError(undefined)
+
+    if (invalid) return
+
     setPending(true)
     setError(undefined)
     const res = await formRequest(`/api/admin/community/reports/${reportId}`, {
@@ -56,8 +74,8 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-3">
-      <Field label="Decision">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4">
+      <Field label="Decision" error={actionError}>
         {(field) => (
           <Select
             {...field}
@@ -65,6 +83,7 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
             onChange={(e) => {
               setAction(e.target.value as ModerationAction | '')
               setDuration('')
+              if (actionError) setActionError(undefined)
             }}
             required
           >
@@ -78,9 +97,17 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
         )}
       </Field>
       {durations && (
-        <Field label="How long">
+        <Field label="How long" error={durationError}>
           {(field) => (
-            <Select {...field} value={duration} onChange={(e) => setDuration(e.target.value)} required>
+            <Select
+              {...field}
+              value={duration}
+              onChange={(e) => {
+                setDuration(e.target.value)
+                if (durationError) setDurationError(undefined)
+              }}
+              required
+            >
               <option value="">Choose a length</option>
               {durations.map((d) => (
                 <option key={d.value} value={d.value}>
@@ -91,9 +118,22 @@ export function DecisionForm({ reportId, targetType }: { reportId: string; targe
           )}
         </Field>
       )}
-      <Field label="Reason" hint="Written for the audit trail. For a warning, mute or suspension the member also sees it." error={error}>
-        {(field) => <Textarea {...field} value={reason} rows={4} maxLength={LIMITS.reasonMax} onChange={(e) => setReason(e.target.value)} required />}
+      <Field label="Reason" hint="Written for the audit trail. For a warning, mute or suspension the member also sees it." error={reasonError}>
+        {(field) => (
+          <Textarea
+            {...field}
+            value={reason}
+            rows={4}
+            maxLength={LIMITS.reasonMax}
+            onChange={(e) => {
+              setReason(e.target.value)
+              if (reasonError) setReasonError(undefined)
+            }}
+            required
+          />
+        )}
       </Field>
+      {error && <Alert tone="error">{error}</Alert>}
       <div>
         <Button type="submit" variant={heavy ? 'danger' : 'primary'} loading={pending}>
           Save decision

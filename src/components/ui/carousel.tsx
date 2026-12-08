@@ -73,10 +73,10 @@ export function Carousel({ label, children, className }: { label: string; childr
       {slides.length > 1 && (
         <div className="mt-2 flex items-center justify-end gap-1">
           <button type="button" onClick={() => !edges.start && slide(-1)} aria-disabled={edges.start || undefined} aria-label={`Previous in ${label}`} className={button}>
-            <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" />
+            <Icon name="arrow-left" className="inline size-[1rem] align-[-0.2em]" />
           </button>
           <button type="button" onClick={() => !edges.end && slide(1)} aria-disabled={edges.end || undefined} aria-label={`Next in ${label}`} className={button}>
-            <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+            <Icon name="arrow-right" className="inline size-[1rem] align-[-0.2em]" />
           </button>
         </div>
       )}

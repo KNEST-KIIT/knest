@@ -15,6 +15,7 @@ export function CardSwitch({ initial }: { initial: boolean }) {
   const [confirming, setConfirming] = useState(false)
 
   async function toggle() {
+    if (pending) return
     setPending(true)
     setError(null)
     const res = await formRequest('/api/community/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cardConsent: !on }) })
@@ -67,6 +68,7 @@ export function UnblockButton({ userId, name }: { userId: string; name: string }
   const [error, setError] = useState<string | null>(null)
 
   async function unblock() {
+    if (pending) return
     setPending(true)
     setError(null)
     const res = await formRequest(`/api/community/blocks/${userId}`, { method: 'DELETE' })

@@ -106,13 +106,22 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep, previ
   const [skippedStagePrefillNotice, setSkippedStagePrefillNotice] = useState(Boolean(stagePrefill))
   const linkedinRef = useRef<HTMLInputElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const schoolRef = useRef<HTMLInputElement>(null)
+  const organizationRef = useRef<HTMLInputElement>(null)
+  const bioRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     if (!pending) {
       if (fieldErrors.name) {
         nameRef.current?.focus()
+      } else if (fieldErrors.organization) {
+        organizationRef.current?.focus()
+      } else if (fieldErrors.school) {
+        schoolRef.current?.focus()
       } else if (fieldErrors.linkedinUrl) {
         linkedinRef.current?.focus()
+      } else if (fieldErrors.bio) {
+        bioRef.current?.focus()
       }
     }
   }, [fieldErrors, pending])
@@ -209,7 +218,9 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep, previ
     </p>
   )
 
-  const frame = { steps: railSteps, index, summary, pending }
+  const cancelHref = next === '/dashboard/account' || next === '/dashboard' ? next : null
+  const cancelLabel = cancelHref === '/dashboard/account' ? 'Back to account' : 'Back to dashboard'
+  const frame = { steps: railSteps, index, summary, pending, cancelHref, cancelLabel }
 
   if (current === 'role') {
     return (
@@ -339,7 +350,19 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep, previ
         <div className="flex flex-col gap-3">
           {nameField}
           <Field label="Organization" optional error={fieldErrors.organization}>
-            {(p) => <Input {...p} maxLength={160} autoComplete="organization" value={answers.organization} onChange={(e) => update('organization', e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                ref={organizationRef}
+                maxLength={160}
+                autoComplete="organization"
+                value={answers.organization}
+                onChange={(e) => {
+                  update('organization', e.target.value)
+                  if (fieldErrors.organization) setFieldErrors((prev) => ({ ...prev, organization: undefined }))
+                }}
+              />
+            )}
           </Field>
           <div>
             <p className="mb-1 text-[length:var(--text-small)] font-semibold text-[var(--color-ink)]">What can founders come to you for?</p>
@@ -376,11 +399,33 @@ export function OnboardingFlow({ initial, stagePrefill, next, initialStep, previ
         <div className="flex flex-col gap-3">
           {nameField}
           <Field label="School or department" optional error={fieldErrors.school}>
-            {(p) => <Input {...p} maxLength={160} value={answers.school} onChange={(e) => update('school', e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                ref={schoolRef}
+                maxLength={160}
+                value={answers.school}
+                onChange={(e) => {
+                  update('school', e.target.value)
+                  if (fieldErrors.school) setFieldErrors((prev) => ({ ...prev, school: undefined }))
+                }}
+              />
+            )}
           </Field>
           {linkedinField}
           <Field label="A line about yourself" optional error={fieldErrors.bio} hint={`What are you interested in building, or figuring out? ${answers.bio.length} of 500 characters.`}>
-            {(p) => <Textarea {...p} maxLength={500} value={answers.bio} onChange={(e) => update('bio', e.target.value)} />}
+            {(p) => (
+              <Textarea
+                {...p}
+                ref={bioRef}
+                maxLength={500}
+                value={answers.bio}
+                onChange={(e) => {
+                  update('bio', e.target.value)
+                  if (fieldErrors.bio) setFieldErrors((prev) => ({ ...prev, bio: undefined }))
+                }}
+              />
+            )}
           </Field>
         </div>
         {errorLine}
