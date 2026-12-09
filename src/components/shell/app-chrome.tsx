@@ -443,11 +443,12 @@ export function AppChrome({
               className={cn(
                 'relative flex min-h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[length:var(--text-micro)] text-[var(--color-paper)]/80',
                 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
-                active && 'font-semibold text-[var(--color-paper)] before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]',
+                active && 'font-semibold text-[var(--color-paper)] before:absolute before:inset-x-3 before:top-[0.1875rem] before:h-[0.1875rem] before:rounded-full before:bg-[var(--color-signal-on-ink)]',
               )}
             >
               <Icon name={item.icon} />
-              <span className="max-w-full truncate">{item.label}</span>
+              <span aria-hidden="true" className="max-w-full truncate px-0.5 text-[0.6875rem] tracking-tight">{item.shortLabel ?? item.label}</span>
+              <span className="sr-only">{item.label}</span>
             </Link>
           )
         })}

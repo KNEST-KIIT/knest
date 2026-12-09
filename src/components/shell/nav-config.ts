@@ -4,6 +4,8 @@ import type { IconName } from './icons'
 export type ShellNavItem = {
   href: string
   label: string
+  /** Optional compact label for the phone bottom bar when the full label would truncate cleanly. */
+  shortLabel?: string
   icon: IconName
   /** Match the path exactly (Home), rather than as a prefix. */
   exact?: boolean
@@ -103,12 +105,17 @@ const STAFF_TAB_PRIORITY = ['/admin/overview', '/admin/applications', '/admin/me
  * A role sees only the screens it may open, so a group with nothing in it is left out. The content manager
  * sits in the Content group beside the other public-content screen, not under "Elsewhere".
  */
+const STAFF_SHORT_LABELS: Record<string, string> = {
+  '/admin/members': 'People',
+}
+
 export function staffNav(links: StaffLink[], managesContent: boolean): ShellNavSection[] {
   const allowed = new Set(links.map((l) => l.href))
   const tabs = new Set(STAFF_TAB_PRIORITY.filter((href) => allowed.has(href)).slice(0, 4))
   const toItem = (link: StaffLink): ShellNavItem => ({
     href: link.href,
     label: link.label,
+    shortLabel: STAFF_SHORT_LABELS[link.href],
     icon: STAFF_ICONS[link.href] ?? 'file',
     exact: link.href === '/admin/overview',
     tab: tabs.has(link.href),

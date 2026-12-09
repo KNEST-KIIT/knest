@@ -9,15 +9,17 @@ export const BeforeDashboard = async () => {
   const payload = await getPayload({ config: configPromise })
   const role = user.staffRole ?? null
   const now = new Date().toISOString()
-  const [startups, events] = await Promise.all([
+  const [startups, events, mentors, programs] = await Promise.all([
     canAccessArea(role, 'startups') ? payload.count({ collection: 'startups', where: { _status: { equals: 'published' } } }) : null,
     canAccessArea(role, 'content') ? payload.count({ collection: 'events', where: { and: [{ _status: { equals: 'published' } }, { startsAt: { greater_than: now } }] } }) : null,
+    canAccessArea(role, 'mentors') ? payload.count({ collection: 'mentors', where: { _status: { equals: 'published' } } }) : null,
+    canAccessArea(role, 'programs') ? payload.count({ collection: 'programs', where: { _status: { equals: 'published' } } }) : null,
   ])
   const tasks = [
     ...(startups ? [{ title: 'Published startups', count: startups.totalDocs, href: '/admin/collections/startups/create', action: 'Add a startup' }] : []),
     ...(events ? [{ title: 'Upcoming published events', count: events.totalDocs, href: '/admin/collections/events/create', action: 'Create an event' }] : []),
-    ...(canAccessArea(role, 'mentors') ? [{ title: 'Mentor profiles', href: '/admin/collections/mentors', action: 'Review mentor profiles' }] : []),
-    ...(canAccessArea(role, 'programs') ? [{ title: 'Programs', href: '/admin/collections/programs', action: 'Manage programs' }] : []),
+    ...(mentors ? [{ title: 'Mentor profiles', count: mentors.totalDocs, href: '/admin/collections/mentors', action: 'Review mentor profiles' }] : []),
+    ...(programs ? [{ title: 'Programs', count: programs.totalDocs, href: '/admin/collections/programs', action: 'Manage programs' }] : []),
   ]
   return (
     <section className="knest-dashboard" aria-labelledby="knest-cms-heading">

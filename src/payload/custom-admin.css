@@ -8,13 +8,35 @@
 html[data-theme='light'] {
   /* Payload reads --font-body; --font-display already comes from the shared tokens. Setting it to itself here was a cycle. */
   --font-body: var(--font-text) !important;
+  /* Payload uses 13px root on desktop and 12px on <=1024px, so 44px touch targets use a root-compensated variable. */
+  --knest-tap: 3.385rem;
+
+  /* Monotonic light-paper -> ink scale matching Payload's surface/border/text semantics. */
+  --theme-bg: var(--color-paper);
+  --theme-input-bg: var(--color-paper-raised);
+  --theme-border-color: var(--color-line);
 
   --theme-elevation-0: var(--color-paper);
-  --theme-elevation-50: var(--color-paper-soft);
-  --theme-elevation-100: var(--color-paper-raised);
-  --theme-elevation-150: var(--color-line);
-  --theme-elevation-200: var(--color-line-strong);
-  --theme-elevation-500: var(--color-ink-soft);
+  --theme-elevation-50: var(--color-paper-raised);
+  --theme-elevation-100: var(--color-paper-soft);
+  --theme-elevation-150: color-mix(in srgb, var(--color-paper-soft) 72%, var(--color-line));
+  --theme-elevation-200: var(--color-line);
+  --theme-elevation-250: color-mix(in srgb, var(--color-line) 65%, var(--color-line-strong));
+  --theme-elevation-300: var(--color-line-strong);
+  --theme-elevation-350: var(--color-line-strong);
+  --theme-elevation-400: var(--color-ink-muted);
+  --theme-elevation-450: var(--color-ink-muted);
+  --theme-elevation-500: var(--color-ink-muted);
+  --theme-elevation-550: var(--color-ink-soft);
+  --theme-elevation-600: var(--color-ink-soft);
+  --theme-elevation-650: var(--color-ink-soft);
+  --theme-elevation-700: var(--color-ink-soft);
+  --theme-elevation-750: var(--color-ink);
+  --theme-elevation-800: var(--color-ink);
+  --theme-elevation-850: var(--color-ink);
+  --theme-elevation-900: var(--color-ink);
+  --theme-elevation-950: var(--color-ink);
+  --theme-elevation-1000: var(--color-ink);
 
   /* Primary actions follow the console's signal colour */
   --theme-success-400: var(--color-signal);
@@ -23,6 +45,12 @@ html[data-theme='light'] {
 
   --theme-text: var(--color-ink);
   --theme-text-dim: var(--color-ink-soft);
+}
+
+@media (max-width: 1024px) {
+  html[data-theme='light'] {
+    --knest-tap: 3.667rem;
+  }
 }
 
 /* The rail: ink surface, as in the console, so moving between the two does not change the frame. */
@@ -70,12 +98,43 @@ html[data-theme='light'] {
 }
 
 .knest-payload-icon {
-  height: 2rem;
+  height: 1.75rem;
   width: auto;
   object-fit: contain;
   border-radius: var(--radius-sm);
   background-color: var(--color-paper-raised);
   padding: 0.125rem;
+  border: 1px solid var(--color-line);
+}
+
+.hamburger {
+  background-color: var(--color-paper-raised) !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 0 0 1px var(--color-line) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.hamburger:hover {
+  background-color: var(--color-paper-soft) !important;
+  box-shadow: 0 0 0 1px var(--color-line-strong) !important;
+}
+
+.nav .hamburger,
+.nav--nav-open .hamburger {
+  background-color: color-mix(in srgb, var(--color-paper) 14%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 28%, transparent) !important;
+  color: var(--color-paper) !important;
+}
+
+.nav .hamburger:hover,
+.nav--nav-open .hamburger:hover {
+  background-color: color-mix(in srgb, var(--color-paper) 22%, transparent) !important;
+}
+
+.app-header .hamburger {
+  background-color: var(--color-paper-raised) !important;
+  box-shadow: 0 0 0 1px var(--color-line) !important;
+  color: var(--color-ink) !important;
 }
 
 .nav a:focus-visible,
@@ -84,8 +143,20 @@ html[data-theme='light'] {
   outline-offset: 0.125rem;
 }
 
-.nav a {
+.nav a,
+.nav .nav__link {
   border-radius: var(--radius-md);
+  min-height: 2.625rem;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.625rem;
+}
+
+@media (max-width: 1024px) {
+  .nav a,
+  .nav .nav__link {
+    min-height: var(--knest-tap);
+  }
 }
 
 .nav a:hover,
@@ -98,6 +169,12 @@ html[data-theme='light'] {
   background-color: color-mix(in srgb, var(--color-paper) 15%, transparent) !important;
   border-left: 0.1875rem solid var(--color-signal-on-ink);
   font-weight: 600;
+}
+
+.nav__controls {
+  padding-top: 0.75rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
 }
 
 .nav__account {
@@ -114,10 +191,10 @@ html[data-theme='light'] {
 
 .knest-console-link a {
   display: flex;
-  min-height: 2.75rem;
+  min-height: var(--knest-tap);
   align-items: center;
   gap: 0.5rem;
-  padding: 0 0.5rem;
+  padding: 0 0.625rem;
   font-size: var(--text-small);
   font-weight: 500;
   text-decoration: none;
@@ -256,14 +333,15 @@ table th * {
 .knest-dashboard__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.625rem;
 }
 
-.knest-dashboard__action {
+.knest-dashboard .btn.knest-dashboard__action {
+  margin: 0 !important;
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: var(--knest-tap);
   align-items: center;
-  padding: 0 0.875rem;
+  padding: 0 1rem;
   text-decoration: none;
 }
 
@@ -315,7 +393,7 @@ table th * {
 .knest-dashboard__card-link {
   margin-top: auto;
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: var(--knest-tap);
   align-items: center;
   gap: 0.375rem;
   font-size: var(--text-small);
@@ -386,6 +464,47 @@ table th * {
   .payload-settings::after {
     width: calc(100% + var(--gutter-h) * 2);
   }
+}
+
+/* List view toolbar and pills: crisp raised cream/white instead of muted border tan */
+.search-bar {
+  background-color: var(--color-paper-raised) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: var(--radius-md);
+}
+
+.search-bar .search-filter__input {
+  background-color: var(--color-paper-raised) !important;
+  color: var(--color-ink) !important;
+}
+
+.search-bar .pill--style-light {
+  background-color: var(--color-paper-soft) !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.search-bar .pill--style-light:hover {
+  border-color: var(--color-line-strong) !important;
+}
+
+/* Form inputs & field tabs: high-contrast labels, descriptions, and raised inputs */
+.tabs-field__tab-button {
+  opacity: 1 !important;
+  color: var(--color-ink-muted) !important;
+}
+
+.tabs-field__tab-button:hover {
+  color: var(--color-ink) !important;
+}
+
+.tabs-field__tab-button--active {
+  color: var(--color-ink) !important;
+  font-weight: 600;
+}
+
+.field-description {
+  color: var(--color-ink-muted) !important;
 }
 
 /* The rich-text editor asks for Payload's serif; content is edited in the same face it is read in on the site. */
