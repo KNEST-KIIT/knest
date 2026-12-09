@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -344,29 +343,25 @@ export function AppChrome({
       {/* Rail: desktop only. Ink surface with a brass hairline marks this as the product, not the marketing site.
           The member's name and photo live in the account menu in the top bar, so the rail does not repeat them. */}
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto overflow-x-hidden bg-[var(--color-paper-invert)] text-[var(--color-paper)] shadow-[inset_-1px_0_0_var(--color-archive)] lg:flex">
-        <div className={cn('flex h-[3.5rem] shrink-0 items-center', collapsed ? 'justify-center px-1' : 'px-3')}>
+        <div className={cn('flex h-[3.5rem] shrink-0 items-center border-b border-white/10', collapsed ? 'justify-center px-1' : 'px-4')}>
           <Link href={homeHref} aria-label="KNEST home" className="focus-visible:outline-2 focus-visible:outline-[var(--color-paper)]">
-            {collapsed ? <Image src="/icon-192.png" alt="" width={64} height={64} className="size-[2rem] rounded-[var(--radius-md)] bg-[var(--color-paper-raised)] object-contain p-0.5" /> : <Logo inverted size="sm" />}
+            {collapsed ? (
+              <span
+                aria-hidden="true"
+                className="inline-flex size-[2.25rem] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-archive)]/50 bg-white/10 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold tracking-tight text-[var(--color-paper)]"
+              >
+                k<span className="text-[var(--color-signal-on-ink)]">.</span>
+              </span>
+            ) : (
+              <Logo inverted size="sm" />
+            )}
           </Link>
         </div>
-        <nav id="app-nav" aria-label={navLabel} className="mt-2 flex-1 pb-4">
+        <nav id="app-nav" aria-label={navLabel} className="mt-3 flex-1 pb-4">
           <NavList sections={sections} collapsed={collapsed} />
         </nav>
-        <div className={cn('flex pb-2', collapsed ? 'justify-center' : 'px-2')}>
-          <button
-            type="button"
-            onClick={toggleRail}
-            aria-expanded={!collapsed}
-            aria-controls="app-nav"
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] px-2 text-[length:var(--text-small)] font-medium text-[var(--color-paper)]/80 hover:bg-white/10 hover:text-[var(--color-paper)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]"
-          >
-            <Icon name="panel-left" />
-            <span className={collapsed ? 'sr-only' : undefined}>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
-          </button>
-        </div>
         {!collapsed && (
-          <p className="px-3 pb-3 text-[length:var(--text-micro)] text-[var(--color-paper)]/70">
+          <p className="border-t border-white/10 px-4 py-3 text-[length:var(--text-micro)] text-[var(--color-paper)]/70">
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link>
             {' · '}
             <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
@@ -380,12 +375,30 @@ export function AppChrome({
             type="button"
             onClick={openDrawer}
             aria-haspopup="dialog"
-            className="flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)] lg:hidden"
+            className="flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)] focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] lg:hidden"
           >
             <Icon name="menu" />
             <span className="sr-only">Open menu</span>
           </button>
-          <Link href={homeHref} aria-label="KNEST home" className={areaLabel ? 'hidden shrink-0 md:block lg:hidden' : 'shrink-0 lg:hidden'}>
+          <button
+            type="button"
+            onClick={toggleRail}
+            aria-expanded={!collapsed}
+            aria-controls="app-nav"
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] hover:bg-[var(--color-paper-soft)] focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] lg:flex"
+          >
+            <Icon name="menu" />
+            <span className="sr-only">{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+          </button>
+          <Link
+            href={homeHref}
+            aria-label="KNEST home"
+            className={cn(
+              'shrink-0',
+              collapsed ? 'block' : areaLabel ? 'hidden md:block lg:hidden' : 'lg:hidden',
+            )}
+          >
             <Logo size="sm" />
           </Link>
           {areaLabel && (

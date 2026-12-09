@@ -46,8 +46,13 @@ export default buildConfig({
         Logo: '@/payload/components/Branding#Logo',
         Icon: '@/payload/components/Branding#Icon',
       },
+      beforeNavLinks: ['@/payload/components/Branding#NavBrandHeader'],
       beforeDashboard: ['@/payload/components/BeforeDashboard#BeforeDashboard'],
       afterNavLinks: ['@/payload/components/StaffConsoleLink#StaffConsoleLink'],
+      actions: ['@/payload/components/Branding#StudioHeaderActions'],
+      logout: {
+        Button: '@/payload/components/PayloadLogoutButton#PayloadLogoutButton',
+      },
     },
     meta: {
       titleSuffix: ' — KNEST',
