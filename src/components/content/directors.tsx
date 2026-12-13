@@ -211,7 +211,7 @@ export function Directors() {
                 </p>
               </div>
 
-              <div className="flex w-full items-center justify-between gap-2 border-t border-[var(--color-line)]/50 pt-2.5">
+              <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-[var(--color-line)]/50 pt-2.5">
                 <button
                   type="button"
                   onClick={() => open(d)}

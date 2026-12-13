@@ -45,7 +45,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
       >
         <label className="flex flex-col text-[length:var(--text-small)]">
           Department name
-          <input name="name" required minLength={2} maxLength={100} className={`${FIELD} min-w-[14rem]`} />
+          <input name="name" required minLength={2} maxLength={100} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[14rem]`} />
         </label>
         <label className="flex flex-col text-[length:var(--text-small)]">
           Sits under

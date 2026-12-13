@@ -78,7 +78,7 @@ export function DecisionControls({ id, staff, requiresAssistant }: { id: string;
         </button>
         <label className="flex items-center gap-2 text-[length:var(--text-small)]">
           Note to the person (optional)
-          <input id={`approve-note-${id}`} maxLength={500} value={approveNote} onChange={(e) => setApproveNote(e.target.value)} disabled={pending} className={`${FIELD} min-w-[12rem]`} />
+          <input id={`approve-note-${id}`} maxLength={500} value={approveNote} onChange={(e) => setApproveNote(e.target.value)} disabled={pending} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[12rem]`} />
         </label>
         <button type="button" className={BUTTON} onClick={() => setMode(mode === 'reject' ? 'none' : 'reject')} aria-expanded={mode === 'reject'}>
           Decline…
@@ -99,7 +99,7 @@ export function DecisionControls({ id, staff, requiresAssistant }: { id: string;
         >
           <label className="flex flex-col text-[length:var(--text-small)]">
             Reason (the person will read this)
-            <input name="note" required minLength={3} maxLength={500} className={`${FIELD} min-w-[18rem]`} />
+            <input name="note" required minLength={3} maxLength={500} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[18rem]`} />
           </label>
           <button type="submit" className={BUTTON} aria-busy={pending || undefined} onClick={(e) => { if (pending) e.preventDefault() }}>
             Send decision
@@ -164,7 +164,7 @@ export function AttendanceControls({ id }: { id: string }) {
         >
           <label className="flex flex-col text-[length:var(--text-small)]">
             Reason
-            <input name="reason" required minLength={3} maxLength={300} className={`${FIELD} min-w-[16rem]`} />
+            <input name="reason" required minLength={3} maxLength={300} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[16rem]`} />
           </label>
           <button type="submit" className={BUTTON} disabled={pending}>
             Record no-show
@@ -195,7 +195,7 @@ export function CancelControls({ id }: { id: string }) {
         >
           <label className="flex flex-col text-[length:var(--text-small)]">
             Reason (the person will read this)
-            <input name="note" required minLength={3} maxLength={500} className={`${FIELD} min-w-[18rem]`} />
+            <input name="note" required minLength={3} maxLength={500} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[18rem]`} />
           </label>
           <button type="submit" className={BUTTON} disabled={pending}>
             Cancel and tell them
@@ -600,7 +600,7 @@ export function StaffManager({
       >
         <label className="flex flex-col text-[length:var(--text-small)]">
           Their email address
-          <input name="email" type="email" required className={`${FIELD} min-w-[16rem]`} />
+          <input name="email" type="email" required className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[16rem]`} />
         </label>
         <label className="flex flex-col text-[length:var(--text-small)]">
           Role

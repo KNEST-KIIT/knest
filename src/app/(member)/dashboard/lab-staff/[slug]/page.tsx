@@ -107,7 +107,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
             <ul className="flex flex-col gap-5">
               {open.map(({ booking, memberName, memberEmail }) => (
                 <li key={booking.id} className="border-b border-[var(--color-line)] pb-5 last:border-0 last:pb-0">
-                  <p className="font-semibold">{who(memberName, memberEmail)}</p>
+                  <p className="font-semibold [overflow-wrap:anywhere]">{who(memberName, memberEmail)}</p>
                   <p className="text-[length:var(--text-small)]">
                     {rangeLabel(booking.startsAt, booking.endsAt)} · {booking.headcount} {booking.headcount === 1 ? 'person' : 'people'}
                   </p>
@@ -139,7 +139,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
               const assistant = staff.find((s) => s.userId === booking.assistantUserId)
               return (
                 <li key={booking.id} className="border-b border-[var(--color-line)] pb-5 last:border-0 last:pb-0">
-                  <p className="font-semibold">{who(memberName, memberEmail)}</p>
+                  <p className="font-semibold [overflow-wrap:anywhere]">{who(memberName, memberEmail)}</p>
                   <p className="text-[length:var(--text-small)]">
                     {rangeLabel(booking.startsAt, booking.endsAt)} · {booking.headcount} {booking.headcount === 1 ? 'person' : 'people'}
                     {assistant ? ` · assistant: ${assistant.name ?? assistant.email}` : ''}
@@ -165,7 +165,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
           <ul className="divide-y divide-[var(--color-line)] text-[length:var(--text-small)]">
             {past.slice(0, 30).map(({ booking, memberName, memberEmail }) => (
               <li key={booking.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   {who(memberName, memberEmail)}, {rangeLabel(booking.startsAt, booking.endsAt)}
                 </span>
                 <strong>{STATUS_LABELS[booking.status] ?? booking.status}</strong>
@@ -183,7 +183,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
             <ul className="divide-y divide-[var(--color-line)] text-[length:var(--text-small)]">
               {history.map((h) => (
                 <li key={h.id} className="py-2">
-                  <p>
+                  <p className="[overflow-wrap:anywhere]">
                     <strong>{ACTION_LABELS[h.action] ?? h.action}</strong> by {who(h.actorName, h.actorEmail)}
                     {h.override && <span className="ml-2 rounded bg-[var(--color-ink)] px-2 py-0.5 text-xs font-bold uppercase text-white">Administrator override</span>}
                   </p>

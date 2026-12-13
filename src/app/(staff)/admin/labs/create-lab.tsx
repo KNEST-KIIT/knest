@@ -38,7 +38,7 @@ export function CreateLab() {
     <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
       <label className="flex flex-col text-[length:var(--text-small)]">
         Lab name
-        <input name="name" required minLength={2} maxLength={100} className={`${FIELD} min-w-[16rem]`} />
+        <input name="name" required minLength={2} maxLength={100} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[16rem]`} />
       </label>
       <label className="flex flex-col text-[length:var(--text-small)]">
         Department

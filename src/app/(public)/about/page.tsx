@@ -282,7 +282,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {OUTCOMES.map((item) => (
             <div key={item.label} className="border border-[var(--color-line-invert)] bg-white/5 p-5">
               <span className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-signal-on-ink)]">
