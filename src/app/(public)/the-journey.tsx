@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { Heading, LiveRegion } from '@/components/ui'
 import { STAGE_OPTIONS } from '@/payload/fields/taxonomy'
 import type { Program } from '@/payload/payload-types'
@@ -152,7 +152,7 @@ export function TheJourney({
               >
                 {/* Active Top Signal Bar */}
                 {isActive && (
-                  <motion.div
+                  <m.div
                     layoutId="activeStageTab"
                     className="absolute top-0 left-0 right-0 h-1 bg-[var(--color-signal-on-ink)]"
                     transition={{ type: 'spring', stiffness: 400, damping: 35 }}
@@ -171,7 +171,7 @@ export function TheJourney({
 
         {/* Active Stage Content Viewport */}
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={current.stage.value}
             id={`${baseId}-panel`}
             role="tabpanel"
@@ -276,7 +276,7 @@ export function TheJourney({
                 Stage 0{activeIdx + 1} {'//'} {current.stage.label}
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </section>

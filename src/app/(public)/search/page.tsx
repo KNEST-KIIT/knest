@@ -6,7 +6,7 @@ import { headers } from 'next/headers'
 import { search, type SearchResultType } from '@/server/content/search'
 import { checkRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 import { clientIpFromHeaders } from '@/server/security/client-ip'
-import { track } from '@/server/analytics/track'
+import { trackPageView } from '@/server/analytics/track'
 import { toLoggedSearch } from '@/lib/search-query-log'
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ async function SearchResults({ query }: { query: string }) {
     )
   }
   const results = await search(query)
-  await track('search_query', { ...toLoggedSearch(query, results.length) })
+  await trackPageView('search_query', { ...toLoggedSearch(query, results.length) })
   const empty = searchEmpty(query)
   const summary = resultSummary(results.length, 'result', {
     hasFilters: true,

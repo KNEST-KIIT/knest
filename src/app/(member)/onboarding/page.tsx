@@ -7,7 +7,7 @@ import { requireUser } from '@/server/auth/guards'
 import type { JourneyStage } from '@/server/auth/roles'
 import { onboardingReturnPath, onboardingUrl } from '@/server/onboarding/destination'
 import { getOnboardingPreview } from '@/server/onboarding/preview'
-import { JOURNEY_STAGES } from '@/server/onboarding/validation'
+import { JOURNEY_STAGES } from '@/server/onboarding/constants'
 import { OnboardingFlow } from './onboarding-flow'
 
 export const metadata: Metadata = { title: 'Your KNEST path' }

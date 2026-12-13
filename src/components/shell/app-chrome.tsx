@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import { Avatar } from '@/components/ui/avatar'
 import { Logo } from '@/components/ui/logo'
 import { LogoutButton } from '@/components/layout/logout-button'
@@ -112,9 +112,9 @@ function NavList({ sections, onNavigate, collapsed = false, scope }: { sections:
                   >
                     {active && (
                       // One marker that glides between destinations instead of blinking off one and on the other.
-                      <motion.span layoutId={`nav-marker-${scope}`} transition={navMarker} aria-hidden="true" className="absolute inset-0 -z-10 rounded-[var(--radius-md)] bg-white/15">
+                      <m.span layoutId={`nav-marker-${scope}`} transition={navMarker} aria-hidden="true" className="absolute inset-0 -z-10 rounded-[var(--radius-md)] bg-white/15">
                         <span className={cn('absolute inset-y-2 w-[3px] rounded-full bg-[var(--color-signal-on-ink)]', collapsed ? '-left-[0.375rem]' : '-left-2')} />
-                      </motion.span>
+                      </m.span>
                     )}
                     <Icon name={item.icon} />
                     <span className={collapsed ? 'sr-only' : undefined}>{item.label}</span>
@@ -188,7 +188,7 @@ function AccountMenu({ user }: { user: ShellUser }) {
       </button>
       <AnimatePresence>
       {open && (
-        <motion.div
+        <m.div
           id="account-menu"
           variants={popover}
           initial="initial"
@@ -230,7 +230,7 @@ function AccountMenu({ user }: { user: ShellUser }) {
           <div className="border-t border-[var(--color-line)] px-2 py-2 text-[length:var(--text-small)]">
             <LogoutButton className="min-h-[2.5rem] font-medium text-[var(--color-ink)] hover:underline" />
           </div>
-        </motion.div>
+        </m.div>
       )}
       </AnimatePresence>
     </div>
@@ -274,8 +274,8 @@ function Drawer({ user, sections, navLabel, onClose }: { user: ShellUser; sectio
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden" onKeyDown={onKeyDown}>
-      <motion.button variants={scrim} initial="initial" animate="animate" exit="exit" type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/60" />
-      <motion.div
+      <m.button variants={scrim} initial="initial" animate="animate" exit="exit" type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/60" />
+      <m.div
         variants={drawerPanel}
         initial="initial"
         animate="animate"
@@ -302,7 +302,7 @@ function Drawer({ user, sections, navLabel, onClose }: { user: ShellUser; sectio
         <nav aria-label={navLabel} className="mt-4 flex-1">
           <NavList sections={sections} onNavigate={onClose} scope="drawer" />
         </nav>
-      </motion.div>
+      </m.div>
     </div>
   )
 }
@@ -462,7 +462,7 @@ export function AppChrome({
                 active && 'font-semibold text-[var(--color-paper)]',
               )}
             >
-              {active && <motion.span layoutId="tab-marker" transition={navMarker} aria-hidden="true" className="absolute inset-x-3 top-0 h-[3px] rounded-full bg-[var(--color-signal-on-ink)]" />}
+              {active && <m.span layoutId="tab-marker" transition={navMarker} aria-hidden="true" className="absolute inset-x-3 top-0 h-[3px] rounded-full bg-[var(--color-signal-on-ink)]" />}
               <Icon name={item.icon} />
               <span className="max-w-full truncate">{item.label}</span>
             </Link>

@@ -7,7 +7,7 @@ import { useRef, useState } from 'react'
 import { Alert, Field, Input, Select, Textarea } from '@/components/ui'
 import { Button } from '@/components/ui/button'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
-import { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE } from '@/server/enquiries/validation'
+import { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE } from '@/server/enquiries/constants'
 
 type FieldErrors = {
   name?: string

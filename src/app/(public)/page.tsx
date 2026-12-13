@@ -5,7 +5,7 @@ import { ButtonLink, Heading, Section, Reveal, RevealHeading } from '@/component
 import { getSessionUser } from '@/server/auth/guards'
 import { enabledSections, getHomepage } from '@/server/content/homepage'
 import { listPrograms } from '@/server/content/programs'
-import { track } from '@/server/analytics/track'
+import { trackPageView } from '@/server/analytics/track'
 import { isCommunityEnabled } from '@/server/features'
 import { getEcosystemCounts } from '@/server/content/ecosystem-counts'
 import { buildEcosystemGroups } from '@/server/content/ecosystem-groups'
@@ -53,7 +53,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       },
     ),
     getEcosystemCounts(),
-    track('landing_view'),
+    trackPageView('landing_view'),
   ])
   const sections = enabledSections(homepage)
   const hasProblem = sections.includes('problem')

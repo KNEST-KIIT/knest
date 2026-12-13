@@ -1,5 +1,5 @@
 import type { RecommendedPath } from '@/server/onboarding/recommend'
-import { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES } from '@/server/onboarding/validation'
+import { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES } from '@/server/onboarding/constants'
 
 /** Every word the onboarding screens say, in one place. */
 

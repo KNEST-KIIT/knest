@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound, redirect, unstable_rethrow } from 'next/navigation'
 import type { Session } from 'next-auth'
 import { auth } from './index'
@@ -18,8 +19,12 @@ export type SessionUser = Session['user']
  * Looks the session up and says whether the lookup itself failed. A failed lookup is not the same as
  * "nobody is signed in": during a database outage, treating it as a logout sends signed-in people to a
  * sign-in form that cannot work either, and they conclude their account is gone.
+ *
+ * Memoised per request with React's cache(): a dashboard render calls the guards four or more times (layout, page,
+ * notifications, shell), and each lookup is three to five queries, so without this one page re-proves the same
+ * identity a dozen times. Outside a render (route handlers, scripts) cache() simply calls through.
  */
-async function lookupSession(): Promise<{ user: SessionUser | null; failed: boolean }> {
+const lookupSession = cache(async (): Promise<{ user: SessionUser | null; failed: boolean }> => {
   try {
     const session = await auth()
     return { user: session?.user ?? null, failed: false }
@@ -35,7 +40,7 @@ async function lookupSession(): Promise<{ user: SessionUser | null; failed: bool
     console.error('[auth] session lookup failed; treating request as signed out', error)
     return { user: null, failed: true }
   }
-}
+})
 
 /**
  * A staff session that still owes the second factor is treated as an ordinary member everywhere (S-03):

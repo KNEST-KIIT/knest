@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { m, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/icon'
 
@@ -240,7 +240,7 @@ export function TripleHelix() {
             {/* Popover Appearing Right There Below Node 01 */}
             <AnimatePresence>
               {hoveredNode === 'university' && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: -6, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.96 }}
@@ -263,7 +263,7 @@ export function TripleHelix() {
                     <span>REINFORCING NODE</span>
                     <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -279,7 +279,7 @@ export function TripleHelix() {
             {/* Popover Appearing Right There Above Node 02 */}
             <AnimatePresence>
               {hoveredNode === 'schools' && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: 6, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.96 }}
@@ -302,7 +302,7 @@ export function TripleHelix() {
                     <span>REINFORCING NODE</span>
                     <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 
@@ -335,7 +335,7 @@ export function TripleHelix() {
             {/* Popover Appearing Right There Above Node 03 */}
             <AnimatePresence>
               {hoveredNode === 'partners' && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, y: 6, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.96 }}
@@ -358,7 +358,7 @@ export function TripleHelix() {
                     <span>REINFORCING NODE</span>
                     <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { HomeLink } from '@/components/layout/home-link'
 import { Heading } from '@/components/ui'
 import { Button } from '@/components/ui/button'
@@ -97,10 +97,10 @@ function Rail({ steps, index, summary }: { steps: RailStep[]; index: number; sum
               <p className="text-[length:var(--text-micro)] font-semibold uppercase tracking-widest text-[var(--color-paper)]/75">So far</p>
               <dl>
               {summary.map((item) => (
-                <motion.div key={item.label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="mt-1.5">
+                <m.div key={item.label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="mt-1.5">
                   <dt className="text-[length:var(--text-micro)] text-[var(--color-paper)]/75">{item.label}</dt>
                   <dd className="font-[family-name:var(--font-display)] text-base leading-snug">{item.value}</dd>
-                </motion.div>
+                </m.div>
               ))}
               </dl>
             </div>
@@ -158,7 +158,7 @@ export function OnboardingFrame({
       </aside>
 
       <main id="main" className="flex min-w-0 flex-col">
-        <motion.form
+        <m.form
           key={index}
           noValidate
           onSubmit={(e) => {
@@ -206,7 +206,7 @@ export function OnboardingFrame({
               </Button>
             </div>
           </div>
-        </motion.form>
+        </m.form>
       </main>
     </div>
   )
@@ -220,9 +220,9 @@ export function FinalFrame({ steps, index, summary, children }: { steps: RailSte
         <Rail steps={steps} index={index} summary={summary} />
       </aside>
       <main id="main" className="min-w-0">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }} className="mx-auto w-full max-w-xl px-3 py-4 sm:px-4 lg:py-8">
+        <m.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: 'easeOut' }} className="mx-auto w-full max-w-xl px-3 py-4 sm:px-4 lg:py-8">
           {children}
-        </motion.div>
+        </m.div>
       </main>
     </div>
   )

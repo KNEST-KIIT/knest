@@ -11,7 +11,7 @@ import { completionDestination } from '@/server/onboarding/destination'
 import type { OnboardingPreview } from '@/server/onboarding/preview-types'
 import { recommend } from '@/server/onboarding/recommend'
 import { pickStartHere } from '@/server/onboarding/start-here'
-import { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES } from '@/server/onboarding/validation'
+import { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES } from '@/server/onboarding/constants'
 import { Chips, CheckRows, ChoiceRows } from './choices'
 import {
   AVAILABILITY_DESCRIPTIONS,

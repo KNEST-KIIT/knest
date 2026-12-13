@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useSyncExternalStore } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ButtonLink, Heading, LiveRegion } from '@/components/ui'
 import { Icon } from '@/components/ui/icon'
 
@@ -184,7 +184,7 @@ export function JourneySelector({ signedIn }: { signedIn: boolean }) {
         <div className="flex items-center">
           <AnimatePresence mode="wait">
             {option ? (
-              <motion.div
+              <m.div
                 key={selected}
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -214,7 +214,7 @@ export function JourneySelector({ signedIn }: { signedIn: boolean }) {
                     <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
                   </ButtonLink>
                 </div>
-              </motion.div>
+              </m.div>
             ) : (
               <div
                 className="w-full h-full min-h-[16rem] rounded-[var(--radius-md)] border border-dashed border-[var(--color-line)] p-8 flex flex-col items-center justify-center text-center bg-white"

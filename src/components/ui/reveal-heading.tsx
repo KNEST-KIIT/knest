@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Heading } from './heading'
 import { useArmedReveal } from './reveal'
 
@@ -25,7 +25,7 @@ export function RevealHeading({
       <span ref={ref} className="block">
         {lines.map((line, i) => (
           <span key={i} className="block overflow-hidden">
-            <motion.span
+            <m.span
               className="block"
               initial={false}
               animate={{ y: hidden ? '100%' : '0%' }}
@@ -36,7 +36,7 @@ export function RevealHeading({
               }
             >
               {line}
-            </motion.span>
+            </m.span>
           </span>
         ))}
       </span>

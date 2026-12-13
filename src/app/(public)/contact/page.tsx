@@ -4,7 +4,7 @@ import { Section } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { turnstileSiteKey } from '@/server/security/turnstile'
 import { ContactForm } from './contact-form'
-import { ENQUIRY_TOPICS } from '@/server/enquiries/validation'
+import { ENQUIRY_TOPICS } from '@/server/enquiries/constants'
 import { getMentorBySlug } from '@/server/content/mentors'
 
 export const metadata: Metadata = {

@@ -8,39 +8,8 @@ import { EXPERTISE_OPTIONS, SECTOR_OPTIONS } from '@/payload/fields/taxonomy'
  * current step).
  */
 
-export const PLATFORM_ROLES = [
-  'student',
-  'founder',
-  'mentor',
-  'investor',
-  'alumni',
-  'partner',
-  'faculty',
-  'other',
-] as const
-
-export const GOALS = [
-  'build_startup',
-  'explore',
-  'join_program',
-  'find_mentors',
-  'meet_cofounders',
-  'learn',
-  'support_founders',
-  'partner',
-] as const
-
-export const JOURNEY_STAGES = [
-  'exploring',
-  'idea',
-  'validation',
-  'mvp',
-  'early_revenue',
-  'scaling',
-  'established',
-] as const
-
-export const MENTOR_AVAILABILITY = ['open', 'limited', 'unavailable'] as const
+import { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES } from './constants'
+export { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES }
 
 const normalizeUrl = (val: unknown): unknown => {
   if (typeof val !== 'string') return val

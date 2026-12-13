@@ -1,16 +1,7 @@
 import { z } from 'zod'
 
-export const ENQUIRY_TOPICS = [
-  { value: 'general', label: 'General question' },
-  { value: 'program', label: 'A program or application' },
-  { value: 'partnership', label: 'Partnering with KNEST' },
-  { value: 'mentor', label: 'Mentors: becoming one, or asking for an introduction' },
-  { value: 'referral', label: 'Referring a student or team (faculty)' },
-  { value: 'press', label: 'Press or media' },
-  { value: 'support', label: 'Help with my account' },
-] as const
-
-export const MAX_ENQUIRY_MESSAGE = 2000
+import { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE } from './constants'
+export { ENQUIRY_TOPICS, MAX_ENQUIRY_MESSAGE }
 
 const text = (min: number, max: number, field: string) =>
   z

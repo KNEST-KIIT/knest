@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { m, useInView, useReducedMotion } from 'framer-motion'
 
 /**
  * Progressive-enhancement reveal. The server HTML and first paint are fully
@@ -36,7 +36,7 @@ export function Reveal({
   const { ref, hidden } = useArmedReveal<HTMLDivElement>()
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={false}
       animate={hidden ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
@@ -48,6 +48,6 @@ export function Reveal({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   )
 }
