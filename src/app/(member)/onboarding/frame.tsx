@@ -93,15 +93,17 @@ function Rail({ steps, index, summary }: { steps: RailStep[]; index: number; sum
 
         <div className="shrink-0">
           {summary.length > 0 && (
-            <dl className="mb-3 border-t border-[var(--color-paper)]/20 pt-3">
-              <dt className="text-[length:var(--text-micro)] font-semibold uppercase tracking-widest text-[var(--color-paper)]/75">So far</dt>
+            <div className="mb-3 border-t border-[var(--color-paper)]/20 pt-3">
+              <p className="text-[length:var(--text-micro)] font-semibold uppercase tracking-widest text-[var(--color-paper)]/75">So far</p>
+              <dl>
               {summary.map((item) => (
                 <motion.div key={item.label} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="mt-1.5">
                   <dt className="text-[length:var(--text-micro)] text-[var(--color-paper)]/75">{item.label}</dt>
                   <dd className="font-[family-name:var(--font-display)] text-base leading-snug">{item.value}</dd>
                 </motion.div>
               ))}
-            </dl>
+              </dl>
+            </div>
           )}
           <p className="max-w-[34ch] text-[length:var(--text-micro)] leading-relaxed text-[var(--color-paper)]/75">
             Your answers are saved as you go. You can change any of them later.

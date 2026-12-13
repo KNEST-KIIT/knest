@@ -97,6 +97,11 @@
      while still firing animationend/transitionend. --- */
   --motion-instant: 0.01ms;
   --motion-fast: 0.2s;
+  /* App-scale motion: UI feedback stays between 150 and 300ms; the cinematic tokens below belong to the public site. */
+  --motion-quick: 0.15s;
+  --motion-base: 0.24s;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-rise: 0.7s;
   --motion-sheen: 1.5s;
   --motion-settle: 2s;
@@ -118,7 +123,7 @@
    card that already uses them follows without a per-screen override. `--text-small` and `--text-micro` stay
    as they are: they are already the working sizes. */
 .app-density {
-  --text-page: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  --text-page: clamp(1.875rem, 1.5rem + 1.1vw, 2.5rem);
   --text-title: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
   --text-subtitle: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
   --text-heading: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);

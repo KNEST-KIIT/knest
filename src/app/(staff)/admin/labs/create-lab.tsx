@@ -6,7 +6,7 @@ import { formRequest } from '@/lib/form-request'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-const FIELD = 'h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
+const FIELD = 'h-[var(--control-height-md)] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-base md:text-[length:var(--text-small)]'
 
 export function CreateLab() {
   const router = useRouter()

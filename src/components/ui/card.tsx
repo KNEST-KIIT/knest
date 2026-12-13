@@ -76,8 +76,8 @@ export function LinkCard({
         'group relative flex min-w-0 flex-col border border-[var(--color-line)] bg-[var(--color-paper-raised)] [overflow-wrap:anywhere]',
         VARIANT[variant],
         PADDING[padding],
-        'transition-colors duration-200 motion-reduce:transition-none',
-        'hover:border-[var(--color-signal)] hover:bg-[var(--color-paper-soft)]/40',
+        'transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out motion-reduce:transition-none',
+        'hover:-translate-y-0.5 hover:border-[var(--color-signal)] hover:bg-[var(--color-paper-soft)]/40 hover:shadow-[var(--shadow-raised)] motion-reduce:hover:translate-y-0',
         'focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-signal)]',
         className,
       )}

@@ -45,7 +45,7 @@ export function PublicProfileForm({ initial }: { initial: { handle: string; head
         {(props) => <Input {...props} type="url" maxLength={300} value={v.githubUrl} onChange={(event) => set('githubUrl', event.target.value)} />}
       </Field>
       <label className="flex min-h-[2.75rem] items-center gap-3 text-[length:var(--text-small)] font-medium">
-        <input type="checkbox" className="size-[1.125rem] accent-[var(--color-signal)]" checked={v.isPublished} onChange={(event) => set('isPublished', event.target.checked)} />
+        <input type="checkbox" className="size-[1.5rem] accent-[var(--color-signal)]" checked={v.isPublished} onChange={(event) => set('isPublished', event.target.checked)} />
         Make my profile public
       </label>
       {error && <Alert tone="error">{error}</Alert>}

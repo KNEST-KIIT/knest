@@ -125,7 +125,7 @@ export function VentureForm({ initial }: { initial: VentureFormValues }) {
           {TEMPLATES.map((t) => (
             <label key={t.value} className={`flex cursor-pointer flex-col gap-1 rounded-[var(--radius-md)] border p-3 text-[length:var(--text-small)] ${v.template === t.value ? 'border-[var(--color-signal)] bg-[var(--color-signal-wash)]' : 'border-[var(--color-line)] hover:bg-[var(--color-paper-soft)]'}`}>
               <span className="flex items-center gap-2 font-semibold">
-                <input type="radio" name="template" className="size-[1.125rem] accent-[var(--color-signal)]" checked={v.template === t.value} onChange={() => set('template', t.value)} />
+                <input type="radio" name="template" className="size-[1.5rem] accent-[var(--color-signal)]" checked={v.template === t.value} onChange={() => set('template', t.value)} />
                 {t.name}
               </span>
               <span className="text-[var(--color-ink-soft)]">{t.summary}</span>

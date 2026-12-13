@@ -32,7 +32,7 @@ export function PageHeader({
               <li key={crumb.label} className="flex items-center gap-1">
                 {index > 0 && <Icon name="chevron-right" className="size-[1rem]" />}
                 {crumb.href ? (
-                  <Link href={crumb.href} className="hover:text-[var(--color-ink)] hover:underline">
+                  <Link href={crumb.href} className="inline-flex min-h-[1.5rem] items-center hover:text-[var(--color-ink)] hover:underline">
                     {crumb.label}
                   </Link>
                 ) : (

@@ -28,7 +28,7 @@ export function PasswordInput({
         type={visible ? 'text' : 'password'}
         className={cn(
           'w-full bg-[var(--color-paper-raised)] border border-[var(--color-line-strong)] rounded-[var(--radius-md)]',
-          'h-[var(--control-height-lg)] px-[0.875rem] pr-[4.5rem] text-sm text-[var(--color-ink)] transition-[border-color,box-shadow] duration-200 ease-out',
+          'h-[var(--control-height-lg)] px-[0.875rem] pr-[4.5rem] text-base md:text-sm text-[var(--color-ink)] transition-[border-color,box-shadow] duration-200 ease-out',
           'hover:border-[var(--color-ink)]',
           'focus:border-[var(--color-signal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]',
           'placeholder:text-[var(--color-ink-muted)]',

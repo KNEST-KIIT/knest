@@ -21,7 +21,7 @@ export default async function ApplicationDetail({ params }: { params: Promise<{ 
   return (
     <Section>
       <ButtonLink href="/dashboard/applications" variant="secondary" size="sm">← Your applications</ButtonLink>
-      <Heading as="h1" size="title" className="mt-8">{detail.program?.title ?? 'Your application'}</Heading>
+      <Heading as="h1" size="page" className="mt-8">{detail.program?.title ?? 'Your application'}</Heading>
       <p className="mt-2 text-sm text-[var(--color-ink-muted)]">Reference: {detail.application.id}</p>
       <p className="mt-2 text-sm text-[var(--color-ink-muted)]">{detail.application.submittedAt ? `Submitted ${formatDate(detail.application.submittedAt)}` : 'Saved draft'} · Last updated {formatEventTime(detail.application.updatedAt)}</p>
       <div className="mt-6"><ApplicationStatusBadge status={detail.application.status} /></div>

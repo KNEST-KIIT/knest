@@ -34,7 +34,7 @@ export function PolicyDocument({ kind }: { kind: PolicyKind }) {
         <ol className="mt-3 list-decimal space-y-2 pl-5">
           {policy.sections.map((section, index) => (
             <li key={section.heading}>
-              <a href={`#section-${index + 1}`} className="text-[var(--color-signal)] underline underline-offset-4">{section.heading}</a>
+              <a href={`#section-${index + 1}`} className="inline-flex min-h-[1.5rem] items-center text-[var(--color-signal)] underline underline-offset-4">{section.heading}</a>
             </li>
           ))}
         </ol>

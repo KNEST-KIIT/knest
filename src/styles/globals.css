@@ -1,8 +1,20 @@
 @import 'tailwindcss';
+/* Class names come from the app source only. Prose in these folders quotes half-written utilities and breaks the CSS build. */
+@source not "../../docs";
+@source not "../../taste";
+@source not "../../workflows";
+@source not "../../accessibility";
+@source not "../../components";
+@source not "../../frameworks";
+@source not "../../design-systems";
+@source not "../../content";
+@source not "../../tokens";
 @import './tokens.css';
 
 @layer base {
   html {
+    /* The product is light only; saying so keeps native controls and scrollbars from turning dark on a dark-mode OS. */
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
     /* The sticky header is 4.5rem; anchors and focused fields must clear it (WCAG 2.4.11). */
     scroll-padding-top: 6rem;
@@ -51,6 +63,22 @@
   @media (max-width: 1023.98px) {
     html {
       scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /*
+   * Windows High Contrast and other forced-colour modes drop box-shadows, so a ring-based focus style would
+   * vanish. Give every focusable control a real outline and every button and tag a border the system can paint.
+   */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight !important;
+      outline-offset: 2px;
+    }
+    button,
+    [role='button'],
+    a[class*='rounded'] {
+      border: 1px solid ButtonText;
     }
   }
 
@@ -112,6 +140,66 @@
   }
 
   /*
+   * App-scale motion. Short, ease-out, and only opacity plus a few pixels of travel, so a screen settles
+   * rather than performs. These are CSS so they run on first paint with no script; reduced motion is handled by
+   * the global override above.
+   */
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* `backwards`, not `both`: a finished animation must not leave a transform behind, which would trap fixed descendants. */
+  .animate-page-enter {
+    animation: page-enter var(--motion-base) var(--ease-out) backwards;
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.25rem) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  .animate-pop-in {
+    animation: pop-in var(--motion-quick) var(--ease-out) backwards;
+  }
+  /* Direct children rise in one after another (first eight; the rest arrive with the last). */
+  .stagger > * {
+    animation: page-enter var(--motion-base) var(--ease-out) backwards;
+  }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(6) { animation-delay: 200ms; }
+  .stagger > :nth-child(7) { animation-delay: 240ms; }
+  .stagger > :nth-child(n + 8) { animation-delay: 280ms; }
+
+  /* Modal dialogs ease in over a fading scrim. */
+  dialog[open] {
+    animation: pop-in var(--motion-base) var(--ease-out) backwards;
+  }
+  dialog[open]::backdrop {
+    animation: scrim-in var(--motion-base) var(--ease-out) backwards;
+  }
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /*
    * Minimal prose styling for CMS-authored rich text. Deliberately not a
    * generic Tailwind Typography plugin — the whole point of the CMS
    * boundary (spec §22) is that editors write copy, not layout, so this
@@ -147,4 +235,26 @@
     text-decoration: underline;
     text-underline-offset: var(--focus-offset);
   }
+}
+
+/*
+ * Control guards. These sit outside every @layer on purpose: unlayered rules beat utility classes, so a screen
+ * that hand-rolls a field or a checkbox still meets the floor without each copy being fixed one by one.
+ * - Text fields stay at 16px on phones; below that iOS zooms the page on focus and does not zoom back.
+ * - Native checkboxes and radios are the control itself, so they keep the 24px target (WCAG 2.5.8) and never
+ *   shrink inside a flex row.
+ */
+@media (max-width: 47.99rem) {
+  input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='range'], [type='file'], [type='submit'], [type='button'], [type='image']),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+input[type='checkbox'],
+input[type='radio'] {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  flex-shrink: 0;
+  accent-color: var(--color-signal);
 }

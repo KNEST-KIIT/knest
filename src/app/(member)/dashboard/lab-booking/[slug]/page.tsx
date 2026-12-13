@@ -27,7 +27,7 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
         <Link href="/dashboard/lab-booking" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
           <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> All labs
         </Link>
-        <Heading as="h1" size="title" className="mt-4">
+        <Heading as="h1" size="page" className="mt-4">
           {lab.name}
         </Heading>
         <p className="mt-1 text-[var(--color-ink-muted)]">

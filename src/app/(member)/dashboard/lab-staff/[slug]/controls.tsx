@@ -8,7 +8,7 @@ import { ConfirmDialog } from '@/components/ui'
 import { minuteLabel, WEEKDAYS } from '@/lib/lab-format'
 
 const BUTTON = 'inline-flex min-h-[var(--control-height-md)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
-const FIELD = 'min-h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
+const FIELD = 'min-h-[var(--control-height-md)] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-base md:text-[length:var(--text-small)]'
 
 /** One small helper for every control here: POST JSON, show the server's own message on failure, refresh on success. */
 function useCall() {
@@ -310,9 +310,9 @@ export function SettingsForm({
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-6">
-        <label className="flex items-center gap-2 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-[length:var(--text-small)]">
           Who can book
-          <select name="eligibility" defaultValue={values.eligibility} className={FIELD}>
+          <select name="eligibility" defaultValue={values.eligibility} className={`${FIELD} min-w-0 max-w-full`}>
             <option value="onboarded">Members who finished their profile</option>
             <option value="verified">Any member with a verified email</option>
           </select>

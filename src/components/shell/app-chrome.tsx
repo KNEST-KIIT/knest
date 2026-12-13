@@ -4,10 +4,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Avatar } from '@/components/ui/avatar'
 import { Logo } from '@/components/ui/logo'
 import { LogoutButton } from '@/components/layout/logout-button'
 import { cn } from '@/lib/cn'
+import { drawerPanel, navMarker, popover, scrim } from '@/lib/motion'
 import { Icon } from './icons'
 import type { ShellNavItem, ShellNavSection } from './nav-config'
 
@@ -72,7 +74,7 @@ function useIsActive() {
 }
 
 /** The rail and the drawer share one list, so a destination can never exist in one and not the other. */
-function NavList({ sections, onNavigate, collapsed = false }: { sections: ShellNavSection[]; onNavigate?: () => void; collapsed?: boolean }) {
+function NavList({ sections, onNavigate, collapsed = false, scope }: { sections: ShellNavSection[]; onNavigate?: () => void; collapsed?: boolean; scope: string }) {
   const isActive = useIsActive()
   return (
     <div className="flex flex-col gap-4">
@@ -99,18 +101,21 @@ function NavList({ sections, onNavigate, collapsed = false }: { sections: ShellN
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      'relative flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] text-[length:var(--text-small)] font-medium',
+                      'relative isolate flex min-h-[2.5rem] items-center gap-2 rounded-[var(--radius-md)] text-[length:var(--text-small)] font-medium',
                       collapsed ? 'mx-[0.375rem] justify-center px-0' : 'mx-2 px-2',
                       'text-[var(--color-paper)]/80 transition-colors duration-200 motion-reduce:transition-none',
                       'hover:bg-white/10 hover:text-[var(--color-paper)]',
                       'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
                       // The active marker is a bar and a heavier weight as well as a lighter fill, so it never rests on colour alone.
-                      active &&
-                        (collapsed
-                          ? 'bg-white/15 font-semibold text-[var(--color-paper)] before:absolute before:inset-y-2 before:-left-[0.375rem] before:w-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]'
-                          : 'bg-white/15 font-semibold text-[var(--color-paper)] before:absolute before:inset-y-2 before:-left-2 before:w-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]'),
+                      active && 'font-semibold text-[var(--color-paper)]',
                     )}
                   >
+                    {active && (
+                      // One marker that glides between destinations instead of blinking off one and on the other.
+                      <motion.span layoutId={`nav-marker-${scope}`} transition={navMarker} aria-hidden="true" className="absolute inset-0 -z-10 rounded-[var(--radius-md)] bg-white/15">
+                        <span className={cn('absolute inset-y-2 w-[3px] rounded-full bg-[var(--color-signal-on-ink)]', collapsed ? '-left-[0.375rem]' : '-left-2')} />
+                      </motion.span>
+                    )}
                     <Icon name={item.icon} />
                     <span className={collapsed ? 'sr-only' : undefined}>{item.label}</span>
                   </Link>
@@ -181,9 +186,15 @@ function AccountMenu({ user }: { user: ShellUser }) {
         <Icon name="chevron" className="hidden size-[1rem] text-[var(--color-ink-muted)] sm:block" />
         <span className="sr-only">Account menu</span>
       </button>
+      <AnimatePresence>
       {open && (
-        <div
+        <motion.div
           id="account-menu"
+          variants={popover}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          style={{ transformOrigin: 'top right' }}
           className="absolute right-0 z-50 mt-1 w-[18rem] max-w-[calc(100vw-1.5rem)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-1 shadow-[var(--shadow-floating)]"
         >
           <div className="px-2 py-2">
@@ -219,8 +230,9 @@ function AccountMenu({ user }: { user: ShellUser }) {
           <div className="border-t border-[var(--color-line)] px-2 py-2 text-[length:var(--text-small)]">
             <LogoutButton className="min-h-[2.5rem] font-medium text-[var(--color-ink)] hover:underline" />
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -262,8 +274,12 @@ function Drawer({ user, sections, navLabel, onClose }: { user: ShellUser; sectio
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden" onKeyDown={onKeyDown}>
-      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/60" />
-      <div
+      <motion.button variants={scrim} initial="initial" animate="animate" exit="exit" type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-[var(--color-ink)]/60" />
+      <motion.div
+        variants={drawerPanel}
+        initial="initial"
+        animate="animate"
+        exit="exit"
         ref={panel}
         role="dialog"
         aria-modal="true"
@@ -284,9 +300,9 @@ function Drawer({ user, sections, navLabel, onClose }: { user: ShellUser; sectio
         </div>
         <Identity user={user} />
         <nav aria-label={navLabel} className="mt-4 flex-1">
-          <NavList sections={sections} onNavigate={onClose} />
+          <NavList sections={sections} onNavigate={onClose} scope="drawer" />
         </nav>
-      </div>
+      </motion.div>
     </div>
   )
 }
@@ -350,7 +366,7 @@ export function AppChrome({
           </Link>
         </div>
         <nav id="app-nav" aria-label={navLabel} className="mt-2 flex-1 pb-4">
-          <NavList sections={sections} collapsed={collapsed} />
+          <NavList sections={sections} collapsed={collapsed} scope="rail" />
         </nav>
         <div className={cn('flex pb-2', collapsed ? 'justify-center' : 'px-2')}>
           <button
@@ -443,9 +459,10 @@ export function AppChrome({
               className={cn(
                 'relative flex min-h-[3.5rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[length:var(--text-micro)] text-[var(--color-paper)]/80',
                 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-paper)]',
-                active && 'font-semibold text-[var(--color-paper)] before:absolute before:inset-x-3 before:top-0 before:h-[3px] before:rounded-full before:bg-[var(--color-signal-on-ink)]',
+                active && 'font-semibold text-[var(--color-paper)]',
               )}
             >
+              {active && <motion.span layoutId="tab-marker" transition={navMarker} aria-hidden="true" className="absolute inset-x-3 top-0 h-[3px] rounded-full bg-[var(--color-signal-on-ink)]" />}
               <Icon name={item.icon} />
               <span className="max-w-full truncate">{item.label}</span>
             </Link>
@@ -462,7 +479,7 @@ export function AppChrome({
         </button>
       </nav>
 
-      {drawerOpen && <Drawer user={user} sections={sections} navLabel={navLabel} onClose={closeDrawer} />}
+      <AnimatePresence>{drawerOpen && <Drawer user={user} sections={sections} navLabel={navLabel} onClose={closeDrawer} />}</AnimatePresence>
     </div>
   )
 }

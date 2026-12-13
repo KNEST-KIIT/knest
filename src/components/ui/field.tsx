@@ -76,7 +76,7 @@ export function Field({
 const control =
   // The edge uses line-strong: an essential control boundary needs 3:1 (WCAG 1.4.11), which the decorative line token does not give.
   'w-full bg-[var(--color-paper-raised)] border border-[var(--color-line-strong)] rounded-[var(--radius-md)] ' +
-  'px-[0.875rem] text-sm text-[var(--color-ink)] transition-[border-color,box-shadow] duration-200 ease-out ' +
+  'px-[0.875rem] text-base md:text-sm text-[var(--color-ink)] transition-[border-color,box-shadow] duration-200 ease-out ' +
   'hover:border-[var(--color-ink)] ' +
   'focus:border-[var(--color-signal)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] ' +
   'placeholder:text-[var(--color-ink-muted)] ' +

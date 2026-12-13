@@ -32,7 +32,7 @@ export default async function LabReportPage({ params, searchParams }: { params: 
       <Link href={`/dashboard/lab-staff/${found.lab.slug}`} className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
         <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> {found.lab.name}
       </Link>
-      <Heading as="h1" size="title">
+      <Heading as="h1" size="page">
         Utilisation: {found.lab.name}
       </Heading>
       <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Choose dates">

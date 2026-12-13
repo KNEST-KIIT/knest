@@ -169,7 +169,7 @@ function DialogBody({
             autoCapitalize="off"
             spellCheck={false}
             onChange={(event) => setTyped(event.target.value)}
-            className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3.5 text-sm"
+            className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3.5 text-base md:text-sm"
           />
         </div>
       )}

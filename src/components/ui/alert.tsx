@@ -32,6 +32,7 @@ const TONES: Record<AlertTone, { icon: IconName; box: string; mark: string }> = 
 }
 
 export function Alert({
+  ref,
   tone = 'info',
   title,
   className,
@@ -42,14 +43,16 @@ export function Alert({
   title?: string
   className?: string
   children?: React.ReactNode
+  ref?: React.Ref<HTMLDivElement>
 } & Omit<React.HTMLAttributes<HTMLDivElement>, 'role' | 'title'>) {
   const t = TONES[tone]
   return (
     <div
       {...rest}
+      ref={ref}
       role={tone === 'error' ? 'alert' : 'status'}
       className={cn(
-        'flex items-start gap-3 rounded-[var(--radius-md)] border border-l-4 px-4 py-3 text-[length:var(--text-small)] text-[var(--color-ink)] [overflow-wrap:anywhere]',
+        'animate-pop-in flex items-start gap-3 rounded-[var(--radius-md)] border border-l-4 px-4 py-3 text-[length:var(--text-small)] text-[var(--color-ink)] [overflow-wrap:anywhere]',
         t.box,
         className,
       )}

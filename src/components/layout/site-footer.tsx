@@ -69,7 +69,7 @@ export function SiteFooter() {
                     <li key={link.href + link.label}>
                       <Link
                         href={link.href}
-                        className="text-sm text-[var(--color-paper)]/90 hover:text-white font-medium transition-colors relative group inline-block"
+                        className="text-sm text-[var(--color-paper)]/90 hover:text-white font-medium transition-colors relative group inline-flex min-h-[1.5rem] items-center"
                       >
                         {link.label}
                         <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-[var(--color-signal-on-ink)] transition-all duration-200 motion-reduce:transition-none group-hover:w-full" />

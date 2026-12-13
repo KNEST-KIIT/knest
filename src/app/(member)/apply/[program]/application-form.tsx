@@ -5,7 +5,7 @@ import { formRequest } from '@/lib/form-request'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Field, Heading, Input, LiveRegion, MultiSelect, SingleSelect, Textarea } from '@/components/ui'
+import { Alert, Field, Heading, Input, LiveRegion, MultiSelect, SingleSelect, Textarea } from '@/components/ui'
 import { effectiveMaxLength, type ApplicationQuestion } from '@/server/applications/types'
 import { TurnstileWidget } from '@/components/security/turnstile-widget'
 import { applicationResumeIndex, formatApplicationAnswer as formatAnswer } from '@/lib/application-progress'
@@ -400,14 +400,7 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
         </div>
 
         {formError && (
-          <div ref={alertRef} tabIndex={-1} role="alert" className="mt-4 p-3.5 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] outline-none flex items-start gap-2">
-            <svg className="size-[1rem] shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span>{formError}</span>
-          </div>
+          <Alert ref={alertRef} tabIndex={-1} tone="error" className="mt-4 outline-none">{formError}</Alert>
         )}
         {blockers.waiting.length > 0 && (
           <p role="status" className="mt-4 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
@@ -593,20 +586,11 @@ export function ApplicationForm({ applicationId, programTitle, questions, initia
           </fieldset>
 
           {!['text', 'url', 'textarea'].includes(question.fieldType) && fieldError && (
-            <div ref={alertRef} tabIndex={-1} role="alert" className="mt-4 p-3 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] outline-none">
-              {fieldError}
-            </div>
+            <Alert ref={alertRef} tabIndex={-1} tone="error" className="mt-4 outline-none">{fieldError}</Alert>
           )}
 
           {formError && (
-            <div ref={alertRef} tabIndex={-1} role="alert" className="mt-4 p-3.5 rounded-[var(--radius-sm)] bg-[var(--color-critical)]/10 border border-[var(--color-critical)]/20 text-xs font-medium text-[var(--color-critical)] flex items-start gap-2 outline-none">
-              <svg className="size-[1rem] shrink-0 mt-0.5 text-[var(--color-critical)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              <span>{formError}</span>
-            </div>
+            <Alert ref={alertRef} tabIndex={-1} tone="error" className="mt-4 outline-none">{formError}</Alert>
           )}
 
           <div className="mt-10 flex items-center justify-between">
