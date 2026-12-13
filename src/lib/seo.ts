@@ -5,10 +5,16 @@ import { absoluteUrl } from '@/lib/site-url'
  * NEXT_PUBLIC_SITE_URL), so no page hardcodes a host.
  */
 
+/**
+ * The site's social preview card (src/app/opengraph-image.tsx). The route exists, but with no root layout under
+ * src/app nothing linked it, so it is referenced explicitly here and in the site document's metadata.
+ */
+export const SOCIAL_IMAGE = { url: '/opengraph-image', width: 1200, height: 630, alt: 'KNEST, the innovation and entrepreneurship ecosystem of KIIT' }
+
 /** Canonical + Open Graph URL fields for a path such as "/events/demo-day". */
 export function pageUrls(path: string) {
   const url = absoluteUrl(path)
-  return { alternates: { canonical: url }, openGraph: { url, siteName: 'KNEST', locale: 'en_IN' } }
+  return { alternates: { canonical: url }, openGraph: { url, siteName: 'KNEST', locale: 'en_IN', images: [SOCIAL_IMAGE] } }
 }
 
 /**

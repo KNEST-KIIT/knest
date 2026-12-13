@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { SkipLink } from '@/components/layout/skip-link'
 import { Logo } from '@/components/ui'
 import SiteDocument from '@/components/layout/site-document'
-export { metadata } from '@/components/layout/site-document'
+export { privateMetadata as metadata } from '@/components/layout/site-document'
 
 /**
  * The sign-in, sign-up and recovery screens: the form on the left, a framed photograph on the right.
