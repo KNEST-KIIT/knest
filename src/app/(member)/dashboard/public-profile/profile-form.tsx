@@ -48,6 +48,9 @@ export function PublicProfileForm({ initial }: { initial: { handle: string; head
         <input type="checkbox" className="size-[1.5rem] accent-[var(--color-signal)]" checked={v.isPublished} onChange={(event) => set('isPublished', event.target.checked)} />
         Make my profile public
       </label>
+      <p className="-mt-2 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+        Anyone on the internet can open a public profile, and search engines can list it. Your name, school, graduation year and the links above are shown. You can switch it off at any time.
+      </p>
       {error && <Alert tone="error">{error}</Alert>}
       {saved && (
         <p role="status" className="text-[length:var(--text-small)] font-medium">

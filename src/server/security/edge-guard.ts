@@ -31,10 +31,14 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 /** Local container health checks and static assets bypass origin-verify. */
 const HEALTH_PATH = '/api/health'
+// Process liveness: answers without touching the database, so a load balancer or container check can tell a wedged
+// process from a database outage. Same exemption as the readiness check, same bare answer.
+const LIVE_PATH = '/api/live'
 
 function isPublicAsset(pathname: string): boolean {
   return (
     pathname === HEALTH_PATH ||
+    pathname === LIVE_PATH ||
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/images/') ||
     pathname === '/favicon.ico' ||

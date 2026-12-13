@@ -9,7 +9,7 @@ import { listStartups } from '@/server/content/startups'
 import { listPublicHackathons } from '@/server/hackathons/actions'
 import { db } from '@/db/client'
 import { publicProfiles, users, ventures } from '@/db/schema'
-import { and, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 
 /** Generated when requested, so a newly published page appears without a rebuild. */
 export const dynamic = 'force-dynamic'
@@ -37,8 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     safely('articles', () => listArticles(500)),
     // Drafts and archived hackathons are already excluded by the loader.
     safely('hackathons', () => listPublicHackathons()),
-    safely('student ventures', () => db.select({ slug: ventures.slug, updatedAt: ventures.updatedAt }).from(ventures).innerJoin(users, eq(users.id, ventures.ownerId)).where(and(eq(ventures.status, 'published'), eq(users.isActive, true))).limit(2000)),
-    safely('student profiles', () => db.select({ handle: publicProfiles.handle, updatedAt: publicProfiles.updatedAt }).from(publicProfiles).innerJoin(users, eq(users.id, publicProfiles.userId)).where(and(eq(publicProfiles.isPublished, true), eq(users.isActive, true))).limit(2000)),
+    safely('student ventures', () => db.select({ slug: ventures.slug, updatedAt: ventures.updatedAt }).from(ventures).innerJoin(users, eq(users.id, ventures.ownerId)).where(and(eq(ventures.status, 'published'), eq(users.isActive, true))).orderBy(desc(ventures.updatedAt)).limit(2000)),
+    safely('student profiles', () => db.select({ handle: publicProfiles.handle, updatedAt: publicProfiles.updatedAt }).from(publicProfiles).innerJoin(users, eq(users.id, publicProfiles.userId)).where(and(eq(publicProfiles.isPublished, true), eq(users.isActive, true))).orderBy(desc(publicProfiles.updatedAt)).limit(2000)),
   ])
 
   const dated = (path: string, updatedAt?: string | null) => ({

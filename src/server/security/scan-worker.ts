@@ -85,6 +85,9 @@ export function sqsClientConfig(env: Record<string, string | undefined> = proces
     region: env.S3_REGION,
     credentials: accessKeyId && secretAccessKey ? { accessKeyId, secretAccessKey } : undefined,
     ...(env.SQS_ENDPOINT ? { endpoint: env.SQS_ENDPOINT } : {}),
+    // A long poll waits up to 20 seconds on purpose, so the request ceiling sits above that. Without one, a half-open
+    // socket stalls the poll loop for good and uploads stay pending until the sweeper steps in.
+    requestHandler: { connectionTimeout: 3_000, requestTimeout: 40_000 },
   }
 }
 

@@ -36,7 +36,11 @@ export function proxy(request: NextRequest) {
   response.headers.set('Content-Security-Policy', csp)
 
   // Until the release manifest turns indexing on, nothing here may appear in a search engine.
-  if (process.env.SITE_INDEXING !== 'on') response.headers.set('x-robots-tag', 'noindex, nofollow')
+  // Signed-in and staff areas and the API are never indexable, even once the launch gate opens; the page metadata
+  // says so for most of them, and this header covers the ones whose markup is not ours (the Payload admin, JSON).
+  const path = request.nextUrl.pathname
+  const privateArea = /^\/(admin|api|dashboard|apply|onboarding|lab-device)(\/|$)/.test(path)
+  if (privateArea || process.env.SITE_INDEXING !== 'on') response.headers.set('x-robots-tag', 'noindex, nofollow')
   return response
 }
 

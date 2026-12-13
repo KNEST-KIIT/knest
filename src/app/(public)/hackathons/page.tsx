@@ -6,7 +6,7 @@ import { HackathonCountdown } from './countdown'
 import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
-  title: 'Hackathons · KNEST Innovation Ecosystem',
+  title: 'Hackathons',
   description: 'Hackathons run by KNEST for KIIT builders. Register, form or join a team, submit your project and see how the judges scored it.',
 }
 

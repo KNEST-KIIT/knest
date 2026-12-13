@@ -19,6 +19,7 @@ import {
 } from '@/lib/mentors/requests'
 import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
 import { getMentorStanding } from './standing'
+import { describeError } from '@/server/email/describe-error'
 
 /**
  * Mentor introduction requests (PM-04). A member asks one vetted mentor for an introduction; the mentor accepts or
@@ -121,7 +122,7 @@ export async function requestMentorIntroduction(requesterId: string, mentor: Men
   const notifyTo = process.env.ENQUIRY_NOTIFY_EMAIL
   if (notifyTo) {
     const alert = staffMentorAlertTemplate({ member: requester.name ?? 'A member', memberEmail: requester.email, mentor: mentor.name, reference: created, accepted: false })
-    await sendEmail({ to: notifyTo, ...alert }).catch((error) => console.error('Failed to send mentor request notification:', error))
+    await sendEmail({ to: notifyTo, ...alert }).catch((error) => console.error('Failed to send mentor request notification:', describeError(error)))
   }
   return { ok: true, id: created }
 }
@@ -198,7 +199,7 @@ export async function answerMentorRequest(requestId: string, actionInput: unknow
     const notifyTo = process.env.ENQUIRY_NOTIFY_EMAIL
     if (notifyTo && step.next === 'accepted') {
       const alert = staffMentorAlertTemplate({ member: requesterRow?.name ?? 'A member', memberEmail: requesterRow?.email ?? 'unknown', mentor: mentorName, reference: request.id, accepted: true })
-      await sendEmail({ to: notifyTo, ...alert }).catch((error) => console.error('Failed to send mentor acceptance notification:', error))
+      await sendEmail({ to: notifyTo, ...alert }).catch((error) => console.error('Failed to send mentor acceptance notification:', describeError(error)))
     }
   }
   return { ok: true, status: step.next }

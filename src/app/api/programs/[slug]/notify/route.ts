@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params
   if (!isValidProgramSlug(slug)) return NextResponse.json({ error: 'We couldn’t find that program.' }, { status: 404 })
 
-  const allowed = await checkRateLimit(`enquiry:${clientIp(request)}`, RATE_LIMITS.enquirySubmit)
+  const allowed = await checkRateLimit(`program-notify:${clientIp(request)}`, RATE_LIMITS.programNotify)
   if (!allowed) return NextResponse.json({ error: 'Too many requests from this connection. Try again later.' }, { status: 429 })
 
   const body = await readJsonCapped(request)

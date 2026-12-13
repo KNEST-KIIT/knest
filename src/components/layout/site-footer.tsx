@@ -10,6 +10,7 @@ const COLUMNS = [
       { href: '/startups', label: 'Startups' },
       { href: '/events', label: 'Events' },
       { href: '/resources', label: 'Resources' },
+      { href: '/ventures', label: 'Student ventures' },
       { href: '/ecosystem', label: 'Ecosystem' },
     ],
   },

@@ -17,6 +17,7 @@ import { HackathonCountdown } from '../countdown'
 import { HackathonTeamActions } from './team-actions'
 import { HackathonSubmissionForm } from './submission-form'
 import { Icon } from '@/components/ui/icon'
+import { clampDescription } from '@/lib/meta-text'
 
 export async function generateMetadata({
   params,
@@ -25,11 +26,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const hackathon = await getHackathonBySlug(slug)
-  if (!hackathon) return { title: 'Hackathon Not Found' }
+  if (!hackathon) return {}
 
   return {
-    title: `${hackathon.title} · KNEST Hackathons`,
-    description: hackathon.tagline || hackathon.description?.slice(0, 160),
+    title: hackathon.title,
+    description: clampDescription(hackathon.tagline || hackathon.description) ?? `${hackathon.title}, a hackathon run by KNEST for KIIT builders.`,
   }
 }
 

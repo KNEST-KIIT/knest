@@ -35,6 +35,8 @@ export const RATE_LIMITS = {
   // here; signed-in staff are never counted.
   cmsRead: { capacity: 120, refillIntervalSeconds: 10 * 60 },
   enquirySubmit: { capacity: 3, refillIntervalSeconds: 60 * 60 },
+  // Its own bucket: a campus shares one address, and asking to be told about a program must not use up the contact form's three.
+  programNotify: { capacity: 10, refillIntervalSeconds: 60 * 60 },
   // Sends an e-mail: bounded per address as well as per connection.
   verifySend: { capacity: 5, refillIntervalSeconds: 60 * 60 },
   // Verification mail per mailbox, from any number of connections (S-05).

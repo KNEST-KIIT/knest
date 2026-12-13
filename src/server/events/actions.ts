@@ -9,6 +9,7 @@ import { track } from '@/server/analytics/track'
 import { formatEventTime } from '@/lib/dates'
 import { notify } from '@/server/notifications/send'
 import { eventRegisteredTemplate } from '@/server/notifications/templates'
+import { describeError } from '@/server/email/describe-error'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
@@ -67,7 +68,7 @@ export async function registerForEvent(eventId: number): Promise<ActionResult> {
       body: `${formatEventTime(event.startsAt)}${event.location ? ` · ${event.location}` : ''}`,
       href: `/events/${event.slug}`,
       email: { subject, text, html },
-    }).catch((error) => console.error('Failed to send event confirmation:', error))
+    }).catch((error) => console.error('Failed to send event confirmation:', describeError(error)))
     // Counted once, for a registration that was actually created.
     await track('event_register', { eventId })
   }

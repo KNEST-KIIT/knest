@@ -15,10 +15,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const hackathon = await getHackathonBySlug(slug)
-  if (!hackathon) return { title: 'Gallery Not Found' }
+  if (!hackathon) return {}
 
   return {
-    title: `Project Showcase Gallery · ${hackathon.title}`,
+    title: `Gallery: ${hackathon.title}`,
     description: `Browse projects, demos, and code repositories built during ${hackathon.title}.`,
   }
 }

@@ -3,7 +3,7 @@ import { poolSettings } from './pool-settings'
 
 describe('poolSettings', () => {
   it('fails fast by default', () => {
-    const s = poolSettings({}) as Record<string, number | boolean>
+    const s = poolSettings({}) as Record<string, number | boolean | string>
     expect(s.connectionTimeoutMillis).toBe(5_000)
     expect(s.statement_timeout).toBe(15_000)
     expect(s.query_timeout).toBeGreaterThan(s.statement_timeout as number)
@@ -20,5 +20,12 @@ describe('poolSettings', () => {
     const s = poolSettings({ DB_STATEMENT_TIMEOUT_MS: '0' })
     expect(s).not.toHaveProperty('statement_timeout')
     expect(s).not.toHaveProperty('query_timeout')
+  })
+
+  it('adds a lock timeout only when the migration job asks for one', () => {
+    expect(poolSettings({})).not.toHaveProperty('options')
+    expect(poolSettings({ DB_LOCK_TIMEOUT_MS: '10000' })).toMatchObject({ options: '-c lock_timeout=10000' })
+    expect(poolSettings({ DB_STATEMENT_TIMEOUT_MS: '0', DB_LOCK_TIMEOUT_MS: '10000' })).toMatchObject({ options: '-c lock_timeout=10000' })
+    expect(poolSettings({ DB_LOCK_TIMEOUT_MS: 'abc' })).not.toHaveProperty('options')
   })
 })

@@ -3,6 +3,7 @@ import { notifications, users } from '@/db/schema'
 import { eq } from 'drizzle-orm'
 import { sendEmail } from '@/server/email/send'
 import type { notificationType } from '@/db/schema'
+import { describeError } from '@/server/email/describe-error'
 
 type DbClient = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0]
 
@@ -58,7 +59,7 @@ export async function sendNotificationEmail(
   if (!user || !user.isActive || !user.emailVerified) return
 
   await sendEmail({ to: user.email, subject: email.subject, text: email.text, html: email.html }).catch((error) => {
-    console.error('Failed to send notification email:', error)
+    console.error('Failed to send notification email:', describeError(error))
   })
 }
 

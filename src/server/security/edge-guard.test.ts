@@ -38,6 +38,7 @@ describe('origin verification (production sits behind CloudFront)', () => {
 
   it('leaves only the health check open, which does not pass through CloudFront', () => {
     expect(guardRequest({ method: 'GET', pathname: '/api/health', header: headers({}) }, env)).toEqual({ allow: true })
+    expect(guardRequest({ method: 'GET', pathname: '/api/live', header: headers({}) }, env)).toEqual({ allow: true })
     expect(guardRequest({ method: 'GET', pathname: '/api/healthz', header: headers({}) }, env).allow).toBe(false)
   })
 

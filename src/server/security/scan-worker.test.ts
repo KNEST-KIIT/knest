@@ -123,12 +123,16 @@ describe('the verdict worker', () => {
   })
 })
 
+// The long poll waits 20 seconds on purpose; the ceiling must sit above that or every empty poll would fail.
+const SQS_TIMEOUTS = { connectionTimeout: 3_000, requestTimeout: 40_000 }
+
 describe('the queue client settings', () => {
   it('uses the instance role on AWS and a local endpoint only when one is configured', () => {
-    expect(sqsClientConfig({ S3_REGION: 'ap-south-1' })).toEqual({ region: 'ap-south-1', credentials: undefined })
+    expect(sqsClientConfig({ S3_REGION: 'ap-south-1' })).toEqual({ region: 'ap-south-1', credentials: undefined, requestHandler: SQS_TIMEOUTS })
     expect(sqsClientConfig({ S3_REGION: 'ap-south-1', SQS_ENDPOINT: 'http://127.0.0.1:9324', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's' })).toEqual({
       region: 'ap-south-1',
       credentials: { accessKeyId: 'k', secretAccessKey: 's' },
+      requestHandler: SQS_TIMEOUTS,
       endpoint: 'http://127.0.0.1:9324',
     })
   })

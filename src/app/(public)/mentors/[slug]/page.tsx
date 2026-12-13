@@ -8,6 +8,7 @@ import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
 import { getMentorBySlug } from '@/server/content/mentors'
 import { AvailabilityBadge } from '../availability-badge'
 import { RequestForm } from './request-form'
+import { clampDescription } from '@/lib/meta-text'
 
 export async function generateMetadata({
   params,
@@ -20,7 +21,7 @@ export async function generateMetadata({
 
   return {
     title: mentor.name,
-    description: mentor.bio ?? `${mentor.name}, mentor at KNEST.`,
+    description: clampDescription(mentor.bio) ?? `${mentor.name}, mentor at KNEST.`,
   }
 }
 

@@ -16,6 +16,7 @@ import { credentialsSchema, emailSchema, passwordSchema, signupSchema } from './
 import { track } from '@/server/analytics/track'
 import { siteUrl } from '@/lib/site-url'
 import { safeNext } from '@/lib/safe-next'
+import { describeError } from '@/server/email/describe-error'
 
 /** `mfaChallenge` is set when the password was right but a staff second factor is still owed (S-03). */
 export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean; mfaChallenge?: string }
@@ -124,7 +125,7 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
     if (!(await checkRateLimit(mailbox, RATE_LIMITS.verifySendAddress))) return { ok: true }
     const { subject, text, html } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
     await sendEmail({ to: parsed.data.email, subject, text, html }).catch((error) => {
-      console.error('Failed to send account-exists email:', error)
+      console.error('Failed to send account-exists email:', describeError(error))
     })
     return { ok: true }
   }
@@ -133,7 +134,7 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
   await sendVerificationEmail(created.email, next).catch((error) => {
     // The account exists; a mail-send failure must not fail the request. The
     // person can ask for the link again from /verify.
-    console.error('Failed to send verification email:', error)
+    console.error('Failed to send verification email:', describeError(error))
   })
 
   return { ok: true }
@@ -291,7 +292,7 @@ export async function requestPasswordReset(emailInput: string, next?: string | n
     const { subject, text, html } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
     // The link lives for RESET_TTL_MS; a retry after that would deliver a dead link, so the outbox stops there too.
     await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: RESET_TTL_MS }).catch((error) => {
-      console.error('Failed to send reset email:', error)
+      console.error('Failed to send reset email:', describeError(error))
     })
   }
 

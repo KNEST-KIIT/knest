@@ -61,7 +61,7 @@ export function NotifyMe({
   if (done) {
     return (
       <p role="status" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-soft)] p-4 text-[length:var(--text-small)]">
-        We will email {done} when this program opens. You do not need to do anything else.
+        Thanks. We have recorded {done} as interested in this program. The team keeps this list and uses it when applications open, so you do not need to do anything else.
       </p>
     )
   }

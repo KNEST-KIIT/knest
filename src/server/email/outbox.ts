@@ -2,6 +2,7 @@ import { and, eq, inArray, lt, lte, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { auditLogs, emailOutbox } from '@/db/schema'
 import { sendEmailDirect, type Message } from './send'
+import { describeError } from './describe-error'
 
 /**
  * Durable delivery for outgoing mail (see src/db/schema/email-outbox.ts).
@@ -29,11 +30,7 @@ export function backoffMs(failedAttempts: number): number {
   return BACKOFF_MS[Math.min(Math.max(failedAttempts, 1), BACKOFF_MS.length) - 1]!
 }
 
-/** Bounded, single-line, with no address list: provider messages can echo recipients. */
-export function describeError(error: unknown): string {
-  const raw = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
-  return raw.replace(/\s+/g, ' ').replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<address>').slice(0, 300)
-}
+export { describeError }
 
 async function attempt(id: string, message: Message): Promise<'sent' | 'retry' | 'dead'> {
   try {
