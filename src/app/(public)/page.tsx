@@ -134,7 +134,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   </div>
                 </div>
                 
-                <div className="border border-[var(--color-line)] bg-white/80 divide-y divide-[var(--color-line)] shadow-[0_4px_24px_rgba(13,19,33,0.02)] backdrop-blur-sm">
+                <div className="border border-[var(--color-line)] bg-white divide-y divide-[var(--color-line)] shadow-[var(--shadow-raised)]">
                   {OFFER_ITEMS.map((item, i) => (
                     <Reveal key={item.label} delay={i * 0.05}>
                       <Link

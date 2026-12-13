@@ -29,7 +29,7 @@ export function MarkHandled({ id }: { id: string }) {
         type="button"
         onClick={mark}
         aria-busy={pending}
-        className="inline-flex min-h-[var(--control-height-md)] items-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium hover:border-[var(--color-ink)]"
+        className="inline-flex min-h-[var(--control-height-md)] items-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium hover:border-[var(--color-ink)]"
       >
         {pending ? 'Saving…' : 'Mark handled'}
       </button>

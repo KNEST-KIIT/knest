@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { ConfirmDialog } from '@/components/ui'
 import { minuteLabel, WEEKDAYS } from '@/lib/lab-format'
 
-const BUTTON = 'inline-flex min-h-[var(--control-height-md)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
+const BUTTON = 'inline-flex min-h-[var(--control-height-md)] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
 const FIELD = 'min-h-[var(--control-height-md)] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-base md:text-[length:var(--text-small)]'
 
 /** One small helper for every control here: POST JSON, show the server's own message on failure, refresh on success. */
@@ -299,7 +299,7 @@ export function SettingsForm({
       )}
       <label className="flex flex-col text-[length:var(--text-small)]">
         About this lab
-        <textarea name="description" defaultValue={values.description} maxLength={2000} rows={3} className="rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] p-2" />
+        <textarea name="description" defaultValue={values.description} maxLength={2000} rows={3} className="rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] p-2" />
       </label>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {NUMBER_FIELDS.map((f) => (

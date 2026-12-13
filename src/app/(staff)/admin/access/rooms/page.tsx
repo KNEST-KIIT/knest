@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PageHeader, Panel, Tabs } from '@/components/admin'
-import { Table } from '@/components/ui'
+import { EmptyState, Table } from '@/components/ui'
 import { listLevels, listRooms } from '@/server/access/service'
 import { requireAdminArea } from '@/server/auth/guards'
 import { AddRoom, RoomRowControls } from '../rooms-manager'
@@ -21,7 +21,7 @@ export default async function RoomsPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Room spaces" description={rooms.length === 0 ? 'None yet.' : `${rooms.filter((r) => r.isActive).length} on, ${rooms.filter((r) => !r.isActive).length} off.`} className="lg:col-span-2" bodyClassName="p-0">
           {rooms.length === 0 ? (
-            <p className="p-4 text-[var(--color-ink-muted)]">No spaces yet. Add the first one with the form.</p>
+            <EmptyState size="compact" headingLevel="h3" heading="No spaces yet" body="A space is a room or area that access can open. Add the first one with the form beside this list." className="m-4" />
           ) : (
             <Table
               label="Room spaces"

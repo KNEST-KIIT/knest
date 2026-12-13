@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHeader, Panel, StatCard, Tabs } from '@/components/admin'
-import { ButtonLink, Table, Tag } from '@/components/ui'
+import { ButtonLink, EmptyState, Table, Tag } from '@/components/ui'
 import type { StatusTone } from '@/components/ui/tag'
 import { formatDate } from '@/lib/dates'
 import { humanize } from '@/lib/humanize'
@@ -178,7 +178,7 @@ export default async function HackathonConsolePage({ params, searchParams }: { p
       {tab === 'submissions' && (
         <Panel title="Submissions" description={`${submitted.length} submitted, ${submissions.length - submitted.length} not counted.`} bodyClassName="p-0">
           {submissions.length === 0 ? (
-            <p className="p-4 text-[var(--color-ink-muted)]">No team has started a submission yet.</p>
+            <EmptyState size="compact" headingLevel="h3" heading="No submissions yet" body="Teams appear here once they start a submission. Drafts are listed too, but only submitted work is counted." className="m-4" />
           ) : (
             <Table
               label="Submissions"

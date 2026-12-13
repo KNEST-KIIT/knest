@@ -12,7 +12,7 @@ import { summariseSnapshot } from '@/server/audit/snapshot'
 export const metadata: Metadata = { title: 'Audit trail — Admin' }
 export const dynamic = 'force-dynamic'
 
-const control = 'min-h-[44px] w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
+const control = 'min-h-[44px] w-full min-w-0 rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
 
 type Params = { action?: string; entity?: string; actor?: string; from?: string; to?: string; page?: string }
 

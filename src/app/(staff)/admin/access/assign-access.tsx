@@ -37,7 +37,7 @@ export function AssignAccess({ userId, label, levelId, levels }: { userId: strin
         aria-label={`Incubation room for ${label}`}
         value={levelId ?? ''}
         onChange={(event) => setPending(event.target.value === '' ? null : event.target.value)}
-        className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
+        className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
       >
         <option value="">Not placed</option>
         {levels.map((level) => (

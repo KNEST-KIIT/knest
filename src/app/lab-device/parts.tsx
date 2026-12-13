@@ -5,11 +5,11 @@ import { startCamera, type CameraProblem, type CameraSession } from '@/lib/lab-q
 import { encodeQr, qrPath } from '@/lib/lab-qr/client/qr'
 
 export const buttonClass =
-  'inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-4 text-[length:var(--text-small)] font-semibold text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] disabled:opacity-50'
+  'inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-4 text-[length:var(--text-small)] font-semibold text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] disabled:opacity-50'
 export const primaryButtonClass =
   'inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-4 text-[length:var(--text-small)] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)] disabled:opacity-50'
 export const inputClass =
-  'min-h-[var(--control-height-lg)] w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]'
+  'min-h-[var(--control-height-lg)] w-full rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]'
 export const cardClass = 'rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-5'
 
 /** A QR drawn as SVG. The text alternative is the label; the same code is available as text beside it. */

@@ -7,8 +7,8 @@ export function Hero({ homepage }: { homepage: Homepage }) {
   return (
     <div className="relative w-full flex flex-col lg:flex-row overflow-hidden bg-[var(--color-paper)] border-b border-[var(--color-line)]">
       {/* Editorial Split: Left Content */}
-      <div className="relative z-20 w-full lg:w-3/5 flex flex-col px-3 sm:px-5 md:px-12 lg:px-20 pt-2.5 lg:pt-2.75 pb-8 lg:pb-10 justify-start">
-        <div className="max-w-2xl border-l-4 border-[var(--color-signal)] pl-3 sm:pl-5 md:pl-10 pt-0 pb-1">
+      <div className="relative z-20 w-full lg:w-3/5 flex flex-col px-3 sm:px-5 md:px-8 lg:px-10 pt-2.5 lg:pt-2.75 pb-8 lg:pb-10 justify-start">
+        <div className="max-w-2xl border-l-4 border-[var(--color-signal)] pl-3 sm:pl-5 md:pl-6 pt-0 pb-1">
           {/* The display token sets size, weight and leading; overriding it per page is what made headings drift. */}
           <RevealHeading
             size="display"

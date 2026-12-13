@@ -86,7 +86,7 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
         </Alert>
         <ul className="grid grid-cols-2 gap-2 font-[family-name:var(--font-mono)] text-[length:var(--text-small)] sm:grid-cols-5" aria-label="Recovery codes">
           {codes.map((c) => (
-            <li key={c} className="rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 py-2">
+            <li key={c} className="rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 py-2">
               {c}
             </li>
           ))}
@@ -142,7 +142,7 @@ export function MfaPanel({ mode, enrolRequired, recoveryRemaining, canReset, nex
             </li>
             <li>Enter the six-digit code the app shows.</li>
           </ol>
-          <p className="break-all rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 py-2 font-[family-name:var(--font-mono)] text-[length:var(--text-small)] tracking-wider" aria-label="Setup key">
+          <p className="break-all rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 py-2 font-[family-name:var(--font-mono)] text-[length:var(--text-small)] tracking-wider" aria-label="Setup key">
             {setup.secret.match(/.{1,4}/g)?.join(' ')}
           </p>
           <Field label="Six-digit code">

@@ -52,6 +52,8 @@
   --color-positive: #15803d;
   --color-caution: #92400e;
   --color-critical: #b91c1c;
+  /* The destructive button's hover and pressed fill; white on it stays above 8:1. */
+  --color-critical-deep: #991b1b;
   --color-positive-wash: #f0fdf4;
 
   /* --- Type ---

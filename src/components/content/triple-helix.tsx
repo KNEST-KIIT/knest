@@ -36,9 +36,6 @@ export function TripleHelix() {
     <div className="w-full">
       {/* High-Impact Visual Triangle Stage on Creamy Warm Parchment Background */}
       <div className="w-full bg-[var(--color-paper)] border-2 border-[var(--color-line)] p-6 sm:p-10 md:p-14 relative shadow-xl overflow-x-clip">
-        {/* Soft Ambient Oxblood Brand Accent */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-90 h-90 bg-[var(--color-signal)]/6 rounded-full blur-3xl pointer-events-none" />
-
         {/* Scalable Container for Triangle & Overlaid Nodes */}
         <div className="relative w-full max-w-120 mx-auto min-h-72.5 sm:min-h-77.5 flex items-center justify-center">
           {/* Big High-Visibility Vector SVG Triangle */}
@@ -248,7 +245,7 @@ export function TripleHelix() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute top-full mt-3 left-1/2 -translate-x-1/2 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
+                  className="absolute top-full mt-3 left-1/2 -translate-x-1/2 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
                 >
                   {/* Arrow pointing UP to Node 01 */}
                   <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-[8px] border-x-transparent border-b-[8px] border-b-[var(--color-signal)]" />
@@ -287,7 +284,7 @@ export function TripleHelix() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute bottom-full mb-3 right-0 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
+                  className="absolute bottom-full mb-3 right-0 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
                 >
                   {/* Arrow pointing DOWN to Node 02 */}
                   <div className="absolute -bottom-2 right-12 w-0 h-0 border-x-[8px] border-x-transparent border-t-[8px] border-t-[var(--color-signal)]" />
@@ -343,7 +340,7 @@ export function TripleHelix() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 6, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute bottom-full mb-3 left-0 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
+                  className="absolute bottom-full mb-3 left-0 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
                 >
                   {/* Arrow pointing DOWN to Node 03 */}
                   <div className="absolute -bottom-2 left-12 w-0 h-0 border-x-[8px] border-x-transparent border-t-[8px] border-t-[var(--color-signal)]" />

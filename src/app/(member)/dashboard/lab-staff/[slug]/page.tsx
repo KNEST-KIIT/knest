@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BackLink, Heading } from '@/components/ui'
+import { BackLink, EmptyState, Heading } from '@/components/ui'
 import { nowMs } from '@/lib/clock'
 import { rangeLabel, STATUS_LABELS } from '@/lib/lab-format'
 import { requireOnboardedUser } from '@/server/auth/guards'
@@ -178,7 +178,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
       {manager && (
         <Section id="decisions" title="Decision history">
           {history.length === 0 ? (
-            <p className="text-[var(--color-ink-muted)]">No decisions recorded yet.</p>
+            <EmptyState size="inline" headingLevel="h3" heading="No decisions yet" body="Approvals, declines and cancellations for this lab are kept here once requests start coming in." />
           ) : (
             <ul className="divide-y divide-[var(--color-line)] text-[length:var(--text-small)]">
               {history.map((h) => (

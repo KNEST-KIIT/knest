@@ -345,7 +345,7 @@ export function HackathonTeamActions({
               <button
                 type="button"
                 onClick={handleCopyCode}
-                className="inline-flex min-h-[2.75rem] items-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
+                className="inline-flex min-h-[2.75rem] items-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-micro)] font-semibold text-[var(--color-ink)] transition-colors hover:bg-[var(--color-paper-soft)]"
                 aria-label={`Copy join code ${myTeam.joinCode}`}
               >
                 {copiedCode ? 'Copied' : 'Copy'}

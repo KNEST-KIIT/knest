@@ -19,10 +19,10 @@ const variants: Record<Variant, string> = {
   secondary:
     'border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] text-[var(--color-ink)] ' +
     'hover:border-[var(--color-ink)] hover:bg-[var(--color-paper-soft)]',
-  ghost: 'text-[var(--color-ink)] hover:bg-black/5 hover:text-[var(--color-signal)] active:bg-black/10',
+  ghost: 'text-[var(--color-ink)] hover:bg-[var(--color-paper-soft)] hover:text-[var(--color-signal)] active:bg-[var(--color-line)]',
   danger:
     'border border-[var(--color-critical)] bg-[var(--color-critical)] text-white ' +
-    'shadow-[var(--shadow-raised)] hover:brightness-90 hover:shadow-[var(--shadow-floating)]',
+    'shadow-[var(--shadow-raised)] hover:border-[var(--color-critical-deep)] hover:bg-[var(--color-critical-deep)] hover:shadow-[var(--shadow-floating)]',
   // A text action inside running copy or a form ("Edit", "Forgot password?"). Still 44px tall to touch.
   link: 'font-medium text-[var(--color-signal)] underline underline-offset-4 hover:text-[var(--color-signal-deep)] !px-1 !shadow-none',
 }

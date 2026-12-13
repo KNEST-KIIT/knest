@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { FunnelBars, PageHeader, Panel, StatCard, TONE_FILL } from '@/components/admin'
 import { DownloadLink } from '@/components/staff/download-link'
-import { ButtonLink } from '@/components/ui'
+import { ButtonLink, EmptyState } from '@/components/ui'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import type { StatusTone } from '@/components/ui/tag'
@@ -208,7 +208,7 @@ export default async function AdminOverviewPage() {
             className={healthRows.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}
           >
             {overview.recentActions.length === 0 ? (
-              <p className="text-[var(--color-ink-muted)]">No staff actions have been recorded yet.</p>
+              <EmptyState size="inline" headingLevel="h3" heading="No staff actions yet" body="Approvals, role changes and exports are recorded here as they happen." />
             ) : (
               <ul className="flex flex-col divide-y divide-[var(--color-line)]">
                 {overview.recentActions.map((a) => (

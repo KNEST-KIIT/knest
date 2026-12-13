@@ -132,11 +132,11 @@ export default async function EcosystemPage() {
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {ECOSYSTEM_DIMENSIONS.map((dim, i) => (
             <div
               key={dim.title}
-              className="border border-[var(--color-line)] bg-white p-8 flex flex-col justify-between transition-all duration-300 hover:border-[var(--color-signal)]"
+              className="border border-[var(--color-line)] bg-white p-5 lg:p-6 flex flex-col justify-between transition-all duration-300 hover:border-[var(--color-signal)]"
             >
               <div>
                 <span className="font-mono text-xs font-bold text-[var(--color-signal)] uppercase tracking-widest">
@@ -173,11 +173,11 @@ export default async function EcosystemPage() {
           </p>
         </div>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {INFRASTRUCTURE_SPEC.map((spec) => (
             <div
               key={spec.title}
-              className="border border-[var(--color-line)] bg-[var(--color-paper)] p-6 flex flex-col justify-between"
+              className="border border-[var(--color-line)] bg-[var(--color-paper)] p-5 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-[var(--color-line)] pb-3">
@@ -240,9 +240,9 @@ export default async function EcosystemPage() {
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {SYNERGY_POINTS.map((pt, i) => (
-            <div key={pt.label} className="border border-[var(--color-line-invert)] bg-white/5 p-8 backdrop-blur-sm">
+            <div key={pt.label} className="border border-[var(--color-line-invert)] bg-white/5 p-5 lg:p-6">
               <span className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--color-signal-on-ink)]">
                 0{i + 1}
               </span>

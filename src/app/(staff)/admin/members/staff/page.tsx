@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { PageHeader, Panel, Tabs, TONE_FILL } from '@/components/admin'
 import { Avatar } from '@/components/ui/avatar'
-import { Table, Tag } from '@/components/ui'
+import { EmptyState, Table, Tag } from '@/components/ui'
 import type { StatusTone } from '@/components/ui/tag'
 import { formatDate } from '@/lib/dates'
 import { requireAdminArea } from '@/server/auth/guards'
@@ -119,7 +119,7 @@ export default async function StaffAndRolesPage() {
       <section className="mt-6">
         <Panel title="Current team" description="Everyone who holds a staff role. Change a role or remove access from All accounts." bodyClassName="p-0">
           {staff.length === 0 ? (
-            <p className="p-4 text-[var(--color-ink-muted)]">No staff accounts yet.</p>
+            <EmptyState size="compact" headingLevel="h3" heading="No staff accounts yet" body="Invite someone from the invitations panel and give them a role. They appear here once they accept." className="m-4" />
           ) : (
             <Table
               label="Staff"

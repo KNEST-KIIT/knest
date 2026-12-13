@@ -67,7 +67,7 @@ export function StudentsList({ students, levels }: { students: StudentItem[]; le
               aria-label="Incubation room for the selected students"
               value={target}
               onChange={(event) => setTarget(event.target.value)}
-              className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
+              className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
             >
               <option value="">Choose a room</option>
               {levels.map((l) => (

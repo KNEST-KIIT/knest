@@ -74,7 +74,7 @@ export function MemberActions({ id, email, isActive, staffRole, isSelf }: { id: 
             setSelectedRole(event.target.value)
             if (event.target.value !== (staffRole ?? '')) setOpen('role')
           }}
-          className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
+          className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]"
         >
           {STAFF_ROLES.map((r) => (
             <option key={r.value} value={r.value}>

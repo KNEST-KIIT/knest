@@ -88,7 +88,7 @@ export function StatusForm({ applicationId, options, copy }: { applicationId: st
             disabled={busy}
             value={selectedStatus}
             onChange={(e) => choose(e.target.value)}
-            className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
+            className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
           >
             <option value="" disabled>
               Choose the next status

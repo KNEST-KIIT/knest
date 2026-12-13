@@ -154,7 +154,7 @@ export default function AboutPage() {
           {OBJECTIVES.map((obj) => (
             <div
               key={obj.num}
-              className="border border-[var(--color-line)] bg-white p-6 flex flex-col justify-between transition-all duration-300 hover:border-[var(--color-signal)]"
+              className="border border-[var(--color-line)] bg-white p-5 flex flex-col justify-between transition-all duration-300 hover:border-[var(--color-signal)]"
             >
               <div>
                 <span className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-signal)] opacity-80">
@@ -284,7 +284,7 @@ export default function AboutPage() {
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {OUTCOMES.map((item) => (
-            <div key={item.label} className="border border-[var(--color-line-invert)] bg-white/5 p-6 backdrop-blur-sm">
+            <div key={item.label} className="border border-[var(--color-line-invert)] bg-white/5 p-5">
               <span className="font-[family-name:var(--font-display)] text-3xl font-bold text-[var(--color-signal-on-ink)]">
                 {item.metric}
               </span>
