@@ -7,7 +7,12 @@ import Link from 'next/link'
 export function StaffConsoleLink() {
   return (
     <div className="knest-console-link">
-      <Link href="/admin/overview">Back to the staff console</Link>
+      <Link href="/admin/overview">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="knest-console-link__icon" fill="none" stroke="currentColor" strokeWidth="1.75">
+          <path d="M13 8H3M7 4 3 8l4 4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <span>Back to the staff console</span>
+      </Link>
     </div>
   )
 }

@@ -8,10 +8,35 @@
 html[data-theme='light'] {
   /* Payload reads --font-body; --font-display already comes from the shared tokens. Setting it to itself here was a cycle. */
   --font-body: var(--font-text) !important;
+  /* Payload uses 13px root on desktop and 12px on <=1024px, so 44px touch targets use a root-compensated variable. */
+  --knest-tap: 3.385rem;
+
+  /* Monotonic light-paper -> ink scale matching Payload's surface/border/text semantics. */
+  --theme-bg: var(--color-paper);
+  --theme-input-bg: var(--color-paper-raised);
+  --theme-border-color: var(--color-line);
 
   --theme-elevation-0: var(--color-paper);
-  --theme-elevation-50: var(--color-paper-soft);
-  --theme-elevation-100: var(--color-paper-raised);
+  --theme-elevation-50: var(--color-paper-raised);
+  --theme-elevation-100: var(--color-paper-soft);
+  --theme-elevation-150: color-mix(in srgb, var(--color-paper-soft) 72%, var(--color-line));
+  --theme-elevation-200: var(--color-line);
+  --theme-elevation-250: color-mix(in srgb, var(--color-line) 65%, var(--color-line-strong));
+  --theme-elevation-300: var(--color-line-strong);
+  --theme-elevation-350: var(--color-line-strong);
+  --theme-elevation-400: var(--color-ink-muted);
+  --theme-elevation-450: var(--color-ink-muted);
+  --theme-elevation-500: var(--color-ink-muted);
+  --theme-elevation-550: var(--color-ink-soft);
+  --theme-elevation-600: var(--color-ink-soft);
+  --theme-elevation-650: var(--color-ink-soft);
+  --theme-elevation-700: var(--color-ink-soft);
+  --theme-elevation-750: var(--color-ink);
+  --theme-elevation-800: var(--color-ink);
+  --theme-elevation-850: var(--color-ink);
+  --theme-elevation-900: var(--color-ink);
+  --theme-elevation-950: var(--color-ink);
+  --theme-elevation-1000: var(--color-ink);
 
   /* Primary actions follow the console's signal colour */
   --theme-success-400: var(--color-signal);
@@ -20,6 +45,12 @@ html[data-theme='light'] {
 
   --theme-text: var(--color-ink);
   --theme-text-dim: var(--color-ink-soft);
+}
+
+@media (max-width: 1024px) {
+  html[data-theme='light'] {
+    --knest-tap: 3.667rem;
+  }
 }
 
 /* The rail: ink surface, as in the console, so moving between the two does not change the frame. */
@@ -34,8 +65,7 @@ html[data-theme='light'] {
 }
 
 .nav .nav-group__toggle {
-  color: var(--color-paper) !important;
-  opacity: 0.75;
+  color: color-mix(in srgb, var(--color-paper) 84%, transparent) !important;
   font-family: var(--font-text) !important;
   font-weight: 600 !important;
   text-transform: uppercase;
@@ -44,8 +74,214 @@ html[data-theme='light'] {
   margin-bottom: 0.25rem;
 }
 
-.nav a {
+.knest-payload-brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.knest-payload-logo {
+  height: 1.375rem;
+  width: auto;
+  object-fit: contain;
+}
+
+.knest-payload-logo--dark {
+  display: none;
+}
+
+.nav .knest-payload-logo--light {
+  display: none;
+}
+
+.nav .knest-payload-logo--dark {
+  display: block;
+}
+
+.step-nav__home,
+a.step-nav__home {
+  width: auto !important;
+  min-width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  flex-shrink: 0;
+}
+
+.step-nav {
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.knest-payload-icon {
+  height: 1.375rem;
+  width: auto;
+  max-width: 5.5rem;
+  object-fit: contain;
+  display: block;
+}
+
+.app-header {
+  border-bottom: 1px solid var(--color-line) !important;
+  background-color: var(--color-paper) !important;
+}
+
+.app-header__content {
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.knest-header-studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-inline-end: 0.5rem;
+}
+
+.knest-header-studio__badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99rem;
+  border: 1px solid var(--color-archive);
+  background-color: var(--color-archive-soft);
+  padding: 0.1875rem 0.625rem;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-archive);
+  white-space: nowrap;
+}
+
+.knest-header-studio__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.375rem;
+  padding: 0 0.75rem;
   border-radius: var(--radius-md);
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-paper-raised);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) ease-in-out, border-color var(--motion-fast) ease-in-out;
+}
+
+.knest-header-studio__link:hover {
+  background-color: var(--color-paper-soft);
+  border-color: var(--color-ink);
+}
+
+.knest-header-studio__arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .knest-header-studio {
+    display: none;
+  }
+}
+
+.nav__wrap {
+  padding-top: 0.5rem !important;
+}
+
+.nav__header {
+  inset-inline-start: auto !important;
+  inset-inline-end: 1rem !important;
+  top: 0.875rem !important;
+  width: auto !important;
+}
+
+.knest-nav-brand {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.25rem 3.5rem 0.875rem 0.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-paper) 16%, transparent);
+}
+
+.knest-nav-brand__link {
+  display: inline-flex !important;
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 0.25rem;
+  min-height: auto !important;
+  padding: 0.25rem 0.375rem !important;
+  text-decoration: none;
+}
+
+.knest-nav-brand__logo {
+  height: 1.5rem;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.knest-nav-brand__tag {
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-paper) 72%, transparent) !important;
+}
+
+.hamburger {
+  background-color: var(--color-paper-raised) !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 0 0 1px var(--color-line) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.hamburger:hover {
+  background-color: var(--color-paper-soft) !important;
+  box-shadow: 0 0 0 1px var(--color-line-strong) !important;
+}
+
+.nav .hamburger,
+.nav--nav-open .hamburger {
+  background-color: color-mix(in srgb, var(--color-paper) 14%, transparent) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 28%, transparent) !important;
+  color: var(--color-paper) !important;
+}
+
+.nav .hamburger:hover,
+.nav--nav-open .hamburger:hover {
+  background-color: color-mix(in srgb, var(--color-paper) 22%, transparent) !important;
+}
+
+.app-header .hamburger {
+  background-color: var(--color-paper-raised) !important;
+  box-shadow: 0 0 0 1px var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.nav a:focus-visible,
+.nav button:focus-visible {
+  outline: 0.125rem solid var(--color-signal-on-ink) !important;
+  outline-offset: 0.125rem;
+}
+
+.nav a,
+.nav .nav__link {
+  border-radius: var(--radius-md);
+  min-height: 2.625rem;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.625rem;
+}
+
+@media (max-width: 1024px) {
+  .nav a,
+  .nav .nav__link {
+    min-height: var(--knest-tap);
+  }
 }
 
 .nav a:hover,
@@ -58,6 +294,12 @@ html[data-theme='light'] {
   background-color: color-mix(in srgb, var(--color-paper) 15%, transparent) !important;
   border-left: 0.1875rem solid var(--color-signal-on-ink);
   font-weight: 600;
+}
+
+.nav__controls {
+  padding-top: 0.75rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-paper) 20%, transparent);
 }
 
 .nav__account {
@@ -74,12 +316,38 @@ html[data-theme='light'] {
 
 .knest-console-link a {
   display: flex;
-  min-height: 2.75rem;
+  min-height: var(--knest-tap);
   align-items: center;
-  padding: 0 0.5rem;
+  gap: 0.5rem;
+  padding: 0 0.625rem;
   font-size: var(--text-small);
   font-weight: 500;
   text-decoration: none;
+}
+
+.knest-console-link__icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.knest-payload-logout {
+  display: flex;
+  min-height: var(--knest-tap);
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-md);
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-paper) 88%, transparent) !important;
+  text-decoration: none;
+}
+
+.knest-payload-logout:hover {
+  background-color: color-mix(in srgb, var(--color-paper) 10%, transparent) !important;
+  color: var(--color-paper) !important;
 }
 
 /*
@@ -138,12 +406,33 @@ html[data-theme='light'] {
   background-color: var(--color-paper-soft) !important;
 }
 
-/* Surfaces: the same lifted, rounded panel as the console's */
+/* Surfaces: compact interactive workspace tiles matching the console */
+.dashboard__group .dashboard__label {
+  font-family: var(--font-text) !important;
+  font-size: var(--text-micro) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: var(--color-ink-muted) !important;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
 .card {
   border-radius: var(--radius-lg) !important;
   border: 1px solid var(--color-line) !important;
+  border-left: 0.25rem solid var(--color-line-strong) !important;
   box-shadow: var(--shadow-raised) !important;
   background-color: var(--color-paper-raised) !important;
+  min-height: 4.5rem !important;
+  align-items: center !important;
+  transition: border-color var(--motion-fast) ease-in-out, box-shadow var(--motion-fast) ease-in-out, transform var(--motion-fast) ease-in-out !important;
+}
+
+.card:hover {
+  border-left-color: var(--color-signal) !important;
+  box-shadow: var(--shadow-floating) !important;
+  transform: translateY(-0.0625rem);
 }
 
 /* Tile titles are small labels, so they take the body face like the staff console; the display serif is for page titles. */
@@ -172,19 +461,137 @@ table th * {
 .knest-dashboard {
   font-family: var(--font-text);
   color: var(--color-ink);
+  margin-bottom: 2rem;
+}
+
+.knest-dashboard__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.knest-dashboard__eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: var(--text-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--color-signal);
 }
 
 .knest-dashboard h1 {
+  margin: 0;
   font-family: var(--font-display) !important;
   color: var(--color-ink) !important;
+}
+
+.knest-dashboard__lead {
+  margin: 0.375rem 0 0;
+  max-width: 60ch;
+  color: var(--color-ink-soft);
+}
+
+.knest-dashboard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.knest-dashboard .btn.knest-dashboard__action {
+  margin: 0 !important;
+  display: inline-flex;
+  min-height: var(--knest-tap);
+  align-items: center;
+  padding: 0 1rem;
+  text-decoration: none;
+}
+
+.knest-dashboard__action:focus-visible,
+.knest-dashboard__card-link:focus-visible,
+.knest-dashboard__empty a:focus-visible {
+  outline: 0.125rem solid var(--color-signal);
+  outline-offset: 0.125rem;
+}
+
+.knest-dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.knest-dashboard__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-paper-raised);
+  box-shadow: var(--shadow-raised);
+  padding: 1.25rem;
 }
 
 /* The summary cards' titles are small labels: body face, like the tiles below them. */
 .knest-dashboard h2,
 .knest-dashboard h3 {
+  margin: 0;
+  font-size: var(--text-small);
   font-family: var(--font-text) !important;
   font-weight: 600;
-  color: var(--color-ink) !important;
+  color: var(--color-ink-soft) !important;
+}
+
+.knest-dashboard__count {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
+}
+
+.knest-dashboard__card-link {
+  margin-top: auto;
+  display: inline-flex;
+  min-height: var(--knest-tap);
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-signal);
+  text-decoration: none;
+}
+
+.knest-dashboard__card-link:hover {
+  color: var(--color-signal-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.knest-dashboard__arrow {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.knest-dashboard__empty {
+  margin: 1.25rem 0 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background-color: var(--color-paper-soft);
+  padding: 1rem 1.25rem;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
+}
+
+.knest-dashboard__empty a {
+  font-weight: 600;
+  color: var(--color-signal);
 }
 
 /* Payload's "Create New" pill next to a list title matches the console's secondary button. */
@@ -222,6 +629,47 @@ table th * {
   .payload-settings::after {
     width: calc(100% + var(--gutter-h) * 2);
   }
+}
+
+/* List view toolbar and pills: crisp raised cream/white instead of muted border tan */
+.search-bar {
+  background-color: var(--color-paper-raised) !important;
+  border: 1px solid var(--color-line) !important;
+  border-radius: var(--radius-md);
+}
+
+.search-bar .search-filter__input {
+  background-color: var(--color-paper-raised) !important;
+  color: var(--color-ink) !important;
+}
+
+.search-bar .pill--style-light {
+  background-color: var(--color-paper-soft) !important;
+  border: 1px solid var(--color-line) !important;
+  color: var(--color-ink) !important;
+}
+
+.search-bar .pill--style-light:hover {
+  border-color: var(--color-line-strong) !important;
+}
+
+/* Form inputs & field tabs: high-contrast labels, descriptions, and raised inputs */
+.tabs-field__tab-button {
+  opacity: 1 !important;
+  color: var(--color-ink-muted) !important;
+}
+
+.tabs-field__tab-button:hover {
+  color: var(--color-ink) !important;
+}
+
+.tabs-field__tab-button--active {
+  color: var(--color-ink) !important;
+  font-weight: 600;
+}
+
+.field-description {
+  color: var(--color-ink-muted) !important;
 }
 
 /* The rich-text editor asks for Payload's serif; content is edited in the same face it is read in on the site. */

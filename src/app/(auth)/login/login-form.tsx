@@ -176,6 +176,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
       )}
 
       <form method="post" action="/api/auth/password/login" onSubmit={onSubmit} className="mt-3 flex flex-col gap-3" noValidate>
+        <fieldset disabled={!ready} className="contents">
         <Field label="Email address" error={fieldErrors.email}>
           {(fieldProps) => (
             <Input 
@@ -236,6 +237,7 @@ export function LoginForm({ googleEnabled, turnstileSiteKey, recoveryNext = null
         {captchaPending && !pending && (
           <p role="status" className="text-center text-sm text-[var(--color-ink-muted)]">Checking you are human…</p>
         )}
+        </fieldset>
       </form>
 
       <p className="mt-4 text-center text-sm text-[var(--color-ink-soft)]">
