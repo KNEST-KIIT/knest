@@ -1,7 +1,7 @@
 import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Input, Select, Table } from '@/components/ui'
+import { ButtonLink, EmptyState, Input, Select, Table } from '@/components/ui'
 import type { Column } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
@@ -9,6 +9,7 @@ import { pageInfo, parsePage } from '@/lib/pagination'
 import { DownloadLink } from '@/components/staff/download-link'
 import { Button } from '@/components/ui/button'
 import { requireAdminArea } from '@/server/auth/guards'
+import { canAccessArea } from '@/server/auth/roles'
 import { listApplicationsBoard, listApplicationsForReview } from '@/server/applications/review'
 import { ApplicationsBoard } from './board'
 import { mayExportApplications } from '@/server/applications/review-constants'
@@ -98,6 +99,7 @@ export default async function AdminApplicationsPage({
 }) {
   const staff = await requireAdminArea('applications')
   const canExport = mayExportApplications(staff.staffRole)
+  const canNotify = canAccessArea(staff.staffRole, 'notices')
   const params = await searchParams
   const payload = await getContentClient()
   const programs = await payload.find({ collection: 'programs', limit: 100, depth: 0, overrideAccess: false })
@@ -142,7 +144,9 @@ export default async function AdminApplicationsPage({
 
   return (
     <div className="overflow-hidden">
-      <PageHeader title="Applications" description={<>{result.total} {result.total === 1 ? 'application' : 'applications'}{params.q || params.program || params.status ? ' match these filters' : ' in the review queue'}. Student drafts stay private until submission.</>} />
+      <PageHeader
+        actions={canNotify && Number(params.program) > 0 ? <ButtonLink href={`/admin/notices/new?audience=program_applicants&ref=${Number(params.program)}`} variant="secondary">Email these applicants</ButtonLink> : undefined}
+        title="Applications" description={<>{result.total} {result.total === 1 ? 'application' : 'applications'}{params.q || params.program || params.status ? ' match these filters' : ' in the review queue'}. Student drafts stay private until submission.</>} />
 
       <nav aria-label="View" className="mt-2 inline-flex rounded-[var(--radius-md)] border border-[var(--color-line-strong)] p-0.5">
         {(['list', 'board'] as const).map((view) => (

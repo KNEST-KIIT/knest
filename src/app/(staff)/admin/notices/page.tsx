@@ -12,6 +12,9 @@ export const dynamic = 'force-dynamic'
 
 const AUDIENCE_LABELS: Record<string, string> = {
   all_students: 'All students',
+  everyone: 'Everyone on KNEST',
+  roles: 'Chosen kinds of member',
+  program_applicants: 'Applicants to a program',
   room: 'An incubation room',
   selected: 'Chosen people',
   event: 'An event',

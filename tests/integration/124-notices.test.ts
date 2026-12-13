@@ -53,11 +53,65 @@ describe('notices', () => {
     expect(await json(await post('/api/admin/notices/preview', manager, { audience: 'event', audienceRef: '987654' }))).toMatchObject({ count: 1 })
   })
 
+  it('reaches everyone, or chosen kinds of member, and sends a wide audience only against the number reviewed', async () => {
+    const preview = '/api/admin/notices/preview'
+    const everyone = await json(await post(preview, content, { audience: 'everyone' }))
+    // s1, s2, s3, the mentor and the four staff accounts at least; never the unverified or deactivated student
+    expect(everyone).toMatchObject({ broad: true })
+    expect(everyone.count as number).toBeGreaterThanOrEqual(8)
+
+    const mentors = await json(await post(preview, content, { audience: 'roles', audienceRef: 'mentor' }))
+    expect(mentors).toMatchObject({ broad: true })
+    expect(mentors.count as number).toBeGreaterThanOrEqual(1)
+    const both = await json(await post(preview, content, { audience: 'roles', audienceRef: 'mentor,student,mentor' }))
+    expect(both.count as number).toBeGreaterThanOrEqual((mentors.count as number) + 3)
+    expect((await post(preview, content, { audience: 'roles', audienceRef: '' })).status).toBe(400)
+    expect((await post(preview, content, { audience: 'roles', audienceRef: 'mentor,wizard' })).status).toBe(400)
+
+    // a wide send needs the exact number that was reviewed
+    const created = await post('/api/admin/notices', content, { title: `Wide send ${stamp}`, body: 'Hello mentors.', audience: 'roles', audienceRef: 'mentor', sendEmail: false })
+    expect(created.status).toBe(201)
+    const id = (await json(created)).id as string
+    const missing = await post(`/api/admin/notices/${id}/send`, content, {})
+    expect(missing.status).toBe(400)
+    expect(String((await json(missing)).error)).toContain('Review it again')
+    expect((await post(`/api/admin/notices/${id}/send`, content, { confirmedCount: (mentors.count as number) + 1 })).status).toBe(400)
+    expect((await db().query('select status from app.notices where id = $1', [id])).rows[0].status).toBe('draft')
+    const sent = await post(`/api/admin/notices/${id}/send`, content, { confirmedCount: mentors.count })
+    expect(sent.status).toBe(200)
+    expect(await json(sent)).toMatchObject({ recipients: mentors.count })
+  })
+
+  it('sends a test only to the sender, and links every queued email to its notice', async () => {
+    const title = `Test first ${stamp}`
+    const created = await post('/api/admin/notices', content, { title, body: 'Check how this looks.', audience: 'room', audienceRef: roomId })
+    const id = (await json(created)).id as string
+
+    const test = await post(`/api/admin/notices/${id}/test`, content, {})
+    expect(test.status).toBe(200)
+    expect(await json(test)).toMatchObject({ to: mail('content') })
+    const mine = await db().query("select notice_id from app.email_outbox where to_address = $1 and subject = $2", [mail('content'), `[Test] ${title}`])
+    expect(mine.rows).toEqual([{ notice_id: null }])
+    // nobody in the audience received anything, and the notice is still a draft
+    expect((await db().query("select count(*)::int n from app.email_outbox where subject = $1 and to_address <> $2", [`[Test] ${title}`, mail('content')])).rows[0].n).toBe(0)
+    expect((await db().query('select status from app.notices where id = $1', [id])).rows[0].status).toBe('draft')
+    // a role without the notices area cannot send tests
+    expect((await post(`/api/admin/notices/${id}/test`, reviewer, {})).status).toBeGreaterThanOrEqual(400)
+
+    expect((await post(`/api/admin/notices/${id}/send`, content, {})).status).toBe(200)
+    expect((await db().query('select count(*)::int n from app.email_outbox where notice_id = $1', [id])).rows[0].n).toBe(4)
+  })
+
+  it('refuses an applicant audience for a program that does not exist', async () => {
+    expect((await post('/api/admin/notices/preview', content, { audience: 'program_applicants', audienceRef: '999999' })).status).toBe(400)
+    expect((await post('/api/admin/notices/preview', content, { audience: 'program_applicants', audienceRef: 'abc' })).status).toBe(400)
+  })
+
   it('refuses bad input in plain words', async () => {
     const base = { title: 'Hello there', body: 'A message', audience: 'room', audienceRef: roomId }
     expect((await post('/api/admin/notices', content, { ...base, title: 'Hi' })).status).toBe(400)
     expect((await post('/api/admin/notices', content, { ...base, body: '   ' })).status).toBe(400)
-    expect((await post('/api/admin/notices', content, { ...base, audience: 'everyone' })).status).toBe(400)
+    expect((await post('/api/admin/notices', content, { ...base, audience: 'everybody' })).status).toBe(400)
     expect((await post('/api/admin/notices', content, { ...base, audienceRef: '' })).status).toBe(400)
     expect((await post('/api/admin/notices', content, { ...base, audience: 'selected', audienceEmails: 'not-an-address' })).status).toBe(400)
     expect((await post('/api/admin/notices/preview', content, { audience: 'hackathon', audienceRef: 'no-such-hackathon' })).status).toBe(400)

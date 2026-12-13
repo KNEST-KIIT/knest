@@ -1,15 +1,25 @@
 import { and, asc, count, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
+import { platformRole } from '@/db/schema'
 import { db } from '@/db/client'
-import { accessLevels, auditLogs, emailOutbox, eventRegistrations, hackathonEvents, hackathonRegistrations, noticeRecipients, notices, notifications, studentAccess, users } from '@/db/schema'
+import { accessLevels, applications, auditLogs, emailOutbox, eventRegistrations, hackathonEvents, hackathonRegistrations, noticeRecipients, notices, notifications, studentAccess, users } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow } from '@/server/auth/guards'
 import { noticeEmailTemplate } from '@/server/notifications/templates'
 import { listEvents } from '@/server/content/events'
+import { sendEmail } from '@/server/email/send'
+import { listPrograms } from '@/server/content/programs'
 
 export type NoticeResult<T = object> = ({ ok: true } & T) | { ok: false; error: string }
-export type Audience = 'all_students' | 'room' | 'selected' | 'event' | 'hackathon'
+export type Audience = 'all_students' | 'everyone' | 'roles' | 'room' | 'selected' | 'event' | 'hackathon' | 'program_applicants'
 
-export const AUDIENCES: Audience[] = ['all_students', 'room', 'selected', 'event', 'hackathon']
+export const AUDIENCES: Audience[] = ['all_students', 'everyone', 'roles', 'room', 'selected', 'event', 'hackathon', 'program_applicants']
+/**
+ * Audiences wide enough that a slip would reach a large part of the platform. They may exceed the usual cap, but the
+ * sender has to type the exact number they reviewed, and the server refuses the send if the audience has changed since.
+ */
+export const BROAD_AUDIENCES: Audience[] = ['everyone', 'roles']
+export const MAX_BROAD_RECIPIENTS = 20000
+const ROLE_VALUES = platformRole.enumValues as readonly string[]
 export const MAX_TITLE = 120
 export const MAX_BODY = 5000
 /** The most people one notice may reach. A larger send is split by room or event, so a slip cannot mail the whole campus by accident. */
@@ -45,7 +55,7 @@ export function parseEmails(value: unknown): { emails: string[]; invalid: string
 /** Only people who can actually be reached: an active account with a verified address. */
 const reachable = and(eq(users.isActive, true), isNotNull(users.emailVerified))
 
-type Resolved = { ok: true; recipients: Recipient[]; unmatched: string[]; label: string } | { ok: false; error: string }
+type Resolved = { ok: true; recipients: Recipient[]; unmatched: string[]; label: string; broad: boolean } | { ok: false; error: string }
 
 /** Turns an audience into the people it reaches right now. The same function backs the preview and the send, so they cannot disagree. */
 async function resolveAudience(input: AudienceInput, tx: Pick<typeof db, 'select' | 'query'> = db): Promise<Resolved> {
@@ -56,8 +66,36 @@ async function resolveAudience(input: AudienceInput, tx: Pick<typeof db, 'select
   let rows: Recipient[] = []
   let unmatched: string[] = []
   let label = ''
+  const broad = BROAD_AUDIENCES.includes(audience as Audience)
+  const cap = broad ? MAX_BROAD_RECIPIENTS : MAX_RECIPIENTS
 
-  if (audience === 'all_students') {
+  if (audience === 'everyone') {
+    rows = await tx.select({ id: users.id, email: users.email, name: users.name }).from(users).where(reachable).limit(cap + 1)
+    label = 'Everyone on KNEST with a verified account'
+  } else if (audience === 'roles') {
+    const picked = [...new Set(ref.split(',').map((r) => r.trim()).filter(Boolean))]
+    if (picked.length === 0) return { ok: false, error: 'Choose at least one kind of member.' }
+    if (picked.some((r) => !ROLE_VALUES.includes(r))) return { ok: false, error: 'One of those kinds of member is not recognised.' }
+    rows = await tx
+      .select({ id: users.id, email: users.email, name: users.name })
+      .from(users)
+      .where(and(inArray(users.platformRole, picked as (typeof platformRole.enumValues)[number][]), reachable))
+      .limit(cap + 1)
+    label = `Members who are ${picked.join(', ')}`
+  } else if (audience === 'program_applicants') {
+    const programId = Number(ref)
+    if (!Number.isInteger(programId) || programId <= 0) return { ok: false, error: 'Choose a program.' }
+    const program = (await listPrograms()).find((p) => p.id === programId)
+    if (!program) return { ok: false, error: 'We could not find that program.' }
+    // Drafts are not applicants yet: only people who have actually submitted.
+    rows = await tx
+      .select({ id: users.id, email: users.email, name: users.name })
+      .from(applications)
+      .innerJoin(users, eq(users.id, applications.userId))
+      .where(and(eq(applications.programId, programId), sql`${applications.status} <> 'draft'`, reachable))
+      .limit(cap + 1)
+    label = `Applicants to ${program.title}`
+  } else if (audience === 'all_students') {
     rows = await tx.select({ id: users.id, email: users.email, name: users.name }).from(users).where(and(eq(users.platformRole, 'student'), reachable)).limit(MAX_RECIPIENTS + 1)
     label = 'All students'
   } else if (audience === 'room') {
@@ -101,16 +139,16 @@ async function resolveAudience(input: AudienceInput, tx: Pick<typeof db, 'select
     label = `Participants of ${hackathon.title}`
   }
 
-  if (rows.length > MAX_RECIPIENTS) return { ok: false, error: `That reaches more than ${MAX_RECIPIENTS} people. Send it to one room or event at a time.` }
-  return { ok: true, recipients: rows, unmatched, label }
+  if (rows.length > cap) return { ok: false, error: `That reaches more than ${cap} people. ${broad ? 'Narrow it by kind of member.' : 'Send it to one room or event at a time.'}` }
+  return { ok: true, recipients: rows, unmatched, label, broad }
 }
 
 /** How many people an audience reaches, who the first few are, and which typed addresses matched nobody. */
-export async function previewAudience(input: AudienceInput): Promise<NoticeResult<{ count: number; sample: string[]; unmatched: string[]; label: string }>> {
+export async function previewAudience(input: AudienceInput): Promise<NoticeResult<{ count: number; sample: string[]; unmatched: string[]; label: string; broad: boolean }>> {
   await requireStaffOrThrow('notices')
   const resolved = await resolveAudience(input)
   if (!resolved.ok) return resolved
-  return { ok: true, count: resolved.recipients.length, sample: resolved.recipients.slice(0, 5).map((r) => r.name?.trim() || r.email), unmatched: resolved.unmatched, label: resolved.label }
+  return { ok: true, count: resolved.recipients.length, sample: resolved.recipients.slice(0, 5).map((r) => r.name?.trim() || r.email), unmatched: resolved.unmatched, label: resolved.label, broad: resolved.broad }
 }
 
 function cleanTitle(value: unknown): { ok: true; value: string } | { ok: false; error: string } {
@@ -157,7 +195,7 @@ export async function createNoticeDraft(input: { title: unknown; body: unknown; 
 }
 
 /** Sends a draft, once. It writes who it reached, the in-app notices and the queued emails in one transaction, so it is all or nothing. */
-export async function sendNotice(id: string): Promise<NoticeResult<{ recipients: number; skipped: number }>> {
+export async function sendNotice(id: string, confirmedCount?: unknown): Promise<NoticeResult<{ recipients: number; skipped: number }>> {
   const actor = await requireStaffOrThrow('notices')
   return db.transaction(async (tx): Promise<NoticeResult<{ recipients: number; skipped: number }>> => {
     const locked = await tx.execute(sql`select id from app.notices where id = ${id} and status = 'draft' for update`)
@@ -168,6 +206,11 @@ export async function sendNotice(id: string): Promise<NoticeResult<{ recipients:
     const resolved = await resolveAudience({ audience: notice.audience, audienceRef: notice.audienceRef, audienceEmails: notice.audienceEmails }, tx)
     if (!resolved.ok) return resolved
     if (resolved.recipients.length === 0) return { ok: false, error: 'This notice would reach nobody right now. Check the audience.' }
+    // A wide audience is sent only against the exact number the sender reviewed. If people have joined or left since,
+    // the number differs and they look again, rather than mailing a group they have not seen.
+    if (resolved.broad && confirmedCount !== resolved.recipients.length) {
+      return { ok: false, error: `This audience now reaches ${resolved.recipients.length} people, not the number you reviewed. Review it again before sending.` }
+    }
 
     const preview = notice.body.length > 280 ? `${notice.body.slice(0, 277)}...` : notice.body
     const subject = notice.title.replace(/[\r\n]+/g, ' ')
@@ -180,7 +223,7 @@ export async function sendNotice(id: string): Promise<NoticeResult<{ recipients:
       await tx.insert(noticeRecipients).values(chunk.map((r) => ({ noticeId: id, userId: r.id })))
       await tx.insert(notifications).values(chunk.map((r) => ({ userId: r.id, type: 'notice' as const, title: notice.title, body: preview, href: '/dashboard' })))
       // Queue only: the outbox worker sends these with retries and its own pacing, so the staff member is never kept waiting on a mail server.
-      if (notice.sendEmail) await tx.insert(emailOutbox).values(chunk.map((r) => ({ toAddress: r.email, subject: mail.subject, body: mail.text, html: mail.html, expiresAt })))
+      if (notice.sendEmail) await tx.insert(emailOutbox).values(chunk.map((r) => ({ toAddress: r.email, subject: mail.subject, body: mail.text, html: mail.html, expiresAt, noticeId: id })))
     }
 
     await tx.update(notices).set({ status: 'sent', sentAt: new Date(), sentBy: actor.id, recipientCount: resolved.recipients.length, skippedCount: resolved.unmatched.length }).where(eq(notices.id, id))
@@ -244,20 +287,45 @@ export async function getNotice(id: string) {
     .orderBy(asc(users.email))
     .limit(200)
   const label = notice.status === 'draft' ? await resolveAudience({ audience: notice.audience, audienceRef: notice.audienceRef, audienceEmails: notice.audienceEmails }) : null
-  return { notice, people, preview: label && label.ok ? { count: label.recipients.length, label: label.label, unmatched: label.unmatched } : null, previewError: label && !label.ok ? label.error : null }
+  return { notice, people, preview: label && label.ok ? { count: label.recipients.length, label: label.label, unmatched: label.unmatched, broad: label.broad } : null, previewError: label && !label.ok ? label.error : null }
 }
 
 /** What the composer offers to send to: the incubation rooms, upcoming events and hackathons. */
 export async function listAudienceChoices() {
   await requireAdminArea('notices')
-  const [rooms, hackathons, events] = await Promise.all([
+  const [rooms, hackathons, events, programs] = await Promise.all([
     db.select({ id: accessLevels.id, name: accessLevels.name }).from(accessLevels).where(eq(accessLevels.isActive, true)).orderBy(asc(accessLevels.sortOrder), asc(accessLevels.name)),
     db.select({ id: hackathonEvents.id, name: hackathonEvents.title }).from(hackathonEvents).orderBy(desc(hackathonEvents.createdAt)).limit(100),
     listEvents(),
+    listPrograms(),
   ])
   return {
     rooms,
+    programs: programs.map((p) => ({ id: String(p.id), name: p.title })),
     hackathons,
     events: [...events].sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime()).slice(0, 100).map((e) => ({ id: String(e.id), name: e.title })),
   }
+}
+
+/** How a sent notice's emails are getting on: delivered, still queued (retrying counts as queued), or given up on. */
+export async function getNoticeDelivery(id: string): Promise<{ sent: number; waiting: number; failed: number }> {
+  await requireAdminArea('notices')
+  const rows = await db.select({ status: emailOutbox.status, n: count() }).from(emailOutbox).where(eq(emailOutbox.noticeId, id)).groupBy(emailOutbox.status)
+  const by = (...statuses: string[]) => rows.filter((r) => statuses.includes(r.status)).reduce((total, r) => total + r.n, 0)
+  return { sent: by('sent'), waiting: by('pending'), failed: by('dead', 'expired') }
+}
+
+/**
+ * Sends the notice's email to the staff member who asks, and to nobody else, so they can see exactly how it will
+ * look in their own inbox before it goes out. Works on a draft; it changes nothing about the notice.
+ */
+export async function sendNoticeTest(id: string): Promise<NoticeResult<{ to: string }>> {
+  const actor = await requireStaffOrThrow('notices')
+  const notice = await db.query.notices.findFirst({ where: eq(notices.id, id) })
+  if (!notice) return { ok: false, error: 'We couldn’t find that notice.' }
+  const to = actor.email
+  if (!to) return { ok: false, error: 'Your account has no email address to send the test to.' }
+  const mail = noticeEmailTemplate({ title: notice.title.replace(/\s+/g, ' '), body: notice.body, sender: actor.name?.trim() || null, audience: 'a test sent only to you' })
+  await sendEmail({ to, subject: `[Test] ${mail.subject}`, text: mail.text, html: mail.html })
+  return { ok: true, to }
 }

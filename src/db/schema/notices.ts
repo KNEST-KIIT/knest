@@ -4,7 +4,7 @@ import { appSchema } from './enums'
 import { users } from './users'
 
 /** Who a notice goes to. The rest of the audience is resolved when it is sent, from the live records. */
-export const noticeAudience = appSchema.enum('notice_audience', ['all_students', 'room', 'selected', 'event', 'hackathon'])
+export const noticeAudience = appSchema.enum('notice_audience', ['all_students', 'room', 'selected', 'event', 'hackathon', 'everyone', 'roles', 'program_applicants'])
 export const noticeStatus = appSchema.enum('notice_status', ['draft', 'sent'])
 
 /**

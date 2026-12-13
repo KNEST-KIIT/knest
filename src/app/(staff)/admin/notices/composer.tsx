@@ -7,13 +7,28 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
 type Choice = { id: string; name: string }
-type Choices = { rooms: Choice[]; events: Choice[]; hackathons: Choice[] }
-type Preview = { count: number; sample: string[]; unmatched: string[]; label: string }
+type Choices = { rooms: Choice[]; events: Choice[]; hackathons: Choice[]; programs: Choice[] }
+type Preview = { count: number; sample: string[]; unmatched: string[]; label: string; broad: boolean }
 
 const MAX_BODY = 5000
 
+/** The kinds of member a notice can be aimed at (the platform roles). */
+const ROLE_OPTIONS = [
+  { value: 'student', label: 'Students' },
+  { value: 'founder', label: 'Founders' },
+  { value: 'mentor', label: 'Mentors' },
+  { value: 'alumni', label: 'Alumni' },
+  { value: 'investor', label: 'Investors' },
+  { value: 'partner', label: 'Partners' },
+  { value: 'faculty', label: 'Faculty' },
+  { value: 'other', label: 'Other members' },
+]
+
 const AUDIENCE_OPTIONS = [
+  { value: 'everyone', label: 'Everyone on KNEST' },
+  { value: 'roles', label: 'Chosen kinds of member (students, mentors, alumni...)' },
   { value: 'all_students', label: 'All students' },
+  { value: 'program_applicants', label: 'Applicants to a program' },
   { value: 'room', label: 'Students in an incubation room' },
   { value: 'event', label: 'People registered for an event' },
   { value: 'hackathon', label: 'Participants of a hackathon' },
@@ -43,8 +58,8 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
   const key = `${audience}|${ref}|${emails}`
   const contentKey = JSON.stringify([title, body, sendEmail, audience, ref, emails])
   const audiencePayload = { audience, audienceRef: ref, audienceEmails: emails }
-  const needsRef = audience === 'room' || audience === 'event' || audience === 'hackathon'
-  const incomplete = (needsRef && !ref) || (audience === 'selected' && !emails.trim())
+  const needsRef = audience === 'room' || audience === 'event' || audience === 'hackathon' || audience === 'program_applicants'
+  const incomplete = (needsRef && !ref) || (audience === 'selected' && !emails.trim()) || (audience === 'roles' && !ref)
   const current = preview && preview.key === key ? preview : null
 
   // Count the audience after a short pause, and ignore an answer that a newer choice has overtaken.
@@ -66,7 +81,10 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
     }
   }, [audience, ref, emails, key, incomplete])
 
-  const refChoices = audience === 'room' ? choices.rooms : audience === 'event' ? choices.events : audience === 'hackathon' ? choices.hackathons : []
+  const refChoices = audience === 'room' ? choices.rooms : audience === 'event' ? choices.events : audience === 'hackathon' ? choices.hackathons : audience === 'program_applicants' ? choices.programs : []
+  const pickedRoles = audience === 'roles' ? ref.split(',').filter(Boolean) : []
+  const broad = Boolean(current?.value?.broad)
+  const reviewedCount = current?.value?.count ?? 0
   const canReview = title.trim().length >= 3 && body.trim().length > 0 && Boolean(current?.value && current.value.count > 0)
 
   async function review() {
@@ -93,7 +111,7 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
     if (!draft) return
     setBusy(true)
     setError(null)
-    const res = await formRequest(`/api/admin/notices/${draft.id}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+    const res = await formRequest(`/api/admin/notices/${draft.id}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmedCount: reviewedCount }) })
     const data = await res.json().catch(() => ({}))
     setBusy(false)
     if (!res.ok) return setError(data?.error ?? 'That did not send.')
@@ -133,7 +151,7 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
         </Field>
 
         {needsRef && (
-          <Field label={audience === 'room' ? 'Incubation room' : audience === 'event' ? 'Event' : 'Hackathon'}>
+          <Field label={audience === 'room' ? 'Incubation room' : audience === 'event' ? 'Event' : audience === 'program_applicants' ? 'Program' : 'Hackathon'}>
             {(props) => (
               <Select {...props} value={ref} onChange={(event) => setRef(event.target.value)}>
                 <option value="">Choose one</option>
@@ -145,6 +163,23 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
               </Select>
             )}
           </Field>
+        )}
+
+        {audience === 'roles' && (
+          <fieldset className="flex flex-col gap-1">
+            <legend className="text-sm font-medium">Which kinds of member</legend>
+            {ROLE_OPTIONS.map((o) => (
+              <label key={o.value} className="flex min-h-[2.75rem] items-center gap-3 text-[length:var(--text-small)]">
+                <input
+                  type="checkbox"
+                  className="size-[1.5rem] accent-[var(--color-signal)]"
+                  checked={pickedRoles.includes(o.value)}
+                  onChange={(event) => setRef((event.target.checked ? [...pickedRoles, o.value] : pickedRoles.filter((r) => r !== o.value)).join(','))}
+                />
+                {o.label}
+              </label>
+            ))}
+          </fieldset>
         )}
 
         {audience === 'selected' && (
@@ -199,6 +234,7 @@ export function NoticeComposer({ choices, initialAudience, initialRef }: { choic
           </>
         }
         confirmLabel="Send notice"
+        typedConfirmation={broad ? { phrase: String(reviewedCount), label: `This reaches a wide audience. Type ${reviewedCount} to confirm you have reviewed the number.` } : undefined}
         cancelLabel="Not yet"
         pending={busy}
         error={confirming ? error : null}

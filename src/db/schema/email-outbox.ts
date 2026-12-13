@@ -31,6 +31,8 @@ export const emailOutbox = appSchema.table(
     lastError: text('last_error'),
     createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),
     sentAt: timestamp('sent_at', { mode: 'date', withTimezone: true }),
+    /** The notice this message belongs to, when it came from one; empty for every other kind of mail. */
+    noticeId: text('notice_id'),
   },
-  (table) => [index('email_outbox_due_idx').on(table.status, table.nextAttemptAt)],
+  (table) => [index('email_outbox_due_idx').on(table.status, table.nextAttemptAt), index('email_outbox_notice_idx').on(table.noticeId)],
 )

@@ -1,15 +1,19 @@
 import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { EmptyState, Table, Tag } from '@/components/ui'
+import { ButtonLink, EmptyState, Table, Tag } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { listEvents } from '@/server/content/events'
 import { registrationCountsByEvent } from '@/server/events/roster'
+import { requireStaff } from '@/server/auth/guards'
+import { canAccessArea } from '@/server/auth/roles'
 
 export const metadata: Metadata = { title: 'Events — Admin' }
 export const dynamic = 'force-dynamic'
 
 export default async function AdminEventsPage() {
+  const staff = await requireStaff()
+  const canNotify = canAccessArea(staff.staffRole, 'notices')
   const [events, counts] = await Promise.all([listEvents(), registrationCountsByEvent()])
   const rows = [...events].sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
 
@@ -38,6 +42,8 @@ export default async function AdminEventsPage() {
             { header: 'When', cell: (event) => formatEventTime(event.startsAt) },
             { header: 'Registered', cell: (event) => (event.registrationUrl ? <Tag>External registration</Tag> : `${counts.get(event.id)?.registered ?? 0}${event.capacity ? ` of ${event.capacity}` : ''}`) },
             { header: 'Attended', cell: (event) => (event.registrationUrl ? '—' : (counts.get(event.id)?.attended ?? 0)) },
+            // A one-click way to write to the people registered for this event; an external-registration event has no list of ours.
+            ...(canNotify ? [{ header: 'Mail', cell: (event: (typeof rows)[number]) => (event.registrationUrl ? '—' : <ButtonLink href={`/admin/notices/new?audience=event&ref=${event.id}`} size="sm" variant="secondary">Email<span className="sr-only"> people registered for {event.title}</span></ButtonLink>) }] : []),
           ]}
           renderCard={(event) => (
             <div className="flex flex-col gap-1">
