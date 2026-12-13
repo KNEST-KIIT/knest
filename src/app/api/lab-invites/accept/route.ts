@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/server/auth/guards'
 import { unexpectedError } from '@/server/http/errors'
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   if (!session) return NextResponse.json({ error: 'Sign in to accept this invitation.' }, { status: 401 })
   const limited = await limitByUser('inviteAccept')
   if (limited) return limited
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const token = typeof body?.token === 'string' ? body.token : ''
   try {
     const result = await acceptLabInvite(token, session.id)

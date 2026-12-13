@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { unexpectedError } from '@/server/http/errors'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError } from '@/server/auth/guards'
@@ -8,7 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const limited = await limitByUser('staffAction')
   if (limited) return limited
   const { id } = await params
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const isActive = body?.isActive
 
   // Strictly boolean: a truthy string must not silently reactivate an account.

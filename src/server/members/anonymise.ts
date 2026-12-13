@@ -17,10 +17,13 @@ import {
   eventRegistrations,
   hackathonRegistrations,
   labDeviceKeys,
+  mentorRequests,
   notifications,
+  publicProfiles,
   sessions,
   userPhotos,
   users,
+  ventures,
   verificationTokens,
 } from '@/db/schema'
 import { requireStaffOrThrow } from '@/server/auth/guards'
@@ -38,7 +41,7 @@ import type { MemberResult } from './actions'
  * is now "Former member". The person can no longer sign in or be contacted, and nothing can be linked back.
  *
  * What is removed: name, e-mail, password, photo, profile text, skills and interests, every sign-in session,
- * linked Google identity, outstanding e-mail links, in-app notifications, event registrations, the free text of
+ * linked Google identity, public profile and venture pages, mentor-request messages, outstanding e-mail links, in-app notifications, event registrations, the free text of
  * their contact-form messages, and their devices' keys are revoked.
  *
  * What is kept: the application records (status, dates, decisions) and the audit trail, because those are the
@@ -149,6 +152,33 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
     await tx.update(communityPosts).set({ authorId: null }).where(eq(communityPosts.authorId, userId))
     await tx.update(communityReports).set({ reporterId: null, note: null }).where(eq(communityReports.reporterId, userId))
     await tx.update(communityReports).set({ targetUserId: null }).where(and(eq(communityReports.targetUserId, userId), ne(communityReports.status, 'open')))
+
+    // The public portfolio page and the venture mini-sites carry the person's own words and links, and are
+    // served to anyone: unpublish them and blank the free text (SEC-05). Rows stay (staff takedown records, the
+    // unique handle/slug), but no longer say anything. The handle and slug are replaced as they can be a name.
+    await tx
+      .update(publicProfiles)
+      .set({ handle: sql`'former-' || ${publicProfiles.userId}`, headline: '', about: '', githubUrl: null, isPublished: false, updatedAt: now })
+      .where(eq(publicProfiles.userId, userId))
+    await tx
+      .update(ventures)
+      .set({
+        slug: sql`'removed-' || ${ventures.id}`,
+        name: 'Removed venture',
+        tagline: '',
+        story: '',
+        websiteUrl: null,
+        contactEmail: null,
+        launchOn: null,
+        status: 'unpublished',
+        moderationReason: 'Owner account removed',
+        moderatedBy: null,
+        moderatedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(ventures.ownerId, userId))
+    // What they wrote to a mentor is theirs; the request row stays as a record that it happened.
+    await tx.update(mentorRequests).set({ message: '[removed on request]' }).where(eq(mentorRequests.requesterId, userId))
 
     // Contact-form messages they sent while signed in: who they are and what they wrote.
     await tx.update(enquiries).set({ name: FORMER_MEMBER, email: anonymisedEmail(userId), message: '[removed on request]' }).where(eq(enquiries.userId, userId))

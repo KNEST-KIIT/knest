@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError, requireStaffIdentityOrThrow } from '@/server/auth/guards'
 import { confirmEnrolment } from '@/server/auth/mfa/service'
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
     if (!(await checkRateLimit(`mfa:${user.id}`, RATE_LIMITS.mfaAttempt))) {
       return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 })
     }
-    const body = await request.json().catch(() => null)
+    const body = await readJsonCapped(request)
     const code = typeof body?.code === 'string' ? body.code : ''
     const result = await confirmEnrolment(user.id, code, await currentSessionToken())
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 })

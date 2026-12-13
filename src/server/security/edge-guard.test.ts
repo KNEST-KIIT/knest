@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { allowedOrigins, guardRequest } from './edge-guard'
+import { allowedOrigins, anonymousQueryTooLarge, guardRequest } from './edge-guard'
+
+describe('anonymousQueryTooLarge (the route handler applies it when the session is not real)', () => {
+  const q = (params: Record<string, string>) => anonymousQueryTooLarge((name) => params[name] ?? null, Object.keys(params))
+  it('flags everything the edge pre-filter flags, so a forged cookie gains nothing', () => {
+    expect(q({ limit: '0' })).toBe(true)
+    expect(q({ limit: '101' })).toBe(true)
+    expect(q({ pagination: 'false' })).toBe(true)
+    expect(q({ depth: '3' })).toBe(true)
+    const wide = Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`where[and][${n}][a][equals]`, 'a']))
+    expect(q(wide)).toBe(true)
+  })
+  it('lets ordinary reads through', () => {
+    expect(q({})).toBe(false)
+    expect(q({ limit: '100', depth: '2', 'where[a][equals]': 'x' })).toBe(false)
+  })
+})
 
 const headers = (h: Record<string, string>) => (name: string) => h[name.toLowerCase()] ?? null
 const SECRET = 's'.repeat(40)

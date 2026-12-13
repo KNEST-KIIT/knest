@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { sendVerificationEmail } from '@/server/auth/actions'
@@ -7,7 +8,7 @@ import { checkRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 import { safeNext } from '@/lib/safe-next'
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase().slice(0, 254) : ''
   // Per connection first, so a flood from one address is turned away before it costs a human check.
   const limited = await limitByIp(request, 'verifySend')

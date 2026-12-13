@@ -57,3 +57,22 @@ export async function readTextCapped(request: Request, maxBytes: number): Promis
   }
   return new TextDecoder().decode(Buffer.concat(chunks))
 }
+
+/** The largest JSON body an ordinary route accepts. Forms here are a few hundred bytes to a few KB; this is generous. */
+export const DEFAULT_JSON_BODY_BYTES = 64 * 1024
+
+/**
+ * A drop-in for `request.json().catch(() => null)` that stops reading once the body passes `maxBytes` (SEC-11),
+ * so a huge or endless body cannot be buffered whole before validation. Too large, empty and malformed all come
+ * back as null, which every caller already answers as a bad request.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function readJsonCapped(request: Request, maxBytes: number = DEFAULT_JSON_BODY_BYTES): Promise<any> {
+  const text = await readTextCapped(request, maxBytes).catch(() => null)
+  if (text === null) return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}

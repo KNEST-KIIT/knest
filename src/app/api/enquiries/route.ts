@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/server/auth/guards'
 import { submitEnquiry } from '@/server/enquiries/actions'
@@ -17,7 +18,7 @@ async function handle(request: Request) {
   const allowed = await checkRateLimit(`enquiry:${clientIp(request)}`, RATE_LIMITS.enquirySubmit)
   if (!allowed) return NextResponse.json({ error: 'Too many messages from this connection. Try again later.' }, { status: 429 })
 
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const captcha = await captchaFailure(request, body, 'contact')
   if (captcha) return captcha
 

@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { unexpectedError } from '@/server/http/errors'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError, requireStaffOrThrow } from '@/server/auth/guards'
@@ -15,7 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // has not passed its second factor) is told so with 403, and learns nothing about what the route validates.
     await requireStaffOrThrow('applications')
 
-    const rawBody = await request.json().catch(() => null)
+    const rawBody = await readJsonCapped(request)
     const parsed = staffStatusChangeSchema.safeParse(rawBody)
     if (!parsed.success) {
       const error = parsed.error.issues[0]?.message ?? 'Invalid status change request.'

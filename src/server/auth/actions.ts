@@ -1,12 +1,14 @@
 import 'server-only'
 
+import { createHash } from 'node:crypto'
+import { checkRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 import { comparePassword, hashPassword, PasswordBusyError } from './password-work'
 import { and, eq, isNull } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { accounts, sessions, users } from '@/db/schema'
 import { accountExistsTemplate, resetPasswordTemplate, setupPasswordTemplate, verifyEmailTemplate } from '@/server/email/templates'
 import { sendEmail } from '@/server/email/send'
-import { consumeToken, issueToken } from './tokens'
+import { consumeToken, issueToken, tokenLooksValid } from './tokens'
 import { DUMMY_HASH } from './dummy-hash'
 import { createDatabaseSession, destroyDatabaseSession } from './session'
 import { hasConfirmedFactor, readChallenge, signChallenge, verifySecondFactor } from './mfa/service'
@@ -114,6 +116,12 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
     .returning({ id: users.id, email: users.email })
 
   if (!created) {
+    // Per mailbox, whatever connection the signups come from (SEC-09): a stranger must not be able to make this
+    // endpoint mail "you already have an account" to a victim over and over. Same bucket as the verification
+    // resend, so the mailbox's total is bounded. Over the limit the mail is simply not sent and the answer below
+    // is unchanged, so the cap reveals nothing about whether the address exists.
+    const mailbox = `verifySendAddress:${createHash('sha256').update(parsed.data.email).digest('hex')}`
+    if (!(await checkRateLimit(mailbox, RATE_LIMITS.verifySendAddress))) return { ok: true }
     const { subject, text, html } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
     await sendEmail({ to: parsed.data.email, subject, text, html }).catch((error) => {
       console.error('Failed to send account-exists email:', error)
@@ -169,6 +177,12 @@ export async function confirmEmailVerification(
     const parsedPw = passwordSchema.safeParse(newPassword)
     if (!parsedPw.success) {
       return { ok: false, error: parsedPw.error.issues[0]?.message ?? 'Choose a password of at least 12 characters to activate your account.' }
+    }
+    // A bogus or expired link is turned away with one indexed read before any hashing: hashing slots are scarce
+    // (password-work.ts) and a stranger must not spend them with made-up tokens (SEC-07). The transaction below
+    // still makes the real, single-use decision.
+    if (!(await tokenLooksValid('verify-email', parsed.data, token))) {
+      return { ok: false, error: 'That link has expired. Request a new one.' }
     }
     newPasswordHash = await hashPassword(parsedPw.data)
   }
@@ -295,6 +309,10 @@ export async function resetPassword(
   if (!parsedPassword.success) {
     return { ok: false, error: parsedPassword.error.issues[0]?.message ?? 'Check your password.' }
   }
+
+  // Turn a bogus link away with one indexed read before spending a hashing slot on it (SEC-07). The single-use
+  // decision is still made by consumeToken inside the transaction.
+  if (!(await tokenLooksValid('reset-password', parsedEmail.data, token))) return { ok: false, error: 'That link has expired. Request a new one.' }
 
   // Token consumption, password replacement and revocation either all commit
   // or all roll back. A failed write must not burn the only recovery link.

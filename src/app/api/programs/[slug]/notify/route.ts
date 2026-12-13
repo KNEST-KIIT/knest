@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/server/auth/guards'
 import { getApplicationProgramBySlug } from '@/server/applications/program-questions'
@@ -18,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const allowed = await checkRateLimit(`enquiry:${clientIp(request)}`, RATE_LIMITS.enquirySubmit)
   if (!allowed) return NextResponse.json({ error: 'Too many requests from this connection. Try again later.' }, { status: 429 })
 
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const captcha = await captchaFailure(request, body, 'contact')
   if (captcha) return captcha
 

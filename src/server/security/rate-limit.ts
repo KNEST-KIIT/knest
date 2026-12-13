@@ -138,6 +138,24 @@ export async function hasRateLimitCapacity(key: string, config: RateLimitConfig)
   return tokens === undefined || Number(tokens) >= 1
 }
 
+/**
+ * Gives back one token spent by checkRateLimit. For routes that spend BEFORE the work (so a concurrent burst
+ * cannot all pass a check-then-charge gap) and credit back when the attempt turns out not to be a failure.
+ * Capped at capacity; a bucket that no longer exists is already full.
+ */
+export async function refundRateLimit(key: string, config: RateLimitConfig): Promise<void> {
+  const refillPerSecond = config.capacity / config.refillIntervalSeconds
+  await db.execute(sql`
+    UPDATE app.rate_limits SET
+      tokens = LEAST(
+        ${config.capacity}::double precision,
+        tokens + EXTRACT(EPOCH FROM (now() - updated_at)) * ${refillPerSecond}::double precision + 1
+      ),
+      updated_at = now()
+    WHERE key = ${key}
+  `)
+}
+
 /** IP-keyed limits use the address from the trusted source for this deployment (see client-ip.ts). */
 export function clientIp(request: Request): string {
   return clientIpFromHeaders((name) => request.headers.get(name), process.env)

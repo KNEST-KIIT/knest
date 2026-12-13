@@ -44,6 +44,20 @@ export async function issueToken(purpose: Purpose, email: string, ttlMs: number)
 }
 
 /**
+ * A cheap read: is there an unexpired token matching this one? Does not consume it. Callers use it to turn away
+ * bogus links BEFORE spending a slow password hash on them (SEC-07); the real, single-use decision is still
+ * consumeToken inside the transaction.
+ */
+export async function tokenLooksValid(purpose: Purpose, email: string, token: string): Promise<boolean> {
+  const [row] = await db
+    .select({ expires: verificationTokens.expires })
+    .from(verificationTokens)
+    .where(and(eq(verificationTokens.identifier, scopedIdentifier(purpose, email)), eq(verificationTokens.token, hashToken(token))))
+    .limit(1)
+  return Boolean(row) && row!.expires.getTime() > Date.now()
+}
+
+/**
  * Consumes the token if it matches and has not expired. Deleting the row is the
  * check: of two simultaneous requests carrying the same link, exactly one gets
  * the row back and the other gets nothing, so a link cannot be used twice.

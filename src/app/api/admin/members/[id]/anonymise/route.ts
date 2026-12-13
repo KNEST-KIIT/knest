@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db/client'
@@ -20,7 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     // Permission first: nothing below may reveal to anyone else whether an account or an address exists.
     await requireStaffOrThrow('users')
 
-    const body = await request.json().catch(() => null)
+    const body = await readJsonCapped(request)
     if (typeof body?.confirmEmail !== 'string' || body.confirmEmail.trim() === '') {
       return NextResponse.json({ error: 'Type the account’s e-mail address to confirm. This cannot be undone.' }, { status: 400 })
     }

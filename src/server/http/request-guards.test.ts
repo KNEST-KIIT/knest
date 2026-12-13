@@ -41,3 +41,14 @@ describe('integer id parsing (BE-18)', () => {
     }
   })
 })
+
+describe('readJsonCapped (SEC-11)', () => {
+  const post = (body: string) => new Request('http://x.test/', { method: 'POST', body })
+  it('parses a small body and answers null for malformed, empty or oversized ones', async () => {
+    const { readJsonCapped } = await import('./request-guards')
+    expect(await readJsonCapped(post('{"a":1}'))).toEqual({ a: 1 })
+    expect(await readJsonCapped(post('not json'))).toBeNull()
+    expect(await readJsonCapped(post(''))).toBeNull()
+    expect(await readJsonCapped(post(JSON.stringify({ a: 'x'.repeat(200) })), 100)).toBeNull()
+  })
+})

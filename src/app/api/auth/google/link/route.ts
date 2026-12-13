@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { comparePassword, PasswordBusyError } from '@/server/auth/password-work'
 import { NextResponse } from 'next/server'
 import { signIn } from '@/server/auth'
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
       !(await checkRateLimit(`google-link-account:${current.id}`, RATE_LIMITS.loginAccount))) {
     return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 })
   }
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   if (!current.passwordHash || typeof body?.password !== 'string' || body.password.length > 200 ||
       !(await comparePassword(body.password, current.passwordHash).catch((error) => {
         if (error instanceof PasswordBusyError) return null

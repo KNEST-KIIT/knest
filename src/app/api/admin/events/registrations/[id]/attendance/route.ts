@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError } from '@/server/auth/guards'
 import { setAttendance } from '@/server/events/roster'
@@ -9,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const limited = await limitByUser('staffAction')
   if (limited) return limited
   const { id } = await params
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   if (typeof body?.attended !== 'boolean') return NextResponse.json({ error: 'Say whether they attended (true or false).' }, { status: 400 })
   try {
     const result = await setAttendance(id, body.attended)

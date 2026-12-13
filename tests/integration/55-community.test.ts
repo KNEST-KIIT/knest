@@ -603,6 +603,22 @@ describe('anonymising a member', () => {
     expect((await read(await r.members.GET(req('GET')))).members.map((m: Json) => m.id)).not.toContain(ids.erin)
   })
 
+  it('unpublishes and blanks the public profile, ventures and mentor-request message of an anonymised member (SEC-05)', async () => {
+    const q = pg()
+    await q.query(`insert into app.public_profiles (user_id, handle, headline, about, github_url, is_published) values ($1, 'carol-real-name', 'Founder', 'Words about me', 'https://github.com/carol', true)`, [ids.carol])
+    await q.query(`insert into app.ventures (id, owner_id, slug, name, tagline, story, contact_email, website_url, status) values ('sec05-v', $1, 'carol-co', 'Carol Co', 'Tag', 'Story', 'carol@example.com', 'https://carol.example', 'published')`, [ids.carol])
+    await q.query(`insert into app.mentor_requests (id, requester_id, mentor_user_id, mentor_slug, message, expires_at) values ('sec05-m', $1, $2, 'some-mentor', 'My private pitch', now() + interval '7 days')`, [ids.carol, ids.alice])
+    asUser('root', 'super_admin')
+    expect(await anonymise.anonymiseMember(ids.carol!)).toEqual({ ok: true })
+    const [profile] = await rows(`select handle, headline, about, github_url, is_published from app.public_profiles where user_id = $1`, [ids.carol])
+    expect(profile).toMatchObject({ headline: '', about: '', github_url: null, is_published: false })
+    expect(profile.handle).not.toMatch(/carol/)
+    const [venture] = await rows(`select slug, name, story, contact_email, website_url, status from app.ventures where id = 'sec05-v'`)
+    expect(venture).toMatchObject({ name: 'Removed venture', story: '', contact_email: null, website_url: null, status: 'unpublished' })
+    const [request] = await rows(`select message from app.mentor_requests where id = 'sec05-m'`)
+    expect(request.message).toBe('[removed on request]')
+  })
+
   it('removes the words of a reporter note when the reporter is anonymised', async () => {
     const target = (await post('alice', 'A post that someone reports before leaving the community.', undefined, 'meta')).json.id
     asUser('dave')

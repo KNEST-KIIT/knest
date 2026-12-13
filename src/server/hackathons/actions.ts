@@ -16,6 +16,7 @@ import {
 } from '@/db/schema'
 import { getSessionUser, requireUserOrThrow } from '@/server/auth/guards'
 import { sanitizeSubmissionUrl } from './url-sanitize'
+import { publicPerson } from './public-names'
 import { enforceRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
@@ -194,7 +195,7 @@ const GALLERY_LIMIT = 200
 /** List teams actively recruiting (lookingForMembers = true). */
 export async function listOpenTeams(hackathonId: string) {
   if (!(await isVisibleToCaller(hackathonId))) return []
-  return db.query.hackathonTeams.findMany({
+  const teams = await db.query.hackathonTeams.findMany({
     where: and(
       eq(hackathonTeams.hackathonId, hackathonId),
       eq(hackathonTeams.lookingForMembers, true),
@@ -202,15 +203,21 @@ export async function listOpenTeams(hackathonId: string) {
     // The join code is an invitation. This action is callable from outside the page, so it never returns it.
     columns: { joinCode: false },
     with: {
-      leader: { columns: { id: true, name: true, image: true } },
+      leader: { columns: { name: true, isActive: true, profileVisibility: true } },
       members: {
-        with: { user: { columns: { id: true, name: true, image: true } } },
+        with: { user: { columns: { name: true, isActive: true, profileVisibility: true } } },
       },
     },
     orderBy: [desc(hackathonTeams.createdAt)],
     // Public and unauthenticated: never unbounded (BE-10).
     limit: OPEN_TEAMS_LIMIT,
   })
+  // People appear by display name only: no account id, no photo, and private or inactive accounts as a neutral label (SEC-08).
+  return teams.map(({ leaderId: _leaderId, members, leader, ...team }) => ({
+    ...team,
+    leader: leader ? publicPerson(leader) : null,
+    members: members.map(({ userId: _userId, id, role, joinedAt, user }) => ({ id, role, joinedAt, user: publicPerson(user) })),
+  }))
 }
 
 /** Get the signed-in user's team for a hackathon (if any). */
@@ -697,7 +704,7 @@ export async function listGallerySubmissions(hackathonId: string) {
     with: {
       team: {
         with: {
-          members: { with: { user: { columns: { id: true, name: true, image: true } } } },
+          members: { with: { user: { columns: { name: true, isActive: true, profileVisibility: true } } } },
         },
         columns: { id: true, name: true, selectedTracks: true, techStack: true },
       },
@@ -727,7 +734,12 @@ export async function listGallerySubmissions(hackathonId: string) {
       .where(and(eq(hackathonCommunityVotes.userId, viewer.id), inArray(hackathonCommunityVotes.submissionId, rows.map((r) => r.id))))
     for (const v of votes) mine.add(v.submissionId)
   }
-  return rows.map((r) => ({ ...r, viewerHasVoted: mine.has(r.id) }))
+  // Names only, with private and inactive accounts neutralised (SEC-08).
+  return rows.map((r) => ({
+    ...r,
+    team: { ...r.team, members: r.team.members.map(({ userId: _userId, id, role, joinedAt, user }) => ({ id, role, joinedAt, user: publicPerson(user) })) },
+    viewerHasVoted: mine.has(r.id),
+  }))
 }
 
 // ---------------------------------------------------------------------------
