@@ -1,6 +1,6 @@
 import type { applicationStatus } from '@/db/schema'
 import { absoluteUrl } from '@/lib/site-url'
-import { renderEmail } from '@/server/email/layout'
+import { preview, renderEmail } from '@/server/email/layout'
 
 /**
  * Application, event and lab-booking email copy (CONTENT_SPEC.md §7), rendered through the one email layout
@@ -44,6 +44,22 @@ const STATUS_BODY: Record<Status, (program: string) => string> = {
   rejected: (program) => `We're not able to offer you a place in this cohort of ${program}. That's a decision about this cohort, not about you or your idea.`,
 }
 
+/**
+ * The heading inside the email leads with the outcome, so the reader learns it the moment they open the message.
+ * The subject and preview stay neutral on purpose: an inbox list or a lock screen is a poor place to learn a decision,
+ * and a rejection should not be the first thing a bystander sees.
+ */
+const STATUS_HEADING: Record<Status, (program: string) => string> = {
+  draft: (program) => `Your draft for ${program} is saved`,
+  submitted: (program) => `Your application to ${program} is in`,
+  under_review: (program) => `Your application to ${program} is being read`,
+  shortlisted: (program) => `You’ve been shortlisted for ${program}`,
+  interview: (program) => `Next step for ${program}: a conversation`,
+  accepted: (program) => `You’re in: ${program}`,
+  waitlisted: (program) => `You’re on the waitlist for ${program}`,
+  rejected: (program) => `Your application to ${program}: our decision`,
+}
+
 /** A further link after the main button, where the outcome suggests one. */
 const STATUS_LINK: Partial<Record<Status, { label: string; path: string }>> = {
   accepted: { label: 'Open your dashboard', path: '/dashboard' },
@@ -63,7 +79,7 @@ export function applicationStatusChangedTemplate(
     subject: STATUS_SUBJECT(program),
     preheader: 'There’s an update on your application. Open it to read the details.',
     kicker: 'Application',
-    heading: `An update on your application to ${program}`,
+    heading: STATUS_HEADING[status](program),
     paragraphs: [STATUS_BODY[status](program)],
     quote: message ? { attribution: 'A note from the program team', text: message } : undefined,
     action: { label: 'Read the full update', url: absoluteUrl(applicationPath(applicationId)) },
@@ -292,7 +308,8 @@ export function judgeAssignedTemplate(input: { event: string; slug: string; proj
 /** A staff notice to members. The notice is the content: its body is set apart and attributed to its sender. */
 export function noticeEmailTemplate(input: { title: string; body: string; sender?: string | null; audience: string }) {
   return renderEmail({
-    subject: input.title,
+    // A title can run to 120 characters and no inbox shows that much; the heading below keeps all of it.
+    subject: preview(input.title, 90),
     preheader: input.body.replace(/\s+/g, ' ').slice(0, 90),
     kicker: 'Notice',
     heading: input.title,
