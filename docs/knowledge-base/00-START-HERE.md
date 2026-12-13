@@ -13,6 +13,7 @@ where something could not be checked, it says so.
 | [05-email-and-notices.md](05-email-and-notices.md) | Every email the platform sends, and how to mail a large audience |
 | [06-decisions-and-open-items.md](06-decisions-and-open-items.md) | What is still undecided or undone, and who has to decide |
 | [07-git-and-branches.md](07-git-and-branches.md) | The branch rules, what was merged, and how to recover a retired branch |
+| [08-aws-resource-register.md](08-aws-resource-register.md) | Every AWS resource, its cost and class, and the cost-saving options with exact identifiers |
 
 ## The deeper documents (kept, and still the detail of record)
 

@@ -12,7 +12,7 @@ Seven CloudFormation stacks, all `knest-production-*`:
 | ap-south-1 (Mumbai) | `dns`, `ses`, `origin`, `app`, `ci` | DNS zones, mail identity, the load balancer, the app host and database, image registry and CI roles |
 | us-east-1 | `edge`, `waf` | CloudFront distribution and the web application firewall (these must live in us-east-1) |
 
-Request path: DNS, CloudFront (with WAF), the internet-facing load balancer, **one** EC2 host (`t4g.small` per the template; the live instance type was not read back; running the app in
+Request path: DNS, CloudFront (with WAF), the internet-facing load balancer, **one** EC2 host (`t4g.small`, confirmed live; running the app in
 Docker), and one single-AZ RDS PostgreSQL 16 (`db.t4g.micro`, 20 GB, encrypted, deletion protection on, 7-day automated backups).
 
 Also present and in use: six S3 buckets (media, quarantine, clean documents, template storage), one ECR repository

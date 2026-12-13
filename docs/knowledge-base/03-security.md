@@ -40,7 +40,7 @@ email; request-body and array size caps on JSON routes; email-address redaction 
 | SEC-12 | Reset and verify links sit in plaintext in `email_outbox` until sent (dead rows for 7 days) | A database read in that window yields usable links |
 | INF-03 | The app host's role can read the database master secret | A container escape reaches the whole database |
 | AWS | No CloudTrail trail | No record of who did what in the AWS account |
-| GitHub | The repository is **public** and Dependabot reports 93 findings on the old default branch | See file 07 and 06 |
+| GitHub | The repository is **public**, the "Production" environment accepts any branch, and Dependabot reported 93 findings on the old default branch | See files 06 and 07 |
 | SEC-06 | Mentor "ask for an introduction" may fail when a mentor profile is linked to an account | Could not be reproduced locally (seed mentors have no linked account) |
 
 ## Reporting and rotation
