@@ -89,6 +89,10 @@ async function main() {
     console.log(`✓ test student ${student.action}: ${student.email}`)
   }
 
+  const { ensureCommunityChannels } = await import('@/server/community/seed')
+  const channelsAdded = await ensureCommunityChannels()
+  console.log('community channels ensured (' + channelsAdded + ' added)')
+
   const { seedCms } = await import('./seed-cms')
   await seedCms()
   

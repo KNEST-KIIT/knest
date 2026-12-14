@@ -21,6 +21,7 @@ export type TurnstileAction =
   | 'contact'
   | 'application-submit'
   | 'lab-booking'
+  | 'verify-send'
 
 type Env = { [name: string]: string | undefined }
 

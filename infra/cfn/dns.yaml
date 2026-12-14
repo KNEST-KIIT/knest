@@ -40,6 +40,26 @@ Parameters:
   SesDkimToken1: { Type: String, Default: '', AllowedPattern: '^([a-z0-9]{20,40})?$' }
   SesDkimToken2: { Type: String, Default: '', AllowedPattern: '^([a-z0-9]{20,40})?$' }
   SesDkimToken3: { Type: String, Default: '', AllowedPattern: '^([a-z0-9]{20,40})?$' }
+  # Audit A-09. The default is the address the live record already carries (a GoDaddy-era mailbox nobody is known to
+  # read), so deploying without this parameter changes nothing. Set it to a monitored mailbox, or to the address a
+  # DMARC reporting service gives you, only after that mailbox exists.
+  DmarcReportAddress:
+    Type: String
+    Default: dmarc_rua@onsecureserver.net
+    AllowedPattern: '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+    Description: Mailbox that receives DMARC aggregate reports (the rua= tag), on both domains.
+  # Audit A-10. Off by default: a CAA record that omits a certificate authority in use blocks that CA's next renewal.
+  # Turn on only after listing every CA that issues for the domain (ACM is covered by the four amazon names below).
+  EnableCaa:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Publish CAA records at the apex of both domains limiting issuance to Amazon (ACM) and the extra issuer below.
+  CaaExtraIssuer:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([a-z0-9.-]+\.[a-z]{2,})?$'
+    Description: One more certificate authority domain to allow, for example pki.goog if Google issues a certificate for this domain. Empty for none.
 
 Conditions:
   HasCloudFront: !Not [!Equals [!Ref CloudFrontDomainName, '']]
@@ -47,6 +67,8 @@ Conditions:
   HasAcmCom2: !And [!Not [!Equals [!Ref AcmComName2, '']], !Not [!Equals [!Ref AcmComValue2, '']]]
   HasAcmIn1: !And [!Not [!Equals [!Ref AcmInName1, '']], !Not [!Equals [!Ref AcmInValue1, '']]]
   HasAcmIn2: !And [!Not [!Equals [!Ref AcmInName2, '']], !Not [!Equals [!Ref AcmInValue2, '']]]
+  HasCaa: !Equals [!Ref EnableCaa, 'true']
+  HasCaaExtra: !And [!Equals [!Ref EnableCaa, 'true'], !Not [!Equals [!Ref CaaExtraIssuer, '']]]
   HasSesDkim: !And
     - !Not [!Equals [!Ref SesDkimToken1, '']]
     - !Not [!Equals [!Ref SesDkimToken2, '']]
@@ -122,7 +144,7 @@ Resources:
       Name: _dmarc.kiitnest.com.
       Type: TXT
       TTL: '3600'
-      ResourceRecords: ['"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"']
+      ResourceRecords: [!Sub '"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:${DmarcReportAddress};"']
 
   DomainConnect:
     Type: AWS::Route53::RecordSet
@@ -169,7 +191,54 @@ Resources:
       Name: _dmarc.kiitnest.in.
       Type: TXT
       TTL: '3600'
-      ResourceRecords: ['"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"']
+      ResourceRecords: [!Sub '"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:${DmarcReportAddress};"']
+
+  # --- Certificate authority authorisation (audit A-10), off unless EnableCaa is 'true' --------------
+  # The four Amazon names cover ACM (the origin certificate, the CloudFront certificate). Wildcard issuance is refused
+  # outright (issuewild ";") because no wildcard certificate is used.
+  ComCaa:
+    Type: AWS::Route53::RecordSet
+    Condition: HasCaa
+    Properties:
+      HostedZoneId: !Ref ZoneCom
+      Name: kiitnest.com.
+      Type: CAA
+      TTL: '3600'
+      ResourceRecords: !If
+        - HasCaaExtra
+        - - '0 issue "amazon.com"'
+          - '0 issue "amazontrust.com"'
+          - '0 issue "awstrust.com"'
+          - '0 issue "amazonaws.com"'
+          - !Sub '0 issue "${CaaExtraIssuer}"'
+          - '0 issuewild ";"'
+        - - '0 issue "amazon.com"'
+          - '0 issue "amazontrust.com"'
+          - '0 issue "awstrust.com"'
+          - '0 issue "amazonaws.com"'
+          - '0 issuewild ";"'
+
+  InCaa:
+    Type: AWS::Route53::RecordSet
+    Condition: HasCaa
+    Properties:
+      HostedZoneId: !Ref ZoneIn
+      Name: kiitnest.in.
+      Type: CAA
+      TTL: '3600'
+      ResourceRecords: !If
+        - HasCaaExtra
+        - - '0 issue "amazon.com"'
+          - '0 issue "amazontrust.com"'
+          - '0 issue "awstrust.com"'
+          - '0 issue "amazonaws.com"'
+          - !Sub '0 issue "${CaaExtraIssuer}"'
+          - '0 issuewild ";"'
+        - - '0 issue "amazon.com"'
+          - '0 issue "amazontrust.com"'
+          - '0 issue "awstrust.com"'
+          - '0 issue "amazonaws.com"'
+          - '0 issuewild ";"'
 
   # --- Web: only once the cutover manifest is approved ---------------------------
 

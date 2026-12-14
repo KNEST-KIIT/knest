@@ -35,4 +35,14 @@ describe('sendViaSes', () => {
     }
     await expect(sendViaSes(client, { to: 'a@b.test', subject: 's', text: 't' }, 'no-reply@kiitnest.com')).rejects.toThrow('MessageRejected')
   })
+
+  it('adds a reply-to address only when one is configured', async () => {
+    const sent: { input: Record<string, unknown> }[] = []
+    const client = { send: async (command: unknown) => void sent.push(command as { input: Record<string, unknown> }) }
+    const message = { to: 'a@b.test', subject: 's', text: 't' }
+    await sendViaSes(client, message, 'KNEST <no-reply@kiitnest.com>')
+    await sendViaSes(client, message, 'KNEST <no-reply@kiitnest.com>', undefined, 'support@kiitnest.com')
+    expect(sent[0]!.input).not.toHaveProperty('ReplyToAddresses')
+    expect(sent[1]!.input).toMatchObject({ ReplyToAddresses: ['support@kiitnest.com'] })
+  })
 })

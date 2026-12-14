@@ -13,7 +13,7 @@ Read these four facts first:
 - **A private preview is reported live on AWS; nothing is public.** (Corrected 2026-10-12: this document was written on 2026-10-09, before the preview existed.) The CloudFormation templates in `infra/cfn/` are checked for structure by tests; `docs/delivery/V1-DEPLOYMENT-REPORT.md` reports the preview stack (CloudFront, WAF, load balancer, EC2, RDS) behind a password gate. That report has not been independently re-checked, and the latest release has not been confirmed running there. See `docs/delivery/AWS-NATIVE-ARCHITECTURE.md`.
 - **The public site is a maintenance page.** Per `docs/delivery/TRACKER.md` and `docs/delivery/DECISIONS-2026-10-09.md`, production runs only a maintenance page on Vercel until the release gates pass.
 - **"Done" means verified locally.** It means tested on an ephemeral PostgreSQL 16 against the production build. It does not mean verified on AWS. See `docs/delivery/LOCAL-COMPLETENESS.md`.
-- **Lab booking is off.** `FEATURE_LAB_BOOKING` must be exactly `true` to turn it on. It stays off until the lab operating policy (HD-16) is answered and signed by people. See `LAB-OPERATIONS-GUIDE.md`.
+- **Lab booking is on.** `FEATURE_LAB_BOOKING` and `FEATURE_LAB_ATTENDANCE_QR` default to on and are turned off only by the exact value `false` (an emergency switch). The lab operating policy (HD-16) is still an owner decision to record. See `LAB-OPERATIONS-GUIDE.md`.
 
 ## 1. The stack
 
@@ -184,7 +184,7 @@ There is one account system. A person signs in at `/login`. Staff use the same a
 
 | Flag | Default | Effect |
 |---|---|---|
-| `FEATURE_LAB_BOOKING` | off | When not exactly `true`, the lab pages return "not found", the lab API routes return 404, the Labs entry is hidden from the staff console, and `requestBooking` refuses with "Lab booking is not open yet." The flag is checked in each server action as well as on pages. |
+| `FEATURE_LAB_BOOKING` | on | When exactly `false`, the lab pages return "not found", the lab API routes return 404, the Labs entry is hidden from the staff console, and `requestBooking` refuses with "Lab booking is not open yet." The flag is checked in each server action as well as on pages. |
 
 The lab database tables exist even when the flag is off. The migration creates them.
 

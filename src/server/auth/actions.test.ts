@@ -22,6 +22,18 @@ vi.mock('./session', () => ({
 vi.mock('./tokens', () => ({
   issueToken: vi.fn(),
   consumeToken: vi.fn(),
+  tokenLooksValid: vi.fn(),
+}))
+
+vi.mock('@/server/security/rate-limit', () => ({
+  checkRateLimit: vi.fn(async () => true),
+  RATE_LIMITS: { verifySendAddress: { capacity: 3, refillIntervalSeconds: 3600 } },
+}))
+
+vi.mock('./password-work', () => ({
+  hashPassword: vi.fn(async () => 'hash'),
+  comparePassword: vi.fn(),
+  PasswordBusyError: class extends Error {},
 }))
 
 vi.mock('@/server/email', () => ({
@@ -32,7 +44,9 @@ vi.mock('@/server/telemetry/events', () => ({
   track: vi.fn(),
 }))
 
-import { ActivationError, confirmEmailVerification } from './actions'
+import { ActivationError, confirmEmailVerification, resetPassword } from './actions'
+import { tokenLooksValid } from './tokens'
+import { hashPassword } from './password-work'
 
 describe('confirmEmailVerification (QA-004 unit tests)', () => {
   it('rejects invalid email formats early', async () => {
@@ -58,5 +72,23 @@ describe('confirmEmailVerification (QA-004 unit tests)', () => {
     expect(err).toBeInstanceOf(Error)
     expect(err.name).toBe('ActivationError')
     expect(err.message).toBe('Custom activation error')
+  })
+})
+
+describe('bogus links cost no hashing slot (SEC-07)', () => {
+  it('resetPassword turns an unknown token away before hashing', async () => {
+    vi.mocked(tokenLooksValid).mockResolvedValueOnce(false)
+    vi.mocked(hashPassword).mockClear()
+    const res = await resetPassword('user@example.com', 'bogus', 'ValidPassword123!')
+    expect(res).toEqual({ ok: false, error: 'That link has expired. Request a new one.' })
+    expect(hashPassword).not.toHaveBeenCalled()
+  })
+
+  it('confirmEmailVerification turns an unknown token away before hashing, with the same message', async () => {
+    vi.mocked(tokenLooksValid).mockResolvedValueOnce(false)
+    vi.mocked(hashPassword).mockClear()
+    const res = await confirmEmailVerification('user@example.com', 'bogus', 'ValidPassword123!')
+    expect(res).toEqual({ ok: false, error: 'That link has expired. Request a new one.' })
+    expect(hashPassword).not.toHaveBeenCalled()
   })
 })

@@ -221,6 +221,44 @@ async function seedDemoData() {
   }
 
 
+  // Seed library resources: one of each kind a member will meet, so the library can be reviewed locally.
+  // Demo content only. The seed refuses to run against production (assertDemoSeedAllowed).
+  const paragraph = (text: string) => ({
+    root: {
+      type: 'root', direction: 'ltr', format: '', indent: 0, version: 1,
+      children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'text', version: 1, text, detail: 0, format: 0, mode: 'normal', style: '' }] }],
+    },
+  })
+  const resourcesData = [
+    { title: 'What is a startup, really?', format: 'guide', stages: ['exploring'], featured: true, readingMinutes: 6, summary: 'A plain-language start for anyone curious about building something of their own.', body: 'Demo content. A short guide for people who have not picked a problem yet.' },
+    { title: 'Ten customer conversations in a week', format: 'video', stages: ['idea', 'validation'], featured: true, readingMinutes: 12, summary: 'How to find ten people, ask good questions and write down what you heard.', externalUrl: 'https://www.youtube.com/watch?v=jNQXAC9IVRw' },
+    { title: 'The validation playbook', format: 'playbook', stages: ['idea', 'validation'], featured: false, readingMinutes: 15, summary: 'A step-by-step way to test an idea before you build anything.', body: 'Demo content. Step one is to write down the problem in one sentence.' },
+    { title: 'Customer discovery worksheet', format: 'worksheet', stages: ['exploring', 'idea', 'validation'], featured: false, readingMinutes: null, summary: 'A one-page worksheet to prepare and record a customer conversation.', body: 'Demo content. Fill in who you will talk to and what you want to learn.' },
+    { title: 'Pitch deck outline', format: 'template', stages: ['mvp', 'early_revenue', 'scaling'], featured: false, readingMinutes: null, summary: 'Ten slides, in order, with a line on what each should answer.', body: 'Demo content. A template for a first investor deck.' },
+    { title: 'Reading a term sheet', format: 'article', stages: ['scaling', 'established'], featured: false, readingMinutes: 9, summary: 'An outside article on the terms that matter in a first round.', externalUrl: 'https://example.org/term-sheet' },
+  ]
+  for (const resource of resourcesData) {
+    const slug = resource.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    const existing = await payload.find({ collection: 'resources', where: { slug: { equals: slug } } })
+    if (existing.totalDocs === 0) {
+      await payload.create({
+        collection: 'resources',
+        data: {
+          title: resource.title,
+          slug,
+          summary: resource.summary,
+          format: resource.format,
+          stages: resource.stages,
+          featured: resource.featured,
+          readingMinutes: resource.readingMinutes,
+          ...(resource.body ? { body: paragraph(resource.body) } : {}),
+          ...(resource.externalUrl ? { externalUrl: resource.externalUrl } : {}),
+          _status: 'published',
+        } as any,
+      })
+    }
+  }
+
   console.log('Demo CMS data seeded')
 }
 

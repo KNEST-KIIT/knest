@@ -3,6 +3,7 @@ import { canWrite, readAlways } from '../access'
 
 export const Faqs: CollectionConfig = {
   slug: 'faqs',
+  labels: { singular: 'FAQ', plural: 'FAQs' },
   admin: { useAsTitle: 'question', defaultColumns: ['question', 'category'] },
   access: {
     read: readAlways,

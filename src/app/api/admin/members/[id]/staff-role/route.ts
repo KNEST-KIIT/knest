@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { unexpectedError } from '@/server/http/errors'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError } from '@/server/auth/guards'
@@ -8,7 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const limited = await limitByUser('staffAction')
   if (limited) return limited
   const { id } = await params
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const role = body?.staffRole
 
   // null clears staff access; anything else must be a real role. An unchecked
@@ -18,7 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   try {
-    const result = await setStaffRole(id, role)
+    const result = await setStaffRole(id, role, body?.reason)
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 })
     return NextResponse.json({ ok: true })
   } catch (error) {

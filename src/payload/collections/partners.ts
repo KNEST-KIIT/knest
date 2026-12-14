@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { canWrite, readPublished } from '../access'
 import { slugField } from '../fields/slug'
+import { validateHttpUrlField } from '@/lib/safe-http-url'
 
 export const Partners: CollectionConfig = {
   slug: 'partners',
@@ -27,7 +28,7 @@ export const Partners: CollectionConfig = {
       ],
     },
     { name: 'description', type: 'textarea' },
-    { name: 'websiteUrl', type: 'text' },
+    { name: 'websiteUrl', type: 'text', validate: validateHttpUrlField },
     { name: 'logo', type: 'upload', relationTo: 'media' },
   ],
 }

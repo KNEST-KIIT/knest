@@ -1,1 +1,1 @@
-export { default, metadata } from '@/components/layout/site-document'
+export { default, privateMetadata as metadata } from '@/components/layout/site-document'

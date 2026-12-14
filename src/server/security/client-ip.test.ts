@@ -28,8 +28,28 @@ describe('client address source (KN-22c)', () => {
     expect(clientIpFromHeaders(headers({ 'x-forwarded-for': '1.1.1.1' }), { NODE_ENV: 'production' })).toBe('unknown')
   })
 
-  it('X-Forwarded-For mode takes the first hop (development and tests)', () => {
-    expect(clientIpFromHeaders(headers({ 'x-forwarded-for': '198.51.100.9, 10.0.0.1' }), { NODE_ENV: 'test' })).toBe('198.51.100.9')
-    expect(clientIpFromHeaders(headers({}), { NODE_ENV: 'test' })).toBe('unknown')
+  it('X-Forwarded-For mode takes the entry the trusted proxy appended, never the caller-written left side', () => {
+    const env = { NODE_ENV: 'test' }
+    expect(clientIpFromHeaders(headers({ 'x-forwarded-for': '198.51.100.9' }), env)).toBe('198.51.100.9')
+    expect(clientIpFromHeaders(headers({ 'x-forwarded-for': '9.9.9.9, 8.8.8.8, 198.51.100.9' }), env)).toBe('198.51.100.9')
+    expect(clientIpFromHeaders(headers({}), env)).toBe('unknown')
+  })
+
+  it('rotating the caller-written part of X-Forwarded-For cannot change the key (KN-22c)', () => {
+    const keys = new Set<string>()
+    for (let i = 0; i < 50; i++) {
+      keys.add(clientIpFromHeaders(headers({ 'x-forwarded-for': `198.18.0.${i}, 203.0.113.50` }), { NODE_ENV: 'test' }))
+    }
+    expect([...keys]).toEqual(['203.0.113.50'])
+  })
+
+  it('counts several trusted proxies from the right', () => {
+    const env = { NODE_ENV: 'test', CLIENT_IP_TRUSTED_HOPS: '2' }
+    expect(clientIpFromHeaders(headers({ 'x-forwarded-for': 'spoof, 203.0.113.7, 10.0.0.9' }), env)).toBe('203.0.113.7')
+    expect(clientIpFromHeaders(headers({ 'x-forwarded-for': '203.0.113.7' }), env)).toBe('203.0.113.7')
+  })
+
+  it('ignores a nonsense hop count', () => {
+    expect(clientIpFromHeaders(headers({ 'x-forwarded-for': 'a, b' }), { NODE_ENV: 'test', CLIENT_IP_TRUSTED_HOPS: '0' })).toBe('b')
   })
 })

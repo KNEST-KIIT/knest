@@ -2,7 +2,7 @@ import { index, text, timestamp } from 'drizzle-orm/pg-core'
 import { appSchema } from './enums'
 import { users } from './users'
 
-export const enquiryTopic = appSchema.enum('enquiry_topic', ['general', 'program', 'partnership', 'mentor', 'press', 'support'])
+export const enquiryTopic = appSchema.enum('enquiry_topic', ['general', 'program', 'partnership', 'mentor', 'press', 'support', 'referral'])
 export const enquiryStatus = appSchema.enum('enquiry_status', ['new', 'handled'])
 
 /**

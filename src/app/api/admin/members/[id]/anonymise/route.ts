@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/db/client'
@@ -12,15 +13,15 @@ import { limitByUser } from '@/server/security/route-limits'
  * e-mail address back as confirmation, the way a destructive action in the console asks you to type the name.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const limited = await limitByUser('staffAction')
-  if (limited) return limited
   const { id } = await params
 
   try {
+    const limited = await limitByUser('staffAction')
+    if (limited) return limited
     // Permission first: nothing below may reveal to anyone else whether an account or an address exists.
     await requireStaffOrThrow('users')
 
-    const body = await request.json().catch(() => null)
+    const body = await readJsonCapped(request)
     if (typeof body?.confirmEmail !== 'string' || body.confirmEmail.trim() === '') {
       return NextResponse.json({ error: 'Type the account’s e-mail address to confirm. This cannot be undone.' }, { status: 400 })
     }

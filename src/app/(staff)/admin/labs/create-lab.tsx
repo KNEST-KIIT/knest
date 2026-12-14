@@ -1,11 +1,12 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
 import { formRequest } from '@/lib/form-request'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2 text-[length:var(--text-small)]'
+const FIELD = 'h-[var(--control-height-md)] rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-base md:text-[length:var(--text-small)]'
 
 export function CreateLab() {
   const router = useRouter()
@@ -37,7 +38,7 @@ export function CreateLab() {
     <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
       <label className="flex flex-col text-[length:var(--text-small)]">
         Lab name
-        <input name="name" required minLength={2} maxLength={100} className={`${FIELD} min-w-[16rem]`} />
+        <input name="name" required minLength={2} maxLength={100} className={`${FIELD} w-full min-w-0 sm:w-auto sm:min-w-[16rem]`} />
       </label>
       <label className="flex flex-col text-[length:var(--text-small)]">
         Department
@@ -47,9 +48,9 @@ export function CreateLab() {
         People at a time
         <input name="capacity" type="number" min={1} max={500} defaultValue={1} required className={`${FIELD} w-28`} />
       </label>
-      <button type="submit" disabled={pending} className="h-10 rounded-[var(--radius-sm)] bg-[var(--color-ink)] px-4 text-[length:var(--text-small)] text-white">
-        {pending ? 'Creating…' : 'Create lab'}
-      </button>
+      <Button type="submit" loading={pending}>
+        Create lab
+      </Button>
       {error && (
         <p role="alert" className="w-full text-xs text-[var(--color-critical)]">
           {error}

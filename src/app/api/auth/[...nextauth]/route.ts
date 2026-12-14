@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { handlers } from '@/server/auth'
+import { limitByIp } from '@/server/security/route-limits'
 
 export async function GET(request: NextRequest) {
   // Browsers discard these short-lived cookies when a sign-in is left open.
@@ -16,4 +17,9 @@ export async function GET(request: NextRequest) {
   return handlers.GET(request)
 }
 
-export const POST = handlers.POST
+export async function POST(request: NextRequest) {
+  // Auth.js's own POST routes (sign-in callbacks, sign-out) do not pass the Google start limiter (S-06).
+  const limited = await limitByIp(request, 'authjsPost')
+  if (limited) return limited
+  return handlers.POST(request)
+}

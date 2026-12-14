@@ -4,6 +4,9 @@ import type { Program } from '@/payload/payload-types'
 import { getSessionUser } from '@/server/auth/guards'
 import { findApplicationForProgram } from '@/server/applications/actions'
 import { closedReason } from '@/server/applications/availability'
+import { hasProgramInterest } from '@/server/enquiries/notify'
+import { turnstileSiteKey } from '@/server/security/turnstile'
+import { NotifyMe } from './notify-me'
 
 /**
  * Every state a visitor can be in when they reach the apply decision
@@ -19,15 +22,24 @@ export async function ApplyCta({ program }: { program: Program }) {
     if (existing) return <ButtonLink href={existing.status === 'draft' ? `/apply/${program.slug}` : `/dashboard/applications/${existing.id}`} size="lg" fullWidth>{existing.status === 'draft' ? 'Continue application' : 'View your application'}</ButtonLink>
   }
 
+  const asked = user?.email ? await hasProgramInterest(user.email, program.slug) : false
+  const notify = (label: string) => (
+    <NotifyMe
+      slug={program.slug}
+      signedInEmail={user?.email ?? null}
+      alreadyAsked={asked}
+      turnstileSiteKey={turnstileSiteKey()}
+      label={label}
+    />
+  )
+
   if (program.applicationStatus === 'opening_soon') {
     return (
       <div>
         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
           {program.applicationOpensAt ? `Opens ${formatDate(program.applicationOpensAt)}` : 'Opening soon'}
         </p>
-        <ButtonLink href="/contact" variant="secondary" size="lg" fullWidth className="mt-3">
-          Ask about this cohort
-        </ButtonLink>
+        <div className="mt-3">{notify('Notify me when it opens')}</div>
       </div>
     )
   }
@@ -42,9 +54,7 @@ export async function ApplyCta({ program }: { program: Program }) {
               ? `The next cohort opens ${formatDate(program.nextCohortStart)}.`
               : 'Applications for this cohort have closed.'}
         </p>
-        <ButtonLink href="/contact" variant="secondary" size="lg" fullWidth className="mt-3">
-          Ask about the next cohort
-        </ButtonLink>
+        <div className="mt-3">{notify('Notify me about the next cohort')}</div>
       </div>
     )
   }
@@ -56,9 +66,7 @@ export async function ApplyCta({ program }: { program: Program }) {
         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
           {closed}
         </p>
-        <ButtonLink href="/contact" variant="secondary" size="lg" fullWidth className="mt-3">
-          Ask about the next cohort
-        </ButtonLink>
+        <div className="mt-3">{notify('Notify me about the next cohort')}</div>
       </div>
     )
   }

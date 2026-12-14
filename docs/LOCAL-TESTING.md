@@ -37,6 +37,10 @@ The initial product review and proposed journey improvements are in `docs/PRODUC
 
 The local launcher adds six questions to the empty fictional Validation Bootcamp demo, including a document requirement. It preserves any existing question set and all applications. Create a small fictional PDF locally to test uploads; uploaded documents and saved test data are not committed. Seeding this demo requirement is restricted to the loopback `knest_local_test` database. It is not an institutional application requirement.
 
+### Layout and role audit
+
+`pnpm audit:crawl` signs in as each of the 16 personas and checks every screen at desktop and phone width; `pnpm audit:summary` prints what needs attention. The same checks run as integration tests (`130` to `132`). See `scripts/audit/README.md`.
+
 Suggested testing sequence:
 
 1. Browse programs, mentors, startups, events, resources, ecosystem and legal pages while signed out.

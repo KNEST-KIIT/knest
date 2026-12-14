@@ -17,7 +17,7 @@ export function Section({
     <section
       id={id}
       className={cn(
-        'px-6 py-10 md:px-10 md:py-16',
+        'px-3 py-10 sm:px-5 md:px-10 md:py-16',
         inverted && 'bg-[var(--color-ink)] text-[var(--color-paper)]',
         className,
       )}

@@ -96,14 +96,20 @@ describe('creating labs and appointing people', () => {
     expect(await auditCount('lab_created', labA.id)).toBe(1)
   })
 
-  it('a head appoints assistants but never another head; an unverified or unknown person cannot be added', async () => {
+  it('a head appoints assistants but never another head; an unverified or unknown person is invited, not added', async () => {
     const extra = await makeMember('extra-assistant')
     expect((await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: extra.email, role: 'head' } }))).status).toBe(403)
     expect((await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: extra.email, role: 'assistant' } }))).status).toBe(200)
     expect((await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: extra.email, role: 'assistant' } }))).status).toBe(409) // already
     const unverified = await makeMember('unverified-staff', { verified: false })
-    expect((await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: unverified.email, role: 'assistant' } }))).status).toBe(400)
-    expect((await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: mail('nobody-at-all'), role: 'assistant' } }))).status).toBe(404)
+    // Neither is on the staff yet: each is sent an invitation and joins when they open it (see 125-lab-invites-tasks-messages).
+    const forUnverified = await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: unverified.email, role: 'assistant' } }))
+    expect(forUnverified.status).toBe(200)
+    expect(forUnverified.body.invited).toBe(true)
+    const forUnknown = await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-add', staff: { email: mail('nobody-at-all'), role: 'assistant' } }))
+    expect(forUnknown.status).toBe(200)
+    expect(forUnknown.body.invited).toBe(true)
+    expect((await db().query('select count(*)::int n from app.lab_staff where user_id = $1', [unverified.id])).rows[0].n).toBe(0)
     const row = (await db().query('select id from app.lab_staff where user_id = $1', [extra.id])).rows[0]
     expect((await json(await api(`/api/labs/${labA.slug}/manage`, head, { action: 'staff-remove', staffId: row.id }))).status).toBe(200)
   })

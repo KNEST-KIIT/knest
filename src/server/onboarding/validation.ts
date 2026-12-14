@@ -8,38 +8,8 @@ import { EXPERTISE_OPTIONS, SECTOR_OPTIONS } from '@/payload/fields/taxonomy'
  * current step).
  */
 
-export const PLATFORM_ROLES = [
-  'student',
-  'founder',
-  'mentor',
-  'investor',
-  'alumni',
-  'partner',
-  'other',
-] as const
-
-export const GOALS = [
-  'build_startup',
-  'explore',
-  'join_program',
-  'find_mentors',
-  'meet_cofounders',
-  'learn',
-  'support_founders',
-  'partner',
-] as const
-
-export const JOURNEY_STAGES = [
-  'exploring',
-  'idea',
-  'validation',
-  'mvp',
-  'early_revenue',
-  'scaling',
-  'established',
-] as const
-
-export const MENTOR_AVAILABILITY = ['open', 'limited', 'unavailable'] as const
+import { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES } from './constants'
+export { GOALS, JOURNEY_STAGES, MENTOR_AVAILABILITY, PLATFORM_ROLES }
 
 const normalizeUrl = (val: unknown): unknown => {
   if (typeof val !== 'string') return val
@@ -54,7 +24,7 @@ const normalizeUrl = (val: unknown): unknown => {
 
 const optionalUrl = z.preprocess(
   normalizeUrl,
-  z.string().url('That doesn’t look like a URL.').optional().or(z.literal(''))
+  z.string().max(2048).url('That doesn’t look like a URL.').optional().or(z.literal(''))
 )
 
 export const stepRoleSchema = z.object({
@@ -62,7 +32,7 @@ export const stepRoleSchema = z.object({
 })
 
 export const stepGoalsSchema = z.object({
-  goals: z.array(z.enum(GOALS)).min(1, 'Pick at least one.'),
+  goals: z.array(z.enum(GOALS)).min(1, 'Pick at least one.').max(20),
 })
 
 export const stepStageSchema = z.object({
@@ -70,7 +40,7 @@ export const stepStageSchema = z.object({
 })
 
 export const stepInterestsSchema = z.object({
-  interests: z.array(z.enum(SECTOR_OPTIONS.map((o) => o.value) as [string, ...string[]])).default([]),
+  interests: z.array(z.enum(SECTOR_OPTIONS.map((o) => o.value) as [string, ...string[]])).max(50).default([]),
 })
 
 export const stepProfileSchema = z.object({
@@ -79,7 +49,7 @@ export const stepProfileSchema = z.object({
   graduationYear: z.coerce.number().int().min(1990).max(2100).optional(),
   linkedinUrl: optionalUrl,
   bio: z.string().trim().max(500).optional(),
-  skills: z.array(z.string()).optional(),
+  skills: z.array(z.string().max(40)).max(30).optional(),
 })
 
 export const stepMentorProfileSchema = z.object({
@@ -87,7 +57,8 @@ export const stepMentorProfileSchema = z.object({
   organization: z.string().trim().max(160).optional(),
   expertiseAreas: z
     .array(z.enum(EXPERTISE_OPTIONS.map((o) => o.value) as [string, ...string[]]))
-    .min(1, 'Pick at least one.'),
+    .min(1, 'Pick at least one.')
+    .max(50),
   yearsOfExperience: z.coerce.number().int().min(0).max(80).optional(),
   mentorAvailability: z.enum(MENTOR_AVAILABILITY),
   linkedinUrl: optionalUrl,

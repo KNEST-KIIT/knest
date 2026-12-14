@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { eq } from 'drizzle-orm'
@@ -5,6 +6,7 @@ import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { getSessionUser } from '@/server/auth/guards'
 import { limitByUser } from '@/server/security/route-limits'
+import { isHttpUrl } from '@/lib/safe-http-url'
 
 const profileUpdateSchema = z.object({
   name: z.string().trim().min(1, 'Name is required.').max(100, 'Name must be 100 characters or fewer.'),
@@ -18,6 +20,7 @@ const profileUpdateSchema = z.object({
   linkedinUrl: z
     .string()
     .trim()
+    .max(2048, 'That web address is too long.')
     .url('Enter a valid URL.')
     .refine((url) => /^https:\/\/(www\.)?linkedin\.com\//.test(url), 'Must be a valid LinkedIn URL.')
     .or(z.literal(''))
@@ -26,12 +29,17 @@ const profileUpdateSchema = z.object({
   websiteUrl: z
     .string()
     .trim()
+    .max(2048, 'That web address is too long.')
     .url('Enter a valid URL (include https://).')
+    .refine(isHttpUrl, 'Enter a web address that starts with https:// or http://.')
     .or(z.literal(''))
     .optional()
     .nullable(),
-  skills: z.array(z.string().trim().min(1)).max(20, 'Maximum 20 skills.').default([]),
-  interests: z.array(z.string().trim()).default([]),
+  // Optional like interests: a request that omits skills leaves the saved list alone instead of emptying it.
+  skills: z.array(z.string().trim().min(1).max(40, 'Each skill must be 40 characters or fewer.')).max(20, 'Maximum 20 skills.').optional(),
+  // Optional on purpose: the profile screen does not edit interests (onboarding does), so a request that
+  // omits them must leave the saved choices alone, not replace them with an empty list.
+  interests: z.array(z.string().trim().max(60)).max(30).optional(),
 })
 
 export async function PATCH(request: Request) {
@@ -43,7 +51,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const json = await request.json().catch(() => null)
+  const json = await readJsonCapped(request)
   const parsed = profileUpdateSchema.safeParse(json)
   if (!parsed.success) {
     return NextResponse.json(
@@ -63,8 +71,8 @@ export async function PATCH(request: Request) {
       graduationYear: graduationYear || null,
       linkedinUrl: linkedinUrl || null,
       websiteUrl: websiteUrl || null,
-      skills,
-      interests,
+      ...(skills !== undefined ? { skills } : {}),
+      ...(interests !== undefined ? { interests } : {}),
       updatedAt: new Date(),
     })
     .where(eq(users.id, session.id))

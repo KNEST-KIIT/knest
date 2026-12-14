@@ -45,11 +45,11 @@ async function openDay(page: Page, date: string) {
 
 async function sendRequest(page: Page, from: string, to: string, purpose: string, headcount: number) {
   await slotButton(page, from, to).click()
-  await page.getByText(`${from}–${to} IST`).waitFor() // "Your request: ..."
+  await page.getByText(`${from}–${to} IST`).filter({ visible: true }).waitFor() // "Your request: ..."
   await page.getByLabel('What will you do?').fill(purpose)
   await page.getByLabel(/How many people/).fill(String(headcount))
   await Promise.all([page.waitForResponse((r) => r.url().includes(`/api/labs/${LAB_SLUG}/request`) && r.status() === 201), page.getByRole('button', { name: 'Send request' }).click()])
-  await page.getByText('Request sent.').waitFor()
+  await page.getByText('Request sent.').filter({ visible: true }).waitFor()
 }
 
 beforeAll(async () => {
@@ -83,14 +83,14 @@ describe('a member books a lab and the lab head decides', () => {
     const { page } = people.member
     await page.goto(`${BASE()}/dashboard/lab-booking`)
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe('Lab booking')
-    await page.getByText('You haven’t requested any lab time yet.').waitFor()
+    await page.getByText('You haven’t requested any lab time yet.').filter({ visible: true }).waitFor()
     const card = page.getByRole('listitem').filter({ hasText: LAB })
-    await card.getByText('Engineering · up to 4 people').waitFor()
+    await card.getByText('Engineering · up to 4 people').filter({ visible: true }).waitFor()
     await Promise.all([page.waitForURL((u) => u.pathname === `/dashboard/lab-booking/${LAB_SLUG}`), card.getByRole('link', { name: 'See times and book' }).click()])
 
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe(LAB)
-    await page.getByText('Times are in blocks of 60 minutes, up to 3 in a row.').waitFor()
-    await page.getByText('Monday: 09:00 to 18:00').waitFor()
+    await page.getByText('Times are in blocks of 60 minutes, up to 3 in a row.').filter({ visible: true }).waitFor()
+    await page.getByText('Monday: 09:00 to 18:00').filter({ visible: true }).waitFor()
     // nothing can be sent before a time is chosen
     expect(await page.getByRole('button', { name: 'Send request' }).isDisabled()).toBe(true)
   })
@@ -121,8 +121,8 @@ describe('a member books a lab and the lab head decides', () => {
     const { page } = people.member
     await page.goto(`${BASE()}/dashboard/lab-booking`)
     const mine = page.getByRole('listitem').filter({ hasText: PURPOSE })
-    await mine.getByText('Waiting for the lab head').waitFor()
-    await mine.getByText(rangeLabel(SLOT_START, SLOT_END)).waitFor()
+    await mine.getByText('Waiting for the lab head').filter({ visible: true }).waitFor()
+    await mine.getByText(rangeLabel(SLOT_START, SLOT_END)).filter({ visible: true }).waitFor()
     await mine.getByRole('button', { name: 'Cancel booking' }).waitFor()
   })
 
@@ -143,26 +143,26 @@ describe('a member books a lab and the lab head decides', () => {
 
     const { page } = people.head
     await page.goto(`${BASE()}/dashboard`)
-    await page.getByText(`New booking request for ${LAB}`).waitFor()
-    await Promise.all([page.waitForURL((u) => u.pathname === '/dashboard/lab-staff'), page.getByRole('link', { name: 'Your labs: requests, schedule and reports' }).click()])
+    await page.getByText(`New booking request for ${LAB}`).filter({ visible: true }).waitFor()
+    await Promise.all([page.waitForURL((u) => u.pathname === '/dashboard/lab-staff'), page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Lab console' }).click()])
     const card = page.getByRole('listitem').filter({ hasText: LAB })
-    await card.getByText('Lab head').waitFor()
+    await card.getByText('Lab head').filter({ visible: true }).waitFor()
     await Promise.all([page.waitForURL((u) => u.pathname === `/dashboard/lab-staff/${LAB_SLUG}`), card.getByRole('link', { name: 'Open console' }).click()])
 
     const section = page.getByRole('region', { name: /Requests waiting/ })
-    await section.getByText('Requests waiting (1)').waitFor()
-    await section.getByText(`Ishaan Maker (${mail('member')})`).waitFor()
-    await section.getByText(PURPOSE).waitFor()
-    await section.getByText(rangeLabel(SLOT_START, SLOT_END) + ' · 2 people').waitFor()
+    await section.getByText('Requests waiting (1)').filter({ visible: true }).waitFor()
+    await section.getByText(`Ishaan Maker (${mail('member')})`).filter({ visible: true }).waitFor()
+    await section.getByText(PURPOSE).filter({ visible: true }).waitFor()
+    await section.getByText(rangeLabel(SLOT_START, SLOT_END) + ' · 2 people').filter({ visible: true }).waitFor()
   })
 
   it('approves it; the queue empties and the booking moves to approved and coming up', async () => {
     const { page } = people.head
     await Promise.all([page.waitForResponse((r) => r.url().includes(`/api/labs/bookings/${bookingId}/decide`) && r.ok()), page.getByRole('button', { name: 'Approve' }).click()])
-    await page.getByText('Requests waiting (0)').waitFor({ timeout: 30_000 })
-    await page.getByText('Nothing is waiting for a decision.').waitFor()
-    await page.getByText('Approved and in progress (1)').waitFor()
-    await page.getByRole('region', { name: /Approved and in progress/ }).getByText(PURPOSE).waitFor()
+    await page.getByText('Requests waiting (0)').filter({ visible: true }).waitFor({ timeout: 30_000 })
+    await page.getByText('Nothing is waiting for a decision.').filter({ visible: true }).waitFor()
+    await page.getByText('Approved and in progress (1)').filter({ visible: true }).waitFor()
+    await page.getByRole('region', { name: /Approved and in progress/ }).getByText(PURPOSE).filter({ visible: true }).waitFor()
 
     const row = await one<{ status: string; decided_by: string | null; decided_at: Date | null }>('select status, decided_by, decided_at from app.lab_bookings where id = $1', [bookingId])
     expect(row.status).toBe('approved')
@@ -178,12 +178,12 @@ describe('a member books a lab and the lab head decides', () => {
     const { page } = people.member
     await page.goto(`${BASE()}/dashboard/lab-booking`)
     const mine = page.getByRole('listitem').filter({ hasText: PURPOSE })
-    await mine.getByText('Approved', { exact: true }).waitFor()
+    await mine.getByText('Approved', { exact: true }).filter({ visible: true }).waitFor()
     expect(await mine.getByText('Waiting for the lab head').count()).toBe(0)
 
     expect(await count("select count(*)::int c from app.notifications where user_id = $1 and type = 'booking_decided' and read_at is null", [people.member.id])).toBe(1)
     await page.goto(`${BASE()}/dashboard`)
-    await page.getByText(`${LAB}: your booking is approved`).waitFor()
+    await page.getByText(`${LAB}: your booking is approved`).filter({ visible: true }).waitFor()
     const text = await waitForMailText(mail('member'), /is approved\./)
     expect(text).toContain(`Your booking of ${LAB} is approved.`)
   })
@@ -193,7 +193,7 @@ describe('a member books a lab and the lab head decides', () => {
     await page.goto(`${BASE()}/dashboard/lab-booking`)
     const mine = page.getByRole('listitem').filter({ hasText: PURPOSE })
     await Promise.all([page.waitForResponse((r) => r.url().includes(`/api/labs/bookings/${bookingId}/cancel`) && r.ok()), mine.getByRole('button', { name: 'Cancel booking' }).click()])
-    await mine.getByText('Cancelled', { exact: true }).waitFor({ timeout: 30_000 })
+    await mine.getByText('Cancelled', { exact: true }).filter({ visible: true }).waitFor({ timeout: 30_000 })
     expect(await mine.getByRole('button', { name: 'Cancel booking' }).count()).toBe(0)
 
     expect((await one('select status from app.lab_bookings where id = $1', [bookingId])).status).toBe('cancelled')
@@ -206,9 +206,9 @@ describe('a member books a lab and the lab head decides', () => {
 
     // the head's console no longer lists it as coming up, and keeps it in the history
     await people.head.page.goto(`${BASE()}/dashboard/lab-staff/${LAB_SLUG}`)
-    await people.head.page.getByText('Approved and in progress (0)').waitFor()
+    await people.head.page.getByText('Approved and in progress (0)').filter({ visible: true }).waitFor()
     const history = people.head.page.getByRole('region', { name: 'Recent history' })
-    await history.getByText('Cancelled', { exact: true }).waitFor()
+    await history.getByText('Cancelled', { exact: true }).filter({ visible: true }).waitFor()
   })
 
   it('a second request is declined with a reason, and the member can read it', async () => {
@@ -219,11 +219,11 @@ describe('a member books a lab and the lab head decides', () => {
 
     const head = people.head.page
     await head.goto(`${BASE()}/dashboard/lab-staff/${LAB_SLUG}`)
-    await head.getByText('Requests waiting (1)').waitFor()
+    await head.getByText('Requests waiting (1)').filter({ visible: true }).waitFor()
     await head.getByRole('button', { name: 'Decline…' }).click()
     await head.getByLabel('Reason (the person will read this)').fill(DECLINE_REASON)
     await Promise.all([head.waitForResponse((r) => r.url().includes(`/api/labs/bookings/${secondBookingId}/decide`) && r.ok()), head.getByRole('button', { name: 'Send decision' }).click()])
-    await head.getByText('Requests waiting (0)').waitFor({ timeout: 30_000 })
+    await head.getByText('Requests waiting (0)').filter({ visible: true }).waitFor({ timeout: 30_000 })
 
     const row = await one<{ status: string; decision_note: string | null }>('select status, decision_note from app.lab_bookings where id = $1', [secondBookingId])
     expect(row).toMatchObject({ status: 'rejected', decision_note: DECLINE_REASON })
@@ -231,8 +231,8 @@ describe('a member books a lab and the lab head decides', () => {
 
     await page.goto(`${BASE()}/dashboard/lab-booking`)
     const mine = page.getByRole('listitem').filter({ hasText: 'Laser cutting the enclosure' })
-    await mine.getByText('Not approved', { exact: true }).waitFor()
-    await mine.getByText(`Note from the lab: ${DECLINE_REASON}`).waitFor()
+    await mine.getByText('Not approved', { exact: true }).filter({ visible: true }).waitFor()
+    await mine.getByText(`Note from the lab: ${DECLINE_REASON}`).filter({ visible: true }).waitFor()
     expect(await mine.getByRole('button', { name: 'Cancel booking' }).count()).toBe(0) // nothing left to cancel
     const text = await waitForMailText(mail('member'), /was not approved/)
     expect(text).toContain(DECLINE_REASON)

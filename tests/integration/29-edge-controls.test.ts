@@ -100,4 +100,38 @@ describe('browser hardening headers', () => {
     }
     expect(csp).not.toContain('unsafe-eval')
   })
+
+  const scriptSrc = (csp: string) => csp.split('; ').find((d) => d.startsWith('script-src')) ?? ''
+
+  it('uses a per-request nonce, not unsafe-inline, for scripts on our own pages (S-01)', async () => {
+    const first = await get('/about')
+    const second = await get('/about')
+    const a = scriptSrc(first.headers.get('content-security-policy') ?? '')
+    const b = scriptSrc(second.headers.get('content-security-policy') ?? '')
+    expect(a).toMatch(/'nonce-[A-Za-z0-9+/=]+'/)
+    expect(a).not.toContain('unsafe-inline')
+    expect(a).not.toBe(b)
+    // The nonce in the header is the one Next stamped on the page's own scripts.
+    const nonce = /'nonce-([A-Za-z0-9+/=]+)'/.exec(a)![1]
+    expect(await first.text()).toContain(`nonce="${nonce}"`)
+  })
+
+  it('limits anonymous reads of the CMS REST API per address, and not signed-in staff (S-08)', async () => {
+    const ip = uniqueIp()
+    let limitedAt = 0
+    for (let i = 1; i <= 130 && !limitedAt; i++) {
+      const res = await get('/api/events?limit=1', null, { 'x-forwarded-for': ip })
+      if (res.status === 429) limitedAt = i
+    }
+    expect(limitedAt, 'an anonymous address is limited within 130 reads').toBeGreaterThan(0)
+    expect(limitedAt).toBeGreaterThan(100)
+    // The same address with a session cookie is not counted against the anonymous bucket.
+    const staffRead = await get('/api/events?limit=1', staff, { 'x-forwarded-for': ip })
+    expect(staffRead.status).not.toBe(429)
+  })
+
+  it('keeps the static policy on the API', async () => {
+    const res = await get('/api/health')
+    expect(scriptSrc(res.headers.get('content-security-policy') ?? '')).toContain("'unsafe-inline'")
+  })
 })

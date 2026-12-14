@@ -54,7 +54,7 @@ async function moveTo(page: Page, applicationId: string, label: string, status: 
   if (note) await page.getByPlaceholder('Optional note (not shown to the applicant)').fill(note)
   const isFinal = status === 'accepted' || status === 'rejected'
   if (isFinal) {
-    await page.getByRole('button', { name: new RegExp(`Review & confirm ${label}`) }).click()
+    await page.getByRole('button', { name: new RegExp(`Review and confirm ${label}`) }).click()
     await page.getByRole('alertdialog').waitFor()
     await Promise.all([
       page.waitForResponse((r) => r.url().includes(`/api/admin/applications/${applicationId}/status`) && r.ok()),
@@ -116,7 +116,7 @@ describe('an administrator reviews applications', () => {
     await adminPage.waitForURL((u) => u.pathname === '/admin/overview', { timeout: 60_000 })
     expect(await adminPage.getByRole('heading', { level: 1 }).textContent()).toBe('Overview')
     const nav = adminPage.getByRole('navigation', { name: 'Admin' })
-    for (const item of ['Applications', 'Enquiries', 'Members', 'Labs', 'Audit trail', 'Analytics']) await nav.getByRole('link', { name: item }).waitFor()
+    for (const item of ['Applications', 'Enquiries', 'People and access', 'Labs', 'Audit trail', 'Analytics']) await nav.getByRole('link', { name: item }).waitFor()
     expect(await count('select count(*)::int c from app.sessions where user_id = $1', [adminId])).toBe(1)
   })
 
@@ -134,9 +134,9 @@ describe('an administrator reviews applications', () => {
 
   it('reads exactly what the applicant wrote, against the question they were asked', async () => {
     expect(await adminPage.getByRole('heading', { level: 1 }).textContent()).toBe('Meera Applicant')
-    await adminPage.getByText(mail('meera')).first().waitFor()
-    await adminPage.getByText('What have you done so far?').waitFor()
-    await adminPage.getByText(ANSWER_ACCEPTED).waitFor()
+    await adminPage.getByText(mail('meera')).first().filter({ visible: true }).waitFor()
+    await adminPage.getByText('What have you done so far?').filter({ visible: true }).waitFor()
+    await adminPage.getByText(ANSWER_ACCEPTED).filter({ visible: true }).waitFor()
     await adminPage.locator('strong', { hasText: /^submitted$/ }).waitFor()
   })
 
@@ -150,7 +150,7 @@ describe('an administrator reviews applications', () => {
     await moveTo(adminPage, applicantA.applicationId, 'Interview', 'interview')
     expect(await options()).toEqual(['Accepted', 'Not this time', 'Waitlisted'])
     await moveTo(adminPage, applicantA.applicationId, 'Accepted', 'accepted', NOTE)
-    await adminPage.getByText('This application is in a final state.').waitFor()
+    await adminPage.getByText('This application is in a final state.').filter({ visible: true }).waitFor()
 
     const row = await one<{ status: string; decision_at: Date | null; decision_note: string | null }>('select status, decision_at, decision_note from app.applications where id = $1', [applicantA.applicationId])
     expect(row.status).toBe('accepted')
@@ -166,9 +166,9 @@ describe('an administrator reviews applications', () => {
 
   it('declines a second application, with the decision recorded', async () => {
     await adminPage.goto(`${BASE()}/admin/applications/${applicantB.applicationId}`)
-    await adminPage.getByText(ANSWER_DECLINED).waitFor()
+    await adminPage.getByText(ANSWER_DECLINED).filter({ visible: true }).waitFor()
     await moveTo(adminPage, applicantB.applicationId, 'Not this time', 'rejected')
-    await adminPage.getByText('This application is in a final state.').waitFor()
+    await adminPage.getByText('This application is in a final state.').filter({ visible: true }).waitFor()
     expect((await one('select status from app.applications where id = $1', [applicantB.applicationId])).status).toBe('rejected')
   })
 
@@ -190,10 +190,10 @@ describe('an administrator reviews applications', () => {
     const page = await context.newPage()
     await page.goto(`${BASE()}/dashboard/applications`)
     await page.getByRole('heading', { level: 2, name: PROGRAM }).waitFor()
-    await page.getByText('Accepted', { exact: true }).waitFor()
-    await page.getByText('Welcome to the program.').waitFor()
+    await page.getByText('Accepted', { exact: true }).filter({ visible: true }).waitFor()
+    await page.getByText('Welcome to the program.').filter({ visible: true }).waitFor()
     await page.goto(`${BASE()}/dashboard`)
-    await page.getByText(`You're in. Welcome to ${PROGRAM}.`).first().waitFor()
+    await page.getByText(`You're in. Welcome to ${PROGRAM}.`).first().filter({ visible: true }).waitFor()
     // the internal note stays internal
     expect(await page.content()).not.toContain(NOTE)
     await context.close()
@@ -201,7 +201,7 @@ describe('an administrator reviews applications', () => {
     const declined = await newContext(browser, applicantB.session)
     const declinedPage = await declined.newPage()
     await declinedPage.goto(`${BASE()}/dashboard/applications`)
-    await declinedPage.getByText('Not this time', { exact: true }).waitFor()
+    await declinedPage.getByText('Not this time', { exact: true }).filter({ visible: true }).waitFor()
     expect(await declinedPage.getByText('Rejected').count()).toBe(0)
     await declined.close()
   })
@@ -216,6 +216,8 @@ describe('an administrator reviews applications', () => {
 
     const short = applicantA.applicationId.slice(0, 8)
     const rows = adminPage.getByRole('listitem').filter({ hasText: short })
+    // The list streams in after navigation; wait for it before counting.
+    await rows.first().waitFor()
     expect(await rows.count()).toBe(4)
     const accepted = rows.filter({ hasText: 'status: accepted' })
     expect(await accepted.count()).toBe(1)
@@ -233,7 +235,7 @@ describe('an administrator reviews applications', () => {
   it('the overview lists the latest staff actions', async () => {
     await adminPage.goto(`${BASE()}/admin/overview`)
     const latest = adminPage.getByRole('region', { name: 'Latest staff actions' })
-    await latest.getByText(`by ${mail('admin')}`).first().waitFor()
+    await latest.getByText(`by ${mail('admin')}`).first().filter({ visible: true }).waitFor()
   })
 })
 
@@ -264,8 +266,8 @@ describe('an administrator answers a visitor’s enquiry', () => {
 
     const item = adminPage.getByRole('listitem').filter({ hasText: ENQUIRY_MESSAGE })
     expect(await item.count()).toBe(1)
-    await item.getByText('Kavya Visitor').waitFor()
-    await item.getByText('A program or application').waitFor()
+    await item.getByText('Kavya Visitor').filter({ visible: true }).waitFor()
+    await item.getByText('A program or application').filter({ visible: true }).waitFor()
     // Replies go out from the team’s own mail: the screen gives the address as a ready-made link.
     expect(await item.getByRole('link', { name: mail('visitor') }).getAttribute('href')).toBe(`mailto:${mail('visitor')}`)
     await item.getByRole('button', { name: 'Mark handled' }).waitFor()
@@ -286,11 +288,13 @@ describe('an administrator answers a visitor’s enquiry', () => {
     expect(await adminPage.getByText(ENQUIRY_MESSAGE).count()).toBe(0)
     await adminPage.goto(`${BASE()}/admin/enquiries?status=handled`)
     const handled = adminPage.getByRole('listitem').filter({ hasText: ENQUIRY_MESSAGE })
-    await handled.getByText(/^Handled/).waitFor()
+    await handled.getByText(/^Handled/).filter({ visible: true }).waitFor()
     expect(await handled.getByRole('button', { name: 'Mark handled' }).count()).toBe(0)
 
     await adminPage.goto(`${BASE()}/admin/audit?action=enquiry_handled`)
-    expect(await adminPage.getByRole('listitem').filter({ hasText: enquiryId.slice(0, 8) }).filter({ hasText: 'status: handled' }).count()).toBe(1)
+    const handledRow = adminPage.getByRole('listitem').filter({ hasText: enquiryId.slice(0, 8) }).filter({ hasText: 'status: handled' })
+    await handledRow.first().waitFor()
+    expect(await handledRow.count()).toBe(1)
   })
 })
 
@@ -309,6 +313,7 @@ describe('a narrower role is shown only what it can use', () => {
     // the reviewer can still open the queue
     expect((await page.goto(`${BASE()}/admin/applications`))?.status()).toBe(200)
 
+    await page.getByRole('button', { name: 'Account menu' }).click()
     await Promise.all([page.waitForURL((u) => u.pathname === '/'), page.getByRole('button', { name: 'Log out' }).click()])
     expect((await page.goto(`${BASE()}/admin/applications`))?.status()).toBe(404)
     await page.context().close()

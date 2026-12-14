@@ -253,7 +253,8 @@ export type RosterEntry = {
  */
 export async function getRoster(now = new Date()) {
   const user = await requireUserOrThrow()
-  const staffRole = await staffRoleOf(user.id)
+  // The session's role, not the database column: a staff account that still owes its second factor arrives as an ordinary member.
+  const staffRole = user.staffRole
   const memberships = await db.select({ labId: labStaff.labId, role: labStaff.role }).from(labStaff).where(eq(labStaff.userId, user.id))
   const admin = isLabAdmin(staffRole)
   if (!admin && memberships.length === 0) return fail('You do not run a lab.', 'forbidden')
@@ -301,7 +302,7 @@ export async function getRoster(now = new Date()) {
 export async function getMe() {
   const user = await requireUserOrThrow()
   const memberships = await db.select({ labId: labStaff.labId }).from(labStaff).where(eq(labStaff.userId, user.id)).limit(1)
-  const staff = memberships.length > 0 || isLabAdmin(await staffRoleOf(user.id))
+  const staff = memberships.length > 0 || isLabAdmin(user.staffRole)
   const row = await db.query.users.findFirst({ where: eq(users.id, user.id), columns: { name: true } })
   return { ok: true as const, userId: user.id, name: row?.name?.trim() || 'Member', isStaff: staff }
 }

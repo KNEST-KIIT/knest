@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { PolicyDocument } from '@/components/content/policy-document'
 
 export const metadata: Metadata = {
-  title: 'Terms and Conditions — KNEST',
+  title: 'Terms and conditions',
   description: 'KIITNEST Terms and Conditions governing access to and use of KIITNEST, accounts, applications, mentorship, bookings, and intellectual property.',
 }
 

@@ -55,7 +55,8 @@ export async function getMentorByUserId(userId: string): Promise<Mentor | null> 
 
     const result = await payload.find({
       collection: 'mentors',
-      where: { userId: { equals: userId } },
+      // overrideAccess skips the public published-only rule, so say it here: a draft has no public page to link to.
+      where: { and: [{ userId: { equals: userId } }, { _status: { equals: 'published' } }] },
       depth: 1,
       limit: 1,
       overrideAccess: true,

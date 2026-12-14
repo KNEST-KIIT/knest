@@ -4,6 +4,7 @@ import config from '@payload-config'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import type { ServerFunctionClient } from 'payload'
 import { requireStaff } from '@/server/auth/guards'
+import { displayFont, textFont } from '@/styles/fonts'
 import { importMap } from './admin/importMap'
 import '@payloadcms/next/css'
 import '@/payload/custom-admin.css'
@@ -19,7 +20,9 @@ export default async function PayloadLayout({ children }: { children: React.Reac
   await requireStaff()
 
   return (
-    <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+    // The font classes define --font-text-family and --font-display-family. Without them every font rule in
+    // custom-admin.css resolves to nothing and the content manager falls back to the browser default serif.
+    <RootLayout config={config} importMap={importMap} serverFunction={serverFunction} htmlProps={{ className: `${displayFont.variable} ${textFont.variable}` }}>
       {children}
     </RootLayout>
   )

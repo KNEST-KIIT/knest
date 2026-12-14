@@ -31,10 +31,14 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 /** Local container health checks and static assets bypass origin-verify. */
 const HEALTH_PATH = '/api/health'
+// Process liveness: answers without touching the database, so a load balancer or container check can tell a wedged
+// process from a database outage. Same exemption as the readiness check, same bare answer.
+const LIVE_PATH = '/api/live'
 
 function isPublicAsset(pathname: string): boolean {
   return (
     pathname === HEALTH_PATH ||
+    pathname === LIVE_PATH ||
     pathname.startsWith('/_next/') ||
     pathname.startsWith('/images/') ||
     pathname === '/favicon.ico' ||
@@ -70,7 +74,7 @@ export function allowedOrigins(env: GuardEnv): Set<string> {
 }
 
 export function guardRequest(
-  input: { method: string; pathname: string; header: (name: string) => string | null; query?: (name: string) => string | null },
+  input: { method: string; pathname: string; header: (name: string) => string | null; query?: (name: string) => string | null; queryNames?: () => string[] },
   env: GuardEnv,
 ): GuardDecision {
   const secret = env.ORIGIN_VERIFY_SECRET
@@ -103,13 +107,12 @@ export function guardRequest(
 
   // The CMS REST API answers anonymous readers with whatever page size they ask for, and limit=0 means
   // everything. One request must not be able to read a whole collection at depth. Signed-in staff are not capped.
+  // This is only a cheap pre-filter: the edge cannot reach the database, so a cookie of the right NAME is all it
+  // can see and anyone can forge one. The authoritative check is in the Payload route handler, which validates the
+  // session for real and applies the same caps (anonymousQueryTooLarge) whenever it does not find one.
   if (input.pathname.startsWith('/api/') && !hasSessionCookie(input.header('cookie'))) {
-    const raw = input.query?.('limit')
-    if (raw !== null && raw !== undefined) {
-      const limit = Number(raw)
-      if (!Number.isFinite(limit) || limit <= 0 || limit > MAX_ANONYMOUS_API_LIMIT) {
-        return { allow: false, status: 400, reason: 'query-too-large' }
-      }
+    if (anonymousQueryTooLarge(input.query ?? (() => null), input.queryNames?.() ?? [])) {
+      return { allow: false, status: 400, reason: 'query-too-large' }
     }
   }
 
@@ -117,7 +120,26 @@ export function guardRequest(
 }
 
 export const MAX_ANONYMOUS_API_LIMIT = 100
+export const MAX_ANONYMOUS_API_DEPTH = 2
+export const MAX_ANONYMOUS_WHERE_CLAUSES = 8
 
-function hasSessionCookie(cookie: string | null): boolean {
+/**
+ * True when a CMS read asks for more than an anonymous caller may have: a page larger than the cap (or
+ * limit=0, which means everything), pagination=false (every row), a deep depth (every relation) or an
+ * arbitrarily wide where clause (S-07). Shared by the edge pre-filter and the route handler.
+ */
+export function anonymousQueryTooLarge(query: (name: string) => string | null, queryNames: string[]): boolean {
+  const raw = query('limit')
+  if (raw !== null && raw !== undefined) {
+    const limit = Number(raw)
+    if (!Number.isFinite(limit) || limit <= 0 || limit > MAX_ANONYMOUS_API_LIMIT) return true
+  }
+  if (query('pagination')?.toLowerCase() === 'false') return true
+  const depth = query('depth')
+  if (depth !== null && depth !== undefined && (!/^\d+$/.test(depth) || Number(depth) > MAX_ANONYMOUS_API_DEPTH)) return true
+  return queryNames.filter((name) => name.startsWith('where')).length > MAX_ANONYMOUS_WHERE_CLAUSES
+}
+
+export function hasSessionCookie(cookie: string | null): boolean {
   return cookie !== null && /(?:^|;\s*)(?:__Secure-)?authjs\.session-token=/.test(cookie)
 }

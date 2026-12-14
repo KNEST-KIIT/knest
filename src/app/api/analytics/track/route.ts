@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { MAX_BODY_BYTES, parseClientEvent } from '@/server/analytics/client-events'
 import { track } from '@/server/analytics/track'
+import { readTextCapped } from '@/server/http/request-guards'
 import { checkRateLimit, clientIp, RATE_LIMITS } from '@/server/security/rate-limit'
 
 /**
@@ -20,9 +21,6 @@ import { checkRateLimit, clientIp, RATE_LIMITS } from '@/server/security/rate-li
  * and never reads the response, and dropping the write is the honest outcome.
  */
 export async function POST(request: Request) {
-  const declared = Number(request.headers.get('content-length') ?? 0)
-  if (declared > MAX_BODY_BYTES) return NextResponse.json({ error: 'Too large.' }, { status: 413 })
-
   try {
     const allowed = await checkRateLimit(`analytics:${clientIp(request)}`, RATE_LIMITS.analyticsTrack)
     if (!allowed) return new NextResponse(null, { status: 204 })
@@ -33,8 +31,9 @@ export async function POST(request: Request) {
     return new NextResponse(null, { status: 204 })
   }
 
-  const text = await request.text().catch(() => '')
-  if (text.length > MAX_BODY_BYTES) return NextResponse.json({ error: 'Too large.' }, { status: 413 })
+  // Counted as it arrives, so a chunked body with no Content-Length cannot be buffered whole (BE-02).
+  const text = await readTextCapped(request, MAX_BODY_BYTES).catch(() => '')
+  if (text === null) return NextResponse.json({ error: 'Too large.' }, { status: 413 })
 
   let body: unknown = null
   try {

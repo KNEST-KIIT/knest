@@ -130,4 +130,18 @@ async function searchUncached(query: string): Promise<SearchResult[]> {
 }
 
 // Shared by every visitor and expired on any CMS change: see ./cache.ts.
-export const search = cachedRead('search.search', searchUncached)
+const cachedSearch = cachedRead('search.search', searchUncached)
+
+/** Longest query worth remembering; anything longer is a one-off and is answered fresh. */
+const MAX_CACHED_QUERY = 40
+
+/**
+ * The cache key is the query itself, so every distinct string would otherwise leave its own entry behind. Case and
+ * surrounding space do not change the result (the match is case-insensitive), so they are folded into one key, and a
+ * query too short to be selective or too long to be repeated skips the cache instead of growing it without limit.
+ */
+export function search(query: string): Promise<SearchResult[]> {
+  const key = query.trim().toLowerCase()
+  if (key.length < 3 || key.length > MAX_CACHED_QUERY) return searchUncached(query)
+  return cachedSearch(key)
+}

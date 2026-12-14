@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { safeNext } from '@/lib/safe-next'
+import { getSessionUser } from '@/server/auth/guards'
 import { googleConfigured } from '@/server/auth/providers'
 import { turnstileSiteKey } from '@/server/security/turnstile'
 import { LoginForm } from './login-form'
@@ -11,7 +13,10 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { title: 'Log in' }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+  const params = await searchParams
+  // Someone already signed in has no use for the form. (An `error` means a sign-in just failed, so show it.)
+  if (!params.error && (await getSessionUser())) redirect(safeNext(params.next ?? null) ?? '/dashboard')
   const googleEnabled = googleConfigured()
   let recoveryNext: string | null = null
   if ((await searchParams).error) {

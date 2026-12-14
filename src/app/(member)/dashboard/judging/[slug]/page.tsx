@@ -4,6 +4,7 @@ import { ButtonLink, Heading, Section } from '@/components/ui'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import { getHackathonBySlug, getMyJudgeQueue } from '@/server/hackathons/actions'
 import { JudgeScorecard } from './judge-scorecard'
+import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
   title: 'Judge Evaluation Console · KNEST',
@@ -26,7 +27,7 @@ export default async function JudgeConsolePage({
     <Section>
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
-          ← Back to Hackathon
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathon
         </ButtonLink>
         <span>/</span>
         <span className="font-semibold text-[var(--color-ink)]">Judge Console</span>
@@ -40,7 +41,7 @@ export default async function JudgeConsolePage({
           <span className="text-xs text-[var(--color-ink-muted)]">· Phase: {hackathon.status}</span>
         </div>
 
-        <Heading as="h1" size="display">
+        <Heading as="h1" size="page">
           {hackathon.title} — Judging Queue
         </Heading>
 
@@ -54,6 +55,7 @@ export default async function JudgeConsolePage({
         hackathonId={hackathon.id}
         criteria={hackathon.judgingCriteria}
         assignments={assignments}
+        judgingOpen={hackathon.status === 'judging'}
       />
     </Section>
   )

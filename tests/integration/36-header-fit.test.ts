@@ -46,7 +46,10 @@ describe.each([false, true])('public header fit (signed in: %s)', (signedIn) => 
         expect(await menu.isVisible()).toBe(false)
       }
       const nav = header.getByRole('navigation', { name: 'Main', exact: true }).filter({ visible: true })
-      expect(await nav.getByRole('link').allTextContents()).toEqual(['Programs', 'Startups', 'Ecosystem', 'Events', 'Resources', 'About'])
+      // Contact sits beside Log in on a wide header; in the opened drawer a signed-out visitor finds it in the list.
+      const expectedNav = ['Programs', 'Startups', 'Mentors', 'Events', 'Ecosystem', 'About']
+      if (width < 1280 && !signedIn) expectedNav.push('Contact')
+      expect(await nav.getByRole('link').allTextContents()).toEqual(expectedNav)
       expect(await header.getByRole('link', { name: signedIn ? 'Dashboard' : 'Start building', exact: true }).filter({ visible: true }).isVisible()).toBe(true)
       if (width < 1280) {
         // The drawer scrolls its links above pinned account

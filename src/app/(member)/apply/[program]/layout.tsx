@@ -7,8 +7,11 @@ import { requireUser } from '@/server/auth/guards'
  * onboarding (UX_WIREFRAMES.md §6/§9): a task this specific shouldn't offer
  * a dozen ways to wander off before finishing it.
  */
-export default async function ApplyLayout({ children }: { children: React.ReactNode }) {
-  await requireUser()
+export default async function ApplyLayout({ children, params }: { children: React.ReactNode; params: Promise<{ program: string }> }) {
+  // The layout runs before the page, so it must carry the destination too or sign-in forgets it. The route
+  // parameter is the source of truth: a request header can be absent (N8).
+  const { program } = await params
+  await requireUser(`/apply/${encodeURIComponent(program)}`)
 
   return (
     <>

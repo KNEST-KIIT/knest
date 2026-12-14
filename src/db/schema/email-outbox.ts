@@ -22,6 +22,8 @@ export const emailOutbox = appSchema.table(
     toAddress: text('to_address').notNull(),
     subject: text('subject').notNull(),
     body: text('body').notNull(),
+    /** The designed HTML version of `body`, sent alongside it. Null for older rows and plain-text-only mail. Blanked with `body`. */
+    html: text('html'),
     status: emailStatus('status').notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
     nextAttemptAt: timestamp('next_attempt_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),
@@ -29,6 +31,8 @@ export const emailOutbox = appSchema.table(
     lastError: text('last_error'),
     createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),
     sentAt: timestamp('sent_at', { mode: 'date', withTimezone: true }),
+    /** The notice this message belongs to, when it came from one; empty for every other kind of mail. */
+    noticeId: text('notice_id'),
   },
-  (table) => [index('email_outbox_due_idx').on(table.status, table.nextAttemptAt)],
+  (table) => [index('email_outbox_due_idx').on(table.status, table.nextAttemptAt), index('email_outbox_notice_idx').on(table.noticeId)],
 )

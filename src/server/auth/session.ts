@@ -2,7 +2,8 @@ import { randomBytes } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { sessions } from '@/db/schema'
+import { sessions, users } from '@/db/schema'
+import { STAFF_SESSION_MAX_AGE_SECONDS } from './mfa/service'
 
 /**
  * Password sign-in, issued as a DATABASE session.
@@ -41,11 +42,15 @@ export function sessionCookieName(): string {
   return secure ? '__Secure-authjs.session-token' : 'authjs.session-token'
 }
 
-export async function createDatabaseSession(userId: string): Promise<void> {
+export async function createDatabaseSession(userId: string, options: { mfaVerified?: boolean } = {}): Promise<void> {
   const sessionToken = randomBytes(32).toString('hex')
-  const expires = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000)
+  // Staff sessions are short (S-03): a stolen cookie for an account that can read every applicant's documents
+  // should not last a month.
+  const owner = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { staffRole: true } })
+  const maxAge = owner?.staffRole ? STAFF_SESSION_MAX_AGE_SECONDS : SESSION_MAX_AGE_SECONDS
+  const expires = new Date(Date.now() + maxAge * 1000)
 
-  await db.insert(sessions).values({ sessionToken, userId, expires })
+  await db.insert(sessions).values({ sessionToken, userId, expires, mfaVerifiedAt: options.mfaVerified ? new Date() : null })
 
   const store = await cookies()
   const envUrl = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL
@@ -72,4 +77,10 @@ export async function destroyDatabaseSession(): Promise<void> {
 /** Revokes every session for a user — used when disabling an account or demoting staff. */
 export async function revokeAllSessions(userId: string): Promise<void> {
   await db.delete(sessions).where(eq(sessions.userId, userId))
+}
+
+/** The token of the signed-in request's session cookie, for routes that must update that one session row. */
+export async function currentSessionToken(): Promise<string | null> {
+  const store = await cookies()
+  return store.get(sessionCookieName())?.value ?? null
 }

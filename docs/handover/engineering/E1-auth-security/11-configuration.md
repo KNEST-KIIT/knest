@@ -38,7 +38,7 @@ Files: `src/server/env.ts`, `src/instrumentation.ts`, `.env.example`, `infra/cfn
 
 "Hosted production" in the cross-checks means a `SITE_URL` host that is not local. It also requires `DATABASE_SSL=verify`.
 
-Not checked at boot: `AUTH_TRUST_HOST`, `AUTH_GOOGLE_ID`/`SECRET` (Google is optional), `SES_CONFIGURATION_SET`, `AWS_REGION`, `ENQUIRY_NOTIFY_EMAIL`, `SITE_INDEXING`, `EMAIL_OUTBOX`, `FEATURE_LAB_BOOKING`. `SMTP_USER` and `SMTP_PASSWORD` are not checked either.
+Not checked at boot: `AUTH_TRUST_HOST`, `AUTH_GOOGLE_ID`/`SECRET` (Google is optional), `SES_CONFIGURATION_SET`, `AWS_REGION`, `ENQUIRY_NOTIFY_EMAIL`, `SITE_INDEXING`, `EMAIL_OUTBOX`, `FEATURE_LAB_BOOKING`, `FEATURE_COMMUNITY` (the one flag that is OFF unless exactly `true`; it is not written to `/run/knest/common.env` by `infra/cfn/app.yaml`, so enabling it on AWS needs that file to carry it). `SMTP_USER` and `SMTP_PASSWORD` are not checked either.
 
 ## Variables read by the code in this volume
 

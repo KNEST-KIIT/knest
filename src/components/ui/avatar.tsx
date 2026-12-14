@@ -9,9 +9,11 @@ import { cn } from '@/lib/cn'
  */
 
 const SIZES = {
-  sm: 'size-8 text-[length:var(--text-micro)]',
-  md: 'size-12 text-[length:var(--text-small)]',
-  lg: 'size-20 text-[length:var(--text-heading)]',
+  // Explicit rem sizes because --spacing is 0.5rem (so size-8 would be 4rem = 64px).
+  xs: 'size-[2rem] text-[length:var(--text-micro)]',
+  sm: 'size-[2.5rem] text-[length:var(--text-micro)]',
+  md: 'size-[3rem] text-[length:var(--text-small)]',
+  lg: 'size-[5rem] text-[length:var(--text-heading)]',
 } as const
 
 function initials(name: string): string {

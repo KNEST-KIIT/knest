@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { unexpectedError } from '@/server/http/errors'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError } from '@/server/auth/guards'
@@ -25,7 +26,7 @@ const HANDLERS = {
 export async function POST(request: Request) {
   const limited = await limitByUser('onboardingStep')
   if (limited) return limited
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const step = body?.step as keyof typeof HANDLERS | undefined
   // Own keys only: 'constructor' or 'toString' must not resolve to an inherited function.
   const handler = typeof step === 'string' && Object.hasOwn(HANDLERS, step) ? HANDLERS[step] : undefined
