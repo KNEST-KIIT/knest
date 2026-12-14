@@ -80,8 +80,12 @@ export function findClippedText() {
         if (ps.textOverflow === 'ellipsis' && /hidden|clip/.test(ps.overflowX)) hiddenBelow = true
       }
       if (hiddenBelow) continue
+      // Trailing spaces are allowed to hang past the edge of a pre-wrap box; they are not visible text, so measure up to the last real character.
+      const visibleLength = node.textContent.replace(/\s+$/, '').length
+      if (visibleLength === 0) continue
       const range = document.createRange()
-      range.selectNodeContents(node)
+      range.setStart(node, 0)
+      range.setEnd(node, visibleLength)
       for (const rect of range.getClientRects()) {
         if (rect.width > 0) {
           right = Math.max(right, rect.right)

@@ -31,7 +31,7 @@ function SpaceChecklist({ spaces, chosen, onChange }: { spaces: SpaceOption[]; c
   return (
     <fieldset>
       <legend className="text-[length:var(--text-small)] font-medium">Spaces this room opens</legend>
-      <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
+      <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[repeat(2,minmax(0,1fr))]">
         {spaces.map((space) => {
           const on = chosen.includes(space.id)
           return (

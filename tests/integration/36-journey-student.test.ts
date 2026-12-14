@@ -85,7 +85,7 @@ describe('a student first visit', () => {
     await page.goto(`${BASE()}${verifyPathIn(mailText)}`)
     await page.getByLabel(/choose password|password/i).fill(PASSWORD)
     await page.getByRole('button', { name: /activate account/i }).click()
-    await page.getByText(/you’re signed in|you're signed in/i).waitFor({ timeout: 30_000 })
+    await page.getByText(/you’re signed in|you're signed in/i).filter({ visible: true }).waitFor({ timeout: 30_000 })
     await Promise.all([page.waitForURL((u) => u.pathname === '/onboarding', { timeout: 60_000 }), page.getByRole('link', { name: 'Continue to set up' }).click()])
 
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Who are you?')
@@ -116,7 +116,7 @@ describe('a student first visit', () => {
 
     await page.goto(`${BASE()}/dashboard`)
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toMatch(/^(Good morning|Good afternoon|Good evening|Working late), Asha\.$/)
-    await page.getByText('Your next step').waitFor()
+    await page.getByText('Your next step').filter({ visible: true }).waitFor()
   })
 
   it('signs out, is shut out of the dashboard, then signs back in (a wrong password first)', async () => {
@@ -147,7 +147,7 @@ describe('a student first visit', () => {
     await page.getByRole('link', { name: `View ${PROGRAM}` }).click()
     await page.waitForURL((u) => u.pathname === `/programs/${PROGRAM_SLUG}`)
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe(PROGRAM)
-    await page.getByText('Students with an idea they want to test.').waitFor()
+    await page.getByText('Students with an idea they want to test.').filter({ visible: true }).waitFor()
   })
 
   it('starts the application only when asked to, and nothing exists before that', async () => {
@@ -168,13 +168,13 @@ describe('a student first visit', () => {
     await page.getByRole('radio', { name: 'A working prototype' }).click()
     await Promise.all([page.waitForResponse((r) => r.url().includes('/answer') && r.ok()), page.getByRole('button', { name: 'Save & continue' }).click()])
     await page.getByRole('heading', { level: 1, name: 'Describe your idea' }).waitFor()
-    await page.getByText('Draft saved', { exact: true }).waitFor()
+    await page.getByText('Draft saved', { exact: true }).filter({ visible: true }).waitFor()
 
     await page.getByLabel('Your answer').fill(ANSWER)
     await Promise.all([page.waitForResponse((r) => r.url().includes('/answer') && r.ok()), page.getByRole('button', { name: 'Save & continue' }).click()])
     await page.getByRole('heading', { level: 1, name: 'Have a last look.' }).waitFor()
-    await page.getByText('A working prototype', { exact: true }).waitFor() // the label, not the stored value
-    await page.getByText(ANSWER).waitFor()
+    await page.getByText('A working prototype', { exact: true }).filter({ visible: true }).waitFor() // the label, not the stored value
+    await page.getByText(ANSWER).filter({ visible: true }).waitFor()
 
     const answers = (await db().query('select value from app.application_answers where application_id = $1', [applicationId])).rows.map((r) => r.value)
     expect(answers).toHaveLength(2)
@@ -189,7 +189,7 @@ describe('a student first visit', () => {
     await db().query('update app.users set email_verified = null where id = $1', [userId])
     await Promise.all([page.waitForURL((u) => u.pathname === '/verify', { timeout: 30_000 }), page.getByRole('button', { name: 'Submit application' }).click()])
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Check your email')
-    await page.getByText(EMAIL).waitFor()
+    await page.getByText(EMAIL).filter({ visible: true }).waitFor()
     expect((await one('select status from app.applications where id = $1', [applicationId])).status).toBe('draft')
     expect((await one("select count(*)::int c from app.notifications where application_id = $1 and type = 'application_received'", [applicationId])).c).toBe(0)
   })
@@ -198,7 +198,7 @@ describe('a student first visit', () => {
     const verifyMails = () => mailsTo(EMAIL).filter((m) => /verify\/confirm/.test(m.body) || /verify\/confirm/.test(decodeMailText(m.body)))
     const before = verifyMails().length
     await page.getByRole('button', { name: 'Send it again' }).click()
-    await page.getByText('Sent. Check your inbox.').waitFor({ timeout: 30_000 })
+    await page.getByText('Sent. Check your inbox.').filter({ visible: true }).waitFor({ timeout: 30_000 })
     const until = Date.now() + 20_000
     while (verifyMails().length <= before && Date.now() < until) await new Promise((r) => setTimeout(r, 250))
     expect(verifyMails().length).toBeGreaterThan(before)
@@ -248,7 +248,7 @@ describe('a student first visit', () => {
     await page.waitForURL((u) => u.pathname === `/dashboard/applications/${applicationId}`)
     await page.getByRole('heading', { level: 1, name: PROGRAM }).waitFor()
     await page.getByRole('heading', { name: 'What you submitted', exact: true }).waitFor()
-    await page.getByText('Submitted', { exact: false }).first().waitFor()
+    await page.getByText('Submitted', { exact: false }).first().filter({ visible: true }).waitFor()
     expect(await page.getByRole('link', { name: 'Continue' }).count()).toBe(0)
 
     await page.goto(`${BASE()}/apply/${PROGRAM_SLUG}`)
@@ -268,7 +268,7 @@ describe('a student first visit', () => {
 
     await page.goto(`${BASE()}/dashboard/events`)
     expect(await page.getByRole('heading', { level: 1 }).textContent()).toContain('Your events')
-    await page.getByText(EVENT).waitFor()
+    await page.getByText(EVENT).filter({ visible: true }).waitFor()
     const confirmation = await waitForMailText(EMAIL, new RegExp(`registered for ${EVENT}`))
     expect(confirmation).toContain('Campus 6, Room 101')
     expect(mailsTo(EMAIL).length).toBeGreaterThanOrEqual(3) // verify, application received, event
@@ -277,14 +277,14 @@ describe('a student first visit', () => {
   it('shows both notices on the dashboard, counts them in the header, and marks them read', async () => {
     await page.goto(`${BASE()}/dashboard`)
     await page.getByRole('heading', { level: 2, name: 'Notifications' }).waitFor()
-    await page.getByText(`We've got your application to ${PROGRAM}`).waitFor()
-    await page.getByText(`You’re registered: ${EVENT}`).waitFor()
-    await page.getByText('2 unread', { exact: true }).waitFor()
+    await page.getByText(`We've got your application to ${PROGRAM}`).filter({ visible: true }).waitFor()
+    await page.getByText(`You’re registered: ${EVENT}`).filter({ visible: true }).waitFor()
+    await page.getByText('2 unread', { exact: true }).filter({ visible: true }).waitFor()
     // The bell in the signed-in shell's top bar carries the count.
     await page.getByRole('link', { name: 'Notifications, 2 unread' }).first().waitFor()
 
     await Promise.all([page.waitForResponse((r) => /\/api\/notifications\/.+\/read/.test(r.url()) && r.ok()), page.getByRole('button', { name: 'Mark read' }).first().click()])
-    await page.getByText('1 unread', { exact: true }).waitFor()
+    await page.getByText('1 unread', { exact: true }).filter({ visible: true }).waitFor()
     expect((await one('select count(*)::int c from app.notifications where user_id = $1 and read_at is not null', [userId])).c).toBe(1)
 
     await Promise.all([page.waitForResponse((r) => /\/api\/notifications\/.+\/read/.test(r.url()) && r.ok()), page.getByRole('button', { name: 'Mark read' }).click()])
