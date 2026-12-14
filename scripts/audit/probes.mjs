@@ -97,7 +97,9 @@ export function findClippedText() {
 
     const over = right - box.right
     const underLeft = box.left - left
-    if (over <= 2 && underLeft <= 2) continue
+    // In a pre-wrap or pre-line box every wrapped line may end in a space that hangs past the edge, so those boxes get one space of slack.
+    const slack = /pre/.test(style.whiteSpace) ? Math.max(2, parseFloat(style.fontSize) * 0.4) : 2
+    if (over <= slack && underLeft <= slack) continue
 
     // Hidden until hover (an opacity-0 label inside a clipped frame) is not a defect.
     let invisible = false
