@@ -31,14 +31,14 @@ function SpaceChecklist({ spaces, chosen, onChange }: { spaces: SpaceOption[]; c
   return (
     <fieldset>
       <legend className="text-[length:var(--text-small)] font-medium">Spaces this room opens</legend>
-      <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+      <ul className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
         {spaces.map((space) => {
           const on = chosen.includes(space.id)
           return (
-            <li key={space.id}>
-              <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] px-3 text-[length:var(--text-small)] hover:bg-[var(--color-paper-soft)]">
+            <li key={space.id} className="min-w-0">
+              <label className="flex min-h-[2.75rem] min-w-0 cursor-pointer items-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] px-3 text-[length:var(--text-small)] hover:bg-[var(--color-paper-soft)]">
                 <input type="checkbox" className="size-[1.5rem] accent-[var(--color-signal)]" checked={on} onChange={() => onChange(on ? chosen.filter((id) => id !== space.id) : [...chosen, space.id])} />
-                <span className="[overflow-wrap:anywhere]">{space.name}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">{space.name}</span>
               </label>
             </li>
           )

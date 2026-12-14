@@ -47,7 +47,7 @@ export default async function AdminLabsPage() {
           <ul className="mt-3 divide-y divide-[var(--color-line)]">
             {escalations.map((e) => (
               <li key={e.bookingId} className="flex flex-wrap items-center justify-between gap-2 py-3 text-[length:var(--text-small)]">
-                <span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   <strong>{e.labName}</strong>, {e.memberName ? `${e.memberName} (${e.memberEmail})` : e.memberEmail},{rangeLabel(e.startsAt, e.endsAt)}
                   <span className="ml-2 text-[var(--color-ink-muted)]">{e.reason === 'no_head' ? 'This lab has no head.' : `Waiting ${e.waitedHours} hours.`}</span>
                 </span>

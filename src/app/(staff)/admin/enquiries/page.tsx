@@ -68,7 +68,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                     <span className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Handled{e.handledAt ? ` ${formatEventTime(e.handledAt)}` : ''}</span>
                   )}
                 </div>
-                <p className="mt-3 whitespace-pre-wrap text-[var(--color-ink-soft)]">{e.message}</p>
+                <p className="mt-3 whitespace-pre-wrap text-[var(--color-ink-soft)] [overflow-wrap:anywhere]">{e.message}</p>
               </li>
             ))}
           </ul>

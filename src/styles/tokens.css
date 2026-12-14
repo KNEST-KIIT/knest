@@ -102,6 +102,8 @@
   /* App-scale motion: UI feedback stays between 150 and 300ms; the cinematic tokens below belong to the public site. */
   --motion-quick: 0.15s;
   --motion-base: 0.24s;
+  /* The gap between one item and the next when a list rises in (see .stagger). */
+  --motion-stagger: 0.04s;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --motion-rise: 0.7s;
