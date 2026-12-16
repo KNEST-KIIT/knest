@@ -12,6 +12,8 @@ export type TurnstileResult =
   | { ok: true }
   | { ok: false; reason: 'missing' | 'rejected' | 'unavailable' | 'not-configured' }
 
+/** Cloudflare's published always-pass secret, used only by the loopback review launcher. */
+const TURNSTILE_DUMMY_SECRET = '1x0000000000000000000000000000000AA'
 export const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
 export type TurnstileAction =
@@ -61,7 +63,9 @@ export async function verifyTurnstile(
       signal: AbortSignal.timeout(5000),
     })
     if (!response.ok) return { ok: false, reason: 'unavailable' }
-    const result = (await response.json()) as { success?: boolean; action?: unknown; hostname?: unknown }
+    const result = (await response.json()) as { success?: boolean; action?: unknown; hostname?: unknown; metadata?: { result_with_testing_key?: unknown } }
+    // Cloudflare's dummy secret answers success with neither our action nor our hostname; it marks the result as a testing one.
+    if (secret === TURNSTILE_DUMMY_SECRET && result.success === true && result.metadata?.result_with_testing_key === true) return { ok: true }
     const validContext = result.action === expectedAction && (!expectedHostname || result.hostname === expectedHostname)
     return result.success === true && validContext ? { ok: true } : { ok: false, reason: 'rejected' }
   } catch {
