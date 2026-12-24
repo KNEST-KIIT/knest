@@ -4,10 +4,14 @@ import { PageHeader } from '@/components/layout/page-header'
 import { listArticles } from '@/server/content/articles'
 import { ARTICLES_EMPTY } from '@/lib/empty-state-copy'
 import { formatDateShort } from '@/lib/dates'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Blog',
-  description: 'Dispatches, playbooks, and founder stories from the KNEST innovation ecosystem at KIIT.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Blog',
+    description: 'Dispatches, playbooks, and founder stories from the KNEST innovation ecosystem at KIIT.',
+    path: '/blog',
+  })
 }
 
 // Reads the CMS on every request. Without this the page was prerendered at build

@@ -70,7 +70,7 @@ Resources:
       EmptyOnDelete: !If [IsProduction, false, true]
       LifecyclePolicy:
         LifecyclePolicyText: |
-          {"rules":[{"rulePriority":1,"description":"keep the last 20 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":20},"action":{"type":"expire"}}]}
+          {"rules":[{"rulePriority":1,"description":"keep the last 8 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":8},"action":{"type":"expire"}}]}
 
   OidcProvider:
     Type: AWS::IAM::OIDCProvider

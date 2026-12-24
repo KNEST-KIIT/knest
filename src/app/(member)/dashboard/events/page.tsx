@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { ButtonLink, Card, EmptyState, Heading, Section } from '@/components/ui'
+import { PageHeader } from '@/components/admin'
+import { ButtonLink, Card, EmptyState, Tag } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { requireUser } from '@/server/auth/guards'
 import { listRegisteredEventsForUser } from '@/server/events/actions'
@@ -18,21 +19,24 @@ export default async function DashboardEventsPage() {
   const past = rows.filter((r) => r.event && endOf(r.event) < now)
 
   return (
-    <Section>
-      <Heading as="h1" size="display">
-        Your events
-      </Heading>
+    <div className="mx-auto w-full max-w-[64rem] px-3 py-6 sm:px-5 lg:py-8">
+      <PageHeader
+        title="Your events"
+        description="Upcoming workshops, sessions, and demo days you have registered for."
+        actions={<ButtonLink href="/events" variant="secondary" size="sm">Browse events</ButtonLink>}
+      />
 
       {rows.length === 0 ? (
-        <div className="mt-8">
+        <div className="mt-4">
           <EmptyState
             heading="Nothing here yet"
             body="You haven't registered for anything yet. When you do, you'll be able to track it here."
+            size="compact"
             action={<ButtonLink href="/events">Browse events</ButtonLink>}
           />
         </div>
       ) : (
-        <div className="mt-8 flex flex-col gap-8">
+        <div className="mt-4 flex flex-col gap-8">
           {upcoming.length > 0 && (
             <div>
               <h2 className="text-[length:var(--text-small)] font-semibold uppercase tracking-[0.08em] text-[var(--color-ink-muted)]">
@@ -41,7 +45,7 @@ export default async function DashboardEventsPage() {
               <div className="mt-4 flex flex-col gap-4">
                 {upcoming.map(({ event, registration }) =>
                   event ? (
-                    <Card key={registration.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <Card key={registration.id} variant="panel" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="font-medium">{event.title}</p>
                         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
@@ -66,13 +70,19 @@ export default async function DashboardEventsPage() {
               <div className="mt-4 flex flex-col gap-4">
                 {past.map(({ event, registration }) =>
                   event ? (
-                    <Card key={registration.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between opacity-70">
+                    <Card key={registration.id} variant="panel" className="flex flex-col gap-3 bg-[var(--color-paper-soft)] sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="font-medium">{event.title}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-medium">{event.title}</p>
+                          <Tag tone="archive">Finished</Tag>
+                        </div>
                         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                           {formatEventTime(event.startsAt)}
                         </p>
                       </div>
+                      <ButtonLink href={`/events/${event.slug}`} variant="ghost" size="sm">
+                        View details
+                      </ButtonLink>
                     </Card>
                   ) : null,
                 )}
@@ -81,6 +91,6 @@ export default async function DashboardEventsPage() {
           )}
         </div>
       )}
-    </Section>
+    </div>
   )
 }

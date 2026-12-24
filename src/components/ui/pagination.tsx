@@ -11,14 +11,16 @@ export function Pagination({ info, hrefFor }: { info: PageInfo; hrefFor: (page: 
       <p className="mt-6 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">{info.total} in total</p>
     ) : null
   }
-  const link = 'rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-4 py-2 text-[length:var(--text-small)] font-medium'
-  const off = 'rounded-[var(--radius-sm)] border border-[var(--color-line)] px-4 py-2 text-[length:var(--text-small)] text-[var(--color-ink-muted)]'
+  const link =
+    'inline-flex min-h-[var(--control-height-lg)] items-center rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-4 text-[length:var(--text-small)] font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-ink)] hover:bg-[var(--color-paper-soft)]'
+  const off =
+    'inline-flex min-h-[var(--control-height-lg)] items-center rounded-[var(--radius-md)] border border-[var(--color-line)] px-4 text-[length:var(--text-small)] text-[var(--color-ink-muted)] opacity-60'
   return (
-    <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-4">
+    <nav aria-label="Pages" className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-line)] pt-4">
       <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-        Showing {info.from}–{info.to} of {info.total}
+        Showing {info.from}–{info.to} of {info.total} · Page {info.page} of {info.pages}
       </p>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         {info.page > 1 ? (
           <Link href={hrefFor(info.page - 1)} rel="prev" className={link}>
             Previous

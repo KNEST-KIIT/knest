@@ -4,6 +4,7 @@ import { Heading } from '@/components/ui'
 import { emailSchema } from '@/server/auth/validation'
 import { ResendButton } from './resend-button'
 import { safeNext } from '@/lib/safe-next'
+import { turnstileSiteKey } from '@/server/security/turnstile'
 
 export const metadata: Metadata = { title: 'Check your email' }
 
@@ -49,7 +50,7 @@ export default async function VerifyPage({
         <span className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
           Didn&rsquo;t arrive? Check spam, or
         </span>
-        <ResendButton email={email} next={safeNext(next)} />
+        <ResendButton email={email} next={safeNext(next)} turnstileSiteKey={turnstileSiteKey()} />
       </div>
     </div>
   )

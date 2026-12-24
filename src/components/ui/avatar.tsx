@@ -9,9 +9,18 @@ import { cn } from '@/lib/cn'
  */
 
 const SIZES = {
-  sm: 'size-8 text-[length:var(--text-micro)]',
-  md: 'size-12 text-[length:var(--text-small)]',
-  lg: 'size-20 text-[length:var(--text-heading)]',
+  // Explicit rem sizes because --spacing is 0.5rem (so size-8 would be 4rem = 64px).
+  xs: 'size-[2rem] text-[length:var(--text-micro)]',
+  sm: 'size-[2.5rem] text-[length:var(--text-micro)]',
+  md: 'size-[3rem] text-[length:var(--text-small)]',
+  lg: 'size-[5rem] text-[length:var(--text-heading)]',
+} as const
+
+const PIXEL_SIZES = {
+  xs: 32,
+  sm: 40,
+  md: 48,
+  lg: 80,
 } as const
 
 function initials(name: string): string {
@@ -33,11 +42,16 @@ export function Avatar({
   className?: string
 }) {
   if (src) {
+    const dim = PIXEL_SIZES[size]
     return (
       // eslint-disable-next-line @next/next/no-img-element -- avatar sources are arbitrary CMS/upload URLs, not statically known at build time
       <img
         src={src}
         alt=""
+        width={dim}
+        height={dim}
+        loading="lazy"
+        decoding="async"
         className={cn('shrink-0 rounded-full object-cover', SIZES[size], className)}
       />
     )

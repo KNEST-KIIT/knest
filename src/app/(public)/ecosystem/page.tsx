@@ -1,12 +1,18 @@
+import { safeHttpUrl } from '@/lib/safe-http-url'
 import type { Metadata } from 'next'
 import { Card, Heading, Section, Tag } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 import { listInfrastructure } from '@/server/content/infrastructure'
 import { listPartners } from '@/server/content/partners'
+import { buildPageMetadata } from '@/lib/seo'
+import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Ecosystem',
-  description: 'How KNEST works — the triple helix framework, spaces, and partners behind it.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Ecosystem',
+    description: 'How KNEST works — the triple helix framework, spaces, and partners behind it.',
+    path: '/ecosystem',
+  })
 }
 
 // The six dimensions of the framework, in the words of the official brochure
@@ -292,14 +298,14 @@ export default async function EcosystemPage() {
                     {partner.description}
                   </p>
                 )}
-                {partner.websiteUrl && (
+                {safeHttpUrl(partner.websiteUrl) && (
                   <a
-                    href={partner.websiteUrl}
+                    href={safeHttpUrl(partner.websiteUrl) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-4 inline-block text-[length:var(--text-small)] font-bold text-[var(--color-signal)] hover:underline"
                   >
-                    Visit Organization ↗
+                    Visit Organization<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                   </a>
                 )}
               </Card>

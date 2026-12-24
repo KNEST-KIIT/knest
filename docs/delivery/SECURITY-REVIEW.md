@@ -16,14 +16,14 @@ an owner.
 
 | ID | Severity | Area | Finding | State |
 |---|---|---|---|---|
-| S-01 | Medium | V14 CSP | Script and style policy allow `'unsafe-inline'` | OPEN (design change) |
+| S-01 | Medium | V14 CSP | Script policy allowed `'unsafe-inline'` | FIXED for scripts on pages the app renders (2026-12-01): per-request nonce from `src/proxy.ts`, policy in `src/server/security/csp.ts`. The Payload admin UI and `/api` keep the static policy; `style-src 'unsafe-inline'` stays (React style attributes). Browser checks (dev mode, 1 Dec 2026): 78 signed-in page loads across 12 roles and 24 public routes show no CSP violations; the Payload admin event form loads and hydrates with no CSP violation (its console shows only upstream hydration warnings on Payload's root html and style tags, none related to the policy). |
 | S-02 | Low | V13 CSRF | A write with no Origin header was admitted | FIXED |
 | S-03 | Low | V7 logging | Mail bodies (reset and verification links) were logged when no transport is set | FIXED |
 | S-04 | Low | V7 audit | Staff opening an applicant's document left no trace | FIXED |
 | S-05 | Low | V2 passwords | bcrypt silently truncates beyond 72 bytes; the form allowed 200 | FIXED |
 | S-06 | Low | V12 files | Object key kept up to 10 characters of the client's extension | FIXED |
 | S-07 | Low | V14 headers | No Permissions-Policy or COOP | FIXED |
-| S-08 | Medium | V13 availability | Public CMS read API has no per-client rate limit and no `maxDepth` | OPEN (CONTENT) |
+| S-08 | Medium | V13 availability | Public CMS read API has no per-client rate limit and no `maxDepth` | FIXED in application (2026-12-01): `maxDepth` is 3, anonymous `limit` is capped at 100 by the edge guard, and anonymous reads are limited to 120 per 10 minutes per address (`cmsRead`, test in `29-edge-controls`). The WAF rate rule on `/api/*` at the edge is still an infrastructure step. |
 | S-09 | Low | V2 | Signup success versus refusal reveals whether an address is registered | OPEN (accepted risk, mitigated) |
 | S-10 | Low | V3 | Session token stored in clear in `sessions` | OPEN (Auth.js design) |
 | S-11 | Low | V14 infra | Origin-verify secret is visible in the CloudFront distribution config | OPEN (ops) |

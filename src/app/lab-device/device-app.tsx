@@ -7,6 +7,7 @@ import { ensureKey, resolveIdentity, type Identity } from '@/lib/lab-qr/client/s
 import { openDeviceStore } from '@/lib/lab-qr/client/store'
 import { UNSYNCED_WARN_MS } from '@/lib/lab-qr/constants'
 import { DeviceContext, type DeviceContextValue } from './device-context'
+import { DeviceKeysSection } from './device-keys'
 import { PassPanel } from './pass-panel'
 import { ScanPanel } from './scan-panel'
 import { buttonClass, cardClass, Notice, primaryButtonClass } from './parts'
@@ -185,14 +186,17 @@ export function DeviceApp() {
 
   if (phase.kind === 'no-key') {
     return (
-      <div className={cardClass}>
-        <h2 className="text-[length:var(--text-heading)] font-medium">This device could not be set up</h2>
-        <p className="mt-2 text-[var(--color-ink-soft)]">We could not register this device’s key with the server. Check your connection and try again.</p>
-        <p className="mt-4">
-          <button type="button" className={primaryButtonClass} onClick={() => void boot()}>
-            Try again
-          </button>
-        </p>
+      <div className="space-y-4">
+        <div className={cardClass}>
+          <h2 className="text-[length:var(--text-heading)] font-medium">This device could not be set up</h2>
+          <p className="mt-2 text-[var(--color-ink-soft)]">We could not register this device’s key with the server. If you already have 5 registered devices, revoke an old one below and try again.</p>
+          <p className="mt-4">
+            <button type="button" className={primaryButtonClass} onClick={() => void boot()}>
+              Try again
+            </button>
+          </p>
+        </div>
+        <DeviceKeysSection online={online} onRevoked={() => void boot()} />
       </div>
     )
   }
@@ -221,14 +225,34 @@ export function DeviceApp() {
         </section>
 
         {showScan && (
-          <div role="tablist" aria-label="Lab attendance" className="flex gap-2">
+          <div
+            role="tablist"
+            aria-label="Lab attendance"
+            className="flex gap-2"
+            onKeyDown={(event) => {
+              // The tab pattern: arrows (and Home and End) move between tabs; Tab itself leaves the list.
+              const order = ['pass', 'scan'] as const
+              const at = order.indexOf(tab)
+              let next: (typeof order)[number] | null = null
+              if (event.key === 'ArrowRight') next = order[(at + 1) % order.length] ?? null
+              else if (event.key === 'ArrowLeft') next = order[(at - 1 + order.length) % order.length] ?? null
+              else if (event.key === 'Home') next = order[0]
+              else if (event.key === 'End') next = order[order.length - 1] ?? null
+              if (!next) return
+              event.preventDefault()
+              setTab(next)
+              document.getElementById(`tab-${next}`)?.focus()
+            }}
+          >
             {(['pass', 'scan'] as const).map((t) => (
               <button
                 key={t}
+                type="button"
                 role="tab"
                 id={`tab-${t}`}
                 aria-selected={tab === t}
                 aria-controls={`panel-${t}`}
+                tabIndex={tab === t ? 0 : -1}
                 className={tab === t ? primaryButtonClass : buttonClass}
                 onClick={() => setTab(t)}
               >
@@ -240,6 +264,7 @@ export function DeviceApp() {
         <div role={showScan ? 'tabpanel' : undefined} id={`panel-${tab}`} aria-labelledby={showScan ? `tab-${tab}` : undefined}>
           {showScan && tab === 'scan' ? <ScanPanel /> : <PassPanel />}
         </div>
+        <DeviceKeysSection currentKeyId={phase.device.keyId} online={online} />
       </div>
     </DeviceContext.Provider>
   )

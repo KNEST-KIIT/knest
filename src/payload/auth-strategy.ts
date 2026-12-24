@@ -24,6 +24,8 @@ export const authJsStrategy: AuthStrategy = {
   authenticate: async () => {
     const session = await auth()
     if (!session?.user?.id) return { user: null }
+    // A staff session that has not passed the second factor is anonymous to the CMS too (S-03).
+    if (session.user.staffMfa === 'needs-verify' || session.user.staffMfa === 'needs-enrol') return { user: null }
 
     const row = await db.query.users.findFirst({
       where: eq(users.id, session.user.id),

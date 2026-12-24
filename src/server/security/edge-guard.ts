@@ -70,7 +70,7 @@ export function allowedOrigins(env: GuardEnv): Set<string> {
 }
 
 export function guardRequest(
-  input: { method: string; pathname: string; header: (name: string) => string | null; query?: (name: string) => string | null },
+  input: { method: string; pathname: string; header: (name: string) => string | null; query?: (name: string) => string | null; queryNames?: () => string[] },
   env: GuardEnv,
 ): GuardDecision {
   const secret = env.ORIGIN_VERIFY_SECRET
@@ -111,12 +111,24 @@ export function guardRequest(
         return { allow: false, status: 400, reason: 'query-too-large' }
       }
     }
+    // The same API also honours pagination=false (every row), a deep depth (every relation) and an arbitrarily
+    // wide where clause (S-07). Anonymous readers get none of the three.
+    if (input.query?.('pagination')?.toLowerCase() === 'false') return { allow: false, status: 400, reason: 'query-too-large' }
+    const depth = input.query?.('depth')
+    if (depth !== null && depth !== undefined && (!/^\d+$/.test(depth) || Number(depth) > MAX_ANONYMOUS_API_DEPTH)) {
+      return { allow: false, status: 400, reason: 'query-too-large' }
+    }
+    if ((input.queryNames?.() ?? []).filter((name) => name.startsWith('where')).length > MAX_ANONYMOUS_WHERE_CLAUSES) {
+      return { allow: false, status: 400, reason: 'query-too-large' }
+    }
   }
 
   return { allow: true }
 }
 
 export const MAX_ANONYMOUS_API_LIMIT = 100
+export const MAX_ANONYMOUS_API_DEPTH = 2
+export const MAX_ANONYMOUS_WHERE_CLAUSES = 8
 
 function hasSessionCookie(cookie: string | null): boolean {
   return cookie !== null && /(?:^|;\s*)(?:__Secure-)?authjs\.session-token=/.test(cookie)

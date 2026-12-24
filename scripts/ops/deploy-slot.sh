@@ -106,6 +106,7 @@ fi
 if [ -n "$LIVE" ]; then
   aws elbv2 deregister-targets --region "$REGION" --target-group-arn "$TARGET_GROUP_ARN" --targets "$(target "$(port_of "$LIVE")")" >/dev/null || true
   sleep "$DRAIN_SECONDS"
+  docker stop -t 20 "$LIVE" >/dev/null 2>&1 || true
   docker rm -f "$LIVE" >/dev/null 2>&1 || true
 fi
 echo "live=$NEW"

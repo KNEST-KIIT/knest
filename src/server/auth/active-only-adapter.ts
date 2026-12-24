@@ -14,13 +14,28 @@ import type { Adapter } from 'next-auth/adapters'
 export function activeOnly(
   adapter: Adapter,
   isActive: (userId: string) => Promise<boolean>,
+  /** True for people whose session must keep the lifetime it was created with (staff, S-03). */
+  fixedLifetime: (userId: string) => Promise<boolean> = async () => false,
 ): Adapter {
   return {
     ...adapter,
+    // Auth.js slides a database session out to its 30-day maxAge on the first request once the row is older than
+    // updateAge. A staff session is created with 12 hours; without this it would be stretched to a month by its
+    // first call, which defeats the shorter lifetime.
+    async updateSession(patch) {
+      const found = await adapter.getSessionAndUser?.(patch.sessionToken)
+      if (!found) return null
+      const userFlags = found.user as { staffRole?: string | null }
+      const isFixed = userFlags.staffRole !== undefined ? Boolean(userFlags.staffRole) : await fixedLifetime(found.user.id)
+      if (isFixed) return found.session
+      return adapter.updateSession?.(patch) ?? null
+    },
     async getSessionAndUser(sessionToken) {
       const found = await adapter.getSessionAndUser?.(sessionToken)
       if (!found) return found ?? null
-      if (await isActive(found.user.id)) return found
+      const userFlags = found.user as { isActive?: boolean }
+      const active = userFlags.isActive !== undefined ? userFlags.isActive === true : await isActive(found.user.id)
+      if (active) return found
       await adapter.deleteSession?.(sessionToken)
       return null
     },

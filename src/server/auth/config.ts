@@ -8,6 +8,7 @@ import { accounts, sessions, users, verificationTokens } from '@/db/schema'
 import { verifiedGoogleEmail } from './google-profile'
 import { consumeGoogleLinkGrant, currentLinkSession } from './google-link'
 import { emailSchema } from './validation'
+import { mfaStateFor } from './mfa/service'
 
 export const authConfig = {
   // A deactivated account (or one whose row is gone) cannot hold a session: see
@@ -22,6 +23,10 @@ export const authConfig = {
     async (userId) => {
       const row = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { isActive: true } })
       return row?.isActive === true
+    },
+    async (userId) => {
+      const row = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { staffRole: true } })
+      return Boolean(row?.staffRole)
     },
   ),
   // Database sessions, not JWT: a session can be revoked server-side the moment
@@ -70,19 +75,34 @@ export const authConfig = {
      * would defeat the httpOnly cookie it was issued in.
      */
     async session({ session, user }) {
-      const row = await db.query.users.findFirst({
-        where: eq(users.id, user.id),
-        columns: {
-          email: true,
-          name: true,
-          image: true,
-          platformRole: true,
-          staffRole: true,
-          onboardingCompletedAt: true,
-          journeyStage: true,
-        },
-      })
+      type AdapterUserRow = {
+        email?: string | null
+        name?: string | null
+        image?: string | null
+        platformRole?: 'student' | 'founder' | 'mentor' | 'investor' | 'alumni' | 'partner' | 'faculty' | 'other'
+        staffRole?: 'reviewer' | 'content_admin' | 'program_manager' | 'startup_manager' | 'mentor_manager' | 'lab_admin' | 'super_admin' | null
+        onboardingCompletedAt?: Date | null
+        journeyStage?: 'curious' | 'exploring' | 'idea' | 'building' | 'launched' | null
+      }
+      const adapterUser = user as typeof user & AdapterUserRow
+      const row =
+        adapterUser.platformRole !== undefined
+          ? adapterUser
+          : await db.query.users.findFirst({
+              where: eq(users.id, user.id),
+              columns: {
+                email: true,
+                name: true,
+                image: true,
+                platformRole: true,
+                staffRole: true,
+                onboardingCompletedAt: true,
+                journeyStage: true,
+              },
+            })
 
+      const staffRole = row?.staffRole ?? null
+      const sessionToken = (session as { sessionToken?: string }).sessionToken
       return {
         expires: session.expires,
         user: {
@@ -91,7 +111,8 @@ export const authConfig = {
           name: row?.name ?? null,
           image: row?.image ?? null,
           platformRole: row?.platformRole ?? 'student',
-          staffRole: row?.staffRole ?? null,
+          staffRole,
+          staffMfa: await mfaStateFor(user.id, staffRole, sessionToken),
           onboardingComplete: row?.onboardingCompletedAt != null,
           journeyStage: row?.journeyStage ?? null,
         },

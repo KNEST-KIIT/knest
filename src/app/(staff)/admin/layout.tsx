@@ -1,65 +1,62 @@
-import Link from 'next/link'
-import { LogoutButton } from '@/components/layout/logout-button'
+import { CommandPalette } from '@/components/admin/command-palette'
 import { SkipLink } from '@/components/layout/skip-link'
+import { AppShell } from '@/components/shell/app-shell'
+import { staffNav } from '@/components/shell/nav-config'
 import { requireStaff } from '@/server/auth/guards'
 import { canAccessArea, type AdminArea } from '@/server/auth/roles'
-import { isLabBookingEnabled } from '@/server/features'
+import { isCommunityEnabled, isLabBookingEnabled } from '@/server/features'
+import { countUnread } from '@/server/notifications/actions'
 
 /**
- * A custom shell for operational views that don't fit inside Payload's own
- * admin app (applications live in the app schema, not cms — spec §32).
- * Deliberately not styled to look identical to Payload's admin: pretending to
- * be seamlessly integrated would be more misleading than an honest "you're in
- * a different part of the admin area" with a link back to the CMS.
+ * The staff console for operational views that don't fit inside Payload's own admin app
+ * (applications live in the app schema, not cms — spec §32). It is the same product shell the
+ * members use, tagged "Staff console", so there is one set of navigation habits. Payload keeps
+ * its own chrome: pretending to be seamlessly integrated would be more misleading than an
+ * honest link out to it.
  *
  * The navigation lists only what this role may open; a screen it cannot open is not shown.
  */
 const NAV: { href: string; label: string; area: AdminArea | null }[] = [
   { href: '/admin/overview', label: 'Overview', area: null },
   { href: '/admin/applications', label: 'Applications', area: 'applications' },
+  { href: '/admin/events', label: 'Events', area: 'events' },
+  { href: '/admin/documents', label: 'Document screening', area: 'documents' },
+  { href: '/admin/interest', label: 'Program interest', area: 'interest' },
   { href: '/admin/enquiries', label: 'Enquiries', area: 'enquiries' },
-  { href: '/admin/members', label: 'Members', area: 'users' },
+  { href: '/admin/moderation', label: 'Moderation', area: 'moderation' },
+  { href: '/admin/members', label: 'People and access', area: 'users' },
   { href: '/admin/labs', label: 'Labs', area: 'infrastructure' },
+  { href: '/admin/access', label: 'Incubation rooms', area: 'access' },
+  { href: '/admin/hackathons', label: 'Hackathons', area: 'hackathons' },
+  { href: '/admin/ventures', label: 'Student ventures', area: 'content' },
+  { href: '/admin/notices', label: 'Notices', area: 'notices' },
   { href: '/admin/audit', label: 'Audit trail', area: 'audit' },
   { href: '/admin/analytics', label: 'Analytics', area: 'analytics' },
   { href: '/admin/mail', label: 'Mail', area: 'mail' },
+  { href: '/admin/settings', label: 'Settings', area: 'settings' },
 ]
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
   const staff = await requireStaff()
   const labs = isLabBookingEnabled()
-  const items = NAV.filter((item) => (item.area === null || canAccessArea(staff.staffRole, item.area)) && (item.href !== '/admin/labs' || labs))
+  const items = NAV.filter((item) => (item.area === null || canAccessArea(staff.staffRole, item.area)) && (item.href !== '/admin/labs' || labs) && (item.href !== '/admin/moderation' || isCommunityEnabled()))
   const managesContent = (['content', 'programs', 'startups', 'mentors', 'infrastructure'] as const).some((area) => canAccessArea(staff.staffRole, area))
+  const unreadCount = await countUnread(staff.id)
 
   return (
     <>
       <SkipLink />
-      <div className="min-h-dvh bg-[var(--color-paper-soft)]">
-        <header className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--color-line)] bg-[var(--color-paper)] px-4 py-1.5 sm:px-6 sm:py-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:gap-6">
-            <Link href="/admin/overview" className="inline-flex min-h-[44px] items-center font-[family-name:var(--font-display)] text-sm sm:text-base uppercase tracking-[0.12em] font-semibold">
-              KNEST Admin
-            </Link>
-            <nav aria-label="Admin" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-[length:var(--text-small)] sm:gap-4">
-              {items.map((item) => (
-                <Link key={item.href} href={item.href} className="inline-flex min-h-[44px] items-center text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:underline">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-4">
-            <Link href="/dashboard/account" className="inline-flex min-h-[44px] items-center text-xs sm:text-sm text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]">Account</Link>
-            {managesContent && <Link href="/admin" className="inline-flex min-h-[44px] items-center text-xs sm:text-[length:var(--text-small)] text-[var(--color-ink-muted)] hover:underline">
-              Content management →
-            </Link>}
-            <LogoutButton className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-xs sm:text-[length:var(--text-small)] font-medium" />
-          </div>
-        </header>
-        <main id="main" className="mx-auto w-full max-w-7xl px-6 py-10">
-          {children}
-        </main>
-      </div>
+      <AppShell
+        user={staff}
+        unreadCount={unreadCount}
+        sections={staffNav(items.map(({ href, label }) => ({ href, label })), managesContent)}
+        homeHref="/admin/overview"
+        areaLabel="Staff console"
+        navLabel="Admin"
+        headerExtra={<CommandPalette links={items.map(({ href, label }) => ({ href, label }))} />}
+      >
+        <div className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-5 lg:py-8">{children}</div>
+      </AppShell>
     </>
   )
 }

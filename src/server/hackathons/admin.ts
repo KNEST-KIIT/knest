@@ -3,6 +3,7 @@ import 'server-only'
 import { and, eq, inArray } from 'drizzle-orm'
 import { db } from '@/db/client'
 import {
+  emailOutbox,
   hackathonAnnouncements,
   hackathonEvents,
   hackathonJudgeAssignments,
@@ -13,8 +14,10 @@ import {
 } from '@/db/schema'
 import { requireUserOrThrow, UnauthorizedError } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
+import { hackathonAnnouncementTemplate } from '@/server/notifications/templates'
 import { isDiscordWebhookUrl, isTelegramBotToken, isTelegramChatId } from './webhook-safety'
 import { dispatchHackathonWebhook } from './webhooks'
+import { absoluteUrl } from '@/lib/site-url'
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
@@ -61,91 +64,6 @@ export function hackathonProblem(data: {
 }
 
 /**
- * Create or update a hackathon event.
- */
-export async function upsertHackathonEvent(data: {
-  id?: string
-  slug: string
-  title: string
-  tagline?: string
-  description?: string
-  status?: 'draft' | 'open' | 'building' | 'judging' | 'completed' | 'archived'
-  minTeamSize?: number
-  maxTeamSize?: number
-  allowSolo?: boolean
-  registrationsOpenAt?: Date | null
-  registrationsCloseAt?: Date | null
-  submissionsOpenAt?: Date | null
-  submissionsCloseAt?: Date | null
-  prizePoolSummary?: string
-  tracks?: { id: string; name: string; description: string; prize?: string }[]
-  judgingCriteria?: { id: string; name: string; weight: number; description: string }[]
-  discordWebhookUrl?: string
-  telegramBotToken?: string
-  telegramChatId?: string
-  galleryPublic?: boolean
-  communityVotingEnabled?: boolean
-}): Promise<ActionResult & { id?: string }> {
-  const user = await requireUserOrThrow()
-  requireOrganizerOrStaff(user)
-
-  const problem = hackathonProblem(data)
-  if (problem) return { ok: false, error: problem }
-
-  // Validate criteria weights sum to 100 if present
-  if (data.judgingCriteria && data.judgingCriteria.length > 0) {
-    const totalWeight = data.judgingCriteria.reduce((sum, c) => sum + c.weight, 0)
-    if (totalWeight !== 100) {
-      return { ok: false, error: `Judging criteria weights must sum to 100% (currently ${totalWeight}%).` }
-    }
-  }
-
-  // organizerId is not part of an edit: whoever saves a hackathon must not take it over from its organiser.
-  const payload = {
-    slug: data.slug.trim().toLowerCase(),
-    title: data.title.trim(),
-    tagline: data.tagline?.trim(),
-    description: data.description?.trim(),
-    status: data.status ?? 'draft',
-    minTeamSize: data.minTeamSize ?? 1,
-    maxTeamSize: data.maxTeamSize ?? 4,
-    allowSolo: data.allowSolo ?? true,
-    registrationsOpenAt: data.registrationsOpenAt ?? null,
-    registrationsCloseAt: data.registrationsCloseAt ?? null,
-    submissionsOpenAt: data.submissionsOpenAt ?? null,
-    submissionsCloseAt: data.submissionsCloseAt ?? null,
-    prizePoolSummary: data.prizePoolSummary?.trim(),
-    tracks: data.tracks ?? [],
-    judgingCriteria: data.judgingCriteria ?? [],
-    discordWebhookUrl: data.discordWebhookUrl?.trim() || null,
-    telegramBotToken: data.telegramBotToken?.trim() || null,
-    telegramChatId: data.telegramChatId?.trim() || null,
-    galleryPublic: data.galleryPublic ?? false,
-    communityVotingEnabled: data.communityVotingEnabled ?? false,
-    updatedAt: new Date(),
-  }
-
-  try {
-    if (data.id) {
-      const updated = await db.update(hackathonEvents).set(payload).where(eq(hackathonEvents.id, data.id)).returning({ id: hackathonEvents.id })
-      if (updated.length === 0) return { ok: false, error: 'That hackathon no longer exists.' }
-      return { ok: true, id: data.id }
-    }
-    const [inserted] = await db
-      .insert(hackathonEvents)
-      .values({ ...payload, organizerId: user.id })
-      .returning({ id: hackathonEvents.id })
-    if (!inserted) return { ok: false, error: 'Failed to create hackathon.' }
-    return { ok: true, id: inserted.id }
-  } catch (error) {
-    // The slug is unique; saying so is better than an error page.
-    const e = error as { code?: string; cause?: { code?: string } } | null
-    if (e?.code === '23505' || e?.cause?.code === '23505') return { ok: false, error: 'Another hackathon already uses that address (slug). Choose a different one.' }
-    throw error
-  }
-}
-
-/**
  * Publish an announcement, notify participants, and dispatch webhooks.
  */
 export async function createAndDispatchAnnouncement(
@@ -172,53 +90,88 @@ export async function createAndDispatchAnnouncement(
   })
   if (!hackathon) return { ok: false, error: 'Hackathon not found.' }
 
-  // 1. Insert announcement row
-  const [announcement] = await db
-    .insert(hackathonAnnouncements)
-    .values({
-      hackathonId,
-      authorId: user.id,
-      title,
-      body,
-      type: data.type,
-      // No e-mail is sent from here yet, so the row must not claim one was.
-      emailSent: false,
+  const wantEmail = data.sendEmail === true
+  const registrations = await db
+    .select({
+      userId: hackathonRegistrations.userId,
+      email: users.email,
+      isActive: users.isActive,
+      emailVerified: users.emailVerified,
     })
-    .returning({ id: hackathonAnnouncements.id })
+    .from(hackathonRegistrations)
+    .innerJoin(users, eq(users.id, hackathonRegistrations.userId))
+    .where(eq(hackathonRegistrations.hackathonId, hackathonId))
+
+  const emailable = wantEmail
+    ? registrations.filter((r) => r.isActive && r.emailVerified !== null)
+    : []
+
+  // 1. Insert announcement row, notifications, and optional outbox emails together.
+  const announcement = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(hackathonAnnouncements)
+      .values({
+        hackathonId,
+        authorId: user.id,
+        title,
+        body,
+        type: data.type,
+        emailSent: emailable.length > 0,
+      })
+      .returning({ id: hackathonAnnouncements.id })
+
+    if (!row) return null
+
+    if (registrations.length > 0) {
+      const notificationRows = registrations.map((r) => ({
+        userId: r.userId,
+        type: 'hackathon_result_announced' as const,
+        title: `${hackathon.title}: ${title}`,
+        body: body.slice(0, 200),
+        href: `/hackathons/${hackathon.slug}`,
+      }))
+
+      for (let i = 0; i < notificationRows.length; i += 50) {
+        await tx.insert(notifications).values(notificationRows.slice(i, i + 50))
+      }
+    }
+
+    if (emailable.length > 0) {
+      const mail = hackathonAnnouncementTemplate({
+        event: hackathon.title,
+        slug: hackathon.slug,
+        title,
+        body,
+      })
+      const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000)
+      for (let i = 0; i < emailable.length; i += 200) {
+        await tx.insert(emailOutbox).values(
+          emailable.slice(i, i + 200).map((r) => ({
+            toAddress: r.email,
+            subject: mail.subject,
+            body: mail.text,
+            html: mail.html,
+            expiresAt,
+          })),
+        )
+      }
+    }
+
+    return row
+  })
 
   if (!announcement) return { ok: false, error: 'Failed to create announcement.' }
 
-  // 2. Fetch all registered users to broadcast in-app notifications
-  const registrations = await db.query.hackathonRegistrations.findMany({
-    where: eq(hackathonRegistrations.hackathonId, hackathonId),
-    columns: { userId: true },
-  })
-
-  if (registrations.length > 0) {
-    const notificationRows = registrations.map((r) => ({
-      userId: r.userId,
-      type: 'hackathon_result_announced' as const,
-      title: `${hackathon.title}: ${data.title}`,
-      body: data.body.slice(0, 200),
-      href: `/hackathons/${hackathon.slug}`,
-    }))
-
-    // Bulk insert in chunks of 50 to avoid parameter limits
-    for (let i = 0; i < notificationRows.length; i += 50) {
-      await db.insert(notifications).values(notificationRows.slice(i, i + 50))
-    }
-  }
-
-  // 3. Dispatch webhooks asynchronously
+  // 2. Dispatch webhooks asynchronously
   await dispatchHackathonWebhook(
     hackathonId,
     {
-      title: data.title,
-      body: data.body,
+      title,
+      body,
       type: data.type,
       hackathonTitle: hackathon.title,
       hackathonSlug: hackathon.slug,
-      actionUrl: `${process.env.NEXTAUTH_URL || 'https://kiitnest.com'}/hackathons/${hackathon.slug}`,
+      actionUrl: absoluteUrl(`/hackathons/${hackathon.slug}`),
     },
     announcement.id,
   )
@@ -247,21 +200,28 @@ export async function assignJudge(
   // Every submission must belong to THIS hackathon: the ids come from the caller, and an assignment under the
   // wrong event would let a judge score work that is not part of it.
   const ids = [...new Set(submissionIds)]
-  if (ids.length === 0 || ids.length > 200) return { ok: false, error: 'Choose between 1 and 200 submissions.' }
-  const owned = await db.query.hackathonSubmissions.findMany({
-    where: and(eq(hackathonSubmissions.hackathonId, hackathonId), inArray(hackathonSubmissions.id, ids)),
-    columns: { id: true },
-  })
-  if (owned.length !== ids.length) return { ok: false, error: 'One of those submissions does not belong to this hackathon.' }
+  if (ids.length === 0) return { ok: false, error: 'Choose at least one submission.' }
 
-  for (const submissionId of ids) {
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200)
+    const owned = await db.query.hackathonSubmissions.findMany({
+      where: and(eq(hackathonSubmissions.hackathonId, hackathonId), inArray(hackathonSubmissions.id, chunk)),
+      columns: { id: true },
+    })
+    if (owned.length !== chunk.length) return { ok: false, error: 'One of those submissions does not belong to this hackathon.' }
+  }
+
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200)
     await db
       .insert(hackathonJudgeAssignments)
-      .values({
-        hackathonId,
-        judgeUserId,
-        submissionId,
-      })
+      .values(
+        chunk.map((submissionId) => ({
+          hackathonId,
+          judgeUserId,
+          submissionId,
+        })),
+      )
       .onConflictDoNothing()
   }
 

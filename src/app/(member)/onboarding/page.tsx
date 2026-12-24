@@ -6,6 +6,7 @@ import { users } from '@/db/schema'
 import { requireUser } from '@/server/auth/guards'
 import type { JourneyStage } from '@/server/auth/roles'
 import { onboardingReturnPath, onboardingUrl } from '@/server/onboarding/destination'
+import { getOnboardingPreview } from '@/server/onboarding/preview'
 import { JOURNEY_STAGES } from '@/server/onboarding/validation'
 import { OnboardingFlow } from './onboarding-flow'
 
@@ -31,11 +32,15 @@ export default async function OnboardingPage({
   const user = await db.query.users.findFirst({ where: eq(users.id, sessionUser.id) })
   if (!user) redirect('/login')
 
+  // Real programs, events and library items for the last screen. Never blocks onboarding: it falls back to empty.
+  const preview = await getOnboardingPreview()
+
   return (
     <OnboardingFlow
       stagePrefill={stagePrefill}
       next={next}
       initialStep={step}
+      preview={preview}
       initial={{
         platformRole: user.platformRole,
         goals: user.goals,

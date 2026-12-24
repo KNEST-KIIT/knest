@@ -9,12 +9,14 @@ import { sendEmail } from '@/server/email/send'
 import { consumeToken, issueToken } from './tokens'
 import { DUMMY_HASH } from './dummy-hash'
 import { createDatabaseSession, destroyDatabaseSession } from './session'
+import { hasConfirmedFactor, readChallenge, signChallenge, verifySecondFactor } from './mfa/service'
 import { credentialsSchema, emailSchema, passwordSchema, signupSchema } from './validation'
 import { track } from '@/server/analytics/track'
 import { siteUrl } from '@/lib/site-url'
 import { safeNext } from '@/lib/safe-next'
 
-export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean }
+/** `mfaChallenge` is set when the password was right but a staff second factor is still owed (S-03). */
+export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean; mfaChallenge?: string }
 
 export class ActivationError extends Error {
   constructor(message: string) {
@@ -55,8 +57,26 @@ export async function loginWithPassword(input: unknown): Promise<AuthResult> {
     return { ok: false, error: 'Verify your email before signing in.' }
   }
 
+  // Staff with a second factor do not get a session from the password alone (S-03). The challenge proves the
+  // password step passed; it is worthless without a valid code.
+  if (user.staffRole && (await hasConfirmedFactor(user.id))) {
+    return { ok: false, error: 'Enter the code from your authenticator app.', mfaChallenge: signChallenge(user.id) }
+  }
+
   await createDatabaseSession(user.id)
   return { ok: true }
+}
+
+/** Second step of a staff sign-in: the challenge from the password step plus a code or recovery code. */
+export async function completeMfaLogin(challenge: unknown, code: unknown): Promise<AuthResult & { userId?: string }> {
+  const userId = readChallenge(challenge)
+  const invalid = { ok: false as const, error: 'That code is not right, or the sign-in timed out. Check the code and try again, or start sign-in again.' }
+  if (!userId || typeof code !== 'string' || code.length > 32) return invalid
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { id: true, isActive: true, staffRole: true } })
+  if (!user || !user.isActive || !user.staffRole) return invalid
+  if (!(await verifySecondFactor(user.id, code))) return { ...invalid, userId: user.id }
+  await createDatabaseSession(user.id, { mfaVerified: true })
+  return { ok: true, userId: user.id }
 }
 
 /**
@@ -94,8 +114,8 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
     .returning({ id: users.id, email: users.email })
 
   if (!created) {
-    const { subject, text } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
-    await sendEmail({ to: parsed.data.email, subject, text }).catch((error) => {
+    const { subject, text, html } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
+    await sendEmail({ to: parsed.data.email, subject, text, html }).catch((error) => {
       console.error('Failed to send account-exists email:', error)
     })
     return { ok: true }
@@ -129,8 +149,8 @@ export async function sendVerificationEmail(emailInput: string, next?: string | 
   const returnTo = safeNext(next)
   const nextParam = returnTo ? `&next=${encodeURIComponent(returnTo)}` : ''
   const link = `${siteUrl()}/verify/confirm?email=${encodeURIComponent(parsed.data)}&token=${token}${nextParam}`
-  const { subject, text } = verifyEmailTemplate(link)
-  await sendEmail({ to: parsed.data, subject, text }, { ttlMs: VERIFY_TTL_MS })
+  const { subject, text, html } = verifyEmailTemplate(link)
+  await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: VERIFY_TTL_MS })
 
   return { ok: true }
 }
@@ -254,9 +274,9 @@ export async function requestPasswordReset(emailInput: string, next?: string | n
     const token = await issueToken('reset-password', parsed.data, RESET_TTL_MS)
     const returnTo = safeNext(next)
     const link = `${siteUrl()}/reset/confirm?email=${encodeURIComponent(parsed.data)}&token=${token}${returnTo ? `&next=${encodeURIComponent(returnTo)}` : ''}`
-    const { subject, text } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
+    const { subject, text, html } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
     // The link lives for RESET_TTL_MS; a retry after that would deliver a dead link, so the outbox stops there too.
-    await sendEmail({ to: parsed.data, subject, text }, { ttlMs: RESET_TTL_MS }).catch((error) => {
+    await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: RESET_TTL_MS }).catch((error) => {
       console.error('Failed to send reset email:', error)
     })
   }

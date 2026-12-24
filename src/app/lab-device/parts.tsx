@@ -5,18 +5,18 @@ import { startCamera, type CameraProblem, type CameraSession } from '@/lib/lab-q
 import { encodeQr, qrPath } from '@/lib/lab-qr/client/qr'
 
 export const buttonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-4 text-[length:var(--text-small)] font-semibold text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] disabled:opacity-50'
+  'inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-4 text-[length:var(--text-small)] font-semibold text-[var(--color-ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] disabled:opacity-50'
 export const primaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-4 text-[length:var(--text-small)] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)] disabled:opacity-50'
+  'inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-4 text-[length:var(--text-small)] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)] disabled:opacity-50'
 export const inputClass =
-  'min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]'
-export const cardClass = 'rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5'
+  'min-h-[var(--control-height-lg)] w-full rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]'
+export const cardClass = 'rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 sm:p-5'
 
 /** A QR drawn as SVG. The text alternative is the label; the same code is available as text beside it. */
 export function QrImage({ text, label }: { text: string; label: string }) {
   const drawn = useMemo(() => qrPath(encodeQr(text)), [text])
   return (
-    <svg role="img" aria-label={label} viewBox={drawn.viewBox} className="mx-auto h-auto w-full max-w-[20rem] bg-white" shapeRendering="crispEdges">
+    <svg role="img" aria-label={label} viewBox={drawn.viewBox} className="mx-auto h-auto w-full max-w-[20rem] bg-[var(--color-paper-raised)]" shapeRendering="crispEdges">
       <path d={drawn.path} fill="#000" />
     </svg>
   )
@@ -67,24 +67,45 @@ export function ScanInput({
   const [problem, setProblem] = useState<CameraProblem | null>(null)
   const [text, setText] = useState('')
 
-  useEffect(() => () => sessionRef.current?.stop(), [])
+  const mountedRef = useRef(true)
+  const startingRef = useRef(false)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      sessionRef.current?.stop()
+    }
+  }, [])
 
   async function start() {
+    // One start at a time, and none while a camera is already running: a second stream would never be released.
+    if (startingRef.current || sessionRef.current) return
+    startingRef.current = true
     setProblem(null)
-    if (!videoRef.current) return
-    const started = await startCamera(videoRef.current, (found) => {
-      const now = Date.now()
-      // the same code is seen on many frames; hand it over once every few seconds
-      if (found === lastRef.current.text && now - lastRef.current.at < 4000) return
-      lastRef.current = { text: found, at: now }
-      onCode(found, 'camera')
-    })
-    if (!started.ok) {
-      setProblem(started.problem)
-      return
+    try {
+      if (!videoRef.current) return
+      const started = await startCamera(videoRef.current, (found) => {
+        const now = Date.now()
+        // the same code is seen on many frames; hand it over once every few seconds
+        if (found === lastRef.current.text && now - lastRef.current.at < 4000) return
+        lastRef.current = { text: found, at: now }
+        onCode(found, 'camera')
+      })
+      if (!started.ok) {
+        if (mountedRef.current) setProblem(started.problem)
+        return
+      }
+      // The person may have left the page while the browser was asking for the camera.
+      if (!mountedRef.current) {
+        started.session.stop()
+        return
+      }
+      sessionRef.current = started.session
+      setRunning(true)
+    } finally {
+      startingRef.current = false
     }
-    sessionRef.current = started.session
-    setRunning(true)
   }
   function stop() {
     sessionRef.current?.stop()

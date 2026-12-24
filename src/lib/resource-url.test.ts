@@ -74,6 +74,19 @@ describe('resourceDestination', () => {
     expect(res.isExternal).toBe(true)
   })
 
+  it('routes embeddable YouTube video resources to the hosted KNEST player page', () => {
+    const res = resourceDestination({
+      title: 'Founder Demo',
+      slug: 'founder-demo',
+      format: 'video',
+      externalUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    })
+    expect(res.href).toBe('/resources/founder-demo')
+    expect(res.isHosted).toBe(true)
+    expect(res.isExternal).toBe(false)
+    expect(res.ctaText).toBe('Watch video →')
+  })
+
   it('rejects javascript: and falls back to safe internal resource URL', () => {
     const res = resourceDestination({
       title: 'XSS Attempt',

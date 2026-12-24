@@ -4,6 +4,7 @@ import { formRequest } from '@/lib/form-request'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
 
 export function MarkHandled({ id }: { id: string }) {
   const router = useRouter()
@@ -11,6 +12,7 @@ export function MarkHandled({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null)
 
   async function mark() {
+    if (pending) return
     setPending(true)
     setError(null)
     const res = await formRequest(`/api/admin/enquiries/${id}/handled`, { method: 'POST' }).catch(() => null)
@@ -24,15 +26,9 @@ export function MarkHandled({ id }: { id: string }) {
 
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <button
-        type="button"
-        onClick={mark}
-        disabled={pending}
-        aria-busy={pending}
-        className="h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium"
-      >
+      <Button type="button" variant="secondary" size="sm" loading={pending} onClick={mark}>
         {pending ? 'Saving…' : 'Mark handled'}
-      </button>
+      </Button>
       {error && (
         <span role="alert" className="text-xs text-[var(--color-critical)]">
           {error}

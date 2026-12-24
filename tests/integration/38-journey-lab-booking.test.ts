@@ -144,7 +144,7 @@ describe('a member books a lab and the lab head decides', () => {
     const { page } = people.head
     await page.goto(`${BASE()}/dashboard`)
     await page.getByText(`New booking request for ${LAB}`).waitFor()
-    await Promise.all([page.waitForURL((u) => u.pathname === '/dashboard/lab-staff'), page.getByRole('link', { name: 'Your labs: requests, schedule and reports' }).click()])
+    await Promise.all([page.waitForURL((u) => u.pathname === '/dashboard/lab-staff'), page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Lab console' }).click()])
     const card = page.getByRole('listitem').filter({ hasText: LAB })
     await card.getByText('Lab head').waitFor()
     await Promise.all([page.waitForURL((u) => u.pathname === `/dashboard/lab-staff/${LAB_SLUG}`), card.getByRole('link', { name: 'Open console' }).click()])

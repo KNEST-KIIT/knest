@@ -18,9 +18,10 @@ import { verificationTokens } from '@/db/schema'
  * 256-bit token needs no salt or slow hash; the digest is enough.
  */
 
-type Purpose = 'verify-email' | 'reset-password' | 'link-google'
+export type Purpose = 'verify-email' | 'reset-password' | 'link-google'
 
-function scopedIdentifier(purpose: Purpose, email: string): string {
+/** The `verification_tokens.identifier` a purpose and address map to. Exported so erasure deletes by exact value, not by pattern. */
+export function scopedIdentifier(purpose: Purpose, email: string): string {
   return `${purpose}:${email}`
 }
 

@@ -1,3 +1,5 @@
+import { toVideoEmbed } from './video-embed'
+
 export type ResourceLike = {
   id?: string | number
   title: string
@@ -27,8 +29,9 @@ export function resourceDestination(resource: ResourceLike): ResourceDestination
     resource.body && (typeof resource.body === 'object' ? Object.keys(resource.body).length > 0 : true),
   )
   const hasFile = Boolean(resource.file)
-  const hosted = hasBody || hasFile
   const format = resource.format?.trim().toLowerCase()
+  const hasEmbeddedVideo = format === 'video' && Boolean(toVideoEmbed(resource.externalUrl))
+  const hosted = hasBody || hasFile || hasEmbeddedVideo
 
   if (hosted) {
     let ctaText = 'View resource →'

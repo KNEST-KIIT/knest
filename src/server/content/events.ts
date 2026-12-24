@@ -29,7 +29,7 @@ async function listEventsUncached(filters: EventFilters = {}) {
     collection: 'events',
     where: and.length > 0 ? where : undefined,
     depth: 1,
-    limit: 100,
+    limit: 500,
     sort: 'startsAt',
     overrideAccess: false,
   })
@@ -63,7 +63,7 @@ async function listUpcomingEventsUncached(filters: EventFilters = {}) {
     collection: 'events',
     where,
     depth: 1,
-    limit: 100,
+    limit: 500,
     sort: 'startsAt',
     overrideAccess: false,
   })
@@ -81,6 +81,20 @@ async function getEventByIdUncached(id: number): Promise<Event | null> {
     if (status === 404 || status === 403) return null
     throw error
   }
+}
+
+async function getEventsByIdsUncached(ids: number[]): Promise<Map<number, Event>> {
+  const unique = [...new Set(ids)]
+  if (unique.length === 0) return new Map()
+  const payload = await getContentClient()
+  const result = await payload.find({
+    collection: 'events',
+    where: { id: { in: unique } },
+    depth: 1,
+    limit: unique.length,
+    overrideAccess: false,
+  })
+  return new Map(result.docs.map((doc) => [doc.id, doc]))
 }
 
 async function getEventBySlugUncached(slug: string): Promise<Event | null> {
@@ -118,4 +132,5 @@ export const listEvents = cachedRead('events.listEvents', listEventsUncached)
 export const listUpcomingEvents = cachedRead('events.listUpcomingEvents', listUpcomingEventsUncached)
 export const getEventBySlug = cachedReadOr('events.getEventBySlug', getEventBySlugUncached, null)
 export const getEventById = cachedReadOr('events.getEventById', getEventByIdUncached, null)
+export const getEventsByIds = getEventsByIdsUncached
 export const listRecommendedEvents = cachedRead('events.listRecommendedEvents', listRecommendedEventsUncached)

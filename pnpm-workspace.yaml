@@ -8,11 +8,19 @@ overrides:
   # Each range is the first patched release of the same major line.
   'undici@<7.30.1': '>=7.30.1 <8'
   'fast-uri@<3.1.9': '>=3.1.9 <4'
-  'dompurify@<3.4.17': '>=3.4.17 <4'
+  'dompurify@<3.5.0': '>=3.5.0 <4'
   'happy-dom@<21.0.4': '>=21.0.4 <22'
+  # GHSA-37g9-w4hg-h9qr: ws 8.0 to 8.22 lets a peer force unbounded automatic pong replies. Reached only through
+  # Payload's rich-text editor (lexical headless, happy-dom); first patched release of the same major is 8.23.0.
+  'ws@>=8.0.0 <8.23.0': '>=8.23.0 <9'
   'source-map-js@<1.2.2': '>=1.2.2 <2'
   'fast-copy@<3.1.0': '>=3.1.0'
-  'graphql-scalars@<=2.0.0': '>=2.0.1 <3'
+  # GHSA-x8rm-f576-gq67: @payloadcms/graphql pins 1.22.2 exactly and only imports DateTimeResolver/EmailAddressResolver;
+  # the first patched release is 2.0.1 (same exports, graphql ^16 peer).
+  'graphql-scalars@<2.0.1': '>=2.0.1 <3'
+  # Zod advisory: lighthouse -> puppeteer-core -> chromium-bidi pins zod 3.25.x (<4.6.6). Scoped to
+  # that one parent so no other zod range moves; the direct zod ^4.6.6 dependency is already patched.
+  'chromium-bidi>zod': '>=4.6.6 <5'
 
 # Advisories accepted on purpose (KN-03). Each is reached only through build/dev
 # tooling, not a request path, and has no compatible patched route through its

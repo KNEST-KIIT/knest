@@ -27,7 +27,7 @@ export function PolicyDocument({ kind }: { kind: PolicyKind }) {
   return (
     <article className="mx-auto w-full max-w-4xl px-6 py-16 md:px-10">
       <Heading as="h1" size="display">{policy.title}</Heading>
-      <p className="mt-4 text-sm text-[var(--color-ink-muted)]">Policy version: 17 October 2026</p>
+      <p className="mt-4 text-sm text-[var(--color-ink-muted)]">Policy version: {policy.version}</p>
 
       <nav aria-label="On this page" className="mt-10 rounded-[var(--radius-sm)] border border-[var(--color-line)] p-6">
         <h2 className="font-semibold">On this page</h2>
@@ -55,7 +55,7 @@ export function PolicyDocument({ kind }: { kind: PolicyKind }) {
 
       <nav aria-label="Related policies" className="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-[var(--color-line)] pt-6">
         {Object.entries(POLICIES).filter(([key]) => key !== kind).map(([key, related]) => (
-          <Link key={key} href={related.href} className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--color-signal)] underline underline-offset-4">
+          <Link key={key} href={related.href} className="inline-flex min-h-[var(--control-height-lg)] items-center text-sm font-medium text-[var(--color-signal)] underline underline-offset-4">
             {related.title}
           </Link>
         ))}

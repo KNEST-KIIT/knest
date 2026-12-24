@@ -13,8 +13,11 @@ export type NotifyInput = {
   body: string
   href?: string
   applicationId?: string
-  email: { subject: string; text: string }
+  /** From a template (src/server/notifications/templates.ts): the plain text and, when designed, the HTML version. */
+  email: NotificationEmail
 }
+
+export type NotificationEmail = { subject: string; text: string; html?: string | null }
 
 /**
  * The in-app notification's DB write only, taking either the module-level
@@ -37,21 +40,24 @@ export async function writeNotification(dbClient: DbClient, input: NotifyInput):
 }
 
 /**
+ * Mail goes only to an active account with a verified address: a deactivated person must not keep receiving
+ * decisions or booking news, and an unverified address may not be theirs. The in-app row is unaffected.
+ *
  * Never throws — a failed send is logged, not propagated, so it's always
  * safe to call after a transaction has already committed (spec §25 wants
  * both channels, but the in-app row already landing is what matters most).
  */
 export async function sendNotificationEmail(
   userId: string,
-  email: { subject: string; text: string },
+  email: NotificationEmail,
 ): Promise<void> {
   const user = await db.query.users.findFirst({
     where: eq(users.id, userId),
-    columns: { email: true },
+    columns: { email: true, isActive: true, emailVerified: true },
   })
-  if (!user) return
+  if (!user || !user.isActive || !user.emailVerified) return
 
-  await sendEmail({ to: user.email, subject: email.subject, text: email.text }).catch((error) => {
+  await sendEmail({ to: user.email, subject: email.subject, text: email.text, html: email.html }).catch((error) => {
     console.error('Failed to send notification email:', error)
   })
 }

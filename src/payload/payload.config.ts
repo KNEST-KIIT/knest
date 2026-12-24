@@ -39,12 +39,20 @@ export default buildConfig({
   // Payload owns a separate root document, so its own title suffix is applied once.
   admin: {
     user: Staff.slug,
+    // The admin stylesheet dresses the light theme only; an automatic dark theme would show Payload's unstyled look.
+    theme: 'light',
     components: {
       graphics: {
         Logo: '@/payload/components/Branding#Logo',
         Icon: '@/payload/components/Branding#Icon',
       },
+      beforeNavLinks: ['@/payload/components/Branding#NavBrandHeader'],
       beforeDashboard: ['@/payload/components/BeforeDashboard#BeforeDashboard'],
+      afterNavLinks: ['@/payload/components/StaffConsoleLink#StaffConsoleLink'],
+      actions: ['@/payload/components/Branding#StudioHeaderActions'],
+      logout: {
+        Button: '@/payload/components/PayloadLogoutButton#PayloadLogoutButton',
+      },
     },
     meta: {
       titleSuffix: ' — KNEST',
@@ -109,6 +117,12 @@ export default buildConfig({
   // Required for the Media collection's image sizes.
   sharp,
   secret: process.env.PAYLOAD_SECRET || '',
+  onInit: async (payload) => {
+    const adapter = payload.db as { pool?: { on?: (event: string, fn: (err: Error) => void) => void } } | undefined
+    adapter?.pool?.on?.('error', (error) => {
+      console.error('[cms-db] idle client error; the pool will replace the connection', error.message)
+    })
+  },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL, ssl: databaseSsl(process.env), ...poolSettings(poolEnv) },

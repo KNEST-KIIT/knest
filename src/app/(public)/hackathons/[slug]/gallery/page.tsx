@@ -1,11 +1,14 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ButtonLink, Heading, Section } from '@/components/ui'
+import { getSessionUser } from '@/server/auth/guards'
+import { breadcrumbs, buildPageMetadata, jsonLd } from '@/lib/seo'
 import {
   getHackathonBySlug,
   listGallerySubmissions,
 } from '@/server/hackathons/actions'
 import { HackathonVoteButton } from './vote-button'
+import { Icon } from '@/components/ui/icon'
 
 export async function generateMetadata({
   params,
@@ -16,10 +19,11 @@ export async function generateMetadata({
   const hackathon = await getHackathonBySlug(slug)
   if (!hackathon) return { title: 'Gallery Not Found' }
 
-  return {
+  return buildPageMetadata({
     title: `Project Showcase Gallery · ${hackathon.title}`,
     description: `Browse projects, demos, and code repositories built during ${hackathon.title}.`,
-  }
+    path: `/hackathons/${slug}/gallery`,
+  })
 }
 
 export default async function HackathonGalleryPage({
@@ -30,15 +34,27 @@ export default async function HackathonGalleryPage({
   const { slug } = await params
   const hackathon = await getHackathonBySlug(slug)
   if (!hackathon) notFound()
+  if (!hackathon.galleryPublic) {
+    const user = await getSessionUser()
+    if (user?.staffRole !== 'super_admin' && user?.staffRole !== 'program_manager') notFound()
+  }
 
   const submissions = await listGallerySubmissions(hackathon.id)
+  const structured = jsonLd(
+    breadcrumbs([
+      ['Hackathons', '/hackathons'],
+      [hackathon.title, `/hackathons/${slug}`],
+      ['Gallery', `/hackathons/${slug}/gallery`],
+    ]),
+  )
 
   return (
     <Section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       {/* Header */}
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
-          ← Back to Hackathon
+          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathon
         </ButtonLink>
         <span>/</span>
         <span className="font-semibold text-[var(--color-ink)]">Project Showcase</span>
@@ -64,7 +80,7 @@ export default async function HackathonGalleryPage({
       </div>
 
       {submissions.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[var(--color-line)] bg-white p-12 text-center">
+        <div className="mt-10 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-12 text-center">
           <p className="text-xs text-[var(--color-ink-muted)]">
             Submissions are still in progress. Once hackers lock their projects and the gallery opens,
             they will appear here.
@@ -73,24 +89,22 @@ export default async function HackathonGalleryPage({
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {submissions.map((sub) => {
-            const hasVoted = false // Will be hydrated or checked via vote button
-
             return (
               <div
                 key={sub.id}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-xs transition-all hover:border-[var(--color-signal)]/60 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-xs transition-all hover:border-[var(--color-signal)]/60 hover:shadow-md"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-signal)] transition-colors">
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-signal)] transition-colors">
                       {sub.projectTitle}
-                    </h3>
+                    </h2>
 
                     <HackathonVoteButton
                       hackathonId={hackathon.id}
                       submissionId={sub.id}
                       initialCount={sub.communityVotes.length}
-                      initialVoted={hasVoted}
+                      initialVoted={sub.viewerHasVoted}
                       enabled={hackathon.communityVotingEnabled}
                     />
                   </div>
@@ -139,7 +153,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      GitHub Repo ↗
+                      GitHub Repo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                   {sub.demoUrl && (
@@ -149,7 +163,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      Live Demo ↗
+                      Live Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                   {sub.videoUrl && (
@@ -159,7 +173,7 @@ export default async function HackathonGalleryPage({
                       rel="noreferrer"
                       className="font-medium text-[var(--color-signal)] hover:underline"
                     >
-                      Watch Demo ↗
+                      Watch Demo<span className="sr-only"> (opens in a new tab)</span> <Icon name="arrow-up-right" className="inline size-4 align-[-0.2em]" />
                     </a>
                   )}
                 </div>

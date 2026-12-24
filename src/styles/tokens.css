@@ -26,6 +26,10 @@
   --color-paper-soft: #ede4c9;
   --color-paper-raised: #ffffff;
   --color-line: #ddd0a8;
+  /* Essential control borders and hover edges. --color-line is decorative
+     only; this measures about 3.6:1 on --color-paper and 3.15:1 on
+     --color-paper-soft, clearing the 3:1 UI-component floor (WCAG 1.4.11). */
+  --color-line-strong: #8a7f5a;
   --color-paper-invert: #0d1321;
   --color-line-invert: rgba(255, 255, 255, 0.15);
 
@@ -65,11 +69,18 @@
 
   --text-hero: clamp(2.75rem, 1.2rem + 7vw, 7.25rem);
   --text-display: clamp(2.25rem, 1.2rem + 4.4vw, 4.5rem);
+  /* The page title of every signed-in screen and utility page: 2.2x to 3.1x the body size, well short of a marketing hero. */
+  --text-page: clamp(2.5rem, 2.1rem + 1.6vw, 3.5rem);
+  /* Card titles and section leads: between a heading and a page title. */
+  --text-subtitle: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
   --text-title: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem);
   --text-heading: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
   --text-body: clamp(1rem, 0.97rem + 0.15vw, 1.125rem);
   --text-small: 0.875rem;
   --text-micro: 0.75rem;
+  /* Tailwind's two smallest utilities are aliases of the tokens above, so the ~400 `text-xs` / `text-sm` uses follow the scale. */
+  --text-xs: var(--text-micro);
+  --text-sm: var(--text-small);
 
   /* --- Spacing scale (established 0.5rem scale) --- */
   --spacing: 0.5rem;
@@ -100,4 +111,16 @@
      "floating card" shadows — an institutional surface sits flatter. --- */
   --shadow-raised: 0 1px 2px rgb(13 19 33 / 0.05), 0 3px 8px rgb(13 19 33 / 0.05);
   --shadow-floating: 0 2px 4px rgb(13 19 33 / 0.06), 0 12px 28px rgb(13 19 33 / 0.12);
+}
+
+/* The signed-in product shell reads like a tool, not a brochure. The marketing scale above runs to a 1.125rem
+   body and a 3.5rem page title; inside the shell the same tokens step down, so every Heading tier, body and
+   card that already uses them follows without a per-screen override. `--text-small` and `--text-micro` stay
+   as they are: they are already the working sizes. */
+.app-density {
+  --text-page: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  --text-title: clamp(1.375rem, 1.25rem + 0.5vw, 1.75rem);
+  --text-subtitle: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --text-heading: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --text-body: 0.9375rem;
 }

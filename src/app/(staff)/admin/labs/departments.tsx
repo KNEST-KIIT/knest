@@ -2,10 +2,11 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
-const FIELD = 'h-10 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-2 text-[length:var(--text-small)]'
-const BUTTON = 'h-9 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-white px-3 text-[length:var(--text-small)] font-medium'
+const FIELD = 'min-h-[var(--control-height-lg)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-2 text-[length:var(--text-small)]'
+const BUTTON = 'min-h-[var(--control-height-md)] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium'
 
 type Row = { id: string; name: string; parentId: string | null; depth: number }
 
@@ -14,6 +15,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
   const router = useRouter()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<Row | null>(null)
 
   async function call(body: unknown): Promise<boolean> {
     setPending(true)
@@ -65,7 +67,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
       {departments.length === 0 ? (
         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">No departments yet. Add the first one above, then place labs in it from each lab&rsquo;s settings.</p>
       ) : (
-        <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white">
+        <ul className="divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
           {departments.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-3 px-4 py-2" style={{ paddingInlineStart: `${1 + d.depth * 1.5}rem` }}>
               <form
@@ -101,9 +103,7 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
                 type="button"
                 className={BUTTON}
                 disabled={pending}
-                onClick={() => {
-                  if (window.confirm(`Remove ${d.name}? Its sub-departments become top level and its labs become unplaced. No lab or booking is deleted.`)) void call({ action: 'delete', id: d.id })
-                }}
+                onClick={() => setRemoving(d)}
               >
                 Remove
               </button>
@@ -111,7 +111,23 @@ export function DepartmentManager({ departments }: { departments: Row[] }) {
           ))}
         </ul>
       )}
-      {error && (
+      <ConfirmDialog
+        open={removing !== null}
+        title={`Remove ${removing?.name ?? 'this department'}?`}
+        description="Its sub-departments become top level and its labs become unplaced. No lab or booking is deleted."
+        confirmLabel="Remove department"
+        tone="danger"
+        pending={pending}
+        error={removing ? error : null}
+        onConfirm={async () => {
+          if (removing && (await call({ action: 'delete', id: removing.id }))) setRemoving(null)
+        }}
+        onCancel={() => {
+          setRemoving(null)
+          setError(null)
+        }}
+      />
+      {error && !removing && (
         <p role="alert" className="text-xs text-[var(--color-critical)]">
           {error}
         </p>

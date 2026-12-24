@@ -1,6 +1,5 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Heading } from '@/components/ui'
+import { BackLink, Heading } from '@/components/ui'
 import { describeMinutes } from '@/server/labs/rules'
 import { minuteLabel, WEEKDAYS } from '@/lib/lab-format'
 import { requireOnboardedUser } from '@/server/auth/guards'
@@ -21,12 +20,10 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
   const { lab, hours, blackouts } = found
 
   return (
-    <div className="mx-auto max-w-3xl space-y-10 pb-12">
+    <div className="mx-auto w-full max-w-[64rem] px-3 py-6 sm:px-5 lg:py-8 space-y-8">
       <div>
-        <Link href="/dashboard/lab-booking" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-          ← All labs
-        </Link>
-        <Heading as="h1" size="title" className="mt-4">
+        <BackLink href="/dashboard/lab-booking">All labs</BackLink>
+        <Heading as="h1" size="page" className="mt-2">
           {lab.name}
         </Heading>
         <p className="mt-1 text-[var(--color-ink-muted)]">
@@ -35,13 +32,17 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
         {lab.description && <p className="mt-4 max-w-[65ch] text-[var(--color-ink-soft)]">{lab.description}</p>}
       </div>
 
-      <section aria-labelledby="rules" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-5">
+      <section aria-labelledby="rules" className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
         <Heading as="h2" size="heading">
           <span id="rules">How booking works here</span>
         </Heading>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-[var(--color-ink-soft)]">
           <li>Times are in blocks of {lab.slotMinutes} minutes, up to {lab.maxConsecutiveSlots} in a row.</li>
-          <li>Book at least {describeMinutes(lab.minLeadMinutes)} ahead, and no more than {lab.maxHorizonDays} days ahead.</li>
+          <li>
+            {lab.minLeadMinutes > 0
+              ? `Book at least ${describeMinutes(lab.minLeadMinutes)} ahead, and no more than ${lab.maxHorizonDays} days ahead.`
+              : `You can book up to ${lab.maxHorizonDays} days ahead.`}
+          </li>
           <li>You can have {lab.maxOpenRequests} requests waiting at once, and up to {lab.maxHoursPerWeek} hours a week.</li>
           <li>A lab head approves each request. You can cancel up to {describeMinutes(lab.cancelCutoffMinutes)} before an approved booking.</li>
         </ul>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Button, EmptyState, Heading, Input, LinkCard, LiveRegion, Section, Tag } from '@/components/ui'
 import { resultSummary } from '@/lib/result-summary'
 import { searchEmpty } from '@/lib/empty-state-copy'
@@ -6,12 +7,18 @@ import { headers } from 'next/headers'
 import { search, type SearchResultType } from '@/server/content/search'
 import { checkRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 import { clientIpFromHeaders } from '@/server/security/client-ip'
-import { track } from '@/server/analytics/track'
+import { trackPageView } from '@/server/analytics/track'
 import { toLoggedSearch } from '@/lib/search-query-log'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Search',
-  description: 'Search programs, startups, mentors, events and resources.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Search',
+    description: 'Search programs, startups, mentors, events and resources.',
+    path: '/search',
+    // Result pages are unbounded query combinations; links through them are still worth following.
+    noIndex: true,
+  })
 }
 
 const TYPE_LABELS: Record<SearchResultType, string> = {
@@ -33,7 +40,7 @@ async function SearchResults({ query }: { query: string }) {
     )
   }
   const results = await search(query)
-  await track('search_query', { ...toLoggedSearch(query, results.length) })
+  await trackPageView('search_query', { ...toLoggedSearch(query, results.length) })
   const empty = searchEmpty(query)
   const summary = resultSummary(results.length, 'result', {
     hasFilters: true,
@@ -59,7 +66,7 @@ async function SearchResults({ query }: { query: string }) {
         {results.map((result) => (
           <LinkCard key={`${result.type}-${result.id}`} href={result.href} label={`${TYPE_LABELS[result.type]}: ${result.title}`}>
             <Tag tone="archive">{TYPE_LABELS[result.type]}</Tag>
-            <Heading as="h3" size="heading" className="mt-4">
+            <Heading as="h2" size="heading" className="mt-4">
               {result.title}
             </Heading>
             <p className="mt-2 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">{result.summary}</p>
@@ -80,14 +87,14 @@ export default async function SearchPage({
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Search.
       </Heading>
       <p className="mt-4 max-w-[52ch] text-[var(--color-ink-soft)]">
         Programs, startups, events and resources — one search across all of it.
       </p>
 
-      <form action="/search" method="get" className="mt-10 flex max-w-60 gap-3">
+      <form action="/search" method="get" className="mt-10 flex w-full max-w-[36rem] flex-col gap-3 sm:flex-row">
         <Input
           name="q"
           type="search"
@@ -103,9 +110,29 @@ export default async function SearchPage({
         {query ? (
           <SearchResults query={query} />
         ) : (
-          <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-            Start typing to search across the whole site.
-          </p>
+          <div>
+            <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+              Start typing to search across the whole site, or browse directly:
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                { href: '/programs', label: 'Programs' },
+                { href: '/startups', label: 'Startups' },
+                { href: '/mentors', label: 'Mentors' },
+                { href: '/events', label: 'Events' },
+                { href: '/hackathons', label: 'Hackathons' },
+                { href: '/resources', label: 'Resources' },
+              ].map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-[2.5rem] items-center rounded-full border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-4 text-[length:var(--text-small)] font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-signal)] hover:bg-[var(--color-paper-soft)]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </Section>

@@ -37,6 +37,9 @@ beforeAll(async () => {
   await db().query("insert into app.application_answers (id, application_id, question_id, value) values (gen_random_uuid()::text, $1, 'q1', to_jsonb('My own typed answer'::text))", [app.rows[0].id])
   await db().query("insert into app.enquiries (id, name, email, topic, message, user_id) values (gen_random_uuid()::text, 'Real Name', $1, 'general', 'a message with private details', $2)", [email('member'), memberId])
   await db().query("insert into app.notifications (id, user_id, type, title, body) values (gen_random_uuid()::text, $1, 'application_received', 'Hello', 'Body')", [memberId])
+  await db().query("insert into app.public_profiles (user_id, handle, headline) values ($1, $2, 'Real headline')", [memberId, `slug-${stamp}`])
+  await db().query("insert into app.ventures (id, owner_id, name, slug, tagline, contact_email, status) values (gen_random_uuid()::text, $1, 'Member Venture', $2, 'Secret', $3, 'published')", [memberId, `venture-${stamp}`, email('member')])
+  await db().query("insert into app.mentor_requests (id, requester_id, mentor_user_id, mentor_slug, message, expires_at) values (gen_random_uuid()::text, $1, $2, 'mentor-a', 'Private pitch', now() + interval '7 days')", [memberId, superId])
 })
 afterAll(closeDb)
 
@@ -76,6 +79,11 @@ describe('anonymising a member', () => {
     // nothing that signs them in or reaches them
     expect(await count('select count(*)::int c from app.sessions where user_id = $1', [memberId])).toBe(0)
     expect(await count('select count(*)::int c from app.notifications where user_id = $1', [memberId])).toBe(0)
+    expect(await count('select count(*)::int c from app.public_profiles where user_id = $1', [memberId])).toBe(0)
+    expect(await count("select count(*)::int c from app.ventures where owner_id = $1 and status = 'published'", [memberId])).toBe(0)
+    expect(await count("select count(*)::int c from app.ventures where owner_id = $1 and contact_email is not null", [memberId])).toBe(0)
+    const mentorReq = (await db().query('select message from app.mentor_requests where requester_id = $1', [memberId])).rows[0]
+    expect(mentorReq).toMatchObject({ message: '[removed on request]' })
     expect(await login(email('member'))).toBeNull()
     expect(JSON.stringify(await (await get('/api/auth/session', member)).text())).not.toContain('Former')
 

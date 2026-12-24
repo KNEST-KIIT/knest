@@ -12,11 +12,11 @@ import '@/styles/globals.css'
  * stack is used. The wording is the same honest copy as every other error
  * boundary (no "we've been told": nothing reports errors yet, KN-21).
  */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">
       <body>
-        <RouteError reset={reset} />
+        <RouteError error={error} reset={reset} />
       </body>
     </html>
   )

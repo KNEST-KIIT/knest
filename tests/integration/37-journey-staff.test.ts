@@ -54,7 +54,7 @@ async function moveTo(page: Page, applicationId: string, label: string, status: 
   if (note) await page.getByPlaceholder('Optional note (not shown to the applicant)').fill(note)
   const isFinal = status === 'accepted' || status === 'rejected'
   if (isFinal) {
-    await page.getByRole('button', { name: new RegExp(`Review & confirm ${label}`) }).click()
+    await page.getByRole('button', { name: new RegExp(`Review and confirm ${label}`) }).click()
     await page.getByRole('alertdialog').waitFor()
     await Promise.all([
       page.waitForResponse((r) => r.url().includes(`/api/admin/applications/${applicationId}/status`) && r.ok()),
@@ -116,7 +116,7 @@ describe('an administrator reviews applications', () => {
     await adminPage.waitForURL((u) => u.pathname === '/admin/overview', { timeout: 60_000 })
     expect(await adminPage.getByRole('heading', { level: 1 }).textContent()).toBe('Overview')
     const nav = adminPage.getByRole('navigation', { name: 'Admin' })
-    for (const item of ['Applications', 'Enquiries', 'Members', 'Labs', 'Audit trail', 'Analytics']) await nav.getByRole('link', { name: item }).waitFor()
+    for (const item of ['Applications', 'Enquiries', 'People and access', 'Labs', 'Audit trail', 'Analytics']) await nav.getByRole('link', { name: item }).waitFor()
     expect(await count('select count(*)::int c from app.sessions where user_id = $1', [adminId])).toBe(1)
   })
 
@@ -216,6 +216,8 @@ describe('an administrator reviews applications', () => {
 
     const short = applicantA.applicationId.slice(0, 8)
     const rows = adminPage.getByRole('listitem').filter({ hasText: short })
+    // The list streams in after navigation; wait for it before counting.
+    await rows.first().waitFor()
     expect(await rows.count()).toBe(4)
     const accepted = rows.filter({ hasText: 'status: accepted' })
     expect(await accepted.count()).toBe(1)
@@ -290,7 +292,9 @@ describe('an administrator answers a visitor’s enquiry', () => {
     expect(await handled.getByRole('button', { name: 'Mark handled' }).count()).toBe(0)
 
     await adminPage.goto(`${BASE()}/admin/audit?action=enquiry_handled`)
-    expect(await adminPage.getByRole('listitem').filter({ hasText: enquiryId.slice(0, 8) }).filter({ hasText: 'status: handled' }).count()).toBe(1)
+    const handledRow = adminPage.getByRole('listitem').filter({ hasText: enquiryId.slice(0, 8) }).filter({ hasText: 'status: handled' })
+    await handledRow.first().waitFor()
+    expect(await handledRow.count()).toBe(1)
   })
 })
 
@@ -309,6 +313,7 @@ describe('a narrower role is shown only what it can use', () => {
     // the reviewer can still open the queue
     expect((await page.goto(`${BASE()}/admin/applications`))?.status()).toBe(200)
 
+    await page.getByRole('button', { name: 'Account menu' }).click()
     await Promise.all([page.waitForURL((u) => u.pathname === '/'), page.getByRole('button', { name: 'Log out' }).click()])
     expect((await page.goto(`${BASE()}/admin/applications`))?.status()).toBe(404)
     await page.context().close()
