@@ -7,11 +7,15 @@ import { resultSummary } from '@/lib/result-summary'
 import { EVENTS_EMPTY } from '@/lib/empty-state-copy'
 import { listUpcomingEvents, type EventFilters as Filters } from '@/server/content/events'
 import { EventFilters } from './filters'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Events',
-  description: 'Sessions, workshops, and demo days at KNEST — turn curiosity into momentum.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Events',
+    description: 'Sessions, workshops, and demo days at KNEST — turn curiosity into momentum.',
+    path: '/events',
+  })
 }
 
 const TYPE_LABELS: Record<string, string> = {

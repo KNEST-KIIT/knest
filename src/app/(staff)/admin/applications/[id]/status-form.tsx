@@ -6,7 +6,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
-import { Field, Textarea } from '@/components/ui'
+import { Alert, Field, Select, Textarea } from '@/components/ui'
 
 const LABELS: Record<string, string> = {
   under_review: 'Under review',
@@ -83,12 +83,11 @@ export function StatusForm({ applicationId, options, copy }: { applicationId: st
     <div className="flex flex-col gap-4">
       <Field label="Next status" hint="Choose deliberately. The applicant is notified when the status changes.">
         {(field) => (
-          <select
+          <Select
             {...field}
             disabled={busy}
             value={selectedStatus}
             onChange={(e) => choose(e.target.value)}
-            className="min-h-[44px] rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3"
           >
             <option value="" disabled>
               Choose the next status
@@ -98,7 +97,7 @@ export function StatusForm({ applicationId, options, copy }: { applicationId: st
                 Move to: {LABELS[o] ?? o}
               </option>
             ))}
-          </select>
+          </Select>
         )}
       </Field>
       <Field label="Message to the applicant" optional hint="The applicant sees this in their notification, their e-mail and on their application page. Edit the wording or clear it. Say what happens next.">
@@ -119,20 +118,12 @@ export function StatusForm({ applicationId, options, copy }: { applicationId: st
       <Field label="Internal note" optional hint="Staff only. This note is never included in the applicant's notification.">
         {(field) => <Textarea {...field} disabled={busy} maxLength={2000} placeholder="Optional note (not shown to the applicant)" value={note} onChange={(e) => setNote(e.target.value)} />}
       </Field>
+      {error && !confirming && <Alert tone="error">{error}</Alert>}
+      {success && <Alert tone="success">{success}</Alert>}
       {error && !confirming && (
-        <p role="alert" className="text-[length:var(--text-small)] text-[var(--color-critical)]">
-          {error}
-        </p>
-      )}
-      {success && (
-        <p role="status" className="text-sm text-[var(--color-ink-soft)]">
-          {success}
-        </p>
-      )}
-      {error && !confirming && (
-        <button type="button" disabled={busy} onClick={() => startRefresh(() => router.refresh())} className="flex min-h-[44px] items-center text-sm underline">
+        <Button type="button" variant="link" size="sm" disabled={busy} onClick={() => startRefresh(() => router.refresh())}>
           Refresh current status
-        </button>
+        </Button>
       )}
 
       <Button type="button" onClick={() => (isFinalDecision ? setConfirming(true) : submit())} disabled={!selectedStatus || busy} loading={busy && !confirming} className="min-h-11">

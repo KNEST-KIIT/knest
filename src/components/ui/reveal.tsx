@@ -1,27 +1,41 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { cn } from '@/lib/cn'
 
 /**
- * Progressive-enhancement reveal. The server HTML and first paint are fully
- * visible, so LCP and no-JS users are never blocked on hydration. After mount,
- * only blocks that start below the fold are armed (hidden), then eased in once
- * they scroll into view. Reduced-motion users never get hidden content.
+ * Progressive-enhancement reveal using IntersectionObserver + CSS transitions (0 KB motion bundle).
+ * Server HTML and first paint stay visible, so LCP and no-JS visitors are never blocked on hydration.
+ * After mount, only below-the-fold blocks arm and ease in once intersecting; reduced-motion users stay visible.
  */
 export function useArmedReveal<T extends HTMLElement>() {
   const ref = useRef<T>(null)
-  const reduce = useReducedMotion()
-  const [armed, setArmed] = useState(false)
-  const isInView = useInView(ref, { once: true, margin: '-10% 0px' })
+  const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
-    if (reduce || !ref.current) return
-    const top = ref.current.getBoundingClientRect().top
-    if (top > window.innerHeight * 0.9) setArmed(true)
-  }, [reduce])
+    const el = ref.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (el.getBoundingClientRect().top <= window.innerHeight * 0.9) return
 
-  return { ref, hidden: armed && !isInView }
+    const raf = window.requestAnimationFrame(() => setHidden(true))
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHidden(false)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    )
+    observer.observe(el)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
+  }, [])
+
+  return { ref, hidden }
 }
 
 export function Reveal({
@@ -34,20 +48,19 @@ export function Reveal({
   delay?: number
 }) {
   const { ref, hidden } = useArmedReveal<HTMLDivElement>()
+  const clampedDelayMs = hidden ? 0 : Math.round(Math.min(delay, 0.2) * 1000)
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={false}
-      animate={hidden ? { opacity: 0, y: 16 } : { opacity: 1, y: 0 }}
-      transition={
-        hidden
-          ? { duration: 0 }
-          : { duration: 0.3, delay: Math.min(delay, 0.2), ease: [0.16, 1, 0.3, 1] }
-      }
-      className={className}
+      style={{ transitionDelay: `${clampedDelayMs}ms` }}
+      className={cn(
+        'transition-[opacity,transform] ease-out motion-reduce:transition-none',
+        hidden ? 'opacity-0 translate-y-4 duration-0' : 'opacity-100 translate-y-0 duration-300',
+        className,
+      )}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

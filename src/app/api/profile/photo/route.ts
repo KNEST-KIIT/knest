@@ -13,6 +13,8 @@ const MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 /** The signed-in member's own photo. Private: it is never served to anyone else. */
 export async function GET() {
+  const limited = await limitByUser('fileDownload')
+  if (limited) return limited
   const session = await getSessionUser()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 

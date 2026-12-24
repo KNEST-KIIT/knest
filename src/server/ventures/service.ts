@@ -40,6 +40,14 @@ const urlField = z
   .nullish()
   .refine((v) => !v || isHttpUrl(v), 'Enter a web address that starts with https:// or http://')
 
+function isValidCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('-').map(Number)
+  if (!y || !m || !d) return false
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d
+}
+
 const ventureSchema = z.object({
   name: z.string().trim().min(2, 'Give it a name of at least 2 characters.').max(80, 'Keep the name under 80 characters.'),
   slug: z.string().trim().toLowerCase().optional(),
@@ -52,7 +60,7 @@ const ventureSchema = z.object({
   launchOn: z
     .string()
     .nullish()
-    .refine((v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v), 'Enter the launch date as a real date.'),
+    .refine((v) => !v || isValidCalendarDate(v), 'Enter the launch date as a real date.'),
 })
 
 export type VentureRow = typeof ventures.$inferSelect

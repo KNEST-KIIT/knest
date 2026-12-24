@@ -75,6 +75,7 @@ export function PageHeader({
               src={imageSrc}
               alt={imageAlt ?? ''}
               fill
+              priority
               sizes="(min-width: 1280px) 240px, (min-width: 1024px) 210px, 100vw"
               className={
                 imageFit === 'contain'

@@ -17,18 +17,24 @@ export const OUTBOX_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 export type CleanupResult = { sessions: number; tokens: number; rateLimits: number; outbox: number }
 
 export async function cleanupExpired(now = new Date()): Promise<CleanupResult> {
-  const expiredSessions = await db.delete(sessions).where(lt(sessions.expires, now)).returning({ token: sessions.sessionToken })
-  const expiredTokens = await db.delete(verificationTokens).where(lt(verificationTokens.expires, now)).returning({ identifier: verificationTokens.identifier })
   const idle = new Date(now.getTime() - RATE_LIMIT_IDLE_MS)
-  const idleBuckets = await db.execute<{ key: string }>(sql`DELETE FROM app.rate_limits WHERE updated_at < ${idle} RETURNING key`)
-  const finished = await db
-    .delete(emailOutbox)
-    .where(and(inArray(emailOutbox.status, ['sent', 'expired', 'dead']), lt(emailOutbox.createdAt, new Date(now.getTime() - OUTBOX_RETENTION_MS))))
-    .returning({ id: emailOutbox.id })
-  return { sessions: expiredSessions.length, tokens: expiredTokens.length, rateLimits: idleBuckets.rows.length, outbox: finished.length }
+  const outboxCutoff = new Date(now.getTime() - OUTBOX_RETENTION_MS)
+  const [expiredSessions, expiredTokens, idleBuckets, finished] = await Promise.all([
+    db.delete(sessions).where(lt(sessions.expires, now)),
+    db.delete(verificationTokens).where(lt(verificationTokens.expires, now)),
+    db.execute(sql`DELETE FROM app.rate_limits WHERE updated_at < ${idle}`),
+    db.delete(emailOutbox).where(and(inArray(emailOutbox.status, ['sent', 'expired', 'dead']), lt(emailOutbox.createdAt, outboxCutoff))),
+  ])
+  return {
+    sessions: expiredSessions.rowCount ?? 0,
+    tokens: expiredTokens.rowCount ?? 0,
+    rateLimits: idleBuckets.rowCount ?? 0,
+    outbox: finished.rowCount ?? 0,
+  }
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
+let startupTimer: ReturnType<typeof setTimeout> | undefined
 let timer: ReturnType<typeof setInterval> | undefined
 
 /** Runs once shortly after start and then daily, inside the web process (a single host, and the deletes are idempotent). */
@@ -38,7 +44,19 @@ export function startCleanupWorker(): void {
     cleanupExpired()
       .then((result) => console.log(`maintenance_cleanup sessions=${result.sessions} tokens=${result.tokens} rate_limits=${result.rateLimits} outbox=${result.outbox}`))
       .catch((error) => console.error('maintenance_cleanup_failed', error instanceof Error ? error.message : String(error)))
-  setTimeout(run, 10 * 60 * 1000).unref?.()
+  startupTimer = setTimeout(run, 10 * 60 * 1000)
+  startupTimer.unref?.()
   timer = setInterval(run, DAY_MS)
   timer.unref?.()
+}
+
+export function stopCleanupWorker(): void {
+  if (startupTimer) {
+    clearTimeout(startupTimer)
+    startupTimer = undefined
+  }
+  if (timer) {
+    clearInterval(timer)
+    timer = undefined
+  }
 }

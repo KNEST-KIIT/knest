@@ -36,6 +36,7 @@ export function HackathonSubmissionForm({
 }) {
   const router = useRouter()
   const isSubmitted = initialSubmission?.status === 'submitted'
+  const isDisqualified = initialSubmission?.status === 'disqualified'
 
   const [title, setTitle] = useState(initialSubmission?.projectTitle ?? '')
   const [tagline, setTagline] = useState(initialSubmission?.tagline ?? '')
@@ -66,14 +67,14 @@ export function HackathonSubmissionForm({
     JSON.stringify(tracks) !== JSON.stringify(initialSubmission?.selectedTracks ?? [])
 
   useEffect(() => {
-    if (!dirty || !isSubmissionsOpen || isSubmitted) return
+    if (!dirty || !isSubmissionsOpen || isSubmitted || isDisqualified) return
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault()
       event.returnValue = ''
     }
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [dirty, isSubmissionsOpen, isSubmitted])
+  }, [dirty, isSubmissionsOpen, isSubmitted, isDisqualified])
 
   async function handleSaveDraft() {
     if (saving || submitting) return
@@ -155,6 +156,25 @@ export function HackathonSubmissionForm({
     } else {
       setDialogError(res.error)
     }
+  }
+
+  if (isDisqualified) {
+    return (
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-critical)]/30 bg-[var(--color-paper-soft)] p-6 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="size-[0.5rem] rounded-full bg-[var(--color-critical)]" />
+          <span className="text-[length:var(--text-micro)] font-bold uppercase tracking-wider text-[var(--color-critical)]">
+            Submission disqualified
+          </span>
+        </div>
+        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-bold text-[var(--color-ink)]">
+          {initialSubmission?.projectTitle || 'Untitled submission'}
+        </h3>
+        <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-soft)]">
+          This entry was disqualified by the organizers and can no longer be edited, resubmitted, or scored.
+        </p>
+      </div>
+    )
   }
 
   if (isSubmitted) {

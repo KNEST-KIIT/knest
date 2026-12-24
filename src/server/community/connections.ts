@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNull, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { communityConnections, communityMemberState, communityMessages, notifications, users } from '@/db/schema'
 import { requireUserOrThrow } from '@/server/auth/guards'
@@ -198,8 +198,6 @@ export type ConversationView = {
 }
 
 const myReadColumn = (me: string) => sql`case when ${communityConnections.requesterId} = ${me} then ${communityConnections.requesterReadAt} else ${communityConnections.recipientReadAt} end`
-const unreadCount = (me: string) =>
-  sql<number>`(select count(*)::int from ${communityMessages} where ${communityMessages.connectionId} = ${communityConnections.id} and ${communityMessages.senderId} is distinct from ${me} and (${myReadColumn(me)} is null or ${communityMessages.createdAt} > ${myReadColumn(me)}))`
 
 /** Accepted pairs the caller is in, most recent activity first, with unread counts. A pair that blocked each other is not listed. */
 export async function listConversations(): Promise<Result<{ conversations: ConversationView[]; unreadTotal: number }>> {
@@ -215,22 +213,48 @@ export async function listConversations(): Promise<Result<{ conversations: Conve
       closedAt: communityConnections.closedAt,
       respondedAt: communityConnections.respondedAt,
       lastMessageAt: communityConnections.lastMessageAt,
-      unread: unreadCount(m.userId),
-      lastBody: sql<string | null>`(select ${communityMessages.body} from ${communityMessages} where ${communityMessages.connectionId} = ${communityConnections.id} order by ${communityMessages.createdAt} desc, ${communityMessages.id} desc limit 1)`,
-      lastSender: sql<string | null>`(select ${communityMessages.senderId} from ${communityMessages} where ${communityMessages.connectionId} = ${communityConnections.id} order by ${communityMessages.createdAt} desc, ${communityMessages.id} desc limit 1)`,
     })
     .from(communityConnections)
     .innerJoin(users, eq(users.id, other))
     .where(and(eq(communityConnections.status, 'accepted'), or(eq(communityConnections.requesterId, m.userId), eq(communityConnections.recipientId, m.userId)), notBlocked(m.userId, users.id)))
     .orderBy(desc(sql`coalesce(${communityConnections.lastMessageAt}, ${communityConnections.respondedAt})`))
     .limit(100)
+
+  if (rows.length === 0) return { ok: true, conversations: [], unreadTotal: 0 }
+
+  const connIds = rows.map((r) => r.id)
+  const [unreadRows, latestResult] = await Promise.all([
+    db
+      .select({ connectionId: communityMessages.connectionId, unread: count() })
+      .from(communityMessages)
+      .innerJoin(communityConnections, eq(communityConnections.id, communityMessages.connectionId))
+      .where(
+        and(
+          inArray(communityMessages.connectionId, connIds),
+          sql`${communityMessages.senderId} is distinct from ${m.userId}`,
+          sql`(${myReadColumn(m.userId)} is null or ${communityMessages.createdAt} > ${myReadColumn(m.userId)})`,
+        ),
+      )
+      .groupBy(communityMessages.connectionId),
+    db.execute<{ connection_id: string; body: string; sender_id: string | null }>(sql`
+      select distinct on (connection_id) connection_id, body, sender_id
+      from app.community_messages
+      where connection_id in (${sql.join(connIds.map((id) => sql`${id}`), sql`, `)})
+      order by connection_id, created_at desc, id desc
+    `),
+  ])
+
+  const unreadByConn = new Map(unreadRows.map((u) => [u.connectionId, u.unread]))
+  const latestByConn = new Map(latestResult.rows.map((l) => [l.connection_id, { body: l.body, senderId: l.sender_id }]))
+
   const conversations = rows.map((r) => {
     const at = r.lastMessageAt ?? r.respondedAt ?? new Date(0)
+    const latest = latestByConn.get(r.id)
     return {
       id: r.id,
       other: { id: r.otherId, name: r.otherName ?? 'Member', school: r.otherSchool },
-      lastMessage: r.lastBody !== null && r.lastMessageAt ? { preview: oneLine(r.lastBody, 90), mine: r.lastSender === m.userId, at: new Date(r.lastMessageAt) } : null,
-      unread: r.unread,
+      lastMessage: latest && r.lastMessageAt ? { preview: oneLine(latest.body, 90), mine: latest.senderId === m.userId, at: new Date(r.lastMessageAt) } : null,
+      unread: unreadByConn.get(r.id) ?? 0,
       closed: r.closedAt !== null,
       activityAt: new Date(at),
     }
@@ -352,9 +376,18 @@ export async function getCommunityBadges(userId: string): Promise<Badges | null>
     .from(communityConnections)
     .where(and(eq(communityConnections.recipientId, me), eq(communityConnections.status, 'requested'), notBlocked(me, communityConnections.requesterId)))
   const [unread] = await db
-    .select({ n: sql<number>`coalesce(sum(${unreadCount(me)}), 0)::int` })
-    .from(communityConnections)
-    .where(and(eq(communityConnections.status, 'accepted'), or(eq(communityConnections.requesterId, me), eq(communityConnections.recipientId, me)), isNull(communityConnections.closedAt)))
+    .select({ n: count() })
+    .from(communityMessages)
+    .innerJoin(communityConnections, eq(communityConnections.id, communityMessages.connectionId))
+    .where(
+      and(
+        eq(communityConnections.status, 'accepted'),
+        or(eq(communityConnections.requesterId, me), eq(communityConnections.recipientId, me)),
+        isNull(communityConnections.closedAt),
+        sql`${communityMessages.senderId} is distinct from ${me}`,
+        sql`(${myReadColumn(me)} is null or ${communityMessages.createdAt} > ${myReadColumn(me)})`,
+      ),
+    )
   return { newIntros: intro?.n ?? 0, unreadMessages: unread?.n ?? 0 }
 }
 

@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ButtonLink, Heading, Section } from '@/components/ui'
+import { getSessionUser } from '@/server/auth/guards'
+import { breadcrumbs, buildPageMetadata, jsonLd } from '@/lib/seo'
 import {
   getHackathonBySlug,
   listGallerySubmissions,
@@ -17,10 +19,11 @@ export async function generateMetadata({
   const hackathon = await getHackathonBySlug(slug)
   if (!hackathon) return { title: 'Gallery Not Found' }
 
-  return {
+  return buildPageMetadata({
     title: `Project Showcase Gallery · ${hackathon.title}`,
     description: `Browse projects, demos, and code repositories built during ${hackathon.title}.`,
-  }
+    path: `/hackathons/${slug}/gallery`,
+  })
 }
 
 export default async function HackathonGalleryPage({
@@ -31,11 +34,23 @@ export default async function HackathonGalleryPage({
   const { slug } = await params
   const hackathon = await getHackathonBySlug(slug)
   if (!hackathon) notFound()
+  if (!hackathon.galleryPublic) {
+    const user = await getSessionUser()
+    if (user?.staffRole !== 'super_admin' && user?.staffRole !== 'program_manager') notFound()
+  }
 
   const submissions = await listGallerySubmissions(hackathon.id)
+  const structured = jsonLd(
+    breadcrumbs([
+      ['Hackathons', '/hackathons'],
+      [hackathon.title, `/hackathons/${slug}`],
+      ['Gallery', `/hackathons/${slug}/gallery`],
+    ]),
+  )
 
   return (
     <Section>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       {/* Header */}
       <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
         <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
@@ -81,9 +96,9 @@ export default async function HackathonGalleryPage({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-signal)] transition-colors">
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-signal)] transition-colors">
                       {sub.projectTitle}
-                    </h3>
+                    </h2>
 
                     <HackathonVoteButton
                       hackathonId={hackathon.id}

@@ -48,6 +48,7 @@ describe('ventures', () => {
   it('refuses bad input, taken addresses and more than five ventures', async () => {
     expect((await post('/api/ventures', owner, { name: 'x' })).status).toBe(400)
     expect((await post('/api/ventures', owner, { name: 'Fine name', websiteUrl: 'javascript:alert(1)' })).status).toBe(400)
+    expect((await post('/api/ventures', owner, { name: 'Fine name', launchOn: '2026-02-30' })).status).toBe(400)
     expect((await post('/api/ventures', owner, { name: 'Fine name', contactEmail: 'not-an-email' })).status).toBe(400)
     expect((await post('/api/ventures', owner, { name: 'Fine name', slug: 'Bad Slug!' })).status).toBe(400)
     expect((await post('/api/ventures', other, { name: 'Someone Else', slug: `rocket-fuel-${stamp}` })).status).toBe(400) // address already taken

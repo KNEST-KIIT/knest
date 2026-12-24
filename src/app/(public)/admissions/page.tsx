@@ -2,11 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Heading, Section } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Admissions',
-  description: 'Admissions at a Glance for KNEST venture cohorts. Cohort start: 13 July 2027. Download the official brochure.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Admissions',
+    description: 'Admissions at a Glance for KNEST venture cohorts. Cohort start: 13 July 2027. Download the official brochure.',
+    path: '/admissions',
+  })
 }
 
 export default function AdmissionsPage() {

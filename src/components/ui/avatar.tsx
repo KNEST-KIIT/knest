@@ -16,6 +16,13 @@ const SIZES = {
   lg: 'size-[5rem] text-[length:var(--text-heading)]',
 } as const
 
+const PIXEL_SIZES = {
+  xs: 32,
+  sm: 40,
+  md: 48,
+  lg: 80,
+} as const
+
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/)
   const first = parts[0]?.[0] ?? ''
@@ -35,11 +42,16 @@ export function Avatar({
   className?: string
 }) {
   if (src) {
+    const dim = PIXEL_SIZES[size]
     return (
       // eslint-disable-next-line @next/next/no-img-element -- avatar sources are arbitrary CMS/upload URLs, not statically known at build time
       <img
         src={src}
         alt=""
+        width={dim}
+        height={dim}
+        loading="lazy"
+        decoding="async"
         className={cn('shrink-0 rounded-full object-cover', SIZES[size], className)}
       />
     )

@@ -113,6 +113,9 @@ export async function FounderDashboard({
         )}
       </section>
 
+      {/* Replies and decisions come first under the primary action hero, matching the student urgency order. */}
+      {notificationsSlot}
+
       {/* Mentor requests: who you asked, and where each stands */}
       <MentorRequestsCard userId={user.id} />
 
@@ -183,9 +186,6 @@ export async function FounderDashboard({
           </div>
         )}
       </Card>
-
-      {/* Notification history */}
-      {notificationsSlot}
 
       {/* Bottom Row: Stage Resources & Toolkits */}
       <Card variant="panel" padding="md">

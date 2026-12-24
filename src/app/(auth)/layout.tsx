@@ -2,8 +2,12 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { SkipLink } from '@/components/layout/skip-link'
 import { Logo } from '@/components/ui'
-import SiteDocument from '@/components/layout/site-document'
-export { metadata } from '@/components/layout/site-document'
+import type { Metadata } from 'next'
+import SiteDocument, { getBaseMetadata } from '@/components/layout/site-document'
+
+export function generateMetadata(): Metadata {
+  return { ...getBaseMetadata(), robots: { index: false, follow: false } }
+}
 
 /**
  * The sign-in, sign-up and recovery screens: the form on the left, a framed photograph on the right.

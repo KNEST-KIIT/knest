@@ -28,8 +28,21 @@ const CHALLENGE_TTL_MS = 5 * 60 * 1000
 /** Staff sessions are shorter than member sessions: a stolen cookie is worth less (S-03). */
 export const STAFF_SESSION_MAX_AGE_SECONDS = 12 * 60 * 60
 
+function isHostedProductionEnv(env: Record<string, string | undefined>): boolean {
+  const site = env.SITE_URL || env.NEXT_PUBLIC_SITE_URL
+  if (!site) return false
+  try {
+    const host = new URL(site).hostname
+    return Boolean(host) && host !== 'localhost' && host !== '127.0.0.1' && host !== '[::1]'
+  } catch {
+    return false
+  }
+}
+
 export function staffMfaRequired(env: Record<string, string | undefined> = process.env): boolean {
-  return env.STAFF_MFA_REQUIRED === 'true'
+  if (env.STAFF_MFA_REQUIRED === 'true') return true
+  // Hosted production must fail closed: require TOTP enrolment unless explicitly disabled (which checkProductionEnv refuses).
+  return env.STAFF_MFA_REQUIRED !== 'false' && isHostedProductionEnv(env)
 }
 
 export async function hasConfirmedFactor(userId: string): Promise<boolean> {

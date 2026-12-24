@@ -3,7 +3,7 @@ import 'server-only'
 import { randomBytes } from 'node:crypto'
 import { and, count, desc, eq, inArray, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { auditLogs, hackathonEvents, hackathonJudgeAssignments, hackathonRegistrations, hackathonScores, hackathonSubmissions, hackathonTeams, users } from '@/db/schema'
+import { auditLogs, hackathonEvents, hackathonJudgeAssignments, hackathonRegistrations, hackathonScores, hackathonSubmissions, hackathonTeamMembers, hackathonTeams, users } from '@/db/schema'
 import { requireAdminArea, requireStaffOrThrow } from '@/server/auth/guards'
 import { notify } from '@/server/notifications/send'
 import { judgeAssignedTemplate } from '@/server/notifications/templates'
@@ -27,20 +27,37 @@ const when = (value: unknown): Date | null => {
 
 export async function listHackathonsForAdmin() {
   await requireAdminArea('hackathons')
-  return db
-    .select({
-      id: hackathonEvents.id,
-      slug: hackathonEvents.slug,
-      title: hackathonEvents.title,
-      status: hackathonEvents.status,
-      registrationsCloseAt: hackathonEvents.registrationsCloseAt,
-      submissionsCloseAt: hackathonEvents.submissionsCloseAt,
-      registrations: sql<number>`(select count(*)::int from app.hackathon_registrations r where r.hackathon_id = ${hackathonEvents.id})`,
-      teams: sql<number>`(select count(*)::int from app.hackathon_teams t where t.hackathon_id = ${hackathonEvents.id})`,
-      submitted: sql<number>`(select count(*)::int from app.hackathon_submissions s where s.hackathon_id = ${hackathonEvents.id} and s.hackathon_submission_status = 'submitted')`,
-    })
-    .from(hackathonEvents)
-    .orderBy(desc(hackathonEvents.createdAt))
+  const [events, regCounts, teamCounts, subCounts] = await Promise.all([
+    db
+      .select({
+        id: hackathonEvents.id,
+        slug: hackathonEvents.slug,
+        title: hackathonEvents.title,
+        status: hackathonEvents.status,
+        registrationsCloseAt: hackathonEvents.registrationsCloseAt,
+        submissionsCloseAt: hackathonEvents.submissionsCloseAt,
+      })
+      .from(hackathonEvents)
+      .orderBy(desc(hackathonEvents.createdAt)),
+    db.select({ hackathonId: hackathonRegistrations.hackathonId, total: count() }).from(hackathonRegistrations).groupBy(hackathonRegistrations.hackathonId),
+    db.select({ hackathonId: hackathonTeams.hackathonId, total: count() }).from(hackathonTeams).groupBy(hackathonTeams.hackathonId),
+    db
+      .select({ hackathonId: hackathonSubmissions.hackathonId, total: count() })
+      .from(hackathonSubmissions)
+      .where(eq(hackathonSubmissions.status, 'submitted'))
+      .groupBy(hackathonSubmissions.hackathonId),
+  ])
+
+  const regsByHack = new Map(regCounts.map((r) => [r.hackathonId, r.total]))
+  const teamsByHack = new Map(teamCounts.map((t) => [t.hackathonId, t.total]))
+  const subsByHack = new Map(subCounts.map((s) => [s.hackathonId, s.total]))
+
+  return events.map((event) => ({
+    ...event,
+    registrations: regsByHack.get(event.id) ?? 0,
+    teams: teamsByHack.get(event.id) ?? 0,
+    submitted: subsByHack.get(event.id) ?? 0,
+  }))
 }
 
 /** One hackathon for the edit form. The webhook secrets are never read here: they are not part of this form. */
@@ -79,7 +96,7 @@ export async function getHackathonConsole(id: string) {
   const event = await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, id), columns: { id: true, slug: true, title: true, tagline: true, status: true, judgingCriteria: true, registrationsCloseAt: true, submissionsCloseAt: true } })
   if (!event) return null
 
-  const [regTotal, participants, submissions, assignments, scoreCounts] = await Promise.all([
+  const [regTotal, participantsRaw, participantTeams, submissions, assignments, scoreCounts] = await Promise.all([
     db.select({ value: count() }).from(hackathonRegistrations).where(eq(hackathonRegistrations.hackathonId, id)),
     db
       .select({
@@ -92,13 +109,17 @@ export async function getHackathonConsole(id: string) {
         tracks: hackathonRegistrations.selectedTracks,
         lookingForTeam: hackathonRegistrations.lookingForTeam,
         registeredAt: hackathonRegistrations.registeredAt,
-        teamName: sql<string | null>`(select t.name from app.hackathon_team_members m join app.hackathon_teams t on t.id = m.team_id where m.user_id = ${hackathonRegistrations.userId} and t.hackathon_id = ${hackathonRegistrations.hackathonId} limit 1)`,
       })
       .from(hackathonRegistrations)
       .innerJoin(users, eq(users.id, hackathonRegistrations.userId))
       .where(eq(hackathonRegistrations.hackathonId, id))
       .orderBy(desc(hackathonRegistrations.registeredAt))
       .limit(PARTICIPANTS_LIMIT),
+    db
+      .select({ userId: hackathonTeamMembers.userId, teamName: hackathonTeams.name })
+      .from(hackathonTeamMembers)
+      .innerJoin(hackathonTeams, eq(hackathonTeams.id, hackathonTeamMembers.teamId))
+      .where(eq(hackathonTeams.hackathonId, id)),
     db
       .select({
         id: hackathonSubmissions.id,
@@ -123,6 +144,8 @@ export async function getHackathonConsole(id: string) {
       .groupBy(users.id, users.name, users.email),
     db.select({ judgeId: hackathonScores.judgeUserId, scored: sql<number>`count(distinct ${hackathonScores.submissionId})::int` }).from(hackathonScores).where(eq(hackathonScores.hackathonId, id)).groupBy(hackathonScores.judgeUserId),
   ])
+  const teamByUser = new Map(participantTeams.map((t) => [t.userId, t.teamName]))
+  const participants = participantsRaw.map((p) => ({ ...p, teamName: teamByUser.get(p.userId) ?? null }))
   const scored = new Map(scoreCounts.map((s) => [s.judgeId, s.scored]))
   return {
     event,
@@ -277,8 +300,14 @@ export async function assignJudgeByEmail(hackathonId: string, email: unknown): P
 }
 
 /** Tells a judge where to mark: an in-app notice and an email, both linking to their scoring screen. Never fails the assignment. */
-async function tellJudge(hackathonId: string, judgeId: string, projects: number, added = false) {
-  const event = await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { slug: true, title: true } })
+async function tellJudge(
+  hackathonId: string,
+  judgeId: string,
+  projects: number,
+  added = false,
+  prefetchedEvent?: { slug: string; title: string },
+) {
+  const event = prefetchedEvent ?? await db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { slug: true, title: true } })
   if (!event) return
   const href = `/dashboard/judging/${event.slug}`
   const what = `${projects} ${projects === 1 ? 'project' : 'projects'}`
@@ -295,20 +324,51 @@ async function tellJudge(hackathonId: string, judgeId: string, projects: number,
 /** Gives every judge already on a hackathon the projects submitted since they were assigned, and tells them. */
 export async function syncJudges(hackathonId: string): Promise<ConsoleResult<{ added: number }>> {
   const actor = await requireStaffOrThrow('hackathons')
-  const judges = await db.selectDistinct({ id: hackathonJudgeAssignments.judgeUserId }).from(hackathonJudgeAssignments).where(eq(hackathonJudgeAssignments.hackathonId, hackathonId))
-  if (judges.length === 0) return { ok: false, error: 'No judges are assigned yet. Add a judge first.' }
-  const submitted = await db.select({ id: hackathonSubmissions.id }).from(hackathonSubmissions).where(and(eq(hackathonSubmissions.hackathonId, hackathonId), eq(hackathonSubmissions.status, 'submitted')))
+  const [existingRows, submitted, event] = await Promise.all([
+    db
+      .select({ judgeUserId: hackathonJudgeAssignments.judgeUserId, submissionId: hackathonJudgeAssignments.submissionId })
+      .from(hackathonJudgeAssignments)
+      .where(eq(hackathonJudgeAssignments.hackathonId, hackathonId)),
+    db
+      .select({ id: hackathonSubmissions.id })
+      .from(hackathonSubmissions)
+      .where(and(eq(hackathonSubmissions.hackathonId, hackathonId), eq(hackathonSubmissions.status, 'submitted'))),
+    db.query.hackathonEvents.findFirst({ where: eq(hackathonEvents.id, hackathonId), columns: { slug: true, title: true } }),
+  ])
+
+  const haveByJudge = new Map<string, Set<string>>()
+  for (const row of existingRows) {
+    let set = haveByJudge.get(row.judgeUserId)
+    if (!set) {
+      set = new Set<string>()
+      haveByJudge.set(row.judgeUserId, set)
+    }
+    set.add(row.submissionId)
+  }
+  if (haveByJudge.size === 0) return { ok: false, error: 'No judges are assigned yet. Add a judge first.' }
+
+  const pendingNotifications: Array<{ judgeId: string; count: number }> = []
   let added = 0
-  for (const judge of judges) {
-    const have = new Set((await db.select({ id: hackathonJudgeAssignments.submissionId }).from(hackathonJudgeAssignments).where(and(eq(hackathonJudgeAssignments.hackathonId, hackathonId), eq(hackathonJudgeAssignments.judgeUserId, judge.id)))).map((r) => r.id))
+  for (const [judgeId, have] of haveByJudge) {
     const missing = submitted.filter((s) => !have.has(s.id)).map((s) => s.id)
     if (missing.length === 0) continue
-    const result = await assignJudge(hackathonId, judge.id, missing)
+    const result = await assignJudge(hackathonId, judgeId, missing)
     if (!result.ok) return result
     added += missing.length
-    await tellJudge(hackathonId, judge.id, missing.length, true)
+    pendingNotifications.push({ judgeId, count: missing.length })
   }
-  await db.insert(auditLogs).values({ actorUserId: actor.id, action: 'hackathon_judges_synced', entityType: 'hackathon', entityId: hackathonId, before: null, after: { added } })
+
+  await Promise.all([
+    ...pendingNotifications.map(({ judgeId, count }) => tellJudge(hackathonId, judgeId, count, true, event ?? undefined)),
+    db.insert(auditLogs).values({
+      actorUserId: actor.id,
+      action: 'hackathon_judges_synced',
+      entityType: 'hackathon',
+      entityId: hackathonId,
+      before: null,
+      after: { added },
+    }),
+  ])
   return { ok: true, added }
 }
 

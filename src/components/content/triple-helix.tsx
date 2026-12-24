@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/icon'
 
@@ -29,8 +28,53 @@ const PILLARS = {
   },
 } as const
 
+type PillarKey = 'university' | 'schools' | 'partners'
+
+function HelixPopover({
+  id,
+  pillar,
+  positionClassName,
+  arrowClassName,
+}: {
+  id: string
+  pillar: (typeof PILLARS)[PillarKey]
+  positionClassName: string
+  arrowClassName: string
+}) {
+  return (
+    <div
+      id={id}
+      role="region"
+      aria-label={pillar.title}
+      className={cn(
+        'absolute w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none animate-rise-fade',
+        positionClassName,
+      )}
+    >
+      <div className={arrowClassName} />
+      <span className="font-mono text-[length:var(--text-micro)] font-bold text-[var(--color-signal)] uppercase tracking-widest">
+        {pillar.num} {'//'} {pillar.scope}
+      </span>
+      <p className="mt-1.5 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)]">
+        {pillar.title}
+      </p>
+      <p className="mt-2 text-xs sm:text-sm text-[var(--color-ink-soft)] font-normal leading-relaxed">
+        {pillar.role}
+      </p>
+      <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
+        <span>REINFORCING NODE</span>
+        <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+      </div>
+    </div>
+  )
+}
+
 export function TripleHelix() {
-  const [hoveredNode, setHoveredNode] = useState<'university' | 'schools' | 'partners' | null>(null)
+  const [hoveredNode, setHoveredNode] = useState<PillarKey | null>(null)
+  const toggleNode = (node: PillarKey) => setHoveredNode((current) => (current === node ? null : node))
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') setHoveredNode(null)
+  }
 
   return (
     <div className="w-full">
@@ -224,51 +268,37 @@ export function TripleHelix() {
             onMouseLeave={() => setHoveredNode(null)}
           >
             {/* Interactive Node Button on Creamy Ground */}
-            <div
+            <button
+              type="button"
+              aria-expanded={hoveredNode === 'university'}
+              aria-controls="helix-popover-university"
+              onClick={() => toggleNode('university')}
+              onFocus={() => setHoveredNode('university')}
+              onBlur={() => setHoveredNode((cur) => (cur === 'university' ? null : cur))}
+              onKeyDown={handleKeyDown}
               className={cn(
-                'w-35 sm:w-43.75 p-3 sm:p-4 rounded-none text-center cursor-pointer transition-all duration-200 shadow-md',
+                'block w-35 sm:w-43.75 p-3 sm:p-4 rounded-none text-center cursor-pointer transition-all duration-200 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]',
                 hoveredNode === 'university'
                   ? 'bg-[#f4e4e2] border-2 border-[var(--color-signal)] shadow-lg shadow-[rgba(122,31,43,0.15)]'
                   : 'bg-white border-2 border-[var(--color-line)] hover:border-[var(--color-signal)] hover:bg-[#f4e4e2]/40',
               )}
             >
-              <p className="font-mono text-[length:var(--text-micro)] sm:text-xs font-bold text-[var(--color-signal)] tracking-widest uppercase">
+              <span className="block font-mono text-[length:var(--text-micro)] sm:text-xs font-bold text-[var(--color-signal)] tracking-widest uppercase">
                 01 // {PILLARS.university.scope}
-              </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
+              </span>
+              <span className="mt-1 block font-[family-name:var(--font-display)] text-xl sm:text-2xl font-bold text-[var(--color-ink)] tracking-tight">
                 {PILLARS.university.shortLabel}
-              </h4>
-            </div>
+              </span>
+            </button>
 
-            {/* Popover Appearing Right There Below Node 01 */}
-            <AnimatePresence>
-              {hoveredNode === 'university' && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6, scale: 0.96 }}
-                  transition={{ duration: 0.16 }}
-                  className="absolute top-full mt-3 left-1/2 -translate-x-1/2 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
-                >
-                  {/* Arrow pointing UP to Node 01 */}
-                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-[8px] border-x-transparent border-b-[8px] border-b-[var(--color-signal)]" />
-
-                  <span className="font-mono text-[length:var(--text-micro)] font-bold text-[var(--color-signal)] uppercase tracking-widest">
-                    {PILLARS.university.num} {'//'} {PILLARS.university.scope}
-                  </span>
-                  <h5 className="mt-1.5 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)]">
-                    {PILLARS.university.title}
-                  </h5>
-                  <p className="mt-2 text-xs sm:text-sm text-[var(--color-ink-soft)] font-normal leading-relaxed">
-                    {PILLARS.university.role}
-                  </p>
-                  <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
-                    <span>REINFORCING NODE</span>
-                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {hoveredNode === 'university' && (
+              <HelixPopover
+                id="helix-popover-university"
+                pillar={PILLARS.university}
+                positionClassName="top-full mt-3 left-1/2 -translate-x-1/2"
+                arrowClassName="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-x-[8px] border-x-transparent border-b-[8px] border-b-[var(--color-signal)]"
+              />
+            )}
           </div>
 
           {/* ========================================================== */}
@@ -279,52 +309,38 @@ export function TripleHelix() {
             onMouseEnter={() => setHoveredNode('schools')}
             onMouseLeave={() => setHoveredNode(null)}
           >
-            {/* Popover Appearing Right There Above Node 02 */}
-            <AnimatePresence>
-              {hoveredNode === 'schools' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                  transition={{ duration: 0.16 }}
-                  className="absolute bottom-full mb-3 right-0 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
-                >
-                  {/* Arrow pointing DOWN to Node 02 */}
-                  <div className="absolute -bottom-2 right-12 w-0 h-0 border-x-[8px] border-x-transparent border-t-[8px] border-t-[var(--color-signal)]" />
-
-                  <span className="font-mono text-[length:var(--text-micro)] font-bold text-[var(--color-signal)] uppercase tracking-widest">
-                    {PILLARS.schools.num} {'//'} {PILLARS.schools.scope}
-                  </span>
-                  <h5 className="mt-1.5 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)]">
-                    {PILLARS.schools.title}
-                  </h5>
-                  <p className="mt-2 text-xs sm:text-sm text-[var(--color-ink-soft)] font-normal leading-relaxed">
-                    {PILLARS.schools.role}
-                  </p>
-                  <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
-                    <span>REINFORCING NODE</span>
-                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {hoveredNode === 'schools' && (
+              <HelixPopover
+                id="helix-popover-schools"
+                pillar={PILLARS.schools}
+                positionClassName="bottom-full mb-3 right-0"
+                arrowClassName="absolute -bottom-2 right-12 w-0 h-0 border-x-[8px] border-x-transparent border-t-[8px] border-t-[var(--color-signal)]"
+              />
+            )}
 
             {/* Interactive Node Button on Creamy Ground */}
-            <div
+            <button
+              type="button"
+              aria-expanded={hoveredNode === 'schools'}
+              aria-controls="helix-popover-schools"
+              onClick={() => toggleNode('schools')}
+              onFocus={() => setHoveredNode('schools')}
+              onBlur={() => setHoveredNode((cur) => (cur === 'schools' ? null : cur))}
+              onKeyDown={handleKeyDown}
               className={cn(
-                'w-30 sm:w-37.5 p-3 sm:p-4 rounded-none text-center cursor-pointer transition-all duration-200 shadow-md',
+                'block w-30 sm:w-37.5 p-3 sm:p-4 rounded-none text-center cursor-pointer transition-all duration-200 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]',
                 hoveredNode === 'schools'
                   ? 'bg-[#f4e4e2] border-2 border-[var(--color-signal)] shadow-lg shadow-[rgba(122,31,43,0.15)]'
                   : 'bg-white border-2 border-[var(--color-line)] hover:border-[var(--color-signal)] hover:bg-[#f4e4e2]/40',
               )}
             >
-              <p className="font-mono text-[length:var(--text-micro)] sm:text-xs font-bold text-[var(--color-signal)] tracking-widest uppercase">
+              <span className="block font-mono text-[length:var(--text-micro)] sm:text-xs font-bold text-[var(--color-signal)] tracking-widest uppercase">
                 02 // {PILLARS.schools.scope}
-              </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)] tracking-tight">
+              </span>
+              <span className="mt-1 block font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)] tracking-tight">
                 {PILLARS.schools.shortLabel}
-              </h4>
-            </div>
+              </span>
+            </button>
           </div>
 
           {/* ============================================================== */}
@@ -335,52 +351,38 @@ export function TripleHelix() {
             onMouseEnter={() => setHoveredNode('partners')}
             onMouseLeave={() => setHoveredNode(null)}
           >
-            {/* Popover Appearing Right There Above Node 03 */}
-            <AnimatePresence>
-              {hoveredNode === 'partners' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                  transition={{ duration: 0.16 }}
-                  className="absolute bottom-full mb-3 left-0 w-40 sm:w-47.5 p-5 border-2 border-[var(--color-signal)] bg-white/98 backdrop-blur-2xl shadow-[0_20px_50px_rgba(13,19,33,0.2)] text-left pointer-events-none z-50 rounded-none"
-                >
-                  {/* Arrow pointing DOWN to Node 03 */}
-                  <div className="absolute -bottom-2 left-12 w-0 h-0 border-x-[8px] border-x-transparent border-t-[8px] border-t-[var(--color-signal)]" />
-
-                  <span className="font-mono text-[length:var(--text-micro)] font-bold text-[var(--color-signal)] uppercase tracking-widest">
-                    {PILLARS.partners.num} {'//'} {PILLARS.partners.scope}
-                  </span>
-                  <h5 className="mt-1.5 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)]">
-                    {PILLARS.partners.title}
-                  </h5>
-                  <p className="mt-2 text-xs sm:text-sm text-[var(--color-ink-soft)] font-normal leading-relaxed">
-                    {PILLARS.partners.role}
-                  </p>
-                  <div className="mt-3 pt-2.5 border-t border-[var(--color-line)] flex items-center justify-between text-[length:var(--text-micro)] font-mono font-semibold text-[var(--color-signal)]">
-                    <span>REINFORCING NODE</span>
-                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {hoveredNode === 'partners' && (
+              <HelixPopover
+                id="helix-popover-partners"
+                pillar={PILLARS.partners}
+                positionClassName="bottom-full mb-3 left-0"
+                arrowClassName="absolute -bottom-2 left-12 w-0 h-0 border-x-[8px] border-x-transparent border-t-[8px] border-t-[var(--color-signal)]"
+              />
+            )}
 
             {/* Interactive Node Button on Creamy Ground */}
-            <div
+            <button
+              type="button"
+              aria-expanded={hoveredNode === 'partners'}
+              aria-controls="helix-popover-partners"
+              onClick={() => toggleNode('partners')}
+              onFocus={() => setHoveredNode('partners')}
+              onBlur={() => setHoveredNode((cur) => (cur === 'partners' ? null : cur))}
+              onKeyDown={handleKeyDown}
               className={cn(
-                'w-30 sm:w-37.5 p-3 sm:p-4 rounded-none text-center cursor-pointer transition-all duration-200 shadow-md',
+                'block w-30 sm:w-37.5 p-3 sm:p-4 rounded-none text-center cursor-pointer transition-all duration-200 shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)]',
                 hoveredNode === 'partners'
                   ? 'bg-[#f4e4e2] border-2 border-[var(--color-signal)] shadow-lg shadow-[rgba(122,31,43,0.15)]'
                   : 'bg-white border-2 border-[var(--color-line)] hover:border-[var(--color-signal)] hover:bg-[#f4e4e2]/40',
               )}
             >
-              <p className="font-mono text-[length:var(--text-micro)] sm:text-xs font-bold text-[var(--color-signal)] tracking-widest uppercase">
+              <span className="block font-mono text-[length:var(--text-micro)] sm:text-xs font-bold text-[var(--color-signal)] tracking-widest uppercase">
                 03 // {PILLARS.partners.scope}
-              </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)] tracking-tight">
+              </span>
+              <span className="mt-1 block font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[var(--color-ink)] tracking-tight">
                 {PILLARS.partners.shortLabel}
-              </h4>
-            </div>
+              </span>
+            </button>
           </div>
         </div>
 

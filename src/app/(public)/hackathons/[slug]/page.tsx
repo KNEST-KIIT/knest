@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { ButtonLink, Heading, Section } from '@/components/ui'
+import { BackLink, ButtonLink, Heading, Section, Tag } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { isLabBookingEnabled } from '@/server/features'
 import {
@@ -16,7 +16,7 @@ import {
 import { HackathonCountdown } from '../countdown'
 import { HackathonTeamActions } from './team-actions'
 import { HackathonSubmissionForm } from './submission-form'
-import { Icon } from '@/components/ui/icon'
+import { breadcrumbs, buildPageMetadata, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -27,10 +27,11 @@ export async function generateMetadata({
   const hackathon = await getHackathonBySlug(slug)
   if (!hackathon) return { title: 'Hackathon Not Found' }
 
-  return {
-    title: `${hackathon.title} · KNEST Hackathons`,
+  return buildPageMetadata({
+    title: hackathon.title,
     description: hackathon.tagline || hackathon.description?.slice(0, 160),
-  }
+    path: `/hackathons/${slug}`,
+  })
 }
 
 export default async function HackathonDetailPage({
@@ -58,8 +59,12 @@ export default async function HackathonDetailPage({
   let teamSubmission = null
 
   if (user) {
-    registration = await getMyRegistration(hackathon.id)
-    myTeam = await getMyTeam(hackathon.id)
+    const [reg, team] = await Promise.all([
+      getMyRegistration(hackathon.id),
+      getMyTeam(hackathon.id),
+    ])
+    registration = reg
+    myTeam = team
     if (myTeam) {
       teamSubmission = await getTeamSubmission(myTeam.id)
     }
@@ -76,36 +81,47 @@ export default async function HackathonDetailPage({
       : hackathon.submissionsCloseAt
   const deadlineLabel =
     hackathon.status === 'open' ? 'Registrations Close' : 'Submission Deadline'
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Event',
+        name: hackathon.title,
+        description: hackathon.tagline || hackathon.description?.slice(0, 200) || hackathon.title,
+        url: pageUrls(`/hackathons/${slug}`).alternates.canonical,
+        ...(hackathon.registrationsOpenAt ? { startDate: hackathon.registrationsOpenAt.toISOString() } : {}),
+        ...(hackathon.submissionsCloseAt ? { endDate: hackathon.submissionsCloseAt.toISOString() } : {}),
+        organizer: organizationRef(),
+      },
+      breadcrumbs([
+        ['Hackathons', '/hackathons'],
+        [hackathon.title, `/hackathons/${slug}`],
+      ]),
+    ],
+  })
 
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
     <Section>
-      {/* Breadcrumb Header */}
-      <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
-        <ButtonLink href="/hackathons" variant="secondary" size="sm">
-          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathons
-        </ButtonLink>
-        <span>/</span>
-        <span className="font-semibold text-[var(--color-ink)]">{hackathon.title}</span>
-      </div>
+      <BackLink href="/hackathons" className="mb-4">All hackathons</BackLink>
 
       {/* Hero Banner Card */}
-      <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-gradient-to-br from-white via-[var(--color-paper-soft)]/40 to-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-6 shadow-[var(--shadow-raised)] sm:p-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-positive-wash)] px-3 py-1 text-xs font-bold text-[var(--color-positive)]">
-                <span className="size-2 rounded-full bg-[var(--color-positive)] animate-pulse" />
+              <Tag tone={isFinished ? 'neutral' : 'positive'}>
                 {hackathon.status.toUpperCase()}
-              </span>
+              </Tag>
 
               {hackathon.prizePoolSummary && (
-                <span className="rounded-full bg-[var(--color-signal-wash)] px-3 py-1 text-xs font-bold text-[var(--color-signal)]">
+                <Tag tone="signal">
                   {hackathon.prizePoolSummary}
-                </span>
+                </Tag>
               )}
 
               <span className="text-xs font-medium text-[var(--color-ink-muted)]">
-                · {participantCount} hackers registered
+                · {participantCount} {participantCount === 1 ? 'hacker' : 'hackers'} registered
               </span>
             </div>
 
@@ -578,5 +594,6 @@ export default async function HackathonDetailPage({
         </div>
       )}
     </Section>
+    </>
   )
 }

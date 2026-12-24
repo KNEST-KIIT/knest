@@ -9,10 +9,14 @@ import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
 import { listMentors, type MentorFilters as Filters } from '@/server/content/mentors'
 import { NeedSelect } from './need-select'
 import { AvailabilityBadge } from './availability-badge'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Mentors',
-  description: 'You already know what you need help with. Start there.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Mentors',
+    description: 'You already know what you need help with. Start there.',
+    path: '/mentors',
+  })
 }
 
 function expertiseLabel(value: string): string {

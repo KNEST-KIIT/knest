@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { Reveal, RevealHeading } from '@/components/ui'
+import { Reveal } from '@/components/ui/reveal'
+import { RevealHeading } from '@/components/ui/reveal-heading'
 import { TripleHelix } from '@/components/content/triple-helix'
 import { Icon } from '@/components/ui/icon'
 

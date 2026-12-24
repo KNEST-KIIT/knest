@@ -1,13 +1,22 @@
 /* Payload's admin shell. Access is enforced by the Auth.js strategy in
  * src/payload/auth-strategy.ts, not by this layout. */
+import type { Metadata } from 'next'
 import config from '@payload-config'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import type { ServerFunctionClient } from 'payload'
 import { requireStaff } from '@/server/auth/guards'
+import { siteUrl as getSiteUrl } from '@/lib/site-url'
 import { displayFont, textFont } from '@/styles/fonts'
 import { importMap } from './admin/importMap'
 import '@payloadcms/next/css'
 import '@/payload/custom-admin.css'
+
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    robots: { index: false, follow: false },
+  }
+}
 const serverFunction: ServerFunctionClient = async function (args) {
   'use server'
   return handleServerFunctions({ ...args, config, importMap })

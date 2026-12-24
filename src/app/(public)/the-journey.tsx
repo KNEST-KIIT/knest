@@ -3,7 +3,6 @@
 import { useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
 import { Heading, LiveRegion } from '@/components/ui'
 import { STAGE_OPTIONS } from '@/payload/fields/taxonomy'
 import type { Program } from '@/payload/payload-types'
@@ -152,10 +151,9 @@ export function TheJourney({
               >
                 {/* Active Top Signal Bar */}
                 {isActive && (
-                  <motion.div
-                    layoutId="activeStageTab"
-                    className="absolute top-0 left-0 right-0 h-1 bg-[var(--color-signal-on-ink)]"
-                    transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 left-0 right-0 h-1 bg-[var(--color-signal-on-ink)] transition-opacity duration-200"
                   />
                 )}
                 <div className="font-mono text-[length:var(--text-micro)] font-bold text-[var(--color-signal-on-ink)]">
@@ -170,18 +168,13 @@ export function TheJourney({
         </div>
 
         {/* Active Stage Content Viewport */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.stage.value}
-            id={`${baseId}-panel`}
-            role="tabpanel"
-            aria-labelledby={`${baseId}-tab-${activeIdx}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch"
-          >
+        <div
+          key={current.stage.value}
+          id={`${baseId}-panel`}
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-${activeIdx}`}
+          className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch animate-rise-fade"
+        >
             {/* Left Content Column */}
             <div className="lg:col-span-7 flex flex-col justify-between border border-white/15 bg-white/[0.03] p-4 sm:p-6 md:p-8 relative">
               <div>
@@ -276,8 +269,7 @@ export function TheJourney({
                 Stage 0{activeIdx + 1} {'//'} {current.stage.label}
               </div>
             </div>
-          </motion.div>
-        </AnimatePresence>
+        </div>
       </div>
     </section>
   )

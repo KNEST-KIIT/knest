@@ -16,42 +16,40 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string; questionId: string }> },
 ) {
-  const limited = await limitByUser('staffAction')
-  if (limited) return limited
-  const { id, questionId } = await params
-
-  let actorId: string
   try {
-    actorId = (await requireStaffOrThrow('applications')).id
+    const limited = await limitByUser('staffAction')
+    if (limited) return limited
+    const { id, questionId } = await params
+    const actorId = (await requireStaffOrThrow('applications')).id
+
+    const application = await db.query.applications.findFirst({
+      where: and(eq(applications.id, id), ne(applications.status, 'draft')),
+      columns: { id: true },
+    })
+    if (!application) return NextResponse.json({ error: 'Not found.' }, { status: 404 })
+
+    const document = await db.query.applicationDocuments.findFirst({
+      where: and(eq(applicationDocuments.applicationId, id), eq(applicationDocuments.questionId, questionId)),
+    })
+    if (!document) return NextResponse.json({ error: 'Not found.' }, { status: 404 })
+
+    return await serveDocument(document, {
+      // An applicant's document is personal data: who opened it, and when, belongs in the trail.
+      afterRead: async () => {
+        await db.insert(auditLogs).values({
+          actorUserId: actorId,
+          action: 'application_document_viewed',
+          entityType: 'application',
+          entityId: id,
+          before: null,
+          after: { questionId, documentId: document.id },
+        })
+      },
+    })
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       return NextResponse.json({ error: 'Not permitted.' }, { status: error.status })
     }
     return unexpectedError(error)
   }
-
-  const application = await db.query.applications.findFirst({
-    where: and(eq(applications.id, id), ne(applications.status, 'draft')),
-    columns: { id: true },
-  })
-  if (!application) return NextResponse.json({ error: 'Not found.' }, { status: 404 })
-
-  const document = await db.query.applicationDocuments.findFirst({
-    where: and(eq(applicationDocuments.applicationId, id), eq(applicationDocuments.questionId, questionId)),
-  })
-  if (!document) return NextResponse.json({ error: 'Not found.' }, { status: 404 })
-
-  return serveDocument(document, {
-    // An applicant's document is personal data: who opened it, and when, belongs in the trail.
-    afterRead: async () => {
-      await db.insert(auditLogs).values({
-        actorUserId: actorId,
-        action: 'application_document_viewed',
-        entityType: 'application',
-        entityId: id,
-        before: null,
-        after: { questionId, documentId: document.id },
-      })
-    },
-  })
 }

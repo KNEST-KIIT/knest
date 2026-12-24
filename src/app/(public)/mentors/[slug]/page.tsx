@@ -6,6 +6,8 @@ import { getMentorStanding } from '@/server/mentors/standing'
 import { openRequestSlugs } from '@/server/mentors/requests'
 import { EXPERTISE_OPTIONS } from '@/payload/fields/taxonomy'
 import { getMentorBySlug } from '@/server/content/mentors'
+import { safeHttpUrl } from '@/lib/safe-http-url'
+import { breadcrumbs, buildPageMetadata, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 import { AvailabilityBadge } from '../availability-badge'
 import { RequestForm } from './request-form'
 
@@ -18,10 +20,13 @@ export async function generateMetadata({
   const mentor = await getMentorBySlug(slug)
   if (!mentor) return {}
 
-  return {
+  return buildPageMetadata({
     title: mentor.name,
     description: mentor.bio ?? `${mentor.name}, mentor at KNEST.`,
-  }
+    path: `/mentors/${slug}`,
+    type: 'profile',
+    image: typeof mentor.photo === 'object' ? mentor.photo : undefined,
+  })
 }
 
 function expertiseLabel(value: string): string {
@@ -40,9 +45,28 @@ export default async function MentorDetailPage({ params }: { params: Promise<{ s
   const isSelf = Boolean(user && mentor.userId === user.id)
   const alreadyAsked = user && takesRequests ? (await openRequestSlugs(user.id)).includes(mentor.slug) : false
   const askTheTeam = `/contact?topic=mentor&mentor=${encodeURIComponent(mentor.slug)}`
+  const linkedinHref = safeHttpUrl(mentor.linkedinUrl)
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Person',
+        name: mentor.name,
+        url: pageUrls(`/mentors/${slug}`).alternates.canonical,
+        ...(mentor.title ? { jobTitle: mentor.title } : {}),
+        ...(mentor.bio ? { description: mentor.bio } : {}),
+        ...(mentor.organization ? { worksFor: { '@type': 'Organization', name: mentor.organization } } : { worksFor: organizationRef() }),
+        ...(linkedinHref ? { sameAs: [linkedinHref] } : {}),
+      },
+      breadcrumbs([
+        ['Mentors', '/mentors'],
+        [mentor.name, `/mentors/${slug}`],
+      ]),
+    ],
+  })
 
   return (
     <div className="mx-auto w-full max-w-90 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <BackLink href="/mentors" className="mb-6">All mentors</BackLink>
       <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap sm:gap-6">
         <Avatar name={mentor.name} src={typeof mentor.photo === 'object' ? mentor.photo?.url : null} size="lg" />
@@ -106,9 +130,9 @@ export default async function MentorDetailPage({ params }: { params: Promise<{ s
         )}
       </section>
 
-      {mentor.linkedinUrl && (
+      {linkedinHref && (
         <a
-          href={mentor.linkedinUrl}
+          href={linkedinHref}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-flex min-h-[var(--control-height-lg)] items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-5 font-medium text-[var(--color-paper-raised)] transition-colors hover:bg-[var(--color-signal-deep)]"

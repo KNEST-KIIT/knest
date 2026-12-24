@@ -12,6 +12,7 @@ import { getHackathonConsole, getRanking, PARTICIPANTS_LIMIT } from '@/server/ha
 import { canAccessArea } from '@/server/auth/roles'
 import { requireStaff } from '@/server/auth/guards'
 import { AiReviewAll, AiReviewButton, AssignJudge, DisqualifyControl, RemoveJudge, SyncJudges } from './controls'
+import { BroadcastAnnouncement } from './announcement-form'
 
 export const metadata: Metadata = { title: 'Hackathon — Admin' }
 export const dynamic = 'force-dynamic'
@@ -132,6 +133,13 @@ export default async function HackathonConsolePage({ params, searchParams }: { p
               )}
             </Panel>
           </div>
+          <Panel
+            title="Broadcast announcement"
+            description="Appears on the public Broadcasts tab, notifies registered participants, and dispatches webhooks."
+            className="mt-6"
+          >
+            <BroadcastAnnouncement hackathonId={id} />
+          </Panel>
         </>
       )}
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isHttpUrl } from '@/lib/safe-http-url'
 import { EXPERTISE_OPTIONS, SECTOR_OPTIONS } from '@/payload/fields/taxonomy'
 
 /**
@@ -55,7 +56,12 @@ const normalizeUrl = (val: unknown): unknown => {
 
 const optionalUrl = z.preprocess(
   normalizeUrl,
-  z.string().url('That doesn’t look like a URL.').optional().or(z.literal(''))
+  z
+    .string()
+    .url('That doesn’t look like a URL.')
+    .refine(isHttpUrl, 'Enter a web address that starts with https:// or http://.')
+    .optional()
+    .or(z.literal(''))
 )
 
 export const stepRoleSchema = z.object({

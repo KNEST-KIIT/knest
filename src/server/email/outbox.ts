@@ -62,14 +62,21 @@ async function attempt(id: string, message: Message): Promise<'sent' | 'retry' |
     console.error(`email_outbox_retry id=${id} attempts=${failed} error=${description}`)
     return 'retry'
   }
-  // The message has gone. Recording that is bookkeeping: if it fails the row stays pending until its
-  // lease runs out, but it must never be counted as a failed send, or the person gets the mail twice.
+  // The message has gone. Recording that is bookkeeping: retry with short backoff before giving up
+  // so the row is not left pending after delivery; never count this as a failed send.
   const markSent = () =>
     db.update(emailOutbox).set({ status: 'sent', sentAt: new Date(), body: '', html: null, lastError: null }).where(eq(emailOutbox.id, id))
-  try {
-    await markSent()
-  } catch {
-    await markSent().catch((error) => console.error(`email_outbox_mark_sent_failed id=${id} error=${describeError(error)}`))
+  for (let attemptIdx = 0; attemptIdx < 3; attemptIdx++) {
+    try {
+      await markSent()
+      break
+    } catch (error) {
+      if (attemptIdx === 2) {
+        console.error(`email_outbox_mark_sent_failed id=${id} error=${describeError(error)}`)
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, attemptIdx === 0 ? 100 : 300))
+      }
+    }
   }
   return 'sent'
 }
@@ -220,4 +227,11 @@ export function startOutboxWorker(intervalMs = 30_000): void {
       })
   }, intervalMs)
   timer.unref?.()
+}
+
+/** Stops the retry loop cleanly during graceful shutdown. */
+export function stopOutboxWorker(): void {
+  if (!timer) return
+  clearInterval(timer)
+  timer = undefined
 }

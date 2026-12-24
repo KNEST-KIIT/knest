@@ -5,11 +5,15 @@ import { PageHeader } from '@/components/layout/page-header'
 import { Directors } from '@/components/content/directors'
 import { SIEL } from '@/content/siel'
 import { SielAdmissions } from './siel-admissions'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'About KNEST',
-  description: 'KIIT - Nurturing Entrepreneurship & Student Talent: A university-anchored innovation ecosystem.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'About KNEST',
+    description: 'KIIT - Nurturing Entrepreneurship & Student Talent: A university-anchored innovation ecosystem.',
+    path: '/about',
+  })
 }
 
 const OBJECTIVES = [

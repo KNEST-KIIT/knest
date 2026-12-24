@@ -15,6 +15,29 @@ export function toCsv(rows: ReadonlyArray<ReadonlyArray<CsvValue>>): string {
   return rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n'
 }
 
+/** Streams CSV rows in bounded chunks so large admin exports do not allocate a monolithic string. */
+export function toCsvStream<T>(
+  header: ReadonlyArray<CsvValue>,
+  rows: ReadonlyArray<T>,
+  mapRow: (row: T) => ReadonlyArray<CsvValue>,
+  chunkSize = 200,
+): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder()
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(encoder.encode(header.map(csvCell).join(',') + '\r\n'))
+      for (let i = 0; i < rows.length; i += chunkSize) {
+        const lines = rows
+          .slice(i, i + chunkSize)
+          .map((row) => mapRow(row).map(csvCell).join(','))
+          .join('\r\n')
+        controller.enqueue(encoder.encode(lines + '\r\n'))
+      }
+      controller.close()
+    },
+  })
+}
+
 /** Headers for a CSV download that carries personal data: never cached, never sniffed. */
 export function csvHeaders(filename: string): Record<string, string> {
   return {

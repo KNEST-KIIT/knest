@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkProductionEnv, shouldCheckEnv } from './env'
+import { staffMfaRequired } from './auth/mfa/service'
 
 const good = {
   DATABASE_URL: 'postgres://u:p@db.internal:5432/knest',
@@ -128,6 +129,9 @@ describe('checkProductionEnv', () => {
     expect(checkProductionEnv({ ...good, AUTH_URL: 'http://knest.example' }).ok).toBe(false)
     expect(checkProductionEnv({ ...good, ORIGIN_VERIFY_SECRET: undefined }).ok).toBe(false)
     expect(checkProductionEnv({ ...good, CLIENT_IP_SOURCE: 'x-forwarded-for' }).ok).toBe(false)
+    expect(checkProductionEnv({ ...good, STAFF_MFA_REQUIRED: 'false' }).ok).toBe(false)
+    expect(staffMfaRequired({ NODE_ENV: 'production', NEXT_PUBLIC_SITE_URL: 'https://kiitnest.com' })).toBe(true)
+    expect(staffMfaRequired({ NODE_ENV: 'production', NEXT_PUBLIC_SITE_URL: 'http://127.0.0.1:3100' })).toBe(false)
   })
 
   it('requires the S3 key pair to be set together or not at all', () => {

@@ -9,10 +9,12 @@ import { formatDate, formatEventTime } from '@/lib/dates'
 import { listDepartments } from '@/server/labs/department-admin'
 import { listLabInvites } from '@/server/labs/invites'
 import { listLabMessages, listLabTasks } from '@/server/labs/oversight'
+import { listReviewQueue } from '@/server/labs/attendance-qr'
 import { orderTree } from '@/server/labs/departments'
 import { getLabForStaffBySlug, listDecisionHistory, listLabBookings, listLabStaff } from '@/server/labs/service'
 import { LabMessages, LabTasks } from './oversight-controls'
 import { AttendanceControls, BlackoutManager, CancelControls, DecisionControls, HoursEditor, SettingsForm, StaffManager } from './controls'
+import { QrReviewQueue } from './qr-reviews'
 
 export const metadata = { title: 'Lab console' }
 export const dynamic = 'force-dynamic'
@@ -40,7 +42,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
 
   // An assistant sees only the bookings assigned to them, never the other people who booked the lab.
   const onlyMine = manager ? undefined : actor.id
-  const [open, upcoming, past, staff, history, departments, tasks, messages, invites] = await Promise.all([
+  const [open, upcoming, past, staff, history, departments, tasks, messages, invites, reviews] = await Promise.all([
     manager ? listLabBookings(lab.id, 'open') : Promise.resolve([]),
     listLabBookings(lab.id, 'upcoming', onlyMine),
     listLabBookings(lab.id, 'past', onlyMine),
@@ -50,6 +52,7 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
     listLabTasks(lab.id),
     listLabMessages(lab.id),
     manager ? listLabInvites(lab.id) : Promise.resolve([]),
+    manager ? listReviewQueue(lab.id) : Promise.resolve([]),
   ])
   const departmentOptions = orderTree(departments).map((d) => ({ id: d.id, label: `${'— '.repeat(d.depth)}${d.name}` }))
   const ACTION_LABELS: Record<string, string> = {
@@ -174,6 +177,12 @@ export default async function LabConsolePage({ params }: { params: Promise<{ slu
           </ul>
         )}
       </Section>
+
+      {manager && (
+        <Section id="qr-reviews" title={`QR attendance reviews (${reviews.length})`}>
+          <QrReviewQueue items={reviews} />
+        </Section>
+      )}
 
       {manager && (
         <Section id="decisions" title="Decision history">

@@ -3,11 +3,15 @@ import { ButtonLink, Heading, Section } from '@/components/ui'
 import { getSessionUser } from '@/server/auth/guards'
 import { listPublicHackathons } from '@/server/hackathons/actions'
 import { HackathonCountdown } from './countdown'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Hackathons · KNEST Innovation Ecosystem',
-  description: 'Hackathons run by KNEST for KIIT builders. Register, form or join a team, submit your project and see how the judges scored it.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Hackathons',
+    description: 'Hackathons run by KNEST for KIIT builders. Register, form or join a team, submit your project and see how the judges scored it.',
+    path: '/hackathons',
+  })
 }
 
 export default async function HackathonsPage() {

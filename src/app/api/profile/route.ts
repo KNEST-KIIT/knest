@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { users } from '@/db/schema'
 import { getSessionUser } from '@/server/auth/guards'
+import { unexpectedError } from '@/server/http/errors'
 import { limitByUser } from '@/server/security/route-limits'
 import { isHttpUrl } from '@/lib/safe-http-url'
 
@@ -39,40 +40,44 @@ const profileUpdateSchema = z.object({
 })
 
 export async function PATCH(request: Request) {
-  const limited = await limitByUser('profileUpdate')
-  if (limited) return limited
+  try {
+    const limited = await limitByUser('profileUpdate')
+    if (limited) return limited
 
-  const session = await getSessionUser()
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const session = await getSessionUser()
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const json = await request.json().catch(() => null)
+    const parsed = profileUpdateSchema.safeParse(json)
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? 'Invalid profile data.' },
+        { status: 400 },
+      )
+    }
+
+    const { name, bio, school, graduationYear, linkedinUrl, websiteUrl, skills, interests } = parsed.data
+
+    await db
+      .update(users)
+      .set({
+        name,
+        bio: bio || null,
+        school: school || null,
+        graduationYear: graduationYear || null,
+        linkedinUrl: linkedinUrl || null,
+        websiteUrl: websiteUrl || null,
+        skills,
+        ...(interests !== undefined ? { interests } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, session.id))
+
+    return NextResponse.json({ ok: true })
+  } catch (error) {
+    return unexpectedError(error)
   }
-
-  const json = await request.json().catch(() => null)
-  const parsed = profileUpdateSchema.safeParse(json)
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? 'Invalid profile data.' },
-      { status: 400 },
-    )
-  }
-
-  const { name, bio, school, graduationYear, linkedinUrl, websiteUrl, skills, interests } = parsed.data
-
-  await db
-    .update(users)
-    .set({
-      name,
-      bio: bio || null,
-      school: school || null,
-      graduationYear: graduationYear || null,
-      linkedinUrl: linkedinUrl || null,
-      websiteUrl: websiteUrl || null,
-      skills,
-      ...(interests !== undefined ? { interests } : {}),
-      updatedAt: new Date(),
-    })
-    .where(eq(users.id, session.id))
-
-  return NextResponse.json({ ok: true })
 }
 

@@ -24,13 +24,18 @@ export function activeOnly(
     // first call, which defeats the shorter lifetime.
     async updateSession(patch) {
       const found = await adapter.getSessionAndUser?.(patch.sessionToken)
-      if (found && (await fixedLifetime(found.user.id))) return found.session
+      if (!found) return null
+      const userFlags = found.user as { staffRole?: string | null }
+      const isFixed = userFlags.staffRole !== undefined ? Boolean(userFlags.staffRole) : await fixedLifetime(found.user.id)
+      if (isFixed) return found.session
       return adapter.updateSession?.(patch) ?? null
     },
     async getSessionAndUser(sessionToken) {
       const found = await adapter.getSessionAndUser?.(sessionToken)
       if (!found) return found ?? null
-      if (await isActive(found.user.id)) return found
+      const userFlags = found.user as { isActive?: boolean }
+      const active = userFlags.isActive !== undefined ? userFlags.isActive === true : await isActive(found.user.id)
+      if (active) return found
       await adapter.deleteSession?.(sessionToken)
       return null
     },

@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { BackLink, ButtonLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
+import { safeHttpUrl } from '@/lib/safe-http-url'
+import { breadcrumbs, buildPageMetadata, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 import { toVideoEmbed } from '@/lib/video-embed'
 import { getResourceBySlug } from '@/server/content/resources'
 import { trackPageView } from '@/server/analytics/track'
@@ -23,7 +25,12 @@ export async function generateMetadata({
   const { slug } = await params
   const resource = await getResourceBySlug(slug)
   if (!resource) return {}
-  return { title: resource.seo?.title || resource.title, description: resource.seo?.description || resource.summary }
+  return buildPageMetadata({
+    title: resource.seo?.title || resource.title,
+    description: resource.seo?.description || resource.summary,
+    path: `/resources/${slug}`,
+    type: 'article',
+  })
 }
 
 export default async function ResourceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,9 +41,27 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
   // A video link pasted by a content editor plays here when it is a YouTube or Vimeo address; any other link
   // becomes a plain "Open" button, so a hosted resource is never a dead end.
   const embed = resource.format === 'video' ? toVideoEmbed(resource.externalUrl) : null
+  const safeExternal = safeHttpUrl(resource.externalUrl)
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'LearningResource',
+        name: resource.title,
+        description: resource.summary,
+        url: pageUrls(`/resources/${slug}`).alternates.canonical,
+        learningResourceType: FORMAT_LABELS[resource.format] ?? resource.format,
+        publisher: organizationRef(),
+      },
+      breadcrumbs([
+        ['Resources', '/resources'],
+        [resource.title, `/resources/${slug}`],
+      ]),
+    ],
+  })
 
   return (
     <div className="mx-auto w-full max-w-90 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <div className="mb-6">
         <BackLink href="/resources">All resources</BackLink>
       </div>
@@ -68,9 +93,9 @@ export default async function ResourceDetailPage({ params }: { params: Promise<{
 
       {resource.body && <RichText data={resource.body} className="mt-10" />}
 
-      {resource.externalUrl && !embed && (
+      {safeExternal && !embed && (
         <div className="mt-10">
-          <ButtonLink href={resource.externalUrl} target="_blank" rel="noopener noreferrer">
+          <ButtonLink href={safeExternal} target="_blank" rel="noopener noreferrer">
             Open resource<span className="sr-only"> (opens in a new tab)</span>
           </ButtonLink>
           <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Opens another site in a new tab.</p>

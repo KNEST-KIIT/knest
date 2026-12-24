@@ -4,7 +4,7 @@ import { and, count, desc, eq, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { eventRegistrations } from '@/db/schema'
 import { requireSelf, requireUserOrThrow } from '@/server/auth/guards'
-import { getEventById } from '@/server/content/events'
+import { getEventById, getEventsByIds } from '@/server/content/events'
 import { track } from '@/server/analytics/track'
 import { formatEventTime } from '@/lib/dates'
 import { notify } from '@/server/notifications/send'
@@ -110,12 +110,11 @@ export async function listRegisteredEventsForUser(userId: string) {
     where: eq(eventRegistrations.userId, userId),
     orderBy: [desc(eventRegistrations.registeredAt)],
   })
+  const byId = await getEventsByIds(rows.map((r) => r.eventId))
 
-  return Promise.all(
-    rows.map(async (row) => ({
-      registration: row,
-      event: await getEventById(row.eventId),
-    })),
-  )
+  return rows.map((row) => ({
+    registration: row,
+    event: byId.get(row.eventId) ?? null,
+  }))
 }
 

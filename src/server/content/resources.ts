@@ -22,7 +22,7 @@ async function listResourcesUncached(filters: ResourceFilters = {}) {
       collection: 'resources',
       where: and.length > 0 ? where : undefined,
       depth: 1,
-      limit: 100,
+      limit: 500,
       sort: '-createdAt',
       overrideAccess: false,
     })

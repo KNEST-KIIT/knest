@@ -35,9 +35,15 @@ export function proxy(request: NextRequest) {
   }
   response.headers.set('Content-Security-Policy', csp)
 
-  // Until the release manifest turns indexing on, nothing here may appear in a search engine.
-  if (process.env.SITE_INDEXING !== 'on') response.headers.set('x-robots-tag', 'noindex, nofollow')
+  // Never allow indexing when SITE_INDEXING is off, on private/auth/API routes, or on raw CloudFront hostnames.
+  const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '').split(':')[0]?.toLowerCase() ?? ''
+  const isPrivatePath = /^\/(api|admin|dashboard|apply|onboarding|login|signup|verify|reset|auth|invite|lab-device)(\/|$)/.test(request.nextUrl.pathname)
+  if (process.env.SITE_INDEXING !== 'on' || isPrivatePath || host.endsWith('.cloudfront.net')) {
+    response.headers.set('x-robots-tag', 'noindex, nofollow')
+  }
   return response
 }
 
-export const config = { matcher: '/:path*' }
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|images/|icons/|favicon\\.ico|sw\\.js).*)'],
+}

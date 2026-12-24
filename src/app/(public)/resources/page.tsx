@@ -9,10 +9,14 @@ import { listResources, type ResourceFilters as Filters } from '@/server/content
 import { resourceDestination } from '@/lib/resource-url'
 import { ResourceFilters } from './filters'
 import { LabBookingCallout } from './lab-booking-callout'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Resources',
-  description: 'Guides, templates, and playbooks for each stage of building a venture at KNEST.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Resources',
+    description: 'Guides, templates, and playbooks for each stage of building a venture at KNEST.',
+    path: '/resources',
+  })
 }
 
 const FORMAT_LABELS: Record<string, string> = {

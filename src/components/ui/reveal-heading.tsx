@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { cn } from '@/lib/cn'
 import { Heading } from './heading'
 import { useArmedReveal } from './reveal'
 
@@ -25,18 +25,15 @@ export function RevealHeading({
       <span ref={ref} className="block">
         {lines.map((line, i) => (
           <span key={i} className="block overflow-hidden">
-            <motion.span
-              className="block"
-              initial={false}
-              animate={{ y: hidden ? '100%' : '0%' }}
-              transition={
-                hidden
-                  ? { duration: 0 }
-                  : { duration: 0.3, delay: Math.min(delay + i * 0.06, 0.2), ease: [0.16, 1, 0.3, 1] }
-              }
+            <span
+              style={{ transitionDelay: `${hidden ? 0 : Math.round(Math.min(delay + i * 0.06, 0.2) * 1000)}ms` }}
+              className={cn(
+                'block transition-transform ease-out motion-reduce:transition-none',
+                hidden ? 'translate-y-full duration-0' : 'translate-y-0 duration-300',
+              )}
             >
               {line}
-            </motion.span>
+            </span>
           </span>
         ))}
       </span>

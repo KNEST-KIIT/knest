@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { breadcrumbs, jsonLd, pageUrls } from './seo'
+import { breadcrumbs, buildPageMetadata, jsonLd, pageUrls } from './seo'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -22,5 +22,18 @@ describe('seo helpers', () => {
     const list = breadcrumbs([['Blog', '/blog'], ['Post', '/blog/post']])
     expect(list.itemListElement.map((i) => i.position)).toEqual([1, 2])
     expect(list.itemListElement[1]?.item).toBe('https://example.test/blog/post')
+  })
+
+  it('builds complete page metadata with canonical, openGraph, twitter, and image', () => {
+    vi.stubEnv('SITE_URL', 'https://kiitnest.com')
+    const meta = buildPageMetadata({
+      title: 'Founders Cohort',
+      description: 'Apply now',
+      path: '/programs/founders',
+      image: { url: '/media/hero.jpg', alt: 'Cohort' },
+    })
+    expect(meta.alternates?.canonical).toBe('https://kiitnest.com/programs/founders')
+    expect(meta.openGraph?.images).toEqual([{ url: '/media/hero.jpg', alt: 'Cohort' }])
+    expect(meta.twitter).toMatchObject({ card: 'summary_large_image', title: 'Founders Cohort' })
   })
 })

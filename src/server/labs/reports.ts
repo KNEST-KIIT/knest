@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm'
+import { csvCell } from '@/lib/csv'
 import { db } from '@/db/client'
 import { labDepartments } from '@/db/schema'
 import { rollUp } from './departments'
@@ -138,13 +139,6 @@ export async function labReport(input: { from: string; to: string; labId?: strin
     departments: [...byDepartment.entries()].map(([department, v]) => ({ department, ...v, hoursBooked: round(v.hoursBooked), hoursAttended: round(v.hoursAttended) })),
     totals,
   }
-}
-
-const csvCell = (value: string | number) => {
-  const text = String(value)
-  // A cell that starts with = + - @ is treated as a formula by spreadsheets; neutralise it.
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 
 export function reportToCsv(report: LabReport): string {

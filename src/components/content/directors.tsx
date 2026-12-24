@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Heading } from '@/components/ui'
 
 export interface DirectorProfile {
@@ -109,7 +108,6 @@ export function Directors() {
   const titleId = useId()
   const descId = useId()
 
-  const reduceMotion = useReducedMotion()
   const dialogRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
 
@@ -174,11 +172,9 @@ export function Directors() {
 
       <ul className="mt-6 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {DIRECTORS.map((d) => (
-          <motion.li
+          <li
             key={d.name}
-            whileHover={reduceMotion ? undefined : { y: -4 }}
-            transition={{ duration: 0.2 }}
-            className="group relative flex min-w-0 flex-col border border-[var(--color-line)] bg-white shadow-xs transition-shadow hover:shadow-md hover:border-[var(--color-signal)]"
+            className="group relative flex min-w-0 flex-col border border-[var(--color-line)] bg-white shadow-xs transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-1 motion-reduce:hover:translate-y-0 hover:shadow-md hover:border-[var(--color-signal)]"
           >
             {/* Clickable Card Media */}
             <button
@@ -233,42 +229,33 @@ export function Directors() {
                 </a>
               </div>
             </div>
-          </motion.li>
+          </li>
         ))}
       </ul>
 
       {/* Accessible Profile Brief Dialog */}
-      <AnimatePresence>
-        {selectedDirector && (
+      {selectedDirector && (
+        <div
+          role="presentation"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10"
+        >
+          {/* Backdrop */}
           <div
-            role="presentation"
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10"
-          >
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={handleClose}
-              className="fixed inset-0 bg-[var(--color-ink)]/75 backdrop-blur-xs cursor-pointer"
-              aria-hidden="true"
-            />
+            onClick={handleClose}
+            className="fixed inset-0 bg-[var(--color-ink)]/75 backdrop-blur-xs cursor-pointer transition-opacity duration-200"
+            aria-hidden="true"
+          />
 
-            {/* Modal Content */}
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-              aria-describedby={descId}
-              ref={dialogRef}
-              tabIndex={-1}
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 16 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden outline-none border border-[var(--color-line)] bg-white shadow-2xl rounded-[var(--radius-sm)]"
-            >
+          {/* Modal Content */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={descId}
+            ref={dialogRef}
+            tabIndex={-1}
+            className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden outline-none border border-[var(--color-line)] bg-white shadow-2xl rounded-[var(--radius-sm)] animate-rise-fade"
+          >
               {/* Header Bar */}
               <div className="flex items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-paper-soft)] px-5 py-3.5">
                 <span className="text-xs uppercase tracking-[0.2em] font-bold text-[var(--color-signal)]">
@@ -371,10 +358,9 @@ export function Directors() {
                   Close
                 </button>
               </div>
-            </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </>
   )
 }

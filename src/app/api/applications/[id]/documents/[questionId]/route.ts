@@ -25,7 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return await serveDocument(row.document)
   } catch (error) {
     if (error instanceof UnauthorizedError) return NextResponse.json({ error: 'Sign in to continue.' }, { status: error.status })
-    throw error
+    return unexpectedError(error)
   }
 }
 

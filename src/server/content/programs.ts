@@ -34,7 +34,7 @@ async function listProgramsUncached(filters: ProgramFilters = {}) {
     collection: 'programs',
     where: and.length > 0 ? where : undefined,
     depth: 1,
-    limit: 100,
+    limit: 500,
     sort: '-nextCohortStart',
     overrideAccess: false,
   })

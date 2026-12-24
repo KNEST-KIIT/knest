@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { unstable_rethrow } from 'next/navigation'
+import { formatErrorForLog, logError } from '@/server/log'
 
 /**
  * The one answer for an error a route did not expect. Without it Next sends an HTML 500 page, which a
@@ -38,7 +39,7 @@ export function isTemporaryFailure(error: unknown): boolean {
 export function unexpectedError(error: unknown): NextResponse {
   unstable_rethrow(error)
   const temporary = isTemporaryFailure(error)
-  console.error(temporary ? '[api] temporary failure' : '[api] unexpected error', error)
+  logError(temporary ? 'api_temporary_failure' : 'api_unexpected_error', { detail: formatErrorForLog(error) })
   return NextResponse.json(
     { error: temporary ? 'The service is busy. Try again in a moment.' : 'Something went wrong on our end. Try again in a moment.', code: temporary ? 'unavailable' : 'server-error' },
     { status: temporary ? 503 : 500, headers: temporary ? { 'retry-after': '5', 'cache-control': 'no-store' } : { 'cache-control': 'no-store' } },

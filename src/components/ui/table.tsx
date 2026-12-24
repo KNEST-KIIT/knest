@@ -38,10 +38,10 @@ export function Table<T>({
     <div className={className}>
       <ScrollRegion label={label} className="hidden sm:block">
         <table className="w-full text-left text-[length:var(--text-small)]">
-          <thead className="border-b border-[var(--color-line)] text-[var(--color-ink-muted)]">
+          <thead className="border-b border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 text-[length:var(--text-micro)] uppercase tracking-[0.06em] text-[var(--color-ink-muted)]">
             <tr>
               {columns.map((col) => (
-                <th key={col.header} scope="col" className="px-[1rem] py-[0.75rem] font-medium">
+                <th key={col.header} scope="col" className="px-[1rem] py-[0.75rem] font-semibold">
                   {col.header}
                 </th>
               ))}
@@ -49,7 +49,7 @@ export function Table<T>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-[var(--color-line)] last:border-b-0">
+              <tr key={rowKey(row)} className="border-b border-[var(--color-line)] transition-colors hover:bg-[var(--color-paper-soft)]/45 last:border-b-0">
                 {columns.map((col) => (
                   <td key={col.header} className={cn('px-[1rem] py-[0.75rem]', col.className)}>
                     {col.cell(row)}

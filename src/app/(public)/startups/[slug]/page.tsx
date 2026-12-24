@@ -8,6 +8,7 @@ import { getStartupBySlug } from '@/server/content/startups'
 import { trackPageView } from '@/server/analytics/track'
 import { StoryArc } from './story-arc'
 import { Icon } from '@/components/ui/icon'
+import { breadcrumbs, buildPageMetadata, jsonLd, pageUrls } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -18,10 +19,12 @@ export async function generateMetadata({
   const startup = await getStartupBySlug(slug)
   if (!startup) return {}
 
-  return {
+  return buildPageMetadata({
     title: startup.seo?.title || startup.name,
     description: startup.seo?.description || startup.tagline,
-  }
+    path: `/startups/${slug}`,
+    image: startup.seo?.image ?? (typeof startup.logo === 'object' ? startup.logo : undefined),
+  })
 }
 
 export default async function StartupDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -38,9 +41,27 @@ export default async function StartupDetailPage({ params }: { params: Promise<{ 
     label: a.label,
     date: a.date ? formatDate(a.date) : undefined,
   }))
+  const websiteHref = safeHttpUrl(startup.websiteUrl)
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: startup.name,
+        description: startup.tagline,
+        url: pageUrls(`/startups/${slug}`).alternates.canonical,
+        ...(websiteHref ? { sameAs: [websiteHref] } : {}),
+        ...(startup.foundedYear ? { foundingDate: String(startup.foundedYear) } : {}),
+      },
+      breadcrumbs([
+        ['Startups', '/startups'],
+        [startup.name, `/startups/${slug}`],
+      ]),
+    ],
+  })
 
   return (
     <div className="mx-auto w-full max-w-160 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <BackLink href="/startups" className="mb-6">All startups</BackLink>
       <div className="max-w-[68ch]">
         <div className="flex flex-wrap items-center gap-3">

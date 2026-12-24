@@ -1,6 +1,5 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Heading } from '@/components/ui'
+import { BackLink, Heading } from '@/components/ui'
 import { describeMinutes } from '@/server/labs/rules'
 import { minuteLabel, WEEKDAYS } from '@/lib/lab-format'
 import { requireOnboardedUser } from '@/server/auth/guards'
@@ -8,7 +7,6 @@ import { isLabBookingEnabled } from '@/server/features'
 import { getLabBySlug } from '@/server/labs/service'
 import { turnstileSiteKey } from '@/server/security/turnstile'
 import { BookingPicker } from './booking-picker'
-import { Icon } from '@/components/ui/icon'
 
 export const metadata = { title: 'Book a lab' }
 export const dynamic = 'force-dynamic'
@@ -22,12 +20,10 @@ export default async function LabPage({ params }: { params: Promise<{ slug: stri
   const { lab, hours, blackouts } = found
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10 md:px-10 md:py-16 space-y-10">
+    <div className="mx-auto w-full max-w-[64rem] px-3 py-6 sm:px-5 lg:py-8 space-y-8">
       <div>
-        <Link href="/dashboard/lab-booking" className="text-sm font-semibold text-[var(--color-signal)] underline underline-offset-4">
-          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> All labs
-        </Link>
-        <Heading as="h1" size="title" className="mt-4">
+        <BackLink href="/dashboard/lab-booking">All labs</BackLink>
+        <Heading as="h1" size="page" className="mt-2">
           {lab.name}
         </Heading>
         <p className="mt-1 text-[var(--color-ink-muted)]">

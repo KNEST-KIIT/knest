@@ -29,4 +29,7 @@ export async function register() {
   // wait for a verdict that nothing is there to apply. With no screening configuration it does nothing.
   const { startMalwareScanWorker } = await import('@/server/security/scan-worker')
   startMalwareScanWorker()
+
+  const { registerShutdownHooks } = await import('@/server/shutdown')
+  registerShutdownHooks()
 }

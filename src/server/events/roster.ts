@@ -54,6 +54,15 @@ export type RosterRow = {
 
 export async function getRoster(eventId: number): Promise<RosterRow[]> {
   await requireAdminArea('events')
+  const attendedForEvent = sql`(
+    select entity_id from (
+      select distinct on (entity_id) entity_id, action
+      from app.audit_logs
+      where entity_type = ${ENTITY}
+        and entity_id in (select id from app.event_registrations where event_id = ${eventId})
+      order by entity_id, created_at desc, id desc
+    ) latest where latest.action = ${ATTENDANCE_MARKED}
+  )`
   const rows = await db
     .select({
       registrationId: eventRegistrations.id,
@@ -63,7 +72,7 @@ export async function getRoster(eventId: number): Promise<RosterRow[]> {
       school: users.school,
       stage: users.journeyStage,
       registeredAt: eventRegistrations.registeredAt,
-      attended: sql<boolean>`${eventRegistrations.id} in ${attendedRegistrations}`,
+      attended: sql<boolean>`${eventRegistrations.id} in ${attendedForEvent}`,
     })
     .from(eventRegistrations)
     .innerJoin(users, eq(users.id, eventRegistrations.userId))

@@ -1,9 +1,9 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { inArray } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { labs } from '@/db/schema'
-import { EmptyState, Heading } from '@/components/ui'
+import { PageHeader } from '@/components/admin'
+import { ButtonLink, Card, EmptyState, Heading, Tag } from '@/components/ui'
 import { rangeLabel } from '@/lib/lab-format'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
@@ -26,36 +26,53 @@ export default async function LabStaffHome() {
   const roster = await listRoster(user.id)
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10 md:px-10 md:py-16 space-y-10">
-      <Heading as="h1" size="page">
-        Your labs
-      </Heading>
+    <div className="mx-auto w-full max-w-[64rem] px-3 py-6 sm:px-5 lg:py-8 space-y-8">
+      <PageHeader
+        title="Your labs"
+        description="Approve booking requests, inspect attendance passes, and track upcoming sessions."
+        actions={
+          <>
+            {isLabAttendanceQrEnabled() && (
+              <ButtonLink href="/lab-device" variant="secondary" size="sm">
+                Open scan screen
+              </ButtonLink>
+            )}
+            {admin && (
+              <ButtonLink href="/admin/labs" size="sm">
+                Create and manage labs
+              </ButtonLink>
+            )}
+          </>
+        }
+      />
 
       {rows.length === 0 ? (
         <EmptyState heading="No labs yet" body="Labs appear here once a lab administrator creates them." size="compact" />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {rows.map((lab) => (
-            <li key={lab.id} className="rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5">
-              <p className="font-semibold">{lab.name}</p>
-              <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
-                {admin ? 'Lab administrator' : roles.get(lab.id) === 'head' ? 'Lab head' : 'Lab assistant'}
-                {lab.isActive ? '' : ' · closed for booking'}
-              </p>
-              <Link href={`/dashboard/lab-staff/${lab.slug}`} className="mt-3 inline-block font-semibold text-[var(--color-signal)] underline underline-offset-4">
-                Open console
-              </Link>
+            <li key={lab.id}>
+              <Card variant="panel" className="flex h-full flex-col justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-[family-name:var(--font-display)] text-[length:var(--text-heading)] font-semibold text-[var(--color-ink)]">
+                      {lab.name}
+                    </p>
+                    {!lab.isActive && <Tag tone="neutral">Closed for booking</Tag>}
+                  </div>
+                  <p className="mt-1 text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
+                    {admin ? 'Lab administrator' : roles.get(lab.id) === 'head' ? 'Lab head' : 'Lab assistant'}
+                  </p>
+                </div>
+                <div>
+                  <ButtonLink href={`/dashboard/lab-staff/${lab.slug}`} variant="secondary" size="sm" iconAfter="arrow-right">
+                    Open console
+                  </ButtonLink>
+                </div>
+              </Card>
             </li>
           ))}
         </ul>
-      )}
-
-      {isLabAttendanceQrEnabled() && (
-        <p>
-          <Link href="/lab-device" className="font-semibold text-[var(--color-signal)] underline underline-offset-4">
-            Open scan screen
-          </Link>
-        </p>
       )}
 
       <section aria-labelledby="duties">
@@ -65,27 +82,20 @@ export default async function LabStaffHome() {
         {roster.length === 0 ? (
           <p className="mt-3 text-[var(--color-ink-muted)]">No bookings are assigned to you.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)]">
+          <ul className="mt-3 divide-y divide-[var(--color-line)] rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] shadow-[var(--shadow-raised)]">
             {roster.map(({ booking, labName, labSlug, memberName }) => (
-              <li key={booking.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-[length:var(--text-small)]">
+              <li key={booking.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[length:var(--text-small)]">
                 <span>
                   <strong>{labName}</strong>: {rangeLabel(booking.startsAt, booking.endsAt)} · {memberName ?? 'a member'}
                 </span>
-                <Link href={`/dashboard/lab-staff/${labSlug}`} className="font-semibold text-[var(--color-signal)] underline underline-offset-4">
+                <ButtonLink href={`/dashboard/lab-staff/${labSlug}`} variant="ghost" size="sm">
                   Open
-                </Link>
+                </ButtonLink>
               </li>
             ))}
           </ul>
         )}
       </section>
-      {admin && (
-        <p>
-          <Link href="/admin/labs" className="font-semibold text-[var(--color-signal)] underline underline-offset-4">
-            Create and manage labs
-          </Link>
-        </p>
-      )}
     </div>
   )
 }

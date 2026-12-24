@@ -7,11 +7,15 @@ import { resultSummary } from '@/lib/result-summary'
 import { STARTUPS_EMPTY } from '@/lib/empty-state-copy'
 import { listStartups, type StartupFilters as Filters } from '@/server/content/startups'
 import { StartupFilters } from './filters'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Startups',
-  description: "KNEST's student-founded ventures, and the empirical arc each one has walked.",
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Startups',
+    description: "KNEST's student-founded ventures, and the empirical arc each one has walked.",
+    path: '/startups',
+  })
 }
 
 async function StartupsList({ filters }: { filters: Filters }) {

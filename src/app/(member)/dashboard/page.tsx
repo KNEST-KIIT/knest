@@ -47,8 +47,31 @@ function timeOfDay(): string {
 export default async function DashboardPage() {
   const user = await requireOnboardedUser('/dashboard')
   const firstName = user.name?.split(' ')[0]
-  // A mentor is labelled a mentor only once the team has vetted them (PM-17).
-  const mentorProfile = user.platformRole === 'mentor' ? await getMentorByUserId(user.id) : null
+  const communityEnabled = isCommunityEnabled()
+  const [
+    mentorProfile,
+    notifications,
+    incubationRoom,
+    myLabs,
+    myHackathons,
+    profile,
+    library,
+    communityBadges,
+  ] = await Promise.all([
+    // A mentor is labelled a mentor only once the team has vetted them (PM-17).
+    user.platformRole === 'mentor' ? getMentorByUserId(user.id) : Promise.resolve(null),
+    listNotificationsForUser(user.id),
+    user.platformRole === 'student' && !user.staffRole ? getMyIncubationRoom(user.id) : Promise.resolve(null),
+    listMyLabs(user.id),
+    listMyHackathons(user.id),
+    db.query.users.findFirst({
+      where: eq(users.id, user.id),
+      columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true, email: true, emailVerified: true, affiliation: true },
+    }),
+    loadLibraryItems(),
+    // The Community card exists only while the feature is on. Not joined: a join prompt; joined: what needs attention.
+    communityEnabled ? getCommunityBadges(user.id) : Promise.resolve(null),
+  ])
   const mentorStanding = user.platformRole === 'mentor' ? await getMentorStanding(user.id, mentorProfile) : null
 
   const greeting =
@@ -60,27 +83,15 @@ export default async function DashboardPage() {
           : `${timeOfDay()}${firstName ? `, ${firstName}` : ''}.`
         : `${timeOfDay()}${firstName ? `, ${firstName}` : ''}.`
 
-  const notifications = await listNotificationsForUser(user.id)
-  const incubationRoom = user.platformRole === 'student' && !user.staffRole ? await getMyIncubationRoom(user.id) : null
-  const [myLabs, myHackathons] = await Promise.all([listMyLabs(user.id), listMyHackathons(user.id)])
-  const profile = await db.query.users.findFirst({
-    where: eq(users.id, user.id),
-    columns: { school: true, graduationYear: true, bio: true, skills: true, interests: true, goals: true, onboardingCompletedAt: true, email: true, emailVerified: true, affiliation: true },
-  })
   // A verified kiit.ac.in address upgrades the stored affiliation the first time it is seen here (PM-10). Never blocks.
   if (profile) {
     const next = deriveAffiliation({ email: profile.email, emailVerified: profile.emailVerified, current: profile.affiliation })
-    if (next !== profile.affiliation) await db.update(users).set({ affiliation: next, affiliationUpdatedAt: new Date() }).where(eq(users.id, user.id)).catch((error) => console.error('affiliation sync failed', error))
+    if (next !== profile.affiliation) void db.update(users).set({ affiliation: next, affiliationUpdatedAt: new Date() }).where(eq(users.id, user.id)).catch((error) => console.error('affiliation sync failed', error))
   }
   // Within three days of finishing onboarding, a one-time welcome. After that it never renders.
   const justOnboarded = Boolean(profile?.onboardingCompletedAt && new Date().getTime() - profile.onboardingCompletedAt.getTime() < 3 * 24 * 60 * 60 * 1000)
   // The slider shows what KNEST has featured, ordered for this person. It disappears when there is nothing.
-  const library = await loadLibraryItems()
   const featured = buildLibrary({ ...library, stage: user.journeyStage ?? null }).featured
-
-  // The Community card exists only while the feature is on. Not joined: a join prompt; joined: what needs attention.
-  const communityEnabled = isCommunityEnabled()
-  const communityBadges = communityEnabled ? await getCommunityBadges(user.id) : null
 
   const notificationsSlot = notifications.length > 0 ? (
     <NotificationsList notifications={notifications} />

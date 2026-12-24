@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { absoluteUrl } from '@/lib/site-url'
+import { toVideoEmbed } from '@/lib/video-embed'
 import { listArticles } from '@/server/content/articles'
 import { listEvents } from '@/server/content/events'
 import { listMentors } from '@/server/content/mentors'
@@ -52,8 +53,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...events.map((e) => dated(`/events/${e.slug}`, e.updatedAt)),
     ...mentors.map((m) => dated(`/mentors/${m.slug}`, m.updatedAt)),
     ...startups.map((s) => dated(`/startups/${s.slug}`, s.updatedAt)),
-    ...resources.filter((r) => r.body).map((r) => dated(`/resources/${r.slug}`, r.updatedAt)),
-    ...hackathons.map((h) => ({ url: absoluteUrl(`/hackathons/${h.slug}`) })),
+    ...resources
+      .filter((r) => Boolean(r.body || r.file || (r.format === 'video' && toVideoEmbed(r.externalUrl))))
+      .map((r) => dated(`/resources/${r.slug}`, r.updatedAt)),
+    ...hackathons.flatMap((h) => [
+      dated(`/hackathons/${h.slug}`, h.updatedAt.toISOString()),
+      ...(h.galleryPublic ? [dated(`/hackathons/${h.slug}/gallery`, h.updatedAt.toISOString())] : []),
+    ]),
     ...articles.map((a) => dated(`/blog/${a.slug}`, a.updatedAt)),
     ...studentVentures.map((v) => dated(`/v/${v.slug}`, v.updatedAt.toISOString())),
     ...studentProfiles.map((p) => dated(`/u/${p.handle}`, p.updatedAt.toISOString())),

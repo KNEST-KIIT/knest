@@ -4,6 +4,7 @@ import { formRequest } from '@/lib/form-request'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
 
 export function MarkHandled({ id }: { id: string }) {
   const router = useRouter()
@@ -25,14 +26,9 @@ export function MarkHandled({ id }: { id: string }) {
 
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <button
-        type="button"
-        onClick={mark}
-        aria-busy={pending}
-        className="inline-flex min-h-[var(--control-height-md)] items-center rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)] font-medium hover:border-[var(--color-ink)]"
-      >
+      <Button type="button" variant="secondary" size="sm" loading={pending} onClick={mark}>
         {pending ? 'Saving…' : 'Mark handled'}
-      </button>
+      </Button>
       {error && (
         <span role="alert" className="text-xs text-[var(--color-critical)]">
           {error}

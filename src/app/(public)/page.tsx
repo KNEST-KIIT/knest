@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ButtonLink, Heading, Section, Reveal, RevealHeading } from '@/components/ui'
+import { ButtonLink, Heading, Section } from '@/components/ui'
+import { Reveal } from '@/components/ui/reveal'
+import { RevealHeading } from '@/components/ui/reveal-heading'
 import { getSessionUser } from '@/server/auth/guards'
 import { enabledSections, getHomepage } from '@/server/content/homepage'
 import { listPrograms } from '@/server/content/programs'
-import { track } from '@/server/analytics/track'
+import { trackPageView } from '@/server/analytics/track'
 import { isCommunityEnabled } from '@/server/features'
 import { getEcosystemCounts } from '@/server/content/ecosystem-counts'
 import { buildEcosystemGroups } from '@/server/content/ecosystem-groups'
@@ -15,16 +17,23 @@ import { JourneySelector } from './journey-selector'
 import { TheJourney } from './the-journey'
 import { Narrative } from './narrative'
 import { absoluteUrl } from '@/lib/site-url'
-import { jsonLd } from '@/lib/seo'
+import { buildPageMetadata, jsonLd } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
 const HOME_DESCRIPTION =
   "KIIT's university-wide innovation and entrepreneurship ecosystem. Programs, mentors, space and a community of people building things, at every stage."
 
-export const metadata: Metadata = {
-  // Absolute: the layout template would otherwise append a second "KNEST" to this title.
-  title: { absolute: 'KNEST — What if you actually built it?' },
-  description: HOME_DESCRIPTION,
+export function generateMetadata(): Metadata {
+  const meta = buildPageMetadata({
+    title: 'KNEST — What if you actually built it?',
+    description: HOME_DESCRIPTION,
+    path: '/',
+  })
+  return {
+    ...meta,
+    // Absolute: the layout template would otherwise append a second "KNEST" to this title.
+    title: { absolute: 'KNEST — What if you actually built it?' },
+  }
 }
 
 const OFFER_ITEMS = [
@@ -53,7 +62,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       },
     ),
     getEcosystemCounts(),
-    track('landing_view'),
+    trackPageView('landing_view'),
   ])
   const sections = enabledSections(homepage)
   const hasProblem = sections.includes('problem')

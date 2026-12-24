@@ -4,27 +4,20 @@ import { BackLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
 import { formatDate } from '@/lib/dates'
 import { getArticleBySlug } from '@/server/content/articles'
-import { breadcrumbs, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
+import { breadcrumbs, buildPageMetadata, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const article = await getArticleBySlug(slug)
   if (!article) return {}
-  const title = article.seo?.title || article.title
-  const description = article.seo?.description || article.summary
-  const urls = pageUrls(`/blog/${slug}`)
-  return {
-    title,
-    description,
-    alternates: urls.alternates,
-    openGraph: {
-      ...urls.openGraph,
-      title,
-      description,
-      type: 'article',
-      ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
-    },
-  }
+  return buildPageMetadata({
+    title: article.seo?.title || article.title,
+    description: article.seo?.description || article.summary,
+    path: `/blog/${slug}`,
+    type: 'article',
+    image: article.seo?.image,
+    publishedTime: article.publishedAt,
+  })
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

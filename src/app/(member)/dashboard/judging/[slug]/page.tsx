@@ -1,13 +1,14 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { ButtonLink, Heading, Section } from '@/components/ui'
+import { PageHeader } from '@/components/admin'
+import { ButtonLink, Tag } from '@/components/ui'
+import { humanize } from '@/lib/humanize'
 import { requireOnboardedUser } from '@/server/auth/guards'
 import { getHackathonBySlug, getMyJudgeQueue } from '@/server/hackathons/actions'
 import { JudgeScorecard } from './judge-scorecard'
-import { Icon } from '@/components/ui/icon'
 
 export const metadata: Metadata = {
-  title: 'Judge Evaluation Console · KNEST',
+  title: 'Judging queue',
 }
 
 export default async function JudgeConsolePage({
@@ -24,32 +25,18 @@ export default async function JudgeConsolePage({
   const assignments = await getMyJudgeQueue(hackathon.id)
 
   return (
-    <Section>
-      <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] mb-4">
-        <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
-          <Icon name="arrow-left" className="inline size-4 align-[-0.2em]" /> Back to Hackathon
-        </ButtonLink>
-        <span>/</span>
-        <span className="font-semibold text-[var(--color-ink)]">Judge Console</span>
-      </div>
-
-      <div className="flex flex-col gap-2 mb-8">
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-[var(--color-signal-wash)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-signal)]">
-            Jury Evaluation Portal
-          </span>
-          <span className="text-xs text-[var(--color-ink-muted)]">· Phase: {hackathon.status}</span>
-        </div>
-
-        <Heading as="h1" size="page">
-          {hackathon.title} — Judging Queue
-        </Heading>
-
-        <p className="max-w-xl text-xs text-[var(--color-ink-soft)] leading-relaxed">
-          Score each project across the weighted rubric criteria. Your evaluations are averaged
-          with other committee judges to compute the final placement leaderboard.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-[64rem] px-3 py-6 sm:px-5 lg:py-8">
+      <PageHeader
+        crumbs={[{ label: 'Judging', href: '/dashboard/judging' }, { label: hackathon.title }]}
+        title={`${hackathon.title} — Judging Queue`}
+        meta={<Tag tone="signal">{humanize(hackathon.status)}</Tag>}
+        description="Score each project across the weighted rubric criteria. Your evaluations are averaged with other committee judges to compute the final placement leaderboard."
+        actions={
+          <ButtonLink href={`/hackathons/${hackathon.slug}`} variant="secondary" size="sm">
+            View hackathon
+          </ButtonLink>
+        }
+      />
 
       <JudgeScorecard
         hackathonId={hackathon.id}
@@ -57,6 +44,6 @@ export default async function JudgeConsolePage({
         assignments={assignments}
         judgingOpen={hackathon.status === 'judging'}
       />
-    </Section>
+    </div>
   )
 }

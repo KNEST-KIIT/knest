@@ -2,10 +2,14 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader } from '@/components/layout/page-header'
 import { ButtonLink, Heading, Section } from '@/components/ui'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Get involved',
-  description: 'Ways to take part in KNEST: apply, join an event, mentor, or partner.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Get involved',
+    description: 'Ways to take part in KNEST: apply, join an event, mentor, or partner.',
+    path: '/get-involved',
+  })
 }
 
 /** Every route below exists; there are no claims here, only ways in. */

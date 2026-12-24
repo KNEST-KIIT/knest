@@ -46,7 +46,7 @@ describe('the verdict worker', () => {
       QueueUrl: 'https://sqs.example/q',
       MaxNumberOfMessages: 5,
       WaitTimeSeconds: 20,
-      VisibilityTimeout: 120,
+      VisibilityTimeout: 300,
       MessageSystemAttributeNames: ['SentTimestamp', 'ApproximateReceiveCount'],
     })
   })
@@ -121,14 +121,35 @@ describe('the verdict worker', () => {
     await w.sweepOnce()
     expect(swept).toBe(1)
   })
+
+  it('continues processing the rest of the batch if acknowledging one message fails', async () => {
+    const calls: string[] = []
+    let sendIdx = 0
+    const q = {
+      async send(cmd: unknown) {
+        const name = (cmd as { constructor: { name: string } }).constructor.name
+        calls.push(name)
+        if (name === 'ReceiveMessageCommand') return { Messages: [message('1'), message('2')] }
+        sendIdx += 1
+        if (sendIdx === 1) throw new Error('sqs blip')
+        return {}
+      },
+    }
+    const logs: string[] = []
+    const w = createScanWorker({ queue: q, queueUrl: 'https://sqs.example/q', pollWaitSeconds: 0, process: async () => ({ disposition: 'ack', outcome: 'ok' }), sweep: async () => undefined, log: (l) => logs.push(l) })
+    expect(await w.pollOnce()).toBe(2)
+    expect(calls).toEqual(['ReceiveMessageCommand', 'DeleteMessageCommand', 'DeleteMessageCommand'])
+    expect(logs[0]).toMatch(/^malware_scan_ack_failed message=1 error=sqs_blip$/)
+  })
 })
 
 describe('the queue client settings', () => {
   it('uses the instance role on AWS and a local endpoint only when one is configured', () => {
-    expect(sqsClientConfig({ S3_REGION: 'ap-south-1' })).toEqual({ region: 'ap-south-1', credentials: undefined })
+    expect(sqsClientConfig({ S3_REGION: 'ap-south-1' })).toEqual({ region: 'ap-south-1', credentials: undefined, requestHandler: { requestTimeout: 30_000 } })
     expect(sqsClientConfig({ S3_REGION: 'ap-south-1', SQS_ENDPOINT: 'http://127.0.0.1:9324', S3_ACCESS_KEY_ID: 'k', S3_SECRET_ACCESS_KEY: 's' })).toEqual({
       region: 'ap-south-1',
       credentials: { accessKeyId: 'k', secretAccessKey: 's' },
+      requestHandler: { requestTimeout: 30_000 },
       endpoint: 'http://127.0.0.1:9324',
     })
   })

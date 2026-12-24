@@ -6,10 +6,14 @@ import { turnstileSiteKey } from '@/server/security/turnstile'
 import { ContactForm } from './contact-form'
 import { ENQUIRY_TOPICS } from '@/server/enquiries/validation'
 import { getMentorBySlug } from '@/server/content/mentors'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Contact KNEST',
-  description: 'Send a message to the KNEST team.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Contact KNEST',
+    description: 'Send a message to the KNEST team.',
+    path: '/contact',
+  })
 }
 
 // The Turnstile site key is read when the page is served, not when it is built.

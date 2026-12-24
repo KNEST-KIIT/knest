@@ -70,6 +70,7 @@ function crossChecks(env: Env): string[] {
     hostedProduction = Boolean(host) && !local
     if (host && !local) {
       if (!env.ORIGIN_VERIFY_SECRET) problems.push('ORIGIN_VERIFY_SECRET: is required for hosted production')
+      if (env.STAFF_MFA_REQUIRED === 'false') problems.push('STAFF_MFA_REQUIRED: cannot be set to false in hosted production')
       if (env.CLIENT_IP_SOURCE !== 'cloudfront') problems.push('CLIENT_IP_SOURCE: must be cloudfront for hosted production')
       if (env.DATABASE_SSL !== 'verify') problems.push('DATABASE_SSL: must be verify for hosted production')
       // A hosted deployment talks to AWS itself, never to a stand-in that would accept anything.

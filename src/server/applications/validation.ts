@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isHttpUrl } from '@/lib/safe-http-url'
 import {
   DEFAULT_MAX_TEXT_ANSWER,
   DEFAULT_MAX_TEXTAREA_ANSWER,
@@ -37,7 +38,11 @@ export function schemaForQuestion(question: ApplicationQuestion): z.ZodTypeAny {
       return required ? schema.min(1, 'This one’s needed.') : schema.optional().or(z.literal(''))
     }
     case 'url': {
-      const schema = z.string().trim().url('That doesn’t look like a URL.')
+      const schema = z
+        .string()
+        .trim()
+        .url('That doesn’t look like a URL.')
+        .refine(isHttpUrl, 'Enter a web address that starts with https:// or http://.')
       return required ? schema : schema.optional().or(z.literal(''))
     }
     case 'select': {

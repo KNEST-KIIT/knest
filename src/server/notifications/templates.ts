@@ -287,6 +287,19 @@ export function judgeAssignedTemplate(input: { event: string; slug: string; proj
   })
 }
 
+/** To registered participants when an organiser broadcasts a hackathon announcement with email enabled. */
+export function hackathonAnnouncementTemplate(input: { event: string; slug: string; title: string; body: string }) {
+  return renderEmail({
+    subject: `${input.event}: ${input.title.replace(/[\r\n]+/g, ' ')}`,
+    preheader: input.body.replace(/\s+/g, ' ').slice(0, 90),
+    kicker: input.event,
+    heading: input.title,
+    quote: { attribution: 'Hackathon organizers', text: input.body },
+    action: { label: 'Open hackathon', url: absoluteUrl(`/hackathons/${input.slug}?tab=announcements`) },
+    reason: `You’re receiving this because you registered for ${input.event} on KNEST.`,
+  })
+}
+
 // ---------------------------------------------------------------------------- notices
 
 /** A staff notice to members. The notice is the content: its body is set apart and attributed to its sender. */

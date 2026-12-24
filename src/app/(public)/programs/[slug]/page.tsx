@@ -8,6 +8,7 @@ import { trackPageView } from '@/server/analytics/track'
 import { deadlineInstant } from '@/server/applications/availability'
 import { ApplyCta } from './apply-cta'
 import { ProgramStatusBadge } from '../program-status-badge'
+import { breadcrumbs, buildPageMetadata, jsonLd, lexicalPlainText, organizationRef, pageUrls } from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -18,10 +19,12 @@ export async function generateMetadata({
   const program = await getProgramBySlug(slug)
   if (!program) return {}
 
-  return {
+  return buildPageMetadata({
     title: program.seo?.title || program.title,
     description: program.seo?.description || program.tagline,
-  }
+    path: `/programs/${slug}`,
+    image: program.seo?.image,
+  })
 }
 
 export default async function ProgramDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,9 +37,41 @@ export default async function ProgramDetailPage({ params }: { params: Promise<{ 
   const allStartups = cohortsWithStartups.flatMap((c) => c.startups)
   const mentors = (program.mentors ?? []).filter((m) => typeof m === 'object')
   const faqs = program.faqs ?? []
+  const faqEntries = faqs
+    .map((f) => ({ q: f.question?.trim(), a: lexicalPlainText(f.answer) }))
+    .filter((f): f is { q: string; a: string } => Boolean(f.q && f.a))
+
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Course',
+        name: program.title,
+        description: program.tagline,
+        url: pageUrls(`/programs/${slug}`).alternates.canonical,
+        provider: organizationRef(),
+      },
+      ...(faqEntries.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqEntries.map((item) => ({
+                '@type': 'Question',
+                name: item.q,
+                acceptedAnswer: { '@type': 'Answer', text: item.a },
+              })),
+            },
+          ]
+        : []),
+      breadcrumbs([
+        ['Programs', '/programs'],
+        [program.title, `/programs/${slug}`],
+      ]),
+    ],
+  })
 
   return (
     <div className="mx-auto w-full max-w-160 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <BackLink href="/programs" className="mb-6">All programs</BackLink>
       <div className="max-w-[68ch]">
         <div className="flex items-center gap-3">

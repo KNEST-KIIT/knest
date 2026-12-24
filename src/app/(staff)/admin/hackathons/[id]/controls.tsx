@@ -6,8 +6,17 @@ import { Alert, Button, Field, Input } from '@/components/ui'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { formRequest } from '@/lib/form-request'
 
-async function send(path: string, body: unknown): Promise<{ ok: boolean; error?: string; data?: Record<string, unknown> }> {
-  const res = await formRequest(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+async function send(
+  path: string,
+  body: unknown,
+  timeoutMs?: number,
+): Promise<{ ok: boolean; error?: string; data?: Record<string, unknown> }> {
+  const res = await formRequest(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    timeoutMs,
+  })
   const data = await res.json().catch(() => ({}))
   return res.ok ? { ok: true, data } : { ok: false, error: data?.error ?? 'That did not save.' }
 }
@@ -142,7 +151,7 @@ export function AiReviewButton({ submissionId, again }: { submissionId: string; 
   async function run() {
     setBusy(true)
     setError(null)
-    const result = await send(`/api/admin/hackathons/submissions/${submissionId}/ai-review`, {})
+    const result = await send(`/api/admin/hackathons/submissions/${submissionId}/ai-review`, {}, 75_000)
     setBusy(false)
     if (!result.ok) return setError(result.error ?? null)
     router.refresh()
@@ -173,7 +182,7 @@ export function AiReviewAll({ hackathonId }: { hackathonId: string }) {
     setBusy(true)
     setError(null)
     setNote(null)
-    const result = await send(`/api/admin/hackathons/${hackathonId}/ai-review`, {})
+    const result = await send(`/api/admin/hackathons/${hackathonId}/ai-review`, {}, 180_000)
     setBusy(false)
     if (!result.ok) return setError(result.error ?? null)
     const done = Number(result.data?.done ?? 0)

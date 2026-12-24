@@ -1225,6 +1225,7 @@ Resources:
                   if [ -n "$LIVE" ]; then
                     aws elbv2 deregister-targets --region "$REGION" --target-group-arn "$TARGET_GROUP_ARN" --targets "$(target "$(port_of "$LIVE")")" >/dev/null || true
                     sleep "$DRAIN_SECONDS"
+                    docker stop -t 20 "$LIVE" >/dev/null 2>&1 || true
                     docker rm -f "$LIVE" >/dev/null 2>&1 || true
                   fi
                   echo "live=$NEW"
@@ -1247,6 +1248,7 @@ Resources:
 
                   echo "Starting $APP_IMAGE (previous: ${PREVIOUS:-none})"
                   docker pull "$APP_IMAGE" >/dev/null
+                  docker stop -t 20 knest >/dev/null 2>&1 || true
                   docker rm -f knest >/dev/null 2>&1 || true
                   start() {
                     docker run -d --name knest --restart unless-stopped $RUN_OPTS -p "${HOST_PORT}:3000" \

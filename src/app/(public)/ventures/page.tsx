@@ -2,8 +2,15 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState, Heading, Tag } from '@/components/ui'
 import { listPublishedVentures, STAGE_LABELS } from '@/server/ventures/service'
+import { buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = { title: 'Student ventures', description: 'Ideas, projects and startups from KIIT students, each with a page of its own.', alternates: { canonical: '/ventures' } }
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Student ventures',
+    description: 'Ideas, projects and startups from KIIT students, each with a page of its own.',
+    path: '/ventures',
+  })
+}
 export const dynamic = 'force-dynamic'
 
 export default async function VenturesPage() {

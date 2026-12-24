@@ -18,7 +18,25 @@ import { VIDEO_EMBED_ORIGINS } from '@/lib/video-embed'
  */
 
 /** Staff console routes that KNEST renders itself. Everything else under /admin belongs to Payload. */
-const STAFF_ADMIN_SEGMENTS = new Set(['analytics', 'applications', 'audit', 'enquiries', 'labs', 'mail', 'members', 'overview'])
+const STAFF_ADMIN_SEGMENTS = new Set([
+  'access',
+  'analytics',
+  'applications',
+  'audit',
+  'documents',
+  'enquiries',
+  'events',
+  'hackathons',
+  'interest',
+  'labs',
+  'mail',
+  'members',
+  'moderation',
+  'notices',
+  'overview',
+  'settings',
+  'ventures',
+])
 
 /** True when the nonce policy applies: not the API, not Payload's own admin UI, not a framework asset. */
 export function usesNoncePolicy(pathname: string): boolean {

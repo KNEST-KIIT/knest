@@ -1,5 +1,6 @@
 import { getContentClient } from './payload-client'
-import { cachedRead } from './cache'
+import { safeHttpUrl } from '@/lib/safe-http-url'
+import { resourceDestination } from '@/lib/resource-url'
 
 export type SearchResultType = 'program' | 'startup' | 'mentor' | 'event' | 'resource'
 
@@ -107,15 +108,23 @@ async function searchUncached(query: string): Promise<SearchResult[]> {
       summary: e.summary,
       href: `/events/${e.slug}`,
     })),
-    ...resources.docs.map((r) => ({
-      type: 'resource' as const,
-      id: r.id,
-      title: r.title,
-      summary: r.summary,
-      // Hosted-only, same as /resources' own card links (7-9.4) — an
-      // external-only resource has no /resources/[slug] route.
-      href: r.body ? `/resources/${r.slug}` : r.externalUrl || '#',
-    })),
+    ...resources.docs.map((r) => {
+      const dest = resourceDestination({
+        slug: r.slug,
+        title: r.title,
+        format: r.format,
+        body: r.body,
+        file: r.file,
+        externalUrl: safeHttpUrl(r.externalUrl),
+      })
+      return {
+        type: 'resource' as const,
+        id: r.id,
+        title: r.title,
+        summary: r.summary,
+        href: dest.href === '/resources' ? `/resources/${r.slug}` : dest.href,
+      }
+    }),
   ]
 
   // Exact-title match first, otherwise the collection-priority order above.
@@ -129,5 +138,4 @@ async function searchUncached(query: string): Promise<SearchResult[]> {
     .map(({ result }) => result)
 }
 
-// Shared by every visitor and expired on any CMS change: see ./cache.ts.
-export const search = cachedRead('search.search', searchUncached)
+export const search = searchUncached

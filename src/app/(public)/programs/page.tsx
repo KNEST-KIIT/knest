@@ -9,11 +9,15 @@ import { PROGRAMS_EMPTY } from '@/lib/empty-state-copy'
 import { listPrograms, type ProgramFilters as Filters } from '@/server/content/programs'
 import { ProgramFilters } from './filters'
 import { ProgramStatusBadge } from './program-status-badge'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Programs',
-  description: 'Stage-gated venture creation programs at KNEST. Start with where you actually are.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Programs',
+    description: 'Stage-gated venture creation programs at KNEST. Start with where you actually are.',
+    path: '/programs',
+  })
 }
 
 async function ProgramsList({ filters }: { filters: Filters }) {

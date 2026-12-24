@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Avatar, Heading, Tag } from '@/components/ui'
 import { Icon } from '@/components/ui/icon'
 import { safeHttpUrl } from '@/lib/safe-http-url'
+import { breadcrumbs, buildPageMetadata, jsonLd, pageUrls } from '@/lib/seo'
 import { getPublicProfile, STAGE_LABELS } from '@/server/ventures/service'
 
 export const dynamic = 'force-dynamic'
@@ -12,7 +13,12 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   const { handle } = await params
   const p = await getPublicProfile(handle)
   if (!p) return {}
-  return { title: p.name, description: p.headline || `${p.name} on KNEST.`, alternates: { canonical: `/u/${p.handle}` } }
+  return buildPageMetadata({
+    title: p.name,
+    description: p.headline || `${p.name} on KNEST.`,
+    path: `/u/${p.handle}`,
+    type: 'profile',
+  })
 }
 
 /** A student's public profile and portfolio. Shown only when they have published it; nothing private is read to build it. */
@@ -25,9 +31,25 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     ['LinkedIn', safeHttpUrl(p.linkedinUrl)],
     ['Website', safeHttpUrl(p.websiteUrl)],
   ].filter((l): l is [string, string] => Boolean(l[1]))
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Person',
+        name: p.name,
+        url: pageUrls(`/u/${p.handle}`).alternates.canonical,
+        ...(p.headline ? { description: p.headline } : {}),
+        ...(links.length > 0 ? { sameAs: links.map((l) => l[1]) } : {}),
+      },
+      breadcrumbs([
+        ['Builders', '/ventures'],
+        [p.name, `/u/${p.handle}`],
+      ]),
+    ],
+  })
 
   return (
     <div className="mx-auto w-full max-w-160 px-6 py-16 md:px-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <div className="max-w-[68ch]">
         <div className="flex items-center gap-4">
           <Avatar name={p.name} size="lg" />

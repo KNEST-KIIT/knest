@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { csvHeaders, toCsv } from '@/lib/csv'
+import { csvHeaders, toCsvStream } from '@/lib/csv'
 import { UnauthorizedError } from '@/server/auth/guards'
 import { unexpectedError } from '@/server/http/errors'
 import { exportMembers, parseMemberFilters } from '@/server/members/queries'
@@ -12,11 +12,12 @@ export async function GET(request: Request) {
   try {
     const params = Object.fromEntries(new URL(request.url).searchParams.entries())
     const rows = await exportMembers(parseMemberFilters(params))
-    const csv = toCsv([
+    const stream = toCsvStream(
       ['Name', 'Email', 'Role', 'Staff role', 'Stage', 'School', 'Email verified', 'Active', 'Joined', 'Last active'],
-      ...rows.map((m) => [m.name, m.email, m.platformRole, m.staffRole, m.journeyStage, m.school, m.emailVerified ? 'yes' : 'no', m.isActive ? 'yes' : 'no', m.createdAt, m.lastActiveAt]),
-    ])
-    return new NextResponse(csv, { headers: csvHeaders(`members-${new Date().toISOString().slice(0, 10)}.csv`) })
+      rows,
+      (m) => [m.name, m.email, m.platformRole, m.staffRole, m.journeyStage, m.school, m.emailVerified ? 'yes' : 'no', m.isActive ? 'yes' : 'no', m.createdAt, m.lastActiveAt],
+    )
+    return new NextResponse(stream, { headers: csvHeaders(`members-${new Date().toISOString().slice(0, 10)}.csv`) })
   } catch (error) {
     if (error instanceof UnauthorizedError) return NextResponse.json({ error: 'Not permitted.' }, { status: error.status })
     return unexpectedError(error)

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { signIn } from '@/server/auth'
 import { googleConfigured } from '@/server/auth/providers'
 import { safeNext } from '@/lib/safe-next'
+import { siteUrl } from '@/lib/site-url'
 import { limitByIp } from '@/server/security/route-limits'
 import { currentLinkSession } from '@/server/auth/google-link'
 
@@ -14,7 +15,7 @@ import { currentLinkSession } from '@/server/auth/google-link'
  * which sends a new account on to onboarding.
  */
 export async function POST(request: Request) {
-  const origin = new URL(request.url).origin
+  const origin = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL ?? siteUrl()
   // A separate bucket from password sign-in, so starting Google never spends password attempts.
   if (await limitByIp(request, 'login', 'google')) {
     return NextResponse.redirect(new URL('/login?error=TooManyAttempts', origin), 303)

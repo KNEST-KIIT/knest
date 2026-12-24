@@ -3,8 +3,11 @@ import { NextResponse } from 'next/server'
 import { UnauthorizedError } from '@/server/auth/guards'
 import { submitApplication } from '@/server/applications/actions'
 import { captchaFailure } from '@/server/security/captcha'
+import { limitByUser } from '@/server/security/route-limits'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const limited = await limitByUser('memberAction')
+  if (limited) return limited
   const { id } = await params
   const body = await request.json().catch(() => null)
   const captcha = await captchaFailure(request, body, 'application-submit')

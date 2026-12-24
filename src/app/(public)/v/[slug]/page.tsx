@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Heading, Tag } from '@/components/ui'
 import { Icon } from '@/components/ui/icon'
 import { safeHttpUrl } from '@/lib/safe-http-url'
+import { breadcrumbs, buildPageMetadata, jsonLd } from '@/lib/seo'
 import { getPublishedVenture, STAGE_LABELS } from '@/server/ventures/service'
 
 export const dynamic = 'force-dynamic'
@@ -12,7 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const venture = await getPublishedVenture(slug)
   if (!venture) return {}
-  return { title: venture.name, description: venture.tagline || `${venture.name}, a venture on KNEST.`, alternates: { canonical: `/v/${venture.slug}` } }
+  return buildPageMetadata({
+    title: venture.name,
+    description: venture.tagline || `${venture.name}, a venture on KNEST.`,
+    path: `/v/${venture.slug}`,
+  })
 }
 
 const DAY_MS = 86_400_000
@@ -37,9 +42,16 @@ export default async function VenturePage({ params }: { params: Promise<{ slug: 
   if (!v) notFound()
   const website = safeHttpUrl(v.websiteUrl)
   const days = v.template === 'releasing_soon' && v.launchOn ? daysUntil(v.launchOn) : null
+  const structured = jsonLd(
+    breadcrumbs([
+      ['Ventures', '/ventures'],
+      [v.name, `/v/${v.slug}`],
+    ]),
+  )
 
   return (
     <div className="mx-auto w-full max-w-160 px-6 py-16 md:px-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
       <div className="max-w-[68ch]">
         <div className="flex flex-wrap items-center gap-3">
           <Tag tone="signal">{STAGE_LABELS[v.stage]}</Tag>

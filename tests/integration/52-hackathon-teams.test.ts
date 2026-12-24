@@ -162,3 +162,53 @@ describe('a team always ends with exactly one leader', () => {
     expect(roles.some((r) => r.user_id === team.leader_id)).toBe(true)
   })
 })
+
+describe('submission team size and disqualification guards', () => {
+  it('enforces minTeamSize/allowSolo and prevents edits or scoring on disqualified submissions', async () => {
+    const [row] = await appDb
+      .insert(schema.hackathonEvents)
+      .values({
+        slug: `sub-guards-${stamp}`,
+        title: 'Team Guard Hack',
+        status: 'building',
+        minTeamSize: 2,
+        maxTeamSize: 4,
+        allowSolo: false,
+        judgingCriteria: [{ id: 'crit-1', name: 'Impact', weight: 100, description: 'Core criterion' }],
+        organizerId: organiser,
+      })
+      .returning({ id: schema.hackathonEvents.id })
+    const eventId = row!.id
+    const leader = await newRegisteredPerson(eventId, 'guardlead')
+    asUser(leader)
+    expect((await actions.createTeam(eventId, { name: 'Solo Attempt' })).ok).toBe(true)
+    const teamId = (await pg().query('select id from app.hackathon_teams where hackathon_id = $1', [eventId])).rows[0].id as string
+
+    const draft = await actions.saveSubmissionDraft(eventId, teamId, { projectTitle: 'Draft Project', tagline: 'Test', description: 'Valid test submission body.', repoUrl: 'https://example.com/repo' })
+    expect(draft.ok).toBe(true)
+    const submissionId = (await pg().query('select id from app.hackathon_submissions where hackathon_id = $1 and team_id = $2', [eventId, teamId])).rows[0].id as string
+
+    // Team only has 1 member, minTeamSize is 2 & allowSolo is false -> must fail submitProject
+    const soloSubmit = await actions.submitProject(eventId, teamId)
+    expect(soloSubmit.ok).toBe(false)
+
+    // Add second member -> submitProject succeeds
+    const teammate = await newRegisteredPerson(eventId, 'guardmate')
+    await appDb.insert(schema.hackathonTeamMembers).values({ teamId, hackathonId: eventId, userId: teammate, role: 'member' })
+    const okSubmit = await actions.submitProject(eventId, teamId)
+    expect(okSubmit.ok).toBe(true)
+
+    // Disqualify submission -> draft saves, resubmission, and judging are blocked
+    await appDb.update(schema.hackathonSubmissions).set({ status: 'disqualified' }).where(eq(schema.hackathonSubmissions.id, submissionId))
+    const blockedSave = await actions.saveSubmissionDraft(eventId, teamId, { projectTitle: 'Tamper', tagline: 'x', description: 'y', repoUrl: 'https://example.com/repo' })
+    expect(blockedSave.ok).toBe(false)
+    const blockedResubmit = await actions.submitProject(eventId, teamId)
+    expect(blockedResubmit.ok).toBe(false)
+
+    await appDb.update(schema.hackathonEvents).set({ status: 'judging' }).where(eq(schema.hackathonEvents.id, eventId))
+    asUser(organiser)
+    await appDb.insert(schema.hackathonJudgeAssignments).values({ hackathonId: eventId, submissionId, judgeUserId: organiser })
+    const blockedJudge = await actions.submitJudgeScores(eventId, submissionId, [{ criterionId: 'crit-1', score: 8 }])
+    expect(blockedJudge.ok).toBe(false)
+  })
+})

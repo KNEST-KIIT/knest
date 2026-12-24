@@ -17,10 +17,14 @@ import {
   eventRegistrations,
   hackathonRegistrations,
   labDeviceKeys,
+  labStaff,
+  mentorRequests,
   notifications,
+  publicProfiles,
   sessions,
   userPhotos,
   users,
+  ventures,
   verificationTokens,
 } from '@/db/schema'
 import { requireStaffOrThrow } from '@/server/auth/guards'
@@ -152,6 +156,28 @@ export async function anonymiseMember(userId: string, options: { scrubApplicatio
 
     // Contact-form messages they sent while signed in: who they are and what they wrote.
     await tx.update(enquiries).set({ name: FORMER_MEMBER, email: anonymisedEmail(userId), message: '[removed on request]' }).where(eq(enquiries.userId, userId))
+
+    // Remove public handle/profile, lab staff memberships, and scrub personal venture & mentor-request details.
+    await tx.delete(publicProfiles).where(eq(publicProfiles.userId, userId))
+    await tx.delete(labStaff).where(eq(labStaff.userId, userId))
+    await tx
+      .update(ventures)
+      .set({
+        status: 'unpublished',
+        contactEmail: null,
+        websiteUrl: null,
+        tagline: '',
+        story: '[removed on request]',
+        moderationReason: 'Owner account anonymised',
+        moderatedBy: actor.id,
+        moderatedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(ventures.ownerId, userId))
+    await tx
+      .update(mentorRequests)
+      .set({ message: '[removed on request]', response: null })
+      .where(or(eq(mentorRequests.requesterId, userId), eq(mentorRequests.mentorUserId, userId)))
 
     let docs: StoredDoc[] = []
     if (scrub) {

@@ -8,7 +8,7 @@ import { getEventBySlug } from '@/server/content/events'
 import { getRegistrationCount, getRegistrationStatus } from '@/server/events/actions'
 import { getSessionUser } from '@/server/auth/guards'
 import { RegisterButton } from './register-button'
-import { breadcrumbs, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
+import { breadcrumbs, buildPageMetadata, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 
 const TYPE_LABELS: Record<string, string> = {
   workshop: 'Workshop',
@@ -28,15 +28,12 @@ export async function generateMetadata({
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return {}
-  const title = event.seo?.title || event.title
-  const description = event.seo?.description || event.summary
-  const urls = pageUrls(`/events/${slug}`)
-  return {
-    title,
-    description,
-    alternates: urls.alternates,
-    openGraph: { ...urls.openGraph, title, description, type: 'website' },
-  }
+  return buildPageMetadata({
+    title: event.seo?.title || event.title,
+    description: event.seo?.description || event.summary,
+    path: `/events/${slug}`,
+    image: event.seo?.image,
+  })
 }
 
 export default async function EventDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -66,6 +63,25 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
   const mentorSpeakers = (event.mentorSpeakers ?? []).filter((m) => typeof m === 'object')
   const otherSpeakers = event.speakers ?? []
 
+  const canonicalUrl = pageUrls(`/events/${slug}`).alternates.canonical
+  const attendanceMode =
+    event.format === 'online'
+      ? 'https://schema.org/OnlineEventAttendanceMode'
+      : event.format === 'hybrid'
+        ? 'https://schema.org/MixedEventAttendanceMode'
+        : 'https://schema.org/OfflineEventAttendanceMode'
+  const eventLocation =
+    event.format === 'online'
+      ? { '@type': 'VirtualLocation', url: canonicalUrl }
+      : event.format === 'hybrid'
+        ? [
+            ...(event.location ? [{ '@type': 'Place', name: event.location }] : []),
+            { '@type': 'VirtualLocation', url: canonicalUrl },
+          ]
+        : event.location
+          ? { '@type': 'Place', name: event.location }
+          : undefined
+
   // Only fields the event record holds. No price, performer or availability is asserted.
   const structured = jsonLd({
     '@graph': [
@@ -73,10 +89,11 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
         '@type': 'Event',
         name: event.title,
         description: event.summary,
-        url: pageUrls(`/events/${slug}`).alternates.canonical,
+        url: canonicalUrl,
+        eventAttendanceMode: attendanceMode,
         startDate: event.startsAt,
         ...(event.endsAt && validRange ? { endDate: event.endsAt } : {}),
-        ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
+        ...(eventLocation ? { location: eventLocation } : {}),
         organizer: organizationRef(),
       },
       breadcrumbs([

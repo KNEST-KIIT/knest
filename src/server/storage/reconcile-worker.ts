@@ -8,6 +8,7 @@ import { reconcileDocuments } from './reconcile'
  * counts can be read before deletion is ever enabled with STORAGE_RECONCILE=apply.
  */
 const DAY_MS = 24 * 60 * 60 * 1000
+let startupTimer: ReturnType<typeof setTimeout> | undefined
 let timer: ReturnType<typeof setInterval> | undefined
 
 export function startReconcileWorker(): void {
@@ -17,7 +18,19 @@ export function startReconcileWorker(): void {
       console.error('storage_reconcile_failed', error instanceof Error ? error.message : String(error))
     })
   // First pass shortly after start, then daily.
-  setTimeout(run, 5 * 60 * 1000).unref?.()
+  startupTimer = setTimeout(run, 5 * 60 * 1000)
+  startupTimer.unref?.()
   timer = setInterval(run, DAY_MS)
   timer.unref?.()
+}
+
+export function stopReconcileWorker(): void {
+  if (startupTimer) {
+    clearTimeout(startupTimer)
+    startupTimer = undefined
+  }
+  if (timer) {
+    clearInterval(timer)
+    timer = undefined
+  }
 }

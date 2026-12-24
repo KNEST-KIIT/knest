@@ -94,6 +94,7 @@ function NavList({ sections, onNavigate, collapsed = false }: { sections: ShellN
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? item.label : undefined}

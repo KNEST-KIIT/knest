@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { validateHttpUrlField } from '@/lib/safe-http-url'
 import { canWrite, canWriteField, readPublished } from '../access'
 import { slugField } from '../fields/slug'
 
@@ -27,7 +28,7 @@ export const Founders: CollectionConfig = {
     { name: 'bio', type: 'textarea' },
     { name: 'school', type: 'text' },
     { name: 'graduationYear', type: 'number' },
-    { name: 'linkedinUrl', type: 'text' },
+    { name: 'linkedinUrl', type: 'text', validate: validateHttpUrlField },
     { name: 'photo', type: 'upload', relationTo: 'media' },
     {
       name: 'userId',

@@ -6,11 +6,15 @@ import { STARTUPS_EMPTY } from '@/lib/empty-state-copy'
 import { listUpcomingEvents } from '@/server/content/events'
 import { listFeaturedStartups } from '@/server/content/startups'
 import { listFounderArticles } from '@/server/content/articles'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Invest in the ecosystem',
-  description: "KNEST's dealflow is still forming. Here's where it stands, honestly.",
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Invest in the ecosystem',
+    description: "KNEST's dealflow is still forming. Here's where it stands, honestly.",
+    path: '/invest',
+  })
 }
 
 /**

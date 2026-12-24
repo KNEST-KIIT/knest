@@ -117,6 +117,12 @@ export default buildConfig({
   // Required for the Media collection's image sizes.
   sharp,
   secret: process.env.PAYLOAD_SECRET || '',
+  onInit: async (payload) => {
+    const adapter = payload.db as { pool?: { on?: (event: string, fn: (err: Error) => void) => void } } | undefined
+    adapter?.pool?.on?.('error', (error) => {
+      console.error('[cms-db] idle client error; the pool will replace the connection', error.message)
+    })
+  },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL, ssl: databaseSsl(process.env), ...poolSettings(poolEnv) },

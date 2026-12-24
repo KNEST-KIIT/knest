@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ButtonLink, Logo } from '@/components/ui'
+import { Icon } from '@/components/ui/icon'
 import { cn } from '@/lib/cn'
 import { LogoutButton } from './logout-button'
 
@@ -135,8 +136,16 @@ export function SiteHeader({
           </nav>
         </div>
 
-        {/* Right: Log In and Start Building CTA */}
+        {/* Right: Search, Log In and Start Building CTA */}
         <div className="hidden items-center gap-2 xl:flex shrink-0">
+          <Link
+            href="/search"
+            aria-label="Search site"
+            title="Search"
+            className="inline-flex size-[2.5rem] items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-ink)]/[0.04] transition-colors shrink-0"
+          >
+            <Icon name="search" className="size-[1.125rem]" />
+          </Link>
           {signedIn ? (
             <>
               <div className="relative shrink-0">
@@ -181,33 +190,42 @@ export function SiteHeader({
           )}
         </div>
 
-        <button
-          ref={toggleRef}
-          type="button"
-          className="-mr-1 flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-[var(--color-ink)]/[0.04] transition-colors xl:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
-          <span aria-hidden className="flex w-[1.5rem] flex-col gap-[0.375rem]">
-            <span
-              className={cn(
-                'h-0.5 w-full bg-[var(--color-ink)] transition-transform',
-                open && 'translate-y-2 rotate-45',
-              )}
-            />
-            <span
-              className={cn('h-0.5 w-full bg-[var(--color-ink)] transition-opacity', open && 'opacity-0')}
-            />
-            <span
-              className={cn(
-                'h-0.5 w-full bg-[var(--color-ink)] transition-transform',
-                open && '-translate-y-2 -rotate-45',
-              )}
-            />
-          </span>
-        </button>
+        <div className="flex items-center gap-1 xl:hidden shrink-0">
+          <Link
+            href="/search"
+            aria-label="Search site"
+            className="flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-[var(--color-ink)]/[0.04] transition-colors"
+          >
+            <Icon name="search" className="size-[1.25rem]" />
+          </Link>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="-mr-1 flex size-[2.75rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-ink)] hover:bg-[var(--color-ink)]/[0.04] transition-colors"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+            <span aria-hidden className="flex w-[1.5rem] flex-col gap-[0.375rem]">
+              <span
+                className={cn(
+                  'h-0.5 w-full bg-[var(--color-ink)] transition-transform',
+                  open && 'translate-y-2 rotate-45',
+                )}
+              />
+              <span
+                className={cn('h-0.5 w-full bg-[var(--color-ink)] transition-opacity', open && 'opacity-0')}
+              />
+              <span
+                className={cn(
+                  'h-0.5 w-full bg-[var(--color-ink)] transition-transform',
+                  open && '-translate-y-2 -rotate-45',
+                )}
+              />
+            </span>
+          </button>
+        </div>
       </div>
 
       {open && (

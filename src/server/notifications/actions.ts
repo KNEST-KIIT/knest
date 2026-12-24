@@ -12,13 +12,23 @@ export type ActionResult = { ok: true } | { ok: false; error: string }
  * RETROSPECTIVE.md §2 / §6 — notify() has written rows since Phase 6 with
  * nothing ever displaying them).
  */
-export async function listNotificationsForUser(userId: string, limit = 10) {
+export async function listNotificationsForUser(userId: string, limit = 10, offset = 0) {
   await requireSelf(userId)
   return db.query.notifications.findMany({
     where: eq(notifications.userId, userId),
     orderBy: [desc(notifications.createdAt)],
     limit,
+    offset,
   })
+}
+
+export async function countNotificationsForUser(userId: string): Promise<number> {
+  await requireSelf(userId)
+  const [row] = await db
+    .select({ value: count() })
+    .from(notifications)
+    .where(eq(notifications.userId, userId))
+  return row?.value ?? 0
 }
 
 export async function countUnread(userId: string): Promise<number> {

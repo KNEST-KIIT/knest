@@ -1,15 +1,22 @@
 import type { Metadata } from 'next'
 import { BackLink, EmptyState, Heading } from '@/components/ui'
+import { Pagination } from '@/components/ui/pagination'
+import { pageInfo, parsePage } from '@/lib/pagination'
 import { requireUser } from '@/server/auth/guards'
-import { listNotificationsForUser } from '@/server/notifications/actions'
+import { countNotificationsForUser, listNotificationsForUser } from '@/server/notifications/actions'
 import { NotificationsList } from '../notifications-list'
 
 export const metadata: Metadata = { title: 'Notifications' }
 export const dynamic = 'force-dynamic'
 
-export default async function NotificationsPage() {
-  const user = await requireUser('/dashboard/notifications')
-  const notifications = await listNotificationsForUser(user.id)
+const PAGE_SIZE = 20
+
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const [user, params] = await Promise.all([requireUser('/dashboard/notifications'), searchParams])
+  const requestedPage = parsePage(params.page)
+  const total = await countNotificationsForUser(user.id)
+  const info = pageInfo(total, requestedPage, PAGE_SIZE)
+  const notifications = await listNotificationsForUser(user.id, PAGE_SIZE, (info.page - 1) * PAGE_SIZE)
   const backHref = user.staffRole ? '/admin/overview' : '/dashboard'
   const backLabel = user.staffRole ? 'Back to staff console' : 'Back to dashboard'
 
@@ -32,7 +39,10 @@ export default async function NotificationsPage() {
           size="compact"
         />
       ) : (
-        <NotificationsList notifications={notifications} initialExpanded />
+        <>
+          <NotificationsList key={info.page} notifications={notifications} initialExpanded />
+          <Pagination info={info} hrefFor={(page) => (page > 1 ? `/dashboard/notifications?page=${page}` : '/dashboard/notifications')} />
+        </>
       )}
     </div>
   )

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { csvHeaders, toCsv } from '@/lib/csv'
+import { csvHeaders, toCsvStream } from '@/lib/csv'
 import { exportApplications } from '@/server/applications/review'
 import { type ReviewFilterStatus } from '@/server/applications/review-constants'
 import { UnauthorizedError } from '@/server/auth/guards'
@@ -24,11 +24,12 @@ export async function GET(request: Request) {
       status: status && STATUSES.includes(status) ? (status as ReviewFilterStatus) : undefined,
       q: q.get('q')?.slice(0, 200) || undefined,
     })
-    const csv = toCsv([
+    const stream = toCsvStream(
       ['Name', 'Email', 'School', 'Graduation year', 'Stage', 'Program', 'Status', 'Submitted', 'Waiting days'],
-      ...rows.map((r) => [r.name, r.email, r.school, r.graduationYear, r.stage, r.program, r.status, r.submittedAt, r.waitingDays]),
-    ])
-    return new NextResponse(csv, { headers: csvHeaders(`applications-${new Date().toISOString().slice(0, 10)}.csv`) })
+      rows,
+      (r) => [r.name, r.email, r.school, r.graduationYear, r.stage, r.program, r.status, r.submittedAt, r.waitingDays],
+    )
+    return new NextResponse(stream, { headers: csvHeaders(`applications-${new Date().toISOString().slice(0, 10)}.csv`) })
   } catch (error) {
     if (error instanceof UnauthorizedError) return NextResponse.json({ error: 'Not permitted.' }, { status: error.status })
     return unexpectedError(error)

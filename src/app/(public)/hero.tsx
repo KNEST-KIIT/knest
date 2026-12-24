@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { ButtonLink } from '@/components/ui'
-import { Reveal, RevealHeading } from '@/components/ui'
+import { Reveal } from '@/components/ui/reveal'
+import { RevealHeading } from '@/components/ui/reveal-heading'
 import type { Homepage } from '@/payload/payload-types'
 
 export function Hero({ homepage }: { homepage: Homepage }) {

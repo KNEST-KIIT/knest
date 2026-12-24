@@ -41,18 +41,22 @@ export function createScanWorker(deps: {
       log(`malware_scan_process_failed message=${message.MessageId ?? ''} error=${error instanceof Error ? error.message.replace(/\s+/g, '_') : 'unknown'}`)
       result = { disposition: 'retry', retryAfterSeconds: 60, outcome: 'exception' }
     }
-    if (result.disposition === 'ack') {
-      await queue.send(new DeleteMessageCommand({ QueueUrl: queueUrl, ReceiptHandle: message.ReceiptHandle }))
-    } else {
-      // The processor's delay is the minimum; it doubles on every receive of the same message (scan-retry.ts) so the
-      // message outlives the processor's own deadlines instead of using up the queue's receive limit within minutes.
-      await queue.send(
-        new ChangeMessageVisibilityCommand({
-          QueueUrl: queueUrl,
-          ReceiptHandle: message.ReceiptHandle,
-          VisibilityTimeout: nextRetryDelaySeconds(result.retryAfterSeconds ?? 60, ctx.receiveCount),
-        }),
-      )
+    try {
+      if (result.disposition === 'ack') {
+        await queue.send(new DeleteMessageCommand({ QueueUrl: queueUrl, ReceiptHandle: message.ReceiptHandle }))
+      } else {
+        // The processor's delay is the minimum; it doubles on every receive of the same message (scan-retry.ts) so the
+        // message outlives the processor's own deadlines instead of using up the queue's receive limit within minutes.
+        await queue.send(
+          new ChangeMessageVisibilityCommand({
+            QueueUrl: queueUrl,
+            ReceiptHandle: message.ReceiptHandle,
+            VisibilityTimeout: nextRetryDelaySeconds(result.retryAfterSeconds ?? 60, ctx.receiveCount),
+          }),
+        )
+      }
+    } catch (error) {
+      log(`malware_scan_ack_failed message=${message.MessageId ?? ''} error=${error instanceof Error ? error.message.replace(/\s+/g, '_') : 'unknown'}`)
     }
   }
 
@@ -64,7 +68,7 @@ export function createScanWorker(deps: {
           QueueUrl: queueUrl,
           MaxNumberOfMessages: 5,
           WaitTimeSeconds: pollWaitSeconds,
-          VisibilityTimeout: 120,
+          VisibilityTimeout: 300,
           MessageSystemAttributeNames: ['SentTimestamp', 'ApproximateReceiveCount'],
         }),
       )) as { Messages?: Message[] }
@@ -84,11 +88,15 @@ export function sqsClientConfig(env: Record<string, string | undefined> = proces
   return {
     region: env.S3_REGION,
     credentials: accessKeyId && secretAccessKey ? { accessKeyId, secretAccessKey } : undefined,
+    requestHandler: { requestTimeout: 30_000 },
     ...(env.SQS_ENDPOINT ? { endpoint: env.SQS_ENDPOINT } : {}),
   }
 }
 
 const STARTED = Symbol.for('knest.malwareScanWorker')
+let sweeperTimer: ReturnType<typeof setInterval> | undefined
+let pollController: AbortController | undefined
+let stopping = false
 
 /** Starts polling in this process. Does nothing when screening is not configured; safe to call twice. */
 export function startMalwareScanWorker(): void {
@@ -98,11 +106,22 @@ export function startMalwareScanWorker(): void {
   const storage = documentStorage()
   if (!config || !storage) return
   g[STARTED] = true
+  stopping = false
 
   const log = (line: string) => console.log(line)
   const processDeps: ProcessDeps = { store: dbScanStore, storage, notifier: dbScanNotifier, config, now: () => new Date(), log }
+  const sqs = new SQSClient(sqsClientConfig(process.env))
+  pollController = new AbortController()
+  const signal = pollController.signal
   const worker = createScanWorker({
-    queue: new SQSClient(sqsClientConfig(process.env)),
+    queue: {
+      send: (command) =>
+        command instanceof ReceiveMessageCommand
+          ? sqs.send(command, { abortSignal: signal })
+          : command instanceof ChangeMessageVisibilityCommand
+            ? sqs.send(command)
+            : sqs.send(command as DeleteMessageCommand),
+    },
     queueUrl: config.queueUrl,
     pollWaitSeconds: config.pollWaitSeconds,
     process: (ctx) => processScanMessage(ctx, processDeps),
@@ -111,22 +130,35 @@ export function startMalwareScanWorker(): void {
   })
 
   const sweep = () => worker.sweepOnce().catch((error) => log(`malware_scan_sweep_failed error=${error instanceof Error ? error.message.replace(/\s+/g, '_') : 'unknown'}`))
-  const sweeper = setInterval(sweep, 60_000)
-  sweeper.unref?.()
+  sweeperTimer = setInterval(sweep, 60_000)
+  sweeperTimer.unref?.()
 
   void (async () => {
     let failures = 0
-    for (;;) {
+    while (!stopping) {
       try {
         const handled = await worker.pollOnce()
         failures = 0
         // With long polling the call itself waits; with a zero wait, avoid spinning on an empty queue.
-        if (handled === 0 && config.pollWaitSeconds === 0) await new Promise((resolve) => setTimeout(resolve, 1000))
+        if (handled === 0 && config.pollWaitSeconds === 0 && !stopping) await new Promise((resolve) => setTimeout(resolve, 1000))
       } catch (error) {
+        if (stopping) break
         failures += 1
         log(`malware_scan_poll_failed failures=${failures} error=${error instanceof Error ? error.message.replace(/\s+/g, '_') : 'unknown'}`)
         await new Promise((resolve) => setTimeout(resolve, Math.min(60_000, 1000 * 2 ** Math.min(failures, 6))))
       }
     }
   })()
+}
+
+export function stopMalwareScanWorker(): void {
+  stopping = true
+  pollController?.abort()
+  pollController = undefined
+  if (sweeperTimer) {
+    clearInterval(sweeperTimer)
+    sweeperTimer = undefined
+  }
+  const g = globalThis as Record<symbol, unknown>
+  g[STARTED] = false
 }

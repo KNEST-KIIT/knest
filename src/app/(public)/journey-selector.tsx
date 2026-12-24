@@ -1,7 +1,6 @@
 'use client'
 
 import { useRef, useSyncExternalStore } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ButtonLink, Heading, LiveRegion } from '@/components/ui'
 import { Icon } from '@/components/ui/icon'
 
@@ -93,7 +92,6 @@ const journeyChoiceStore = {
  * is remembered, per this section's own copy.
  */
 export function JourneySelector({ signedIn }: { signedIn: boolean }) {
-  const shouldReduceMotion = useReducedMotion()
   const selected = useSyncExternalStore(
     journeyChoiceStore.subscribe,
     journeyChoiceStore.getSnapshot,
@@ -182,52 +180,46 @@ export function JourneySelector({ signedIn }: { signedIn: boolean }) {
         </div>
 
         <div className="flex items-center">
-          <AnimatePresence mode="wait">
-            {option ? (
-              <motion.div
-                key={selected}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-                className="w-full rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-6 sm:p-8 flex flex-col justify-between h-full min-h-[16rem]"
-              >
-                {/* The reveal replaces the "pick one" prompt with no page
-                    reload — a screen reader user needs this announced the
-                    same way a filter-count change already is elsewhere. */}
-                <LiveRegion message={option.response} />
-                <div>
-                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--color-signal)] mb-3 block">
-                    Next Step
-                  </span>
-                  <p className="font-[family-name:var(--font-accent)] text-xl sm:text-2xl italic text-[var(--color-ink)] leading-snug">
-                    &ldquo;{option.response}&rdquo;
-                  </p>
-                </div>
-                <div className="mt-8 pt-6 border-t border-[var(--color-line)]">
-                  <ButtonLink
-                    href={destinationFor(option.href)}
-                    size="lg"
-                    className="rounded-[var(--radius-sm)] bg-[var(--color-signal)] hover:bg-[var(--color-signal-deep)] text-white font-medium text-sm px-6 py-3 transition-colors inline-flex items-center gap-2"
-                  >
-                    <span>{option.cta}</span>
-                    <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
-                  </ButtonLink>
-                </div>
-              </motion.div>
-            ) : (
-              <div
-                className="w-full h-full min-h-[16rem] rounded-[var(--radius-md)] border border-dashed border-[var(--color-line)] p-8 flex flex-col items-center justify-center text-center bg-white"
-              >
-                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--color-signal)] mb-2 block">
-                  Select a Stage
+          {option ? (
+            <div
+              key={selected}
+              className="w-full rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white p-6 sm:p-8 flex flex-col justify-between h-full min-h-[16rem] animate-rise-fade"
+            >
+              {/* The reveal replaces the "pick one" prompt with no page
+                  reload — a screen reader user needs this announced the
+                  same way a filter-count change already is elsewhere. */}
+              <LiveRegion message={option.response} />
+              <div>
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--color-signal)] mb-3 block">
+                  Next Step
                 </span>
-                <p className="font-[family-name:var(--font-display)] text-base sm:text-lg text-[var(--color-ink-muted)] font-medium">
-                  Choose your current building phase on the left to view the recommended next step.
+                <p className="font-[family-name:var(--font-accent)] text-xl sm:text-2xl italic text-[var(--color-ink)] leading-snug">
+                  &ldquo;{option.response}&rdquo;
                 </p>
               </div>
-            )}
-          </AnimatePresence>
+              <div className="mt-8 pt-6 border-t border-[var(--color-line)]">
+                <ButtonLink
+                  href={destinationFor(option.href)}
+                  size="lg"
+                  className="rounded-[var(--radius-sm)] bg-[var(--color-signal)] hover:bg-[var(--color-signal-deep)] text-white font-medium text-sm px-6 py-3 transition-colors inline-flex items-center gap-2"
+                >
+                  <span>{option.cta}</span>
+                  <Icon name="arrow-right" className="inline size-4 align-[-0.2em]" />
+                </ButtonLink>
+              </div>
+            </div>
+          ) : (
+            <div
+              className="w-full h-full min-h-[16rem] rounded-[var(--radius-md)] border border-dashed border-[var(--color-line)] p-8 flex flex-col items-center justify-center text-center bg-white"
+            >
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--color-signal)] mb-2 block">
+                Select a Stage
+              </span>
+              <p className="font-[family-name:var(--font-display)] text-base sm:text-lg text-[var(--color-ink-muted)] font-medium">
+                Choose your current building phase on the left to view the recommended next step.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

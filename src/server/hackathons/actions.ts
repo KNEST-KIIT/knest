@@ -69,6 +69,7 @@ export async function listPublicHackathons() {
       allowSolo: true,
       galleryPublic: true,
       communityVotingEnabled: true,
+      updatedAt: true,
     },
     orderBy: [desc(hackathonEvents.registrationsOpenAt)],
   })
@@ -574,6 +575,9 @@ export async function saveSubmissionDraft(
     columns: { id: true, status: true },
   })
 
+  if (existing?.status === 'disqualified') {
+    return { ok: false, error: 'This submission has been disqualified and cannot be edited.' }
+  }
   if (existing?.status === 'submitted') {
     return { ok: false, error: 'Your submission has already been submitted and cannot be edited.' }
   }
@@ -613,7 +617,19 @@ export async function saveSubmissionDraft(
     })
     .returning({ id: hackathonSubmissions.id })
   if (written.length === 0) {
-    return { ok: false, error: 'Your submission has already been submitted and cannot be edited.' }
+    const latest = await db.query.hackathonSubmissions.findFirst({
+      where: and(
+        eq(hackathonSubmissions.hackathonId, hackathonId),
+        eq(hackathonSubmissions.teamId, teamId),
+      ),
+      columns: { status: true },
+    })
+    return {
+      ok: false,
+      error: latest?.status === 'disqualified'
+        ? 'This submission has been disqualified and cannot be edited.'
+        : 'Your submission has already been submitted and cannot be edited.',
+    }
   }
 
   return { ok: true }
@@ -628,7 +644,7 @@ export async function submitProject(
 
   const hackathon = await db.query.hackathonEvents.findFirst({
     where: eq(hackathonEvents.id, hackathonId),
-    columns: { status: true, submissionsCloseAt: true },
+    columns: { status: true, submissionsCloseAt: true, minTeamSize: true, allowSolo: true },
   })
   if (!hackathon) return { ok: false, error: 'Hackathon not found.' }
   if (hackathon.status !== 'building') {
@@ -648,6 +664,17 @@ export async function submitProject(
   })
   if (!membership) return { ok: false, error: 'You are not a member of this team.' }
 
+  const [{ value: teamMemberCount } = { value: 0 }] = await db
+    .select({ value: count() })
+    .from(hackathonTeamMembers)
+    .where(and(eq(hackathonTeamMembers.hackathonId, hackathonId), eq(hackathonTeamMembers.teamId, teamId)))
+  if (!hackathon.allowSolo && teamMemberCount < 2) {
+    return { ok: false, error: 'Solo submissions are not allowed. Add at least one teammate before submitting.' }
+  }
+  if (teamMemberCount < hackathon.minTeamSize) {
+    return { ok: false, error: `Your team needs at least ${hackathon.minTeamSize} members before submitting.` }
+  }
+
   const submission = await db.query.hackathonSubmissions.findFirst({
     where: and(
       eq(hackathonSubmissions.hackathonId, hackathonId),
@@ -656,6 +683,7 @@ export async function submitProject(
     columns: { id: true, status: true, projectTitle: true, repoUrl: true },
   })
   if (!submission) return { ok: false, error: 'Save a draft first before submitting.' }
+  if (submission.status === 'disqualified') return { ok: false, error: 'This submission has been disqualified and cannot be submitted.' }
   if (submission.status === 'submitted') return { ok: false, error: 'Already submitted.' }
   if (!submission.projectTitle?.trim()) {
     return { ok: false, error: 'Project title is required before submitting.' }
@@ -829,7 +857,7 @@ export async function getMyJudgeQueue(hackathonId: string) {
       },
     },
   })
-  return assignments
+  return assignments.filter((a) => a.submission?.status === 'submitted')
 }
 
 /** Submit/update scores for one submission from the current judge. */
@@ -876,6 +904,14 @@ export async function submitJudgeScores(
     columns: { id: true },
   })
   if (!assignment) return { ok: false, error: 'You are not assigned to judge this submission.' }
+
+  const submission = await db.query.hackathonSubmissions.findFirst({
+    where: and(eq(hackathonSubmissions.id, submissionId), eq(hackathonSubmissions.hackathonId, hackathonId)),
+    columns: { status: true },
+  })
+  if (!submission || submission.status !== 'submitted') {
+    return { ok: false, error: 'Only active submitted projects can be scored.' }
+  }
 
   // Upsert every criterion score in one transaction (BE-22): a failure part-way leaves no half-saved scorecard.
   await db.transaction(async (tx) => {

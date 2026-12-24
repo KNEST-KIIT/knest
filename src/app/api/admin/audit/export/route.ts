@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { csvHeaders, toCsv } from '@/lib/csv'
+import { csvHeaders, toCsvStream } from '@/lib/csv'
 import { exportAuditLogs, parseDateOnly } from '@/server/audit/queries'
 import { summariseSnapshot } from '@/server/audit/snapshot'
 import { UnauthorizedError } from '@/server/auth/guards'
@@ -20,11 +20,12 @@ export async function GET(request: Request) {
       from: parseDateOnly(q.get('from') ?? undefined) ?? undefined,
       to: parseDateOnly(q.get('to') ?? undefined) ?? undefined,
     })
-    const csv = toCsv([
+    const stream = toCsvStream(
       ['When', 'Who', 'Email', 'Action', 'Record type', 'Record', 'Before', 'After'],
-      ...rows.map((r) => [r.createdAt, r.actorName, r.actorEmail, r.action, r.entityType, r.entityId, summariseSnapshot(r.before, 2000), summariseSnapshot(r.after, 2000)]),
-    ])
-    return new NextResponse(csv, { headers: csvHeaders(`audit-trail-${new Date().toISOString().slice(0, 10)}.csv`) })
+      rows,
+      (r) => [r.createdAt, r.actorName, r.actorEmail, r.action, r.entityType, r.entityId, summariseSnapshot(r.before, 2000), summariseSnapshot(r.after, 2000)],
+    )
+    return new NextResponse(stream, { headers: csvHeaders(`audit-trail-${new Date().toISOString().slice(0, 10)}.csv`) })
   } catch (error) {
     if (error instanceof UnauthorizedError) return NextResponse.json({ error: 'Not permitted.' }, { status: error.status })
     return unexpectedError(error)

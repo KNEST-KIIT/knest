@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound, redirect, unstable_rethrow } from 'next/navigation'
 import type { Session } from 'next-auth'
 import { auth } from './index'
@@ -19,7 +20,7 @@ export type SessionUser = Session['user']
  * "nobody is signed in": during a database outage, treating it as a logout sends signed-in people to a
  * sign-in form that cannot work either, and they conclude their account is gone.
  */
-async function lookupSession(): Promise<{ user: SessionUser | null; failed: boolean }> {
+const lookupSession = cache(async (): Promise<{ user: SessionUser | null; failed: boolean }> => {
   try {
     const session = await auth()
     return { user: session?.user ?? null, failed: false }
@@ -35,7 +36,7 @@ async function lookupSession(): Promise<{ user: SessionUser | null; failed: bool
     console.error('[auth] session lookup failed; treating request as signed out', error)
     return { user: null, failed: true }
   }
-}
+})
 
 /**
  * A staff session that still owes the second factor is treated as an ordinary member everywhere (S-03):

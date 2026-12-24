@@ -1,3 +1,5 @@
+import { formatErrorForLog, logWarn } from '@/server/log'
+
 /**
  * Cloudflare Turnstile, verified on the server (contract module 39: sign-up, sign-in,
  * password reset, application submit, booking request). Only the standalone widget
@@ -60,12 +62,16 @@ export async function verifyTurnstile(
       body,
       signal: AbortSignal.timeout(5000),
     })
-    if (!response.ok) return { ok: false, reason: 'unavailable' }
+    if (!response.ok) {
+      logWarn('turnstile_unavailable', { status: response.status, action: expectedAction })
+      return { ok: false, reason: 'unavailable' }
+    }
     const result = (await response.json()) as { success?: boolean; action?: unknown; hostname?: unknown }
     const validContext = result.action === expectedAction && (!expectedHostname || result.hostname === expectedHostname)
     return result.success === true && validContext ? { ok: true } : { ok: false, reason: 'rejected' }
-  } catch {
+  } catch (error) {
     // Neither the token nor the secret is logged.
+    logWarn('turnstile_unavailable', { action: expectedAction, reason: formatErrorForLog(error) })
     return { ok: false, reason: 'unavailable' }
   }
 }

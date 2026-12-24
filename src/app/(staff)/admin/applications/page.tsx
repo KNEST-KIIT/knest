@@ -7,10 +7,11 @@ import { Pagination } from '@/components/ui/pagination'
 import { formatDate } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
 import { DownloadLink } from '@/components/staff/download-link'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonLink } from '@/components/ui/button'
 import { requireAdminArea } from '@/server/auth/guards'
 import { listApplicationsBoard, listApplicationsForReview } from '@/server/applications/review'
 import { ApplicationsBoard } from './board'
+import { CompareBar } from './compare-bar'
 import { mayExportApplications } from '@/server/applications/review-constants'
 import { REVIEW_PAGE_SIZE, type ReviewFilterStatus } from '@/server/applications/review-constants'
 import { getContentClient } from '@/server/content/payload-client'
@@ -246,19 +247,20 @@ export default async function AdminApplicationsPage({
       ) : (
         <>
       {result.rows.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <form id="compare-form" action="/admin/applications/compare" method="get" className="flex flex-wrap items-center gap-3">
-            <Button type="submit" variant="secondary" size="sm">Compare two selected</Button>
-            <span className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">Tick two applications to the same program, then compare them side by side.</span>
-          </form>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <CompareBar />
           {canExport && <DownloadLink href={`/api/admin/applications/export${exportQuery(params)}`}>Export these as CSV</DownloadLink>}
         </div>
       )}
 
       {result.rows.length === 0 ? (
         <div className="mt-8">
-          <EmptyState heading={params.q || params.program || params.status ? 'No applications match these filters' : 'No submitted applications yet'} body="Submitted applications appear here for the review team. Drafts are not shown." size="compact" />
-          {(params.q || params.program || params.status) && <Link href="/admin/applications" className="mt-4 inline-block font-semibold text-[var(--color-signal)] underline">Clear filters</Link>}
+          <EmptyState
+            heading={params.q || params.program || params.status ? 'No applications match these filters' : 'No submitted applications yet'}
+            body="Submitted applications appear here for the review team. Drafts are not shown."
+            size="compact"
+            action={params.q || params.program || params.status ? <ButtonLink href="/admin/applications" variant="secondary" size="sm">Clear filters</ButtonLink> : undefined}
+          />
         </div>
       ) : (
         <>

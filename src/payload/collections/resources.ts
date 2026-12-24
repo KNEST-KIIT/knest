@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { validateHttpUrlField } from '@/lib/safe-http-url'
 import { canWrite, readPublished } from '../access'
 import { SECTOR_OPTIONS, STAGE_OPTIONS } from '../fields/taxonomy'
 import { seoField } from '../fields/seo'
@@ -53,7 +54,7 @@ export const Resources: CollectionConfig = {
     },
     { name: 'topics', type: 'select', options: [...SECTOR_OPTIONS], hasMany: true },
     { name: 'body', type: 'richText', admin: { description: 'For resources hosted on KNEST.' } },
-    { name: 'externalUrl', type: 'text', admin: { description: 'For resources hosted elsewhere.' } },
+    { name: 'externalUrl', type: 'text', validate: validateHttpUrlField, admin: { description: 'For resources hosted elsewhere.' } },
     { name: 'file', type: 'upload', relationTo: 'media', admin: { description: 'For downloadable templates.' } },
     { name: 'readingMinutes', type: 'number', min: 1 },
     { name: 'featured', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },

@@ -4,11 +4,15 @@ import { Card, Heading, Section, Tag } from '@/components/ui'
 import { PageHeader } from '@/components/layout/page-header'
 import { listInfrastructure } from '@/server/content/infrastructure'
 import { listPartners } from '@/server/content/partners'
+import { buildPageMetadata } from '@/lib/seo'
 import { Icon } from '@/components/ui/icon'
 
-export const metadata: Metadata = {
-  title: 'Ecosystem',
-  description: 'How KNEST works — the triple helix framework, spaces, and partners behind it.',
+export function generateMetadata(): Metadata {
+  return buildPageMetadata({
+    title: 'Ecosystem',
+    description: 'How KNEST works — the triple helix framework, spaces, and partners behind it.',
+    path: '/ecosystem',
+  })
 }
 
 // The six dimensions of the framework, in the words of the official brochure

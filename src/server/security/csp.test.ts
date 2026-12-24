@@ -1,9 +1,15 @@
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildNonceCsp, buildStaticCsp, createNonce, usesNoncePolicy } from './csp'
 
 describe('usesNoncePolicy', () => {
-  it('covers pages KNEST renders itself', () => {
-    for (const path of ['/', '/about', '/programs/launchpad', '/dashboard', '/apply/launchpad', '/login', '/admin/overview', '/admin/applications/123', '/admin/audit']) {
+  it('covers pages KNEST renders itself, including every (staff)/admin section', () => {
+    const staffDirs = readdirSync(path.join(process.cwd(), 'src/app/(staff)/admin'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `/admin/${entry.name}`)
+    expect(staffDirs.length).toBeGreaterThanOrEqual(17)
+    for (const path of ['/', '/about', '/programs/launchpad', '/dashboard', '/apply/launchpad', '/login', '/admin/overview', '/admin/applications/123', '/admin/audit', ...staffDirs]) {
       expect(usesNoncePolicy(path), path).toBe(true)
     }
   })

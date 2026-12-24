@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/admin'
+import { PageHeader, Tabs } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { EmptyState, Table, Tag } from '@/components/ui'
@@ -26,24 +26,20 @@ export default async function DocumentScreeningPage({ searchParams }: { searchPa
   const info = pageInfo(result.total, result.page, SCREENING_PAGE_SIZE)
   const hrefFor = (page: number) => `/admin/documents?view=${view}${page > 1 ? `&page=${page}` : ''}`
 
-  const tab = (value: 'rejected' | 'waiting', label: string, n: number) => (
-    <Link
-      href={`/admin/documents?view=${value}`}
-      aria-current={view === value ? 'page' : undefined}
-      className={`inline-flex min-h-[44px] items-center border-b-2 px-1 text-[length:var(--text-small)] ${view === value ? 'border-[var(--color-signal)] font-bold' : 'border-transparent text-[var(--color-ink-soft)]'}`}
-    >
-      {label} ({n})
-    </Link>
-  )
-
   return (
     <div>
       <PageHeader title="Document screening" description={<>Every uploaded application file is checked for malware before anyone can open it. Files that were rejected, or that have waited more than {STUCK_AFTER_MINUTES} minutes for a result, are listed here. A rejected file is never opened. Ask the applicant to upload it again.</>} />
 
-      <nav aria-label="Queue" className="mt-6 flex gap-6">
-        {tab('rejected', 'Rejected', counts.rejected)}
-        {tab('waiting', 'Waiting too long', counts.waiting)}
-      </nav>
+      <div className="mt-4">
+        <Tabs
+          label="Queue"
+          current={`/admin/documents?view=${view}`}
+          items={[
+            { href: '/admin/documents?view=rejected', label: 'Rejected', count: counts.rejected },
+            { href: '/admin/documents?view=waiting', label: 'Waiting too long', count: counts.waiting },
+          ]}
+        />
+      </div>
 
       {result.rows.length === 0 ? (
         <div className="mt-6">

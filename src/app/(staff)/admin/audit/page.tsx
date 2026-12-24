@@ -2,7 +2,7 @@ import { PageHeader } from '@/components/admin'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { DownloadLink } from '@/components/staff/download-link'
-import { Button, EmptyState } from '@/components/ui'
+import { Alert, Button, Card, EmptyState, Input, Select } from '@/components/ui'
 import { Pagination } from '@/components/ui/pagination'
 import { formatEventTime } from '@/lib/dates'
 import { pageInfo, parsePage } from '@/lib/pagination'
@@ -11,8 +11,6 @@ import { summariseSnapshot } from '@/server/audit/snapshot'
 
 export const metadata: Metadata = { title: 'Audit trail — Admin' }
 export const dynamic = 'force-dynamic'
-
-const control = 'min-h-[44px] w-full min-w-0 rounded-[var(--radius-sm)] border border-[var(--color-line-strong)] bg-[var(--color-paper-raised)] px-3 text-[length:var(--text-small)]'
 
 type Params = { action?: string; entity?: string; actor?: string; from?: string; to?: string; page?: string }
 
@@ -46,61 +44,63 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <div>
       <PageHeader title="Audit trail" description="Every privileged action, who did it, and what changed. Entries cannot be edited here. Dates are in India time." actions={result.total > 0 ? <DownloadLink href={`/api/admin/audit/export${carried.toString() ? `?${carried}` : ''}`}>Export these as CSV</DownloadLink> : undefined} />
 
-      <form key={carried.toString()} method="get" role="search" aria-label="Filter the audit trail" className="mt-6 flex flex-wrap items-end gap-3">
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
+      <form key={carried.toString()} method="get" role="search" aria-label="Filter the audit trail" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Who
-          <select name="actor" defaultValue={actorId ?? ''} className={control}>
+          <Select name="actor" defaultValue={actorId ?? ''}>
             <option value="">Anyone</option>
             {facets.actors.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name ? `${a.name} (${a.email})` : a.email}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Action
-          <select name="action" defaultValue={action ?? ''} className={control}>
+          <Select name="action" defaultValue={action ?? ''}>
             <option value="">All actions</option>
             {facets.actions.map((a) => (
               <option key={a} value={a}>
                 {a.replace(/_/g, ' ')}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           Record type
-          <select name="entity" defaultValue={entityType ?? ''} className={control}>
+          <Select name="entity" defaultValue={entityType ?? ''}>
             <option value="">All record types</option>
             {facets.entityTypes.map((e) => (
               <option key={e} value={e}>
                 {e.replace(/_/g, ' ')}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           From
-          <input type="date" name="from" defaultValue={from ?? ''} className={control} />
+          <Input type="date" name="from" defaultValue={from ?? ''} />
         </label>
-        <label className="flex min-w-0 max-w-full flex-col gap-1 text-[length:var(--text-small)]">
+        <label className="flex min-w-0 flex-col gap-1.5 text-[length:var(--text-small)] font-medium">
           To
-          <input type="date" name="to" defaultValue={to ?? ''} className={control} />
+          <Input type="date" name="to" defaultValue={to ?? ''} />
         </label>
-        <Button type="submit" variant="secondary">
-          Apply filters
-        </Button>
-        {hasFilters && (
-          <Link href="/admin/audit" className="inline-flex min-h-[44px] items-center text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline">
-            Clear filters
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" variant="secondary">
+            Apply filters
+          </Button>
+          {hasFilters && (
+            <Link href="/admin/audit" className="inline-flex min-h-[44px] items-center whitespace-nowrap text-[length:var(--text-small)] font-semibold text-[var(--color-signal)] underline underline-offset-4">
+              Clear filters
+            </Link>
+          )}
+        </div>
       </form>
       {rangeProblem && (
-        <p role="alert" className="mt-4 text-[length:var(--text-small)] font-medium text-[var(--color-critical)]">
+        <Alert tone="error" className="mt-4">
           The end date is before the start date. Swap them to see entries.
-        </p>
+        </Alert>
       )}
 
       {result.rows.length === 0 ? (
@@ -118,20 +118,22 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           </p>
           <ul className="mt-3 flex flex-col gap-3">
             {result.rows.map((row) => (
-              <li key={row.id} className="min-w-0 [overflow-wrap:anywhere] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-4 text-[length:var(--text-small)]">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <p>
-                    <strong>{row.action.replace(/_/g, ' ')}</strong> on {row.entityType.replace(/_/g, ' ')} <code className="text-[var(--color-ink-muted)]">{row.entityId.slice(0, 8)}</code>
-                  </p>
-                  <p className="text-[var(--color-ink-muted)]">{formatEventTime(row.createdAt)}</p>
-                </div>
-                <p className="mt-1 text-[var(--color-ink-muted)]">By {row.actorName ? `${row.actorName} (${row.actorEmail})` : row.actorEmail}</p>
-                <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1 sm:grid-cols-[5rem_minmax(0,1fr)]">
-                  <dt className="text-[var(--color-ink-muted)]">Before</dt>
-                  <dd>{summariseSnapshot(row.before)}</dd>
-                  <dt className="text-[var(--color-ink-muted)]">After</dt>
-                  <dd>{summariseSnapshot(row.after)}</dd>
-                </dl>
+              <li key={row.id}>
+                <Card variant="panel" padding="sm" className="min-w-0 [overflow-wrap:anywhere] p-4 text-[length:var(--text-small)]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p>
+                      <strong>{row.action.replace(/_/g, ' ')}</strong> on {row.entityType.replace(/_/g, ' ')} <code className="text-[var(--color-ink-muted)]">{row.entityId.slice(0, 8)}</code>
+                    </p>
+                    <p className="text-[var(--color-ink-muted)]">{formatEventTime(row.createdAt)}</p>
+                  </div>
+                  <p className="mt-1 text-[var(--color-ink-muted)]">By {row.actorName ? `${row.actorName} (${row.actorEmail})` : row.actorEmail}</p>
+                  <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-1 sm:grid-cols-[5rem_minmax(0,1fr)]">
+                    <dt className="text-[var(--color-ink-muted)]">Before</dt>
+                    <dd>{summariseSnapshot(row.before)}</dd>
+                    <dt className="text-[var(--color-ink-muted)]">After</dt>
+                    <dd>{summariseSnapshot(row.after)}</dd>
+                  </dl>
+                </Card>
               </li>
             ))}
           </ul>

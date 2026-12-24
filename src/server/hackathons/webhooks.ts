@@ -5,6 +5,7 @@ import { db } from '@/db/client'
 import { hackathonAnnouncements, hackathonEvents } from '@/db/schema'
 import { escapeHtml, isDiscordWebhookUrl, isTelegramBotToken, isTelegramChatId, LIMITS, truncate } from './webhook-safety'
 import { readStoredSecret } from '@/server/security/secret-box'
+import { siteUrl } from '@/lib/site-url'
 
 export type WebhookPayload = {
   title: string
@@ -30,7 +31,7 @@ const TYPE_COLORS: Record<string, number> = {
  */
 function buildDiscordEmbed(payload: WebhookPayload) {
   const color = TYPE_COLORS[payload.type] ?? 0x2b3350
-  const appBaseUrl = process.env.NEXTAUTH_URL || 'https://kiitnest.com'
+  const appBaseUrl = siteUrl()
   const hackathonUrl = `${appBaseUrl}/hackathons/${payload.hackathonSlug}`
 
   const fields = (payload.fields ?? []).slice(0, LIMITS.discordFields - 1).map((f) => ({
@@ -41,7 +42,7 @@ function buildDiscordEmbed(payload: WebhookPayload) {
 
   return {
     username: 'KNEST Hackathons',
-    avatar_url: `${appBaseUrl}/icon.png`,
+    avatar_url: `${appBaseUrl}/logo.png`,
     embeds: [
       {
         title: truncate(payload.title, LIMITS.discordTitle),
@@ -54,7 +55,7 @@ function buildDiscordEmbed(payload: WebhookPayload) {
         ],
         footer: {
           text: 'KNEST Innovation Ecosystem',
-          icon_url: `${appBaseUrl}/icon.png`,
+          icon_url: `${appBaseUrl}/logo.png`,
         },
         timestamp: new Date().toISOString(),
       },
@@ -68,7 +69,7 @@ function buildDiscordEmbed(payload: WebhookPayload) {
  * message, and a crafted one could add its own links.
  */
 function buildTelegramMessage(payload: WebhookPayload): string {
-  const appBaseUrl = process.env.NEXTAUTH_URL || 'https://kiitnest.com'
+  const appBaseUrl = siteUrl()
   const hackathonUrl = `${appBaseUrl}/hackathons/${payload.hackathonSlug}`
   const link = payload.actionUrl || hackathonUrl
 
