@@ -6,10 +6,10 @@ import { limitByUser } from '@/server/security/route-limits'
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const limited = await limitByUser('notificationRead')
-  if (limited) return limited
 
   try {
+    const limited = await limitByUser('notificationRead')
+    if (limited) return limited
     const result = await markNotificationRead(id)
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 })
     return NextResponse.json({ ok: true })

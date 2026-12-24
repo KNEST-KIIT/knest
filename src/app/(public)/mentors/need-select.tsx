@@ -24,9 +24,20 @@ export function NeedSelect() {
 
   return (
     <div>
-      <p className="text-[length:var(--text-small)] font-medium">I need help with</p>
-      <div className="mt-3">
-        <SingleSelect options={[...EXPERTISE_OPTIONS]} value={selected} onChange={select} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[length:var(--text-small)] font-medium">I need help with</p>
+        {selected && (
+          <button
+            type="button"
+            onClick={() => router.push('/mentors')}
+            className="inline-flex min-h-[44px] items-center px-2 text-[length:var(--text-small)] font-medium text-[var(--color-signal)] underline underline-offset-4"
+          >
+            Clear selection
+          </button>
+        )}
+      </div>
+      <div className="mt-2">
+        <SingleSelect label="I need help with" options={[...EXPERTISE_OPTIONS]} value={selected} onChange={select} />
       </div>
     </div>
   )

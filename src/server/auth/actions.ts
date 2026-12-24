@@ -1,20 +1,25 @@
 import 'server-only'
 
+import { createHash } from 'node:crypto'
+import { checkRateLimit, RATE_LIMITS } from '@/server/security/rate-limit'
 import { comparePassword, hashPassword, PasswordBusyError } from './password-work'
 import { and, eq, isNull } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { accounts, sessions, users } from '@/db/schema'
 import { accountExistsTemplate, resetPasswordTemplate, setupPasswordTemplate, verifyEmailTemplate } from '@/server/email/templates'
 import { sendEmail } from '@/server/email/send'
-import { consumeToken, issueToken } from './tokens'
+import { consumeToken, issueToken, tokenLooksValid } from './tokens'
 import { DUMMY_HASH } from './dummy-hash'
 import { createDatabaseSession, destroyDatabaseSession } from './session'
+import { hasConfirmedFactor, readChallenge, signChallenge, verifySecondFactor } from './mfa/service'
 import { credentialsSchema, emailSchema, passwordSchema, signupSchema } from './validation'
 import { track } from '@/server/analytics/track'
 import { siteUrl } from '@/lib/site-url'
 import { safeNext } from '@/lib/safe-next'
+import { describeError } from '@/server/email/describe-error'
 
-export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean }
+/** `mfaChallenge` is set when the password was right but a staff second factor is still owed (S-03). */
+export type AuthResult = { ok: true } | { ok: false; error: string; serverError?: boolean; mfaChallenge?: string }
 
 export class ActivationError extends Error {
   constructor(message: string) {
@@ -55,8 +60,26 @@ export async function loginWithPassword(input: unknown): Promise<AuthResult> {
     return { ok: false, error: 'Verify your email before signing in.' }
   }
 
+  // Staff with a second factor do not get a session from the password alone (S-03). The challenge proves the
+  // password step passed; it is worthless without a valid code.
+  if (user.staffRole && (await hasConfirmedFactor(user.id))) {
+    return { ok: false, error: 'Enter the code from your authenticator app.', mfaChallenge: signChallenge(user.id) }
+  }
+
   await createDatabaseSession(user.id)
   return { ok: true }
+}
+
+/** Second step of a staff sign-in: the challenge from the password step plus a code or recovery code. */
+export async function completeMfaLogin(challenge: unknown, code: unknown): Promise<AuthResult & { userId?: string }> {
+  const userId = readChallenge(challenge)
+  const invalid = { ok: false as const, error: 'That code is not right, or the sign-in timed out. Check the code and try again, or start sign-in again.' }
+  if (!userId || typeof code !== 'string' || code.length > 32) return invalid
+  const user = await db.query.users.findFirst({ where: eq(users.id, userId), columns: { id: true, isActive: true, staffRole: true } })
+  if (!user || !user.isActive || !user.staffRole) return invalid
+  if (!(await verifySecondFactor(user.id, code))) return { ...invalid, userId: user.id }
+  await createDatabaseSession(user.id, { mfaVerified: true })
+  return { ok: true, userId: user.id }
 }
 
 /**
@@ -94,9 +117,15 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
     .returning({ id: users.id, email: users.email })
 
   if (!created) {
-    const { subject, text } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
-    await sendEmail({ to: parsed.data.email, subject, text }).catch((error) => {
-      console.error('Failed to send account-exists email:', error)
+    // Per mailbox, whatever connection the signups come from (SEC-09): a stranger must not be able to make this
+    // endpoint mail "you already have an account" to a victim over and over. Same bucket as the verification
+    // resend, so the mailbox's total is bounded. Over the limit the mail is simply not sent and the answer below
+    // is unchanged, so the cap reveals nothing about whether the address exists.
+    const mailbox = `verifySendAddress:${createHash('sha256').update(parsed.data.email).digest('hex')}`
+    if (!(await checkRateLimit(mailbox, RATE_LIMITS.verifySendAddress))) return { ok: true }
+    const { subject, text, html } = accountExistsTemplate(`${siteUrl()}/login`, `${siteUrl()}/reset`)
+    await sendEmail({ to: parsed.data.email, subject, text, html }).catch((error) => {
+      console.error('Failed to send account-exists email:', describeError(error))
     })
     return { ok: true }
   }
@@ -105,7 +134,7 @@ export async function signUpWithPassword(input: unknown): Promise<AuthResult> {
   await sendVerificationEmail(created.email, next).catch((error) => {
     // The account exists; a mail-send failure must not fail the request. The
     // person can ask for the link again from /verify.
-    console.error('Failed to send verification email:', error)
+    console.error('Failed to send verification email:', describeError(error))
   })
 
   return { ok: true }
@@ -129,8 +158,8 @@ export async function sendVerificationEmail(emailInput: string, next?: string | 
   const returnTo = safeNext(next)
   const nextParam = returnTo ? `&next=${encodeURIComponent(returnTo)}` : ''
   const link = `${siteUrl()}/verify/confirm?email=${encodeURIComponent(parsed.data)}&token=${token}${nextParam}`
-  const { subject, text } = verifyEmailTemplate(link)
-  await sendEmail({ to: parsed.data, subject, text }, { ttlMs: VERIFY_TTL_MS })
+  const { subject, text, html } = verifyEmailTemplate(link)
+  await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: VERIFY_TTL_MS })
 
   return { ok: true }
 }
@@ -149,6 +178,12 @@ export async function confirmEmailVerification(
     const parsedPw = passwordSchema.safeParse(newPassword)
     if (!parsedPw.success) {
       return { ok: false, error: parsedPw.error.issues[0]?.message ?? 'Choose a password of at least 12 characters to activate your account.' }
+    }
+    // A bogus or expired link is turned away with one indexed read before any hashing: hashing slots are scarce
+    // (password-work.ts) and a stranger must not spend them with made-up tokens (SEC-07). The transaction below
+    // still makes the real, single-use decision.
+    if (!(await tokenLooksValid('verify-email', parsed.data, token))) {
+      return { ok: false, error: 'That link has expired. Request a new one.' }
     }
     newPasswordHash = await hashPassword(parsedPw.data)
   }
@@ -254,10 +289,10 @@ export async function requestPasswordReset(emailInput: string, next?: string | n
     const token = await issueToken('reset-password', parsed.data, RESET_TTL_MS)
     const returnTo = safeNext(next)
     const link = `${siteUrl()}/reset/confirm?email=${encodeURIComponent(parsed.data)}&token=${token}${returnTo ? `&next=${encodeURIComponent(returnTo)}` : ''}`
-    const { subject, text } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
+    const { subject, text, html } = user.passwordHash ? resetPasswordTemplate(link) : setupPasswordTemplate(link)
     // The link lives for RESET_TTL_MS; a retry after that would deliver a dead link, so the outbox stops there too.
-    await sendEmail({ to: parsed.data, subject, text }, { ttlMs: RESET_TTL_MS }).catch((error) => {
-      console.error('Failed to send reset email:', error)
+    await sendEmail({ to: parsed.data, subject, text, html }, { ttlMs: RESET_TTL_MS }).catch((error) => {
+      console.error('Failed to send reset email:', describeError(error))
     })
   }
 
@@ -275,6 +310,10 @@ export async function resetPassword(
   if (!parsedPassword.success) {
     return { ok: false, error: parsedPassword.error.issues[0]?.message ?? 'Check your password.' }
   }
+
+  // Turn a bogus link away with one indexed read before spending a hashing slot on it (SEC-07). The single-use
+  // decision is still made by consumeToken inside the transaction.
+  if (!(await tokenLooksValid('reset-password', parsedEmail.data, token))) return { ok: false, error: 'That link has expired. Request a new one.' }
 
   // Token consumption, password replacement and revocation either all commit
   // or all roll back. A failed write must not burn the only recovery link.

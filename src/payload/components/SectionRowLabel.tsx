@@ -61,9 +61,9 @@ export const SectionRowLabel: React.FC<{ rowNumber?: number }> = (props) => {
             fontSize: '0.75rem',
             fontWeight: 400,
             padding: '0.1rem 0.4rem',
-            borderRadius: 'var(--radius-sm, 0.25rem)',
-            backgroundColor: 'var(--theme-elevation-150, #eee)',
-            color: 'var(--theme-elevation-500, #666)',
+            borderRadius: 'var(--radius-sm)',
+            backgroundColor: 'var(--color-paper-soft)',
+            color: 'var(--color-ink-soft)',
           }}
         >
           hidden

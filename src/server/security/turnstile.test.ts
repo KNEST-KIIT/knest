@@ -18,6 +18,16 @@ describe('verifyTurnstile', () => {
     expect(seen?.form.get('remoteip')).toBe('203.0.113.7')
   })
 
+  it('accepts the published dummy secret only when Cloudflare marks the result as a testing one', async () => {
+    const dummy = { ...prod, TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA' }
+    const marked = answer({ success: true, hostname: 'example.com', metadata: { result_with_testing_key: true } }) as unknown as typeof fetch
+    expect(await verifyTurnstile('XXXX.DUMMY.TOKEN.XXXX', '1.1.1.1', 'login', dummy, marked)).toEqual({ ok: true })
+    // A real secret never takes this path, even if the answer carries the marker.
+    expect(await verifyTurnstile('tok', '1.1.1.1', 'login', prod, marked)).toEqual({ ok: false, reason: 'rejected' })
+    // The dummy secret without the marker is held to the normal action and hostname checks.
+    expect(await verifyTurnstile('tok', '1.1.1.1', 'login', dummy, answer({ success: true, hostname: 'example.com' }) as unknown as typeof fetch)).toEqual({ ok: false, reason: 'rejected' })
+  })
+
   it('refuses a token the service rejects', async () => {
     expect(await verifyTurnstile('bad', '1.1.1.1', 'login', prod, answer({ success: false }) as unknown as typeof fetch)).toEqual({ ok: false, reason: 'rejected' })
   })

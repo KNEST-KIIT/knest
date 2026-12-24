@@ -14,6 +14,9 @@ export function pathHref(path: RecommendedPath | string, stage: JourneyStage | s
       return '/events'
     case 'CONNECT':
       return '/contact?topic=partnership'
+    case 'REFER':
+      // Faculty land on their own dashboard view, which carries the referral, mentoring and hosting actions.
+      return '/dashboard'
     case 'MENTOR':
       // A mentor's profile is reviewed by staff (USER_JOURNEYS journey 4); their
       // dashboard says so. There is no /profile page (HD-13).

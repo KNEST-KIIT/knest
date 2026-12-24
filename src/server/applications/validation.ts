@@ -14,6 +14,8 @@ export const staffStatusChangeSchema = z.object({
     message: 'Invalid or prohibited status for staff decision.',
   }),
   note: z.string().max(2000, 'The note must be at most 2000 characters.').optional().nullable(),
+  /** Written to the applicant: included in their notification and e-mail and shown on their application page. */
+  message: z.string().max(1500, 'The message to the applicant must be at most 1500 characters.').optional().nullable(),
 })
 
 export type StaffStatusChangeInput = z.infer<typeof staffStatusChangeSchema>
@@ -35,7 +37,7 @@ export function schemaForQuestion(question: ApplicationQuestion): z.ZodTypeAny {
       return required ? schema.min(1, 'This one’s needed.') : schema.optional().or(z.literal(''))
     }
     case 'url': {
-      const schema = z.string().trim().url('That doesn’t look like a URL.')
+      const schema = z.string().trim().max(2048).url('That doesn’t look like a URL.')
       return required ? schema : schema.optional().or(z.literal(''))
     }
     case 'select': {
@@ -45,7 +47,7 @@ export function schemaForQuestion(question: ApplicationQuestion): z.ZodTypeAny {
     }
     case 'multiselect': {
       const values = (question.options ?? []).map((o) => o.value)
-      const schema = z.array(z.string().refine((v) => values.includes(v)))
+      const schema = z.array(z.string().max(200).refine((v) => values.includes(v))).max(100)
       return required ? schema.min(1, 'Pick at least one.') : schema
     }
     case 'file':

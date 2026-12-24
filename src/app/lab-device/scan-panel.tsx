@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { STEP_MS, type Action } from '@/lib/lab-qr/constants'
 import { makeLabCode, scanStudentPass, type StaffScanProblem } from '@/lib/lab-qr/client/flows'
 import { loadRosterEntries, type RosterEntry } from '@/lib/lab-qr/client/session'
@@ -32,6 +32,7 @@ export function ScanPanel() {
   const [log, setLog] = useState<Logged[]>([])
   const [labId, setLabId] = useState<string | null>(null)
   const [deskToken, setDeskToken] = useState('')
+  const scanningRef = useRef(false)
   const [secondsLeft, setSecondsLeft] = useState(30)
   const [results, setResults] = useState<{ verified: number; held: number; rejected: number }>({ verified: 0, held: 0, rejected: 0 })
 
@@ -73,7 +74,17 @@ export function ScanPanel() {
     const make = async () => {
       const now = nowMs()
       madeStep = Math.floor(now / STEP_MS)
-      const next = await makeLabCode(device, labId, mode, now)
+      let next: string
+      try {
+        next = await makeLabCode(device, labId, mode, now)
+      } catch {
+        // Do not leave the last code on screen as if it were current.
+        if (!cancelled) {
+          setDeskToken('')
+          setLog((l) => [{ at: nowMs(), tone: 'bad' as const, text: 'This device could not make the lab desk code. Reload the page, or record attendance by hand.' }, ...l].slice(0, 8))
+        }
+        return
+      }
       if (cancelled) return
       setDeskToken(next)
       setSecondsLeft(Math.max(1, Math.ceil((STEP_MS - (now % STEP_MS)) / 1000)))
@@ -95,25 +106,32 @@ export function ScanPanel() {
   const push = (entry: Omit<Logged, 'at'>) => setLog((l) => [{ at: nowMs(), ...entry }, ...l].slice(0, 8))
 
   async function onPass(text: string) {
-    const at = nowMs()
-    const offline = await probeOffline()
-    let res: Awaited<ReturnType<typeof scanStudentPass>>
+    // One scan at a time: each is signed with its own id, so an overlapping second call would be a second event.
+    if (scanningRef.current) return
+    scanningRef.current = true
     try {
-      res = await scanStudentPass({ scanned: text, roster: roster ?? [], expectedAction: mode, device, outbox, nowMs: at, offline })
-    } catch {
-      // Saving to the device failed. Say so: a silent failure here is a student who believes they were checked in.
-      push({ tone: 'bad', text: 'That scan could not be saved on this device. Scan again, and if it keeps happening, record attendance by hand.' })
-      return
+      const at = nowMs()
+      const offline = await probeOffline()
+      let res: Awaited<ReturnType<typeof scanStudentPass>>
+      try {
+        res = await scanStudentPass({ scanned: text, roster: roster ?? [], expectedAction: mode, device, outbox, nowMs: at, offline })
+      } catch {
+        // Saving to the device failed. Say so: a silent failure here is a student who believes they were checked in.
+        push({ tone: 'bad', text: 'That scan could not be saved on this device. Scan again, and if it keeps happening, record attendance by hand.' })
+        return
+      }
+      if (!res.ok) {
+        push({ tone: 'bad', text: PROBLEMS[res.problem] })
+        return
+      }
+      push({
+        tone: 'good',
+        text: `${res.booking.studentName}: pass accepted for ${mode === 'in' ? 'check in' : 'check out'}. Check their ID card matches this name. ${offline ? 'Saved on this device, not sent yet.' : 'Sending.'}`,
+      })
+      await syncNow()
+    } finally {
+      scanningRef.current = false
     }
-    if (!res.ok) {
-      push({ tone: 'bad', text: PROBLEMS[res.problem] })
-      return
-    }
-    push({
-      tone: 'good',
-      text: `${res.booking.studentName}: pass accepted for ${mode === 'in' ? 'check in' : 'check out'}. Check their ID card matches this name. ${offline ? 'Saved on this device, not sent yet.' : 'Sending.'}`,
-    })
-    await syncNow()
   }
 
   if (roster === null) return <p role="status">Loading your list.</p>

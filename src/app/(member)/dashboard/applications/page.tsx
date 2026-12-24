@@ -13,7 +13,7 @@ export default async function ApplicationsPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Your applications
       </Heading>
 
@@ -28,8 +28,8 @@ export default async function ApplicationsPage() {
       ) : (
         <div className="mt-8 flex flex-col gap-4">
           {rows.map(({ application, programTitle, programSlug }) => (
-            <Card key={application.id} className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
+            <Card key={application.id} variant="panel" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <Heading as="h2" size="heading">
                   {programTitle}
                 </Heading>
@@ -37,17 +37,17 @@ export default async function ApplicationsPage() {
                   {application.submittedAt ? `Submitted ${formatDate(application.submittedAt)}` : 'Not submitted'}
                 </p>
               </div>
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <ApplicationStatusBadge status={application.status} />
                 {application.status === 'draft' && programSlug ? (
                   <ButtonLink href={`/apply/${programSlug}`} size="sm">
                     Continue
                   </ButtonLink>
-                ) : application.status !== 'draft' ? (
+                ) : (
                   <ButtonLink href={`/dashboard/applications/${application.id}`} variant="secondary" size="sm">
-                    View application
+                    {application.status === 'draft' ? 'View draft' : 'View application'}
                   </ButtonLink>
-                ) : null}
+                )}
               </div>
             </Card>
           ))}

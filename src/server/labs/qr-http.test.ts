@@ -12,20 +12,18 @@ afterEach(() => {
 })
 
 describe('qrRoute', () => {
-  it('answers 404 without running the handler unless both flags are exactly "true"', async () => {
+  it('answers 404 without running the handler when either flag is exactly "false"', async () => {
     let ran = false
     const handler = async () => {
       ran = true
       return Response.json({ ok: true }) as never
     }
     const combos: [string | undefined, string | undefined][] = [
-      [undefined, undefined],
-      ['true', undefined],
-      [undefined, 'true'],
-      ['true', 'false'],
+      ['false', undefined],
       ['false', 'true'],
-      ['true', 'TRUE'],
-      ['true', '1'],
+      ['false', 'false'],
+      [undefined, 'false'],
+      ['true', 'false'],
     ]
     for (const [booking, qr] of combos) {
       if (booking === undefined) delete process.env.FEATURE_LAB_BOOKING
@@ -36,6 +34,12 @@ describe('qrRoute', () => {
       expect(res.status, `${booking}/${qr}`).toBe(404)
     }
     expect(ran).toBe(false)
+  })
+
+  it('runs the handler when neither flag is set: every feature ships on', async () => {
+    delete process.env.FEATURE_LAB_BOOKING
+    delete process.env.FEATURE_LAB_ATTENDANCE_QR
+    expect((await qrRoute(async () => Response.json({ ok: true }) as never)).status).toBe(200)
   })
 
   it('runs the handler when both are on and maps a failed permission check to its status', async () => {

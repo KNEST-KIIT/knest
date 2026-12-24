@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound, redirect, unstable_rethrow } from 'next/navigation'
 import type { Session } from 'next-auth'
 import { auth } from './index'
@@ -18,8 +19,12 @@ export type SessionUser = Session['user']
  * Looks the session up and says whether the lookup itself failed. A failed lookup is not the same as
  * "nobody is signed in": during a database outage, treating it as a logout sends signed-in people to a
  * sign-in form that cannot work either, and they conclude their account is gone.
+ *
+ * Memoised per request with React's cache(): a dashboard render calls the guards four or more times (layout, page,
+ * notifications, shell), and each lookup is three to five queries, so without this one page re-proves the same
+ * identity a dozen times. Outside a render (route handlers, scripts) cache() simply calls through.
  */
-async function lookupSession(): Promise<{ user: SessionUser | null; failed: boolean }> {
+const lookupSession = cache(async (): Promise<{ user: SessionUser | null; failed: boolean }> => {
   try {
     const session = await auth()
     return { user: session?.user ?? null, failed: false }
@@ -35,10 +40,20 @@ async function lookupSession(): Promise<{ user: SessionUser | null; failed: bool
     console.error('[auth] session lookup failed; treating request as signed out', error)
     return { user: null, failed: true }
   }
+})
+
+/**
+ * A staff session that still owes the second factor is treated as an ordinary member everywhere (S-03):
+ * the one choke point, so a check written as `user.staffRole` anywhere in the code fails closed. The
+ * raw state stays on `staffMfa` for the page that resolves it.
+ */
+function withoutUnverifiedStaff(user: SessionUser | null): SessionUser | null {
+  if (user && user.staffRole && (user.staffMfa === 'needs-verify' || user.staffMfa === 'needs-enrol')) return { ...user, staffRole: null }
+  return user
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  return (await lookupSession()).user
+  return withoutUnverifiedStaff((await lookupSession()).user)
 }
 
 /** Requires any signed-in user. Redirects to login, preserving the destination. */
@@ -51,7 +66,7 @@ export async function requireUser(returnTo?: string): Promise<SessionUser> {
     const target = returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : '/login'
     redirect(target)
   }
-  return user
+  return withoutUnverifiedStaff(user) as SessionUser
 }
 
 /**
@@ -78,10 +93,15 @@ export async function requirePlatformRole(
  * tells an attacker where to point their effort.
  */
 export async function requireStaff(): Promise<SessionUser & { staffRole: StaffRole }> {
-  const user = await getSessionUser()
+  const user = (await lookupSession()).user
   if (!user?.staffRole) notFound()
+  // Staff features need the second factor (S-03). Send the person to the one page that can satisfy it.
+  if (user.staffMfa === 'needs-verify' || user.staffMfa === 'needs-enrol') redirect(MFA_PAGE)
   return user as SessionUser & { staffRole: StaffRole }
 }
+
+/** The one signed-in page that works before the staff second factor is satisfied. */
+export const MFA_PAGE = '/dashboard/account/security'
 
 export async function requireAdminArea(
   area: AdminArea,
@@ -113,6 +133,17 @@ export async function requireSelf(userId: string): Promise<SessionUser> {
   const user = await requireUserOrThrow()
   if (user.id !== userId) throw new UnauthorizedError(403)
   return user
+}
+
+/**
+ * For the routes that RESOLVE the second factor (enrol, confirm, verify): the one place a staff session that
+ * still owes it is let through, with its real staff role. Everything else uses the guards above.
+ */
+export async function requireStaffIdentityOrThrow(): Promise<SessionUser & { staffRole: StaffRole }> {
+  const { user } = await lookupSession()
+  if (!user) throw new UnauthorizedError(401)
+  if (!user.staffRole) throw new UnauthorizedError(403)
+  return user as SessionUser & { staffRole: StaffRole }
 }
 
 export async function requireStaffOrThrow(

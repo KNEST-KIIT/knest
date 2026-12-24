@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ButtonLink, Card, EmptyState, Heading, Section } from '@/components/ui'
+import { ButtonLink, Card, EmptyState, Heading, Section, Tag } from '@/components/ui'
 import { formatEventTime } from '@/lib/dates'
 import { requireUser } from '@/server/auth/guards'
 import { listRegisteredEventsForUser } from '@/server/events/actions'
@@ -19,7 +19,7 @@ export default async function DashboardEventsPage() {
 
   return (
     <Section>
-      <Heading as="h1" size="display">
+      <Heading as="h1" size="page">
         Your events
       </Heading>
 
@@ -41,7 +41,7 @@ export default async function DashboardEventsPage() {
               <div className="mt-4 flex flex-col gap-4">
                 {upcoming.map(({ event, registration }) =>
                   event ? (
-                    <Card key={registration.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <Card key={registration.id} variant="panel" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="font-medium">{event.title}</p>
                         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
@@ -66,13 +66,19 @@ export default async function DashboardEventsPage() {
               <div className="mt-4 flex flex-col gap-4">
                 {past.map(({ event, registration }) =>
                   event ? (
-                    <Card key={registration.id} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between opacity-70">
+                    <Card key={registration.id} variant="panel" className="flex flex-col gap-3 bg-[var(--color-paper-soft)] sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="font-medium">{event.title}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-medium">{event.title}</p>
+                          <Tag tone="archive">Finished</Tag>
+                        </div>
                         <p className="text-[length:var(--text-small)] text-[var(--color-ink-muted)]">
                           {formatEventTime(event.startsAt)}
                         </p>
                       </div>
+                      <ButtonLink href={`/events/${event.slug}`} variant="ghost" size="sm">
+                        View details
+                      </ButtonLink>
                     </Card>
                   ) : null,
                 )}

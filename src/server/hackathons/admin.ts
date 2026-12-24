@@ -15,6 +15,12 @@ import { requireUserOrThrow, UnauthorizedError } from '@/server/auth/guards'
 import type { StaffRole } from '@/server/auth/roles'
 import { isDiscordWebhookUrl, isTelegramBotToken, isTelegramChatId } from './webhook-safety'
 import { dispatchHackathonWebhook } from './webhooks'
+import { encryptSecret } from '@/server/security/secret-box'
+
+function sealWebhookSecret(value: string | undefined, purpose: string): string | null {
+  const trimmed = value?.trim()
+  return trimmed ? encryptSecret(trimmed, purpose) : null
+}
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
@@ -94,6 +100,10 @@ export async function upsertHackathonEvent(data: {
 
   // Validate criteria weights sum to 100 if present
   if (data.judgingCriteria && data.judgingCriteria.length > 0) {
+    // A weight is a whole percentage; without this, 150 and -50 sum to 100 and skew every score.
+    if (data.judgingCriteria.length > 12 || data.judgingCriteria.some((c) => !Number.isInteger(c.weight) || c.weight < 1 || c.weight > 100)) {
+      return { ok: false, error: 'Judging criteria: use up to 12 criteria, each weighted by a whole number from 1 to 100.' }
+    }
     const totalWeight = data.judgingCriteria.reduce((sum, c) => sum + c.weight, 0)
     if (totalWeight !== 100) {
       return { ok: false, error: `Judging criteria weights must sum to 100% (currently ${totalWeight}%).` }
@@ -104,8 +114,8 @@ export async function upsertHackathonEvent(data: {
   const payload = {
     slug: data.slug.trim().toLowerCase(),
     title: data.title.trim(),
-    tagline: data.tagline?.trim(),
-    description: data.description?.trim(),
+    tagline: data.tagline?.trim().slice(0, 300),
+    description: data.description?.trim().slice(0, 20_000),
     status: data.status ?? 'draft',
     minTeamSize: data.minTeamSize ?? 1,
     maxTeamSize: data.maxTeamSize ?? 4,
@@ -114,11 +124,12 @@ export async function upsertHackathonEvent(data: {
     registrationsCloseAt: data.registrationsCloseAt ?? null,
     submissionsOpenAt: data.submissionsOpenAt ?? null,
     submissionsCloseAt: data.submissionsCloseAt ?? null,
-    prizePoolSummary: data.prizePoolSummary?.trim(),
+    prizePoolSummary: data.prizePoolSummary?.trim().slice(0, 1000),
     tracks: data.tracks ?? [],
     judgingCriteria: data.judgingCriteria ?? [],
-    discordWebhookUrl: data.discordWebhookUrl?.trim() || null,
-    telegramBotToken: data.telegramBotToken?.trim() || null,
+    // Both are credentials: stored as ciphertext, readable only by the webhook sender (S-09).
+    discordWebhookUrl: sealWebhookSecret(data.discordWebhookUrl, 'hackathon-discord'),
+    telegramBotToken: sealWebhookSecret(data.telegramBotToken, 'hackathon-telegram'),
     telegramChatId: data.telegramChatId?.trim() || null,
     galleryPublic: data.galleryPublic ?? false,
     communityVotingEnabled: data.communityVotingEnabled ?? false,

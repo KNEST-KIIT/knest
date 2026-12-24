@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { allowedOrigins, guardRequest } from './edge-guard'
+import { allowedOrigins, anonymousQueryTooLarge, guardRequest } from './edge-guard'
+
+describe('anonymousQueryTooLarge (the route handler applies it when the session is not real)', () => {
+  const q = (params: Record<string, string>) => anonymousQueryTooLarge((name) => params[name] ?? null, Object.keys(params))
+  it('flags everything the edge pre-filter flags, so a forged cookie gains nothing', () => {
+    expect(q({ limit: '0' })).toBe(true)
+    expect(q({ limit: '101' })).toBe(true)
+    expect(q({ pagination: 'false' })).toBe(true)
+    expect(q({ depth: '3' })).toBe(true)
+    const wide = Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`where[and][${n}][a][equals]`, 'a']))
+    expect(q(wide)).toBe(true)
+  })
+  it('lets ordinary reads through', () => {
+    expect(q({})).toBe(false)
+    expect(q({ limit: '100', depth: '2', 'where[a][equals]': 'x' })).toBe(false)
+  })
+})
 
 const headers = (h: Record<string, string>) => (name: string) => h[name.toLowerCase()] ?? null
 const SECRET = 's'.repeat(40)
@@ -22,6 +38,7 @@ describe('origin verification (production sits behind CloudFront)', () => {
 
   it('leaves only the health check open, which does not pass through CloudFront', () => {
     expect(guardRequest({ method: 'GET', pathname: '/api/health', header: headers({}) }, env)).toEqual({ allow: true })
+    expect(guardRequest({ method: 'GET', pathname: '/api/live', header: headers({}) }, env)).toEqual({ allow: true })
     expect(guardRequest({ method: 'GET', pathname: '/api/healthz', header: headers({}) }, env).allow).toBe(false)
   })
 
@@ -83,5 +100,29 @@ describe('same-origin writes', () => {
     expect(read('0', 'authjs.session-token=abc').allow).toBe(true)
     expect(read('0', 'a=b; __Secure-authjs.session-token=abc').allow).toBe(true)
     expect(guardRequest({ method: 'GET', pathname: '/programs', header: headers({}), query: () => '0' }, sameSite).allow).toBe(true)
+  })
+
+  it('also refuses anonymous pagination=false, deep depth and wide where clauses (S-07)', () => {
+    const read = (params: Record<string, string>, cookie?: string) =>
+      guardRequest(
+        {
+          method: 'GET',
+          pathname: '/api/startups',
+          header: headers(cookie ? { cookie } : {}),
+          query: (name) => params[name] ?? null,
+          queryNames: () => Object.keys(params),
+        },
+        sameSite,
+      )
+    expect(read({ pagination: 'false' })).toEqual({ allow: false, status: 400, reason: 'query-too-large' })
+    expect(read({ pagination: 'true', limit: '20' }).allow).toBe(true)
+    expect(read({ depth: '2' }).allow).toBe(true)
+    expect(read({ depth: '3' }).allow).toBe(false)
+    expect(read({ depth: 'x' }).allow).toBe(false)
+    const wide = Object.fromEntries(Array.from({ length: 9 }, (_, n) => [`where[and][${n}][title][equals]`, 'a']))
+    expect(read(wide).allow).toBe(false)
+    expect(read({ 'where[title][equals]': 'a' }).allow).toBe(true)
+    // Signed-in staff are not capped.
+    expect(read({ pagination: 'false', depth: '5' }, 'authjs.session-token=abc').allow).toBe(true)
   })
 })

@@ -14,6 +14,7 @@ function positive(value: string | undefined, fallback: number): number {
  *    DB_STATEMENT_TIMEOUT_MS=0 turns them off (the migration job does, since an index build can be slow).
  *  - idleTimeoutMillis: idle connections are returned before a managed database drops them silently.
  *  - keepAlive: detects a dead peer after a failover.
+ *  - lock_timeout: off unless DB_LOCK_TIMEOUT_MS is set; the migration job sets it (src/db/migrate.ts).
  */
 export function poolSettings(env: Env = process.env) {
   const base = {
@@ -21,6 +22,8 @@ export function poolSettings(env: Env = process.env) {
     connectionTimeoutMillis: positive(env.DB_CONNECT_TIMEOUT_MS, 5_000),
     idleTimeoutMillis: positive(env.DB_IDLE_TIMEOUT_MS, 30_000),
     keepAlive: true,
+    // Set only by the migration job: DDL that cannot get its lock fails instead of queueing behind a long transaction.
+    ...(positive(env.DB_LOCK_TIMEOUT_MS, 0) > 0 ? { options: `-c lock_timeout=${positive(env.DB_LOCK_TIMEOUT_MS, 0)}` } : {}),
   }
   if (env.DB_STATEMENT_TIMEOUT_MS === '0') return base
   const statementMs = positive(env.DB_STATEMENT_TIMEOUT_MS, 15_000)

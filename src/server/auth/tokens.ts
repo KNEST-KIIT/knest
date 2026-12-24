@@ -18,9 +18,10 @@ import { verificationTokens } from '@/db/schema'
  * 256-bit token needs no salt or slow hash; the digest is enough.
  */
 
-type Purpose = 'verify-email' | 'reset-password' | 'link-google'
+export type Purpose = 'verify-email' | 'reset-password' | 'link-google'
 
-function scopedIdentifier(purpose: Purpose, email: string): string {
+/** The `verification_tokens.identifier` a purpose and address map to. Exported so erasure deletes by exact value, not by pattern. */
+export function scopedIdentifier(purpose: Purpose, email: string): string {
   return `${purpose}:${email}`
 }
 
@@ -40,6 +41,20 @@ export async function issueToken(purpose: Purpose, email: string, ttlMs: number)
     .values({ identifier, token: hashToken(token), expires: new Date(Date.now() + ttlMs) })
 
   return token
+}
+
+/**
+ * A cheap read: is there an unexpired token matching this one? Does not consume it. Callers use it to turn away
+ * bogus links BEFORE spending a slow password hash on them (SEC-07); the real, single-use decision is still
+ * consumeToken inside the transaction.
+ */
+export async function tokenLooksValid(purpose: Purpose, email: string, token: string): Promise<boolean> {
+  const [row] = await db
+    .select({ expires: verificationTokens.expires })
+    .from(verificationTokens)
+    .where(and(eq(verificationTokens.identifier, scopedIdentifier(purpose, email)), eq(verificationTokens.token, hashToken(token))))
+    .limit(1)
+  return Boolean(row) && row!.expires.getTime() > Date.now()
 }
 
 /**

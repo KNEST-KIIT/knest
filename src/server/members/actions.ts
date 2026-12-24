@@ -9,6 +9,9 @@ export type MemberResult = { ok: true } | { ok: false; error: string }
 
 export const ASSIGNABLE_STAFF_ROLES = staffRoleEnum.enumValues
 
+export { cleanReason, MAX_REASON } from './reason'
+import { cleanReason } from './reason'
+
 /** True if `value` is a staff role the database accepts, or null (which clears staff access). */
 export function isStaffRoleOrNull(value: unknown): value is StaffRole | null {
   return value === null || (typeof value === 'string' && (ASSIGNABLE_STAFF_ROLES as readonly string[]).includes(value))
@@ -31,7 +34,7 @@ async function otherActiveSuperAdmins(client: Pick<typeof db, 'select'>, exceptU
  * lookup also refuses inactive users on its own (active-only-adapter.ts), so
  * even a session created concurrently cannot survive.
  */
-export async function setMemberActive(userId: string, isActive: boolean): Promise<MemberResult> {
+export async function setMemberActive(userId: string, isActive: boolean, reason?: unknown): Promise<MemberResult> {
   const actor = await requireStaffOrThrow('users') // 'users' is super_admin only
   if (userId === actor.id) return { ok: false, error: 'You can’t change your own account here.' }
 
@@ -59,7 +62,7 @@ export async function setMemberActive(userId: string, isActive: boolean): Promis
       entityType: 'user',
       entityId: userId,
       before: { isActive: target.isActive },
-      after: { isActive },
+      after: { isActive, reason: cleanReason(reason) },
     })
     return { ok: true }
   })
@@ -73,7 +76,7 @@ export async function setMemberActive(userId: string, isActive: boolean): Promis
  * and it is audited. Nobody can change their own role, and the last active super
  * admin cannot be removed or demoted (it would lock everyone out of the console).
  */
-export async function setStaffRole(userId: string, role: StaffRole | null): Promise<MemberResult> {
+export async function setStaffRole(userId: string, role: StaffRole | null, reason?: unknown): Promise<MemberResult> {
   const actor = await requireStaffOrThrow('users')
   if (userId === actor.id) return { ok: false, error: 'You can’t change your own staff role.' }
 
@@ -100,7 +103,7 @@ export async function setStaffRole(userId: string, role: StaffRole | null): Prom
       entityType: 'user',
       entityId: userId,
       before: { staffRole: target.staffRole },
-      after: { staffRole: role },
+      after: { staffRole: role, reason: cleanReason(reason) },
     })
     return { ok: true }
   })

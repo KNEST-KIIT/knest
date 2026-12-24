@@ -11,6 +11,7 @@ import { slugField } from '../fields/slug'
  */
 export const Infrastructure: CollectionConfig = {
   slug: 'infrastructure',
+  labels: { singular: 'Space', plural: 'Infrastructure' },
   versions: { drafts: true },
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'spaceType', '_status'] },
   access: {

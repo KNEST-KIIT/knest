@@ -11,23 +11,28 @@ import nodemailer from 'nodemailer'
  *    reset links are visible during local development without a mailbox.
  */
 
-type Message = { to: string; subject: string; text: string }
+/** `html` is the designed version (src/server/email/layout.ts); `text` is always sent alongside it as the plain-text part. */
+export type Message = { to: string; subject: string; text: string; html?: string | null }
 
 const DEFAULT_FROM = 'KNEST <no-reply@knest.kiit.ac.in>'
 
 export type SesLikeClient = { send: (command: unknown) => Promise<unknown> }
 
-/** Sends one plain-text message through an SES v2 client. Exported so it can be tested with a stand-in client. */
-export async function sendViaSes(client: SesLikeClient, message: Message, from: string, configurationSet?: string): Promise<void> {
+/** Sends one message (plain text, plus HTML when there is one) through an SES v2 client. Exported so it can be tested with a stand-in client. */
+export async function sendViaSes(client: SesLikeClient, message: Message, from: string, configurationSet?: string, replyTo?: string): Promise<void> {
   const { SendEmailCommand } = await import('@aws-sdk/client-sesv2')
   await client.send(
     new SendEmailCommand({
       FromEmailAddress: from,
+      ...(replyTo ? { ReplyToAddresses: [replyTo] } : {}),
       Destination: { ToAddresses: [message.to] },
       Content: {
         Simple: {
           Subject: { Data: message.subject, Charset: 'UTF-8' },
-          Body: { Text: { Data: message.text, Charset: 'UTF-8' } },
+          Body: {
+            Text: { Data: message.text, Charset: 'UTF-8' },
+            ...(message.html ? { Html: { Data: message.html, Charset: 'UTF-8' } } : {}),
+          },
         },
       },
       ...(configurationSet ? { ConfigurationSetName: configurationSet } : {}),
@@ -79,9 +84,11 @@ export async function sendEmail(input: Message, options: { ttlMs?: number } = {}
 /** One immediate attempt through the configured transport. Throws on failure. */
 export async function sendEmailDirect(input: Message): Promise<void> {
   const from = process.env.EMAIL_FROM ?? DEFAULT_FROM
+  // Mail goes out from a no-reply address. When a monitored inbox is configured, replies land there instead of nowhere.
+  const replyTo = process.env.EMAIL_REPLY_TO?.trim() || undefined
 
   if (process.env.EMAIL_TRANSPORT === 'ses') {
-    await sendViaSes(await ses(), input, from, process.env.SES_CONFIGURATION_SET || undefined)
+    await sendViaSes(await ses(), input, from, process.env.SES_CONFIGURATION_SET || undefined, replyTo)
     return
   }
 
@@ -98,5 +105,5 @@ export async function sendEmailDirect(input: Message): Promise<void> {
     return
   }
 
-  await smtpTransporter.sendMail({ from, to: input.to, subject: input.subject, text: input.text })
+  await smtpTransporter.sendMail({ from, ...(replyTo ? { replyTo } : {}), to: input.to, subject: input.subject, text: input.text, ...(input.html ? { html: input.html } : {}) })
 }

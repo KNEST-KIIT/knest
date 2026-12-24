@@ -1,3 +1,4 @@
+import { readJsonCapped } from '@/server/http/request-guards'
 import { unexpectedError } from '@/server/http/errors'
 import { NextResponse } from 'next/server'
 import { UnauthorizedError } from '@/server/auth/guards'
@@ -5,7 +6,7 @@ import { startApplication } from '@/server/applications/actions'
 import { RateLimitError } from '@/server/security/rate-limit'
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null)
+  const body = await readJsonCapped(request)
   const programSlug = typeof body?.programSlug === 'string' ? body.programSlug : undefined
   if (!programSlug) return NextResponse.json({ error: 'Missing program.' }, { status: 400 })
 

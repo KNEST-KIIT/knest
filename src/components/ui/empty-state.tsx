@@ -21,7 +21,8 @@ export function EmptyState({
   heading: string
   body: string
   action?: React.ReactNode
-  size?: 'default' | 'compact'
+  /** `inline` sits inside a card or panel that already has its own surface: no second border or fill. */
+  size?: 'default' | 'compact' | 'inline'
   className?: string
   /** Defaults to h2: on every page that uses this, the empty state stands in for the h2 a populated list would otherwise show first (spec §46 — this is a first-class, frequently-seen surface, not an afterthought). Override when nesting under a section that already has its own h2. */
   headingLevel?: 'h2' | 'h3'
@@ -30,16 +31,16 @@ export function EmptyState({
     <div
       className={cn(
         'flex flex-col items-center justify-center text-center',
-        'rounded-[var(--radius-lg)] border border-dashed border-[var(--color-line)]',
-        'bg-[var(--color-paper-soft)]',
-        size === 'compact' ? 'px-6 py-12' : 'px-6 py-20 md:py-28',
+        size === 'inline' ? '' : 'rounded-[var(--radius-lg)] border border-dashed border-[var(--color-line)] bg-[var(--color-paper-soft)]',
+        // A phone is about 360px wide: the old 160px of padding above and below left an empty state taller than the screen.
+        size === 'inline' ? 'px-0 py-3 md:py-4' : size === 'compact' ? 'px-3 py-6 md:py-8' : 'px-3 py-10 md:py-14',
         className,
       )}
     >
-      <Heading as={headingLevel} size={size === 'compact' ? 'heading' : 'title'} className="tracking-tight">
+      <Heading as={headingLevel} size={size === 'default' ? 'title' : 'heading'} className="tracking-tight">
         {heading}
       </Heading>
-      <p className="mt-4 max-w-[46ch] text-[var(--color-ink-soft)]">{body}</p>
+      <p className={cn('max-w-[46ch] text-[var(--color-ink-soft)]', size === 'default' ? 'mt-4' : 'mt-2')}>{body}</p>
       {action && <div className="mt-8">{action}</div>}
     </div>
   )

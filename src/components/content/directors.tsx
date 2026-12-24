@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useId, useRef } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Heading } from '@/components/ui'
 
 export interface DirectorProfile {
@@ -174,7 +174,7 @@ export function Directors() {
 
       <ul className="mt-6 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {DIRECTORS.map((d) => (
-          <motion.li
+          <m.li
             key={d.name}
             whileHover={reduceMotion ? undefined : { y: -4 }}
             transition={{ duration: 0.2 }}
@@ -211,7 +211,7 @@ export function Directors() {
                 </p>
               </div>
 
-              <div className="flex w-full items-center justify-between gap-2 border-t border-[var(--color-line)]/50 pt-2.5">
+              <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-[var(--color-line)]/50 pt-2.5">
                 <button
                   type="button"
                   onClick={() => open(d)}
@@ -233,7 +233,7 @@ export function Directors() {
                 </a>
               </div>
             </div>
-          </motion.li>
+          </m.li>
         ))}
       </ul>
 
@@ -245,7 +245,7 @@ export function Directors() {
             className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10"
           >
             {/* Backdrop */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -256,7 +256,7 @@ export function Directors() {
             />
 
             {/* Modal Content */}
-            <motion.div
+            <m.div
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}
@@ -371,7 +371,7 @@ export function Directors() {
                   Close
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

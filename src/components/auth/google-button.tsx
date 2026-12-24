@@ -9,10 +9,10 @@ export function GoogleButton({ label, next }: { label: string; next: string | nu
       {next && <input type="hidden" name="next" value={next} />}
       <button
         type="submit"
-        className="group relative flex w-full items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-ink)] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-signal)]/60 hover:bg-[var(--color-paper-soft)]/50 active:translate-y-0 active:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] cursor-pointer"
+        className="group flex h-[var(--control-height-lg)] w-full cursor-pointer items-center justify-center gap-3 rounded-[var(--radius-md)] border border-[var(--color-line-strong)] bg-white px-4 text-sm font-semibold text-[var(--color-ink)] transition-colors duration-200 hover:border-[var(--color-ink-muted)] hover:bg-[var(--color-paper-soft)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] motion-reduce:transition-none"
       >
         <svg
-          className="size-5 shrink-0 transition-transform duration-200 group-hover:scale-105"
+          className="size-[1.25rem] shrink-0"
           viewBox="0 0 24 24"
           aria-hidden="true"
         >

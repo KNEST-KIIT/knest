@@ -2,7 +2,9 @@ import { relations } from 'drizzle-orm'
 import { boolean, index, integer, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
 import type { AdapterAccountType } from 'next-auth/adapters'
 import {
+  affiliation,
   appSchema,
+  mentorReviewStatus,
   journeyStage,
   mentorAvailability,
   platformRole,
@@ -57,6 +59,14 @@ export const users = appSchema.table(
     expertiseAreas: text('expertise_areas').array().notNull().default([]),
     yearsOfExperience: integer('years_of_experience'),
     mentorAvailability: mentorAvailability('mentor_availability'),
+    /** Staff review of a self-declared mentor. Null reads as pending. Written by the staff approve action (PM-17). */
+    mentorReviewStatus: mentorReviewStatus('mentor_review_status'),
+    mentorReviewedAt: timestamp('mentor_reviewed_at', { mode: 'date', withTimezone: true }),
+    mentorReviewedBy: text('mentor_reviewed_by'),
+
+    // --- KIIT affiliation (PM-10) ---
+    affiliation: affiliation('affiliation').notNull().default('external'),
+    affiliationUpdatedAt: timestamp('affiliation_updated_at', { mode: 'date', withTimezone: true }),
 
     // --- Journey (spec §09) ---
     journeyStage: journeyStage('journey_stage'),
@@ -117,6 +127,8 @@ export const sessions = appSchema.table(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     expires: timestamp('expires', { mode: 'date', withTimezone: true }).notNull(),
+    /** When this session passed the staff second factor (S-03). Null for sessions that have not. */
+    mfaVerifiedAt: timestamp('mfa_verified_at', { mode: 'date', withTimezone: true }),
   },
   (table) => [index('sessions_user_id_idx').on(table.userId)],
 )

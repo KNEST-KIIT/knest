@@ -54,6 +54,33 @@ for (const [key, value] of Object.entries(totals)) {
   console.log(`${over ? 'FAIL' : 'ok  '} ${key}: ${value} bytes${typeof limit === 'number' ? ` (limit ${limit})` : ''}`)
 }
 
+// Per-route first-load budgets. The site-wide totals above are dominated by the CMS admin (about 900 KB gzip that no
+// visitor downloads), so on their own they would let a 100 KB regression on a public page pass. Each route's first
+// load is the gzip size of the chunks Next lists for it in .next/diagnostics/route-bundle-stats.json. The first
+// budget whose pattern matches the route applies; a route that matches none is reported but not failed.
+const statsFile = join(root, '.next', 'diagnostics', 'route-bundle-stats.json')
+const gzCache = new Map()
+const gzOf = (rel) => {
+  // The stats file records Windows paths with backslashes when it is built on Windows.
+  const full = join(root, rel.split(String.fromCharCode(92)).join('/'))
+  if (!gzCache.has(full)) gzCache.set(full, existsSync(full) ? gz(full) : 0)
+  return gzCache.get(full)
+}
+if (Array.isArray(budget.routes) && existsSync(statsFile)) {
+  const stats = JSON.parse(readFileSync(statsFile, 'utf8'))
+  const rows = stats
+    .filter((r) => r.route && Array.isArray(r.firstLoadChunkPaths))
+    .map((r) => ({ route: r.route, bytes: r.firstLoadChunkPaths.filter((p) => p.endsWith('.js')).reduce((n, p) => n + gzOf(p), 0) }))
+    .sort((x, y) => y.bytes - x.bytes)
+  console.log('\nPer-route first-load JS (gzip):')
+  for (const row of rows) {
+    const rule = budget.routes.find((b) => new RegExp(b.pattern).test(row.route))
+    const over = rule && row.bytes > rule.maxGzipBytes
+    if (over) failed = true
+    if (printOnly || over) console.log(`${over ? 'FAIL' : 'ok  '} ${row.route}: ${row.bytes} bytes${rule ? ` (limit ${rule.maxGzipBytes}, ${rule.label})` : ' (no budget)'}`)
+  }
+}
+
 if (printOnly) process.exit(0)
 if (failed) {
   console.error('\nBundle budget exceeded. Reduce the bundle, or raise scripts/bundle-budget.json with a reason in the commit message.')

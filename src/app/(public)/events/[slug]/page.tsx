@@ -1,13 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Avatar, Heading, Tag } from '@/components/ui'
+import { Avatar, BackLink, Heading, Tag } from '@/components/ui'
 import { RichText } from '@/components/content/rich-text'
 import { formatEventTime, hasPassed } from '@/lib/dates'
 import { getEventBySlug } from '@/server/content/events'
 import { getRegistrationCount, getRegistrationStatus } from '@/server/events/actions'
 import { getSessionUser } from '@/server/auth/guards'
 import { RegisterButton } from './register-button'
+import { breadcrumbs, jsonLd, organizationRef, pageUrls } from '@/lib/seo'
 
 const TYPE_LABELS: Record<string, string> = {
   workshop: 'Workshop',
@@ -27,7 +28,15 @@ export async function generateMetadata({
   const { slug } = await params
   const event = await getEventBySlug(slug)
   if (!event) return {}
-  return { title: event.seo?.title || event.title, description: event.seo?.description || event.summary }
+  const title = event.seo?.title || event.title
+  const description = event.seo?.description || event.summary
+  const urls = pageUrls(`/events/${slug}`)
+  return {
+    title,
+    description,
+    alternates: urls.alternates,
+    openGraph: { ...urls.openGraph, title, description, type: 'website' },
+  }
 }
 
 export default async function EventDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -57,8 +66,30 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
   const mentorSpeakers = (event.mentorSpeakers ?? []).filter((m) => typeof m === 'object')
   const otherSpeakers = event.speakers ?? []
 
+  // Only fields the event record holds. No price, performer or availability is asserted.
+  const structured = jsonLd({
+    '@graph': [
+      {
+        '@type': 'Event',
+        name: event.title,
+        description: event.summary,
+        url: pageUrls(`/events/${slug}`).alternates.canonical,
+        startDate: event.startsAt,
+        ...(event.endsAt && validRange ? { endDate: event.endsAt } : {}),
+        ...(event.location ? { location: { '@type': 'Place', name: event.location } } : {}),
+        organizer: organizationRef(),
+      },
+      breadcrumbs([
+        ['Events', '/events'],
+        [event.title, `/events/${slug}`],
+      ]),
+    ],
+  })
+
   return (
-    <div className="mx-auto w-full max-w-160 px-6 py-16 md:px-10">
+    <div className="mx-auto w-full max-w-160 px-3 py-8 sm:px-6 md:px-10 md:py-12">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structured }} />
+      <BackLink href="/events" className="mb-6">All events</BackLink>
       <div className="max-w-[68ch]">
         <Tag tone="archive">{TYPE_LABELS[event.eventType ?? 'workshop']}</Tag>
         <Heading as="h1" size="display" className="mt-4">
@@ -73,8 +104,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
         </div>
       </div>
 
-      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_320px]">
-        <div className="flex flex-col gap-12">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-8 md:gap-10 [overflow-wrap:anywhere]">
           {event.description && (
             <section>
               <Heading as="h2" size="heading">
@@ -118,11 +149,11 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
         </div>
 
         <aside>
-          <div className="sticky top-24 rounded-[var(--radius-lg)] border border-[var(--color-line)] bg-white p-6 shadow-[var(--shadow-raised)]">
+          <div className="sticky top-[6rem] rounded-[var(--radius-md)] border border-[var(--color-line)] bg-[var(--color-paper-raised)] p-5 shadow-[var(--shadow-raised)]">
             {finished ? (
               <div>
                 <p className="font-medium">This event has finished.</p>
-                <Link href="/events" className="mt-3 inline-block text-[var(--color-signal)] underline underline-offset-4">
+                <Link href="/events" className="mt-3 inline-flex min-h-[2.75rem] items-center text-[var(--color-signal)] underline underline-offset-4">
                   See upcoming events
                 </Link>
               </div>
@@ -133,9 +164,9 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
                     href={event.registrationUrl!.trim()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-14 w-full items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-signal)] px-6 font-medium text-white hover:bg-[var(--color-signal-deep)]"
+                    className="inline-flex min-h-[var(--control-height-lg)] w-full items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-signal)] px-4 font-medium text-[var(--color-paper-raised)] transition-colors hover:bg-[var(--color-signal-deep)]"
                   >
-                    Register
+                    Register<span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 ) : (
                   <RegisterButton eventId={event.id} slug={slug} initiallyRegistered={initiallyRegistered} full={full} />
@@ -143,7 +174,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
                 <a
                   href={`/events/${slug}/calendar.ics`}
                   download
-                  className="mt-4 inline-flex min-h-11 w-full items-center justify-center text-[length:var(--text-small)] text-[var(--color-ink-soft)] underline underline-offset-4 hover:text-[var(--color-ink)]"
+                  className="mt-3 inline-flex min-h-[2.75rem] w-full items-center justify-center text-[length:var(--text-small)] text-[var(--color-ink-soft)] underline underline-offset-4 hover:text-[var(--color-ink)]"
                 >
                   Add to calendar
                 </a>

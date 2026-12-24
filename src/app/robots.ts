@@ -14,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: [{ userAgent: '*', disallow: '/' }] }
   }
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/admin', '/dashboard', '/apply', '/onboarding', '/login', '/signup', '/verify', '/reset'] }],
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/admin', '/dashboard', '/apply', '/onboarding', '/login', '/signup', '/verify', '/reset', '/auth', '/invite'] }],
     sitemap: absoluteUrl('/sitemap.xml'),
   }
 }

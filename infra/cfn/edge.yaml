@@ -17,6 +17,14 @@ Parameters:
     AllowedPattern: '^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$'
     ConstraintDescription: Must be a DNS name without scheme, port or path.
     Description: DNS name CloudFront connects to (the instance's public DNS name, or a load balancer name).
+  PriceClass:
+    Type: String
+    Default: PriceClass_200
+    AllowedValues: [PriceClass_100, PriceClass_200, PriceClass_All]
+    Description: >-
+      PriceClass_200 covers North America, Europe, Asia (including India), the Middle East and Africa, which is where
+      KIIT users are. PriceClass_All only adds South America and Oceania edge locations.
+      The distribution was deployed with PriceClass_All; changing this is an owner decision (docs/audit/2026-12-05-aws.md, A-12).
   OriginPort:
     Type: Number
     Default: 443
@@ -64,6 +72,13 @@ Parameters:
     Type: CommaDelimitedList
     Default: ''
     Description: Alternate domain names to attach (kiitnest.com, www.kiitnest.com, kiitnest.in, www.kiitnest.in). Empty during private verification.
+  EnableAccessLogs:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: >-
+      Audit A-06. 'true' writes CloudFront standard logs (cookies excluded) to a private bucket created by this stack,
+      30 day expiry. Off by default: WAF logs plus load balancer logs already cover most investigations.
 
 # Cross-parameter guards, so a bad combination fails at validation, before anything is created.
 Rules:
@@ -83,6 +98,7 @@ Rules:
 Conditions:
   HasCertificate: !Not [!Equals [!Ref AcmCertificateArn, '']]
   HasAliases: !Not [!Equals [!Join ['', !Ref Aliases], '']]
+  AccessLogsOn: !Equals [!Ref EnableAccessLogs, 'true']
 
 Resources:
   ViewerRequestFunction:
@@ -184,6 +200,21 @@ Resources:
             Preload: false
             Override: true
 
+  # CloudFront standard logging still needs the bucket to accept ACLs (it grants its log writer through one).
+  AccessLogBucket:
+    Type: AWS::S3::Bucket
+    Condition: AccessLogsOn
+    Properties:
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerPreferred }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration: { BlockPublicAcls: false, BlockPublicPolicy: true, IgnorePublicAcls: false, RestrictPublicBuckets: true }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: expire-access-logs, Status: Enabled, ExpirationInDays: 30 }
+
   StaticAssetsCachePolicy:
     Type: AWS::CloudFront::CachePolicy
     Properties:
@@ -208,8 +239,12 @@ Resources:
         Comment: !Sub 'KNEST ${Environment}'
         HttpVersion: http2and3
         IPV6Enabled: true
-        PriceClass: PriceClass_All
+        PriceClass: !Ref PriceClass
         WebACLId: !Ref WebAclArn
+        Logging: !If
+          - AccessLogsOn
+          - { Bucket: !GetAtt AccessLogBucket.RegionalDomainName, Prefix: cloudfront/, IncludeCookies: false }
+          - !Ref 'AWS::NoValue'
         Aliases: !If [HasAliases, !Ref Aliases, !Ref 'AWS::NoValue']
         ViewerCertificate: !If
           - HasCertificate

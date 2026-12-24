@@ -25,6 +25,8 @@ export const platformRole = appSchema.enum('platform_role', [
   'alumni',
   'partner',
   'other',
+  // Added in migration 0019: a first-class role with its own dashboard view (PM-08).
+  'faculty',
 ])
 
 export const staffRole = appSchema.enum('staff_role', [
@@ -107,4 +109,52 @@ export const notificationType = appSchema.enum('notification_type', [
   'hackathon_team_joined',
   'hackathon_team_left',
   'hackathon_submission_received',
-  'hackathon_result_announced',])
+  'hackathon_result_announced',
+  'document_screening_failed',
+  'community_reply',
+  'community_report_outcome',
+  'community_warning',
+  'community_intro',
+  'community_intro_accepted',
+  'community_message',
+  'mentor_request_received',
+  'mentor_request_decided',
+  'notice',
+])
+
+/**
+ * Whether an account belongs to the KIIT community (PM-10). Never a wall at signup:
+ *   kiit_verified  the e-mail address is a verified kiit.ac.in address
+ *   self_declared  the person said so; staff can confirm or change it
+ *   external       everyone else (the default)
+ */
+export const affiliation = appSchema.enum('affiliation', ['kiit_verified', 'self_declared', 'external'])
+
+/**
+ * Where a self-declared mentor stands with the team (PM-03, PM-17). Null reads as pending for a mentor account.
+ * Only an approved mentor sees mentor chrome and can receive introduction requests.
+ */
+export const mentorReviewStatus = appSchema.enum('mentor_review_status', ['pending', 'approved', 'declined'])
+
+/**
+ * Where an uploaded application document is in malware screening. The database owns this state.
+ *
+ *   pending      stored in the quarantine bucket; no verdict yet. Not readable by anyone.
+ *   clean        GuardDuty reported NO_THREATS_FOUND for the exact bucket, key AND version recorded on the
+ *                row, and that version was copied to clean storage. The only state a document can be read in.
+ *   infected     GuardDuty reported THREATS_FOUND.
+ *   unscannable  GuardDuty skipped the object (UNSUPPORTED: password protected, too large, unsupported
+ *                archive), or the row pre-dates screening and was never verified.
+ *   scan_error   GuardDuty could not scan (FAILED, ACCESS_DENIED), no verdict arrived in time, or the verdict
+ *                could not be bound to the stored object.
+ *
+ * Everything except `clean` is a rejection: such a document is never served and never lets an application
+ * be submitted. See src/server/security/scan-verdict.ts for the mapping from GuardDuty results.
+ */
+export const documentScanStatus = appSchema.enum('document_scan_status', [
+  'pending',
+  'clean',
+  'infected',
+  'unscannable',
+  'scan_error',
+])

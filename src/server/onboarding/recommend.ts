@@ -4,7 +4,7 @@ import type { JourneyStage, PlatformRole } from '@/server/auth/roles'
  * The six onboarding paths (CONTENT_SPEC.md §4 step 6). Deterministic,
  * rule-based, and explained — never an ML recommendation (spec §09/§45).
  */
-export type RecommendedPath = 'EXPLORE' | 'VALIDATE' | 'BUILD' | 'GROW' | 'MENTOR' | 'CONNECT'
+export type RecommendedPath = 'EXPLORE' | 'VALIDATE' | 'BUILD' | 'GROW' | 'MENTOR' | 'CONNECT' | 'REFER'
 
 export type Recommendation = {
   path: RecommendedPath
@@ -32,15 +32,29 @@ export type Recommendation = {
  * (role, stage) pair is exhaustively testable and the same inputs always
  * produce the same output.
  */
-export function recommend(platformRole: PlatformRole, journeyStage: JourneyStage | null): Recommendation {
+export function recommend(
+  platformRole: PlatformRole,
+  journeyStage: JourneyStage | null,
+  options: { community?: boolean } = {},
+): Recommendation {
   if (platformRole === 'mentor') {
     return {
       path: 'MENTOR',
-      headline: 'Founders need people who’ve done the hard part.',
-      body: 'Founders need people who’ve done the hard part.',
+      headline: 'Your mentor profile is with the KNEST team.',
+      body: 'Your mentor profile is with the KNEST team.',
       reason:
-        'You’re here to support founders — the next step is completing your mentor profile.',
-      cta: 'Complete profile',
+        'You’re here to support founders. The team reviews every mentor profile before it goes live, and you will be told here when it does.',
+      cta: 'See what happens next',
+    }
+  }
+
+  if (platformRole === 'faculty') {
+    return {
+      path: 'REFER',
+      headline: 'Bring your students and their ideas to KNEST.',
+      body: 'Bring your students and their ideas to KNEST.',
+      reason: 'You teach or research at KIIT, so the useful moves are referring a team, offering to mentor, or hosting a session.',
+      cta: 'Open your dashboard',
     }
   }
 
@@ -65,7 +79,9 @@ export function recommend(platformRole: PlatformRole, journeyStage: JourneyStage
         path: 'VALIDATE',
         headline: 'You have an idea. The next job is finding out if it’s real.',
         body: 'You have an idea. The next job is finding out if it’s real.',
-        reason: 'You have an idea but haven’t tested it yet — validation comes before building.',
+        reason: options.community
+          ? 'You have an idea but haven’t tested it yet. Validation comes before building, and the Community is where you find people to build with.'
+          : 'You have an idea but haven’t tested it yet — validation comes before building.',
         cta: 'Find a program',
       }
     case 'mvp':

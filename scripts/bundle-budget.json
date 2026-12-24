@@ -1,6 +1,38 @@
 {
-  "_note": "Gzip level 9 bytes of .next/static after `pnpm build`. Measured 2026-10-12 on agent/content: js 1162749, css 103478, largest chunk 365155. Limits are about 15% above that. Raise only with a reason in the commit message.",
-  "jsGzipBytes": 1350000,
+  "_note": "Gzip level 9 bytes of .next/static after `pnpm build`. Measured 2026-10-12 on agent/content: js 1162749, css 103478, largest chunk 365155. Limits are about 15% above that. Raise only with a reason in the commit message. 2026-12-02: jsGzipBytes raised 1350000 to 1450000 after Community and the builder-card photo added route-specific client code (measured 1358112 in CI on e1d76f7, up from 1298508); the largest single chunk is unchanged at 358670. 2026-12-13: motion features moved to a lazily loaded chunk (LazyMotion), which counts toward the site-wide total (1476224 to 1490183) but removed about 26 KB gzip from the first load of every route; jsGzipBytes raised 1450000 to 1520000 as a loose backstop, and the real guard is now the per-route first-load budgets in \"routes\" (gzip level 9, measured 2026-12-13, about 8 percent headroom). The first matching pattern applies.",
+  "jsGzipBytes": 1520000,
   "cssGzipBytes": 120000,
-  "largestJsChunkGzipBytes": 420000
+  "largestJsChunkGzipBytes": 420000,
+  "routes": [
+    {
+      "pattern": "^/admin/\\[\\[",
+      "maxGzipBytes": 950000,
+      "label": "Payload CMS admin, isolated from public traffic"
+    },
+    {
+      "pattern": "^/lab-device",
+      "maxGzipBytes": 275000,
+      "label": "QR pass and scanner"
+    },
+    {
+      "pattern": "^/dashboard/account$",
+      "maxGzipBytes": 295000,
+      "label": "account page carries the QR library"
+    },
+    {
+      "pattern": "^/(dashboard|apply|onboarding)",
+      "maxGzipBytes": 245000,
+      "label": "signed-in member routes"
+    },
+    {
+      "pattern": "^/admin/",
+      "maxGzipBytes": 240000,
+      "label": "staff console routes"
+    },
+    {
+      "pattern": "^/$|^/_not-found|^/(about|admissions|blog|contact|disclaimer|ecosystem|events|get-involved|hackathons|invest|login|mentors|privacy|programs|resources|reset|search|signup|startups|terms|u|v|ventures|verify|invite|auth)(/|$)",
+      "maxGzipBytes": 202000,
+      "label": "public and auth routes"
+    }
+  ]
 }

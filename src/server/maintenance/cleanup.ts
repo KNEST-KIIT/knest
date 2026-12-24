@@ -1,6 +1,6 @@
-import { lt, sql } from 'drizzle-orm'
+import { and, inArray, lt, sql } from 'drizzle-orm'
 import { db } from '@/db/client'
-import { sessions, verificationTokens } from '@/db/schema'
+import { emailOutbox, sessions, verificationTokens } from '@/db/schema'
 
 /**
  * Removes rows that can never be used again. Nothing here deletes anything a person or an auditor could
@@ -11,14 +11,21 @@ import { sessions, verificationTokens } from '@/db/schema'
 /** A bucket refills completely within the longest window in RATE_LIMITS (one hour); two days is far past it. */
 export const RATE_LIMIT_IDLE_MS = 2 * 24 * 60 * 60 * 1000
 
-export type CleanupResult = { sessions: number; tokens: number; rateLimits: number }
+/** Finished outbox rows (sent, expired, dead) keep an address and a subject; thirty days is long enough to investigate a complaint (BE-09, BE-15). */
+export const OUTBOX_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
+
+export type CleanupResult = { sessions: number; tokens: number; rateLimits: number; outbox: number }
 
 export async function cleanupExpired(now = new Date()): Promise<CleanupResult> {
   const expiredSessions = await db.delete(sessions).where(lt(sessions.expires, now)).returning({ token: sessions.sessionToken })
   const expiredTokens = await db.delete(verificationTokens).where(lt(verificationTokens.expires, now)).returning({ identifier: verificationTokens.identifier })
   const idle = new Date(now.getTime() - RATE_LIMIT_IDLE_MS)
   const idleBuckets = await db.execute<{ key: string }>(sql`DELETE FROM app.rate_limits WHERE updated_at < ${idle} RETURNING key`)
-  return { sessions: expiredSessions.length, tokens: expiredTokens.length, rateLimits: idleBuckets.rows.length }
+  const finished = await db
+    .delete(emailOutbox)
+    .where(and(inArray(emailOutbox.status, ['sent', 'expired', 'dead']), lt(emailOutbox.createdAt, new Date(now.getTime() - OUTBOX_RETENTION_MS))))
+    .returning({ id: emailOutbox.id })
+  return { sessions: expiredSessions.length, tokens: expiredTokens.length, rateLimits: idleBuckets.rows.length, outbox: finished.length }
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -29,7 +36,7 @@ export function startCleanupWorker(): void {
   if (timer) return
   const run = () =>
     cleanupExpired()
-      .then((result) => console.log(`maintenance_cleanup sessions=${result.sessions} tokens=${result.tokens} rate_limits=${result.rateLimits}`))
+      .then((result) => console.log(`maintenance_cleanup sessions=${result.sessions} tokens=${result.tokens} rate_limits=${result.rateLimits} outbox=${result.outbox}`))
       .catch((error) => console.error('maintenance_cleanup_failed', error instanceof Error ? error.message : String(error)))
   setTimeout(run, 10 * 60 * 1000).unref?.()
   timer = setInterval(run, DAY_MS)

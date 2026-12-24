@@ -30,3 +30,4 @@ mail.jsonl
 /local-platform/
 /playwright-report/
 /test-results/
+/audit-out/
